@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "992306205949",
+    "project_id": "twiliovoice-cae0a",
+    "storage_bucket": "twiliovoice-cae0a.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:992306205949:android:51790673453af1eed79a94",
+        "android_client_info": {
+          "package_name": "com.twiliovoicereactnativereferenceapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": 
+"992306205949-nhbnln8jbkj7rphe6mdfvq0mhdd05dia.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDAXYQDpjVZH2X8hHOuAhDnf2UzFUdNEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": 
+"992306205949-nhbnln8jbkj7rphe6mdfvq0mhdd05dia.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
+
