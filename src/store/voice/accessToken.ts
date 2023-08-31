@@ -2,28 +2,29 @@ import {
   createSlice,
   miniSerializeError,
   type SerializedError,
-} from '@reduxjs/toolkit';
-import { Platform } from 'react-native';
-import { fetch, defaultUrl } from '../../util/fetch';
-import { settlePromise } from '../../util/settlePromise';
-import { type AsyncStoreSlice } from '../app';
-import { createTypedAsyncThunk } from '../common';
+} from "@reduxjs/toolkit";
+import { useReducer } from "react";
+import { Platform } from "react-native";
+import { fetch, defaultUrl } from "../../util/fetch";
+import { settlePromise } from "../../util/settlePromise";
+import { type AsyncStoreSlice } from "../app";
+import { createTypedAsyncThunk } from "../common";
 
 export type GetAccessTokenRejectValue =
   | {
-      reason: 'USER_NOT_FULFILLED';
+      reason: "USER_NOT_FULFILLED";
     }
   | {
-      reason: 'FETCH_ERROR';
+      reason: "FETCH_ERROR";
       error: SerializedError;
     }
   | {
-      reason: 'TOKEN_RESPONSE_NOT_OK';
+      reason: "TOKEN_RESPONSE_NOT_OK";
       statusCode: number;
       error: SerializedError;
     }
   | {
-      reason: 'FETCH_TEXT_ERROR';
+      reason: "FETCH_TEXT_ERROR";
       error: SerializedError;
     };
 
@@ -33,24 +34,24 @@ export const getAccessToken = createTypedAsyncThunk<
   {
     rejectValue: GetAccessTokenRejectValue;
   }
->('voice/getAccessToken', async (params, { getState, rejectWithValue }) => {
-  console.log('Get Access Token: @@@@@ ', params);
+>("voice/getAccessToken", async (params, { getState, rejectWithValue }) => {
+  console.log("Get Access Token: @@@@@ ", params);
 
-  const user = params || getState().user;
-  if (user?.status !== 'fulfilled') {
+  const user = getState().user;
+
+  if (user?.status !== "fulfilled") {
     return rejectWithValue({
-      reason: 'USER_NOT_FULFILLED',
+      reason: "USER_NOT_FULFILLED",
     });
   }
-
   const fetchResult = await settlePromise(
     fetch(`${defaultUrl}/token/generate/${user.userId}`, {
-      method: 'POST',
-    }),
+      method: "POST",
+    })
   );
-  if (fetchResult.status === 'rejected') {
+  if (fetchResult.status === "rejected") {
     return rejectWithValue({
-      reason: 'FETCH_ERROR',
+      reason: "FETCH_ERROR",
       error: miniSerializeError(fetchResult.reason),
     });
   }
@@ -61,19 +62,19 @@ export const getAccessToken = createTypedAsyncThunk<
 
   if (!tokenResponse.ok) {
     const error =
-      tokenTextResult.status === 'fulfilled'
+      tokenTextResult.status === "fulfilled"
         ? new Error(tokenTextResult.value)
         : tokenTextResult.reason;
     return rejectWithValue({
-      reason: 'TOKEN_RESPONSE_NOT_OK',
+      reason: "TOKEN_RESPONSE_NOT_OK",
       statusCode: tokenResponse.status,
       error: miniSerializeError(error),
     });
   }
 
-  if (tokenTextResult.status === 'rejected') {
+  if (tokenTextResult.status === "rejected") {
     return rejectWithValue({
-      reason: 'FETCH_TEXT_ERROR',
+      reason: "FETCH_TEXT_ERROR",
       error: miniSerializeError(tokenTextResult.reason),
     });
   }
@@ -84,48 +85,48 @@ export const getAccessToken = createTypedAsyncThunk<
 
 export type AccessTokenState = AsyncStoreSlice<
   { value: string },
-  GetAccessTokenRejectValue | { error: any; reason: 'UNEXPECTED_ERROR' }
+  GetAccessTokenRejectValue | { error: any; reason: "UNEXPECTED_ERROR" }
 >;
 
 export const accessTokenSlice = createSlice({
-  name: 'accessToken',
-  initialState: { status: 'idle' } as AccessTokenState,
+  name: "accessToken",
+  initialState: { status: "idle" } as AccessTokenState,
   reducers: {},
   extraReducers(builder) {
     builder.addCase(getAccessToken.pending, () => {
-      return { status: 'pending' };
+      return { status: "pending" };
     });
 
     builder.addCase(getAccessToken.fulfilled, (_, action) => {
-      return { status: 'fulfilled', value: action.payload };
+      return { status: "fulfilled", value: action.payload };
     });
 
     builder.addCase(getAccessToken.rejected, (_, action) => {
       switch (action.payload?.reason) {
-        case 'USER_NOT_FULFILLED':
+        case "USER_NOT_FULFILLED":
           return {
-            status: 'rejected',
+            status: "rejected",
             reason: action.payload.reason,
           };
-        case 'TOKEN_RESPONSE_NOT_OK':
+        case "TOKEN_RESPONSE_NOT_OK":
           return {
-            status: 'rejected',
+            status: "rejected",
             reason: action.payload.reason,
             statusCode: action.payload.statusCode,
             error: action.payload.error,
           };
-        case 'FETCH_ERROR':
-        case 'FETCH_TEXT_ERROR':
+        case "FETCH_ERROR":
+        case "FETCH_TEXT_ERROR":
           return {
-            status: 'rejected',
+            status: "rejected",
             reason: action.payload.reason,
             error: action.payload.error,
           };
         default:
           return {
-            status: 'rejected',
+            status: "rejected",
             error: action.error,
-            reason: 'UNEXPECTED_ERROR',
+            reason: "UNEXPECTED_ERROR",
           };
       }
     });

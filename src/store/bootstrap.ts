@@ -1,68 +1,79 @@
-import { miniSerializeError, type SerializedError } from '@reduxjs/toolkit';
+import { miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
 import {
   Voice,
   Call as TwilioCall,
   CallInvite as TwilioCallInvite,
-} from '@twilio/voice-react-native-sdk';
-import { createTypedAsyncThunk, generateThunkActionTypes } from './common';
-import { checkLoginStatus } from './user';
-import { getAccessToken } from './voice/accessToken';
-import { handleCall } from './voice/call/activeCall';
-import { receiveCallInvite, removeCallInvite } from './voice/call/callInvite';
-import { register } from './voice/registration';
-import { getNavigate } from '../util/navigation';
-import { settlePromise } from '../util/settlePromise';
-import { voice } from '../util/voice';
-
+} from "@twilio/voice-react-native-sdk";
+import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
+import { handleCall } from "./voice/call/activeCall";
+import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { getNavigate } from "../util/navigation";
+import { settlePromise } from "../util/settlePromise";
+import { voice } from "../util/voice";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { loginAndRegister } from "./loginAndRegister";
+import OneSignal from "react-native-onesignal";
+import Sound from "react-native-sound";
+OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
  */
 export type BootstrapUserRejectValue =
   | {
-      reason: 'CHECK_LOGIN_STATUS_REJECTED';
+      reason: "CHECK_LOGIN_STATUS_REJECTED";
     }
   | {
-      reason: 'GET_ACCESS_TOKEN_REJECTED';
+      reason: "GET_ACCESS_TOKEN_REJECTED";
     }
   | {
-      reason: 'REGISTER_REJECTED';
+      reason: "REGISTER_REJECTED";
     };
-export type BootstrapUserFulfillValue = 'NOT_LOGGED_IN' | 'LOGGED_IN';
+export type BootstrapUserFulfillValue = "NOT_LOGGED_IN" | "LOGGED_IN";
 export const bootstrapUserActionTypes =
-  generateThunkActionTypes('bootstrap/user');
+  generateThunkActionTypes("bootstrap/user");
 export const bootstrapUser = createTypedAsyncThunk<
   BootstrapUserFulfillValue,
   void,
   { rejectValue: BootstrapUserRejectValue }
 >(bootstrapUserActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
-  const checkLoginStatusResult = await dispatch(checkLoginStatus());
-  if (checkLoginStatus.rejected.match(checkLoginStatusResult)) {
-    return rejectWithValue({ reason: 'CHECK_LOGIN_STATUS_REJECTED' });
+  const storedParam = await AsyncStorage.getItem("user");
+
+  if (!storedParam) {
+    return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
+  }
+  const param = JSON.parse(storedParam || "") as {
+    username: string;
+    password: string;
+  };
+  const checkLoginStatusResult = await dispatch(loginAndRegister(param));
+
+  if (loginAndRegister.rejected.match(checkLoginStatusResult)) {
+    return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
   }
 
-  const getAccessTokenResult = await dispatch(getAccessToken());
-  if (getAccessToken.rejected.match(getAccessTokenResult)) {
-    return rejectWithValue({ reason: 'GET_ACCESS_TOKEN_REJECTED' });
-  }
+  // const getAccessTokenResult = await dispatch(getAccessToken());
+  // if (getAccessToken.rejected.match(getAccessTokenResult)) {
+  //   return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
+  // }
 
-  const registerResult = await dispatch(register());
-  if (register.rejected.match(registerResult)) {
-    return rejectWithValue({ reason: 'REGISTER_REJECTED' });
-  }
+  // const registerResult = await dispatch(register());
+  // if (register.rejected.match(registerResult)) {
+  //   return rejectWithValue({ reason: "REGISTER_REJECTED" });
+  // }
 
-  return 'LOGGED_IN';
+  return "LOGGED_IN";
 });
 
 /**
  * Bootstrap call invites. Retreives all existing call invites.
  */
 export type BootstrapCallInvitesRejectValue = {
-  reason: 'NATIVE_MODULE_REJECTED';
+  reason: "NATIVE_MODULE_REJECTED";
   error: SerializedError;
 };
 export const bootstrapCallInvitesActionTypes = generateThunkActionTypes(
-  'bootstrap/callInvites',
+  "bootstrap/callInvites"
 );
 export const bootstrapCallInvites = createTypedAsyncThunk<
   void,
@@ -88,13 +99,13 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
       const callInviteEntities = getState().voice.call.callInvite.entities;
       const callInviteEntity = Object.values(callInviteEntities).find(
         (entity) => {
-          if (typeof entity === 'undefined') {
+          if (typeof entity === "undefined") {
             return false;
           }
           return entity.info.callSid === callSid;
-        },
+        }
       );
-      if (typeof callInviteEntity === 'undefined') {
+      if (typeof callInviteEntity === "undefined") {
         return;
       }
 
@@ -113,8 +124,8 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
           return;
         }
         const callSid = callInvite.getCallSid();
-        navigate('Call', { callSid });
-      },
+        navigate("Call", { callSid });
+      }
     );
 
     voice.on(Voice.Event.CallInviteRejected, (callInvite: TwilioCallInvite) => {
@@ -125,16 +136,16 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
       Voice.Event.CancelledCallInvite,
       (callInvite: TwilioCallInvite) => {
         handleSettledCallInvite(callInvite);
-      },
+      }
     );
 
     /**
      * Handle existing pending call invites.
      */
     const callInvitesResult = await settlePromise(voice.getCallInvites());
-    if (callInvitesResult.status === 'rejected') {
+    if (callInvitesResult.status === "rejected") {
       return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
+        reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(callInvitesResult.reason),
       });
     }
@@ -143,7 +154,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
     for (const callInvite of callInvites.values()) {
       handlePendingCallInvite(callInvite);
     }
-  },
+  }
 );
 
 /**
@@ -155,11 +166,11 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
  * multiple active calls.
  */
 export type BootstrapCallsRejectValue = {
-  reason: 'NATIVE_MODULE_REJECTED';
+  reason: "NATIVE_MODULE_REJECTED";
   error: SerializedError;
 };
 export const bootstrapCallsActionTypes =
-  generateThunkActionTypes('bootstrap/call');
+  generateThunkActionTypes("bootstrap/call");
 export const bootstrapCalls = createTypedAsyncThunk<
   void,
   void,
@@ -168,9 +179,9 @@ export const bootstrapCalls = createTypedAsyncThunk<
   bootstrapCallsActionTypes.prefix,
   async (_, { dispatch, rejectWithValue }) => {
     const callsResult = await settlePromise(voice.getCalls());
-    if (callsResult.status === 'rejected') {
+    if (callsResult.status === "rejected") {
       return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
+        reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(callsResult.reason),
       });
     }
@@ -179,7 +190,7 @@ export const bootstrapCalls = createTypedAsyncThunk<
     for (const call of calls.values()) {
       await dispatch(handleCall({ call }));
     }
-  },
+  }
 );
 
 /**
@@ -189,7 +200,7 @@ export const bootstrapCalls = createTypedAsyncThunk<
  * For example, navigate to the call invite screen when there are call invites.
  */
 export const bootstrapNavigationActionTypes = generateThunkActionTypes(
-  'bootstrap/navigation',
+  "bootstrap/navigation"
 );
 export const bootstrapNavigation = createTypedAsyncThunk(
   bootstrapNavigationActionTypes.prefix,
@@ -197,13 +208,84 @@ export const bootstrapNavigation = createTypedAsyncThunk(
     const state = getState();
 
     const navigate = getNavigate();
-    if (typeof navigate === 'undefined') {
+    if (typeof navigate === "undefined") {
       return;
     }
 
     if (state.voice.call.activeCall.ids.length) {
-      navigate('Call', {});
-      return 'Call';
+      navigate("Call", {});
+      return "Call";
     }
-  },
+  }
+);
+
+export const bootstarapOneSignalType = generateThunkActionTypes(
+  "bootstrap/oneSignal"
+);
+export const bootstrapOneSignal = createTypedAsyncThunk(
+  bootstarapOneSignalType.prefix,
+  (_, { getState }) => {
+    const state = getState();
+
+    var whoosh: any;
+    // promptForPushNotificationsWithUserResponse will show the native iOS or Android notification permission prompt.
+    // We recommend removing the following code and instead using an In-App Message to prompt for notification permission (See step 8)
+    OneSignal.promptForPushNotificationsWithUserResponse();
+
+    const soundFile = require("../../assets/ringg.wav");
+
+    // Method for handling notifications received while app in foreground
+    OneSignal.setNotificationWillShowInForegroundHandler(
+      async (notificationReceivedEvent) => {
+        // console.log(
+        //   'OneSignal: notification will show in foreground:',
+        //   notificationReceivedEvent,
+        // );
+        let notification = notificationReceivedEvent.getNotification();
+        const data = notification.body;
+        console.log("body of the notification: ", data);
+        if (data === "incoming_call") {
+          //PLAYING SOUND FROM HERE
+          Sound.setCategory("Playback");
+          whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {
+            if (error) {
+              // console.log('failed to load the sound', error);
+              return;
+            }
+            // loaded successfully
+            console.log(
+              "duration in seconds: " +
+                whoosh.getDuration() +
+                "number of channels: " +
+                whoosh.getNumberOfChannels()
+            );
+            // Play the sound with an onEnd callback
+            whoosh.play(() => {
+              // if (success) {
+              //   console.log('successfully finished playing');
+              // } else {
+              //   console.log('playback failed due to audio decoding errors');
+              // }
+            });
+          });
+          //PLAYING SOUND TILL HERE
+        }
+
+        // console.log('notification: ', notification);
+        notificationReceivedEvent.complete(notification);
+      }
+    );
+
+    OneSignal.setNotificationOpenedHandler((notification) => {
+      const data = notification.notification.body;
+      console.log("OneSignal: notification opened:", notification);
+      if (data === "incoming_call") {
+        whoosh.stop(() => {
+          console.log("STOPPED");
+        });
+      }
+    });
+
+    //verify the device with user Id,
+  }
 );

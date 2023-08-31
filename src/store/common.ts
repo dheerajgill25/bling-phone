@@ -1,6 +1,6 @@
-import { createAsyncThunk as untypedCreateAsyncThunk } from '@reduxjs/toolkit';
-import { useDispatch } from 'react-redux';
-import { type Dispatch, type State } from './app';
+import { createAsyncThunk as untypedCreateAsyncThunk } from "@reduxjs/toolkit";
+import { useDispatch } from "react-redux";
+import { type Dispatch, type State } from "./app";
 
 export const useTypedDispatch: () => Dispatch = useDispatch;
 

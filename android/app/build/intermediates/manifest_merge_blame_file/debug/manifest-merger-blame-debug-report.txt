@@ -6,681 +6,681 @@
 6
 7    <uses-sdk
 8        android:minSdkVersion="21"
-9        android:targetSdkVersion="31" />
+9        android:targetSdkVersion="33" />
 10
 11    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-11-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:5:5-77
-11-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:5:22-75
+11-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:5:5-77
+11-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:5:22-75
 12    <uses-permission android:name="android.permission.INTERNET" />
-12-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:4:5-67
-12-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:4:22-64
+12-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:4:5-67
+12-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:4:22-64
 13    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-13-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:5:5-81
-13-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:5:22-78
+13-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:5:5-81
+13-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:5:22-78
 14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-14-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:6:5-77
-14-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:6:22-74
+14-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:6:5-77
+14-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:6:22-74
 15    <uses-permission android:name="android.permission.WAKE_LOCK" />
-15-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:7:5-68
-15-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:7:22-65
+15-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:7:5-68
+15-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:7:22-65
 16    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/761af28e2eae6a27985bca9986a2994b/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:5-76
-16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/761af28e2eae6a27985bca9986a2994b/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:22-73
+16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:5-76
+16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:22-73
 17    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
-17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/twilioVoice/app/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:9:5-75
-17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/twilioVoice/app/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:9:22-72
+17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/bling/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-75
+17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/bling/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-72
 18
 19    <queries>
-19-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:5-22:15
+19-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:5-20:15
 20        <intent>
-20-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:15:9-21:18
+20-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-19:18
 21            <action android:name="android.intent.action.VIEW" />
-21-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-65
-21-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:21-62
+21-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+21-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 22
 23            <category android:name="android.intent.category.BROWSABLE" />
-23-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-74
-23-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:23-71
+23-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+23-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
 24
 25            <data android:scheme="https" />
-25-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:20:13-44
-25-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:20:19-41
+25-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
+25-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
 26        </intent>
 27    </queries> <!-- Create a unique permission for your app and use it so only your app can receive your OneSignal messages. -->
 28    <permission
-28-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:7:5-9:47
+28-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:7:5-9:47
 29        android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE"
-29-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:8:9-63
+29-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:8:9-63
 30        android:protectionLevel="signature" />
-30-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:9:9-44
+30-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:9:9-44
 31
 32    <uses-permission android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE" /> <!-- OneSignal SDK has runtime checks Android version. -->
-32-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:11:5-79
-32-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:11:22-76
+32-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:5-79
+32-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:22-76
 33    <!-- <uses-sdk tools:overrideLibrary="android.support.customtabs"/> -->
 34    <!-- Required runtime permission to display notifications on Android 13 -->
 35    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- c2dm RECEIVE are basic requirements for push messages through Google's FCM -->
-35-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:16:5-77
-35-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:16:22-74
+35-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:5-77
+35-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:22-74
 36    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
-36-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:18:5-82
-36-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:18:22-79
+36-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:5-82
+36-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:22-79
 37    <!--
 38 Required so the device vibrates on receiving a push notification.
 39         Vibration settings of the device still apply.
 40    -->
 41    <uses-permission android:name="android.permission.VIBRATE" />
-41-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:24:5-66
-41-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:24:22-63
+41-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:5-66
+41-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:22-63
 42    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-42-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:25:5-79
-42-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:25:22-76
+42-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:25:5-79
+42-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:25:22-76
 43    <!--
 44 Use to restore notifications the user hasn't interacted with.
 45         They could be missed notifications if the user reboots their device if this isn't in place.
 46    -->
 47    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- START: ShortcutBadger -->
-47-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:30:5-81
-47-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:30:22-78
+47-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:5-81
+47-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:22-78
 48    <!-- Samsung -->
 49    <uses-permission android:name="com.sec.android.provider.badge.permission.READ" />
-49-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:32:5-86
-49-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:32:22-83
+49-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:5-86
+49-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:22-83
 50    <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE" /> <!-- HTC -->
-50-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:33:5-87
-50-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:33:22-84
+50-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:5-87
+50-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:22-84
 51    <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS" />
-51-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:34:5-81
-51-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:34:22-78
+51-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:5-81
+51-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:22-78
 52    <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT" /> <!-- Sony -->
-52-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:35:5-83
-52-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:35:22-80
+52-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:5-83
+52-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:22-80
 53    <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE" />
-53-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:36:5-88
-53-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:36:22-85
+53-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:5-88
+53-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:22-85
 54    <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE" /> <!-- Apex -->
-54-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:37:5-92
-54-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:37:22-89
+54-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:5-92
+54-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:22-89
 55    <uses-permission android:name="com.anddoes.launcher.permission.UPDATE_COUNT" /> <!-- Solid -->
-55-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:38:5-84
-55-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:38:22-81
+55-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:5-84
+55-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:22-81
 56    <uses-permission android:name="com.majeur.launcher.permission.UPDATE_BADGE" /> <!-- Huawei -->
-56-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:39:5-83
-56-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:39:22-80
+56-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:5-83
+56-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:22-80
 57    <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE" />
-57-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:40:5-91
-57-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:40:22-88
+57-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:5-91
+57-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:22-88
 58    <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS" />
-58-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:41:5-92
-58-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:41:22-89
+58-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:5-92
+58-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:22-89
 59    <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS" /> <!-- ZUK -->
-59-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:42:5-93
-59-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:42:22-90
+59-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:5-93
+59-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:22-90
 60    <uses-permission android:name="android.permission.READ_APP_BADGE" /> <!-- OPPO -->
-60-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:43:5-73
-60-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:43:22-70
+60-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:5-73
+60-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:22-70
 61    <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS" />
-61-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:44:5-82
-61-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:44:22-79
+61-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:5-82
+61-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:22-79
 62    <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS" /> <!-- EvMe -->
-62-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:45:5-83
-62-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:45:22-80
+62-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:5-83
+62-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:22-80
 63    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_READ" />
-63-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:46:5-88
-63-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:46:22-85
+63-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:5-88
+63-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:22-85
 64    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_WRITE" />
-64-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:47:5-89
-64-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:47:22-86
+64-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:5-89
+64-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:22-86
 65    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-65-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/1e2f2e0ef52bc7944b2158360f40ac95/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:5-71
-65-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/1e2f2e0ef52bc7944b2158360f40ac95/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:22-68
+65-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:5-71
+65-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:22-68
 66    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-66-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/1e2f2e0ef52bc7944b2158360f40ac95/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:5-80
-66-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/1e2f2e0ef52bc7944b2158360f40ac95/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:22-77
+66-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:5-80
+66-->[com.twilio:voice-android:6.1.3] /Users/macpro/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:22-77
 67    <uses-permission
-67-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/148ca21cc463a31eefe11b09db8b2e5b/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:9:5-11:38
+67-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:9:5-11:38
 68        android:name="android.permission.BLUETOOTH"
-68-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/148ca21cc463a31eefe11b09db8b2e5b/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:10:9-52
+68-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:10:9-52
 69        android:maxSdkVersion="30" />
-69-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/148ca21cc463a31eefe11b09db8b2e5b/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:11:9-35
+69-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:11:9-35
 70    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-70-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/148ca21cc463a31eefe11b09db8b2e5b/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:5-76
-70-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/148ca21cc463a31eefe11b09db8b2e5b/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:22-73
+70-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:5-76
+70-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:22-73
 71
 72    <application
-72-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:9:5-57:19
+72-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:9:5-57:19
 73        android:name="com.twiliovoicereactnativereferenceapp.MainApplication"
-73-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:10:7-38
+73-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:10:7-38
 74        android:allowBackup="false"
-74-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:14:7-34
+74-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:14:7-34
 75        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-75-->[androidx.core:core:1.7.0] /Users/macpro/.gradle/caches/transforms-3/d3ca8510178c66a9a50ae8fd68470ec3/transformed/core-1.7.0/AndroidManifest.xml:24:18-86
+75-->[androidx.core:core:1.7.0] /Users/macpro/.gradle/caches/transforms-3/ed53a65dbcf62351ad2d3d78c8d5ad55/transformed/core-1.7.0/AndroidManifest.xml:24:18-86
 76        android:debuggable="true"
 77        android:icon="@mipmap/ic_launcher"
-77-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:12:7-41
+77-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:12:7-41
 78        android:label="@string/app_name"
-78-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:11:7-39
+78-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:11:7-39
 79        android:networkSecurityConfig="@xml/network_security_config"
-79-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:16:7-67
+79-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:16:7-67
 80        android:roundIcon="@mipmap/ic_launcher_round"
-80-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:13:7-52
+80-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:13:7-52
 81        android:theme="@style/AppTheme"
-81-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:15:7-38
+81-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:15:7-38
 82        android:usesCleartextTraffic="true" >
-82-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:8:9-44
+82-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:8:9-44
 83        <activity
-83-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:11:9-111
+83-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:9-111
 84            android:name="com.facebook.react.devsupport.DevSettingsActivity"
-84-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:11:19-83
+84-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:19-83
 85            android:exported="false" />
-85-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/debug/AndroidManifest.xml:11:84-108
+85-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:84-108
 86        <activity
-86-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:17:7-28:18
+86-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:17:7-28:18
 87            android:name="com.twiliovoicereactnativereferenceapp.MainActivity"
-87-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:18:9-37
+87-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:18:9-37
 88            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
-88-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:20:9-118
+88-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:20:9-118
 89            android:exported="true"
-89-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:23:9-32
+89-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:23:9-32
 90            android:label="@string/app_name"
-90-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:19:9-41
+90-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:19:9-41
 91            android:launchMode="singleTask"
-91-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:21:9-40
+91-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:21:9-40
 92            android:windowSoftInputMode="adjustPan" >
-92-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:22:9-48
+92-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:22:9-48
 93            <intent-filter>
-93-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:24:9-27:25
+93-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:24:9-27:25
 94                <action android:name="android.intent.action.MAIN" />
-94-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:25:13-65
-94-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:25:21-62
+94-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:25:13-65
+94-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:25:21-62
 95
 96                <category android:name="android.intent.category.LAUNCHER" />
-96-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:26:13-73
-96-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:26:23-70
+96-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:26:13-73
+96-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:26:23-70
 97            </intent-filter>
 98        </activity> <!-- Twilio Voice -->
 99        <!-- [START fcm_listener] -->
 100        <service
-100-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:31:7-38:17
+100-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:31:7-38:17
 101            android:name="com.twiliovoicereactnative.VoiceFirebaseMessagingService"
-101-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:32:9-80
+101-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:32:9-80
 102            android:exported="true"
-102-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:34:9-32
+102-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:34:9-32
 103            android:stopWithTask="false" >
-103-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:33:9-37
+103-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:33:9-37
 104            <intent-filter>
-104-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:35:9-37:25
+104-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:35:9-37:25
 105                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-105-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:36:11-72
-105-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:36:19-69
+105-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:11-72
+105-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:19-69
 106            </intent-filter>
 107        </service>
 108        <service
-108-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:39:7-47:17
+108-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:39:7-47:17
 109            android:name="com.twiliovoicereactnative.IncomingCallNotificationService"
-109-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:41:9-82
+109-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:41:9-82
 110            android:enabled="true"
-110-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:40:9-31
+110-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:40:9-31
 111            android:exported="true" >
-111-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:42:9-32
+111-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:42:9-32
 112            <intent-filter>
-112-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:43:9-46:25
+112-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:43:9-46:25
 113                <action android:name="ACTION_ACCEPT" />
-113-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:44:11-50
-113-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:44:19-47
+113-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:44:11-50
+113-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:44:19-47
 114                <action android:name="ACTION_REJECT" />
-114-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:45:11-50
-114-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:45:19-47
+114-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:45:11-50
+114-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:45:19-47
 115            </intent-filter>
 116        </service>
 117
 118        <activity
-118-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:48:7-56:35
+118-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:48:7-56:35
 119            android:name="com.twiliovoicereactnative.NotificationProxyActivity"
-119-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:49:9-76
+119-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:49:9-76
 120            android:excludeFromRecents="true"
-120-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:52:9-42
+120-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:52:9-42
 121            android:exported="true"
-121-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:56:9-32
+121-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:56:9-32
 122            android:launchMode="singleTask"
-122-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:54:9-40
+122-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:54:9-40
 123            android:noHistory="true"
-123-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:51:9-33
+123-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:51:9-33
 124            android:parentActivityName="com.twiliovoicereactnativereferenceapp.MainActivity"
-124-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:50:9-51
+124-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:50:9-51
 125            android:taskAffinity=""
-125-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:53:9-32
+125-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:53:9-32
 126            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-126-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:55:9-68
+126-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:55:9-68
 127        <activity
-127-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:9-30:75
+127-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-28:75
 128            android:name="com.auth0.react.AuthenticationActivity"
-128-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-66
+128-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-66
 129            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden"
-129-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-115
+129-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-115
 130            android:exported="false"
-130-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-37
+130-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
 131            android:launchMode="singleTask"
-131-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:13-44
+131-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-44
 132            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-132-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-72
+132-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-72
 133        <activity
-133-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:9-47:20
+133-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:9-45:20
 134            android:name="com.auth0.react.RedirectActivity"
-134-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-60
+134-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-60
 135            android:exported="true" >
-135-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:13-36
+135-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:13-36
 136            <intent-filter android:autoVerify="true" >
-136-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:34:13-46:29
-136-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:35:17-42
+136-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-44:29
+136-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:17-42
 137                <action android:name="android.intent.action.VIEW" />
-137-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-65
-137-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:21-62
+137-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+137-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 138
 139                <category android:name="android.intent.category.DEFAULT" />
-139-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:39:17-76
-139-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:39:27-73
+139-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:17-76
+139-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:27-73
 140                <category android:name="android.intent.category.BROWSABLE" />
-140-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-74
-140-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:23-71
+140-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+140-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
 141
 142                <data
-142-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:20:13-44
+142-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
 143                    android:host="dev-15bi2zuozhmiliwm.us.auth0.com"
 144                    android:pathPrefix="/android/com.twiliovoicereactnativereferenceapp/callback"
 145                    android:scheme="com.twiliovoicereactnativereferenceapp" />
-145-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:20:19-41
+145-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
 146            </intent-filter>
 147        </activity>
 148
 149        <receiver
-149-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:50:9-61:20
+149-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:50:9-61:20
 150            android:name="com.onesignal.FCMBroadcastReceiver"
-150-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:51:13-62
+150-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:51:13-62
 151            android:exported="true"
-151-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:52:13-36
+151-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:52:13-36
 152            android:permission="com.google.android.c2dm.permission.SEND" >
-152-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:53:13-73
+152-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:53:13-73
 153
 154            <!-- High priority so OneSignal payloads can be filtered from other FCM receivers -->
 155            <intent-filter android:priority="999" >
-155-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:56:13-60:29
-155-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:56:28-50
+155-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:13-60:29
+155-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:28-50
 156                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-156-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:57:17-81
-156-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:57:25-78
+156-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:17-81
+156-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:25-78
 157
 158                <category android:name="com.twiliovoicereactnativereferenceapp" />
-158-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:59:17-61
-158-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:59:27-58
+158-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:17-61
+158-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:27-58
 159            </intent-filter>
 160        </receiver>
 161
 162        <service
-162-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:63:9-69:19
+162-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:63:9-69:19
 163            android:name="com.onesignal.HmsMessageServiceOneSignal"
-163-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:64:13-68
+163-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:64:13-68
 164            android:exported="false" >
-164-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:65:13-37
+164-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:65:13-37
 165            <intent-filter>
-165-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:66:13-68:29
+165-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:66:13-68:29
 166                <action android:name="com.huawei.push.action.MESSAGING_EVENT" />
-166-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:67:17-81
-166-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:67:25-78
+166-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:17-81
+166-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:25-78
 167            </intent-filter>
 168        </service>
 169
 170        <activity
-170-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:71:9-79:20
+170-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:71:9-79:20
 171            android:name="com.onesignal.NotificationOpenedActivityHMS"
-171-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:72:13-71
+171-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:72:13-71
 172            android:exported="true"
-172-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:73:13-36
+172-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:73:13-36
 173            android:noHistory="true"
-173-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:74:13-37
+173-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:74:13-37
 174            android:theme="@android:style/Theme.Translucent.NoTitleBar" >
-174-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:75:13-72
+174-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:75:13-72
 175            <intent-filter>
-175-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:76:13-78:29
+175-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:76:13-78:29
 176                <action android:name="android.intent.action.VIEW" />
-176-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-65
-176-->[:react-native-auth0] /Users/macpro/Desktop/twilioVoice/app/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:21-62
+176-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+176-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 177            </intent-filter>
 178        </activity>
 179
 180        <service
-180-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:81:9-83:40
+180-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:81:9-83:40
 181            android:name="com.onesignal.FCMIntentService"
-181-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:82:13-58
+181-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:82:13-58
 182            android:exported="false" />
-182-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:83:13-37
+182-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:83:13-37
 183        <service
-183-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:84:9-87:72
+183-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:84:9-87:72
 184            android:name="com.onesignal.FCMIntentJobService"
-184-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:85:13-61
+184-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:85:13-61
 185            android:exported="false"
-185-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:86:13-37
+185-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:86:13-37
 186            android:permission="android.permission.BIND_JOB_SERVICE" />
-186-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:87:13-69
+186-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:87:13-69
 187        <service
-187-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:88:9-91:43
+187-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:88:9-91:43
 188            android:name="com.onesignal.SyncService"
-188-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:89:13-53
+188-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:89:13-53
 189            android:exported="false"
-189-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:90:13-37
+189-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:90:13-37
 190            android:stopWithTask="true" />
-190-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:91:13-40
+190-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:91:13-40
 191        <service
-191-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:92:9-95:72
+191-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:92:9-95:72
 192            android:name="com.onesignal.SyncJobService"
-192-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:93:13-56
+192-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:93:13-56
 193            android:exported="false"
-193-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:94:13-37
+193-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:94:13-37
 194            android:permission="android.permission.BIND_JOB_SERVICE" />
-194-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:95:13-69
+194-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:95:13-69
 195
 196        <activity
-196-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:97:9-100:75
+196-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:97:9-100:75
 197            android:name="com.onesignal.PermissionsActivity"
-197-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:98:13-61
+197-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:98:13-61
 198            android:exported="false"
-198-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:99:13-37
+198-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:99:13-37
 199            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-199-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:100:13-72
+199-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:100:13-72
 200
 201        <receiver
-201-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:102:9-104:39
+201-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:102:9-104:39
 202            android:name="com.onesignal.NotificationDismissReceiver"
-202-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:103:13-69
+202-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:103:13-69
 203            android:exported="true" />
-203-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:104:13-36
+203-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:104:13-36
 204        <receiver
-204-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:105:9-112:20
+204-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:105:9-112:20
 205            android:name="com.onesignal.BootUpReceiver"
-205-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:106:13-56
+205-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:106:13-56
 206            android:exported="true" >
-206-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:107:13-36
+206-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:107:13-36
 207            <intent-filter>
-207-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:108:13-111:29
+207-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:108:13-111:29
 208                <action android:name="android.intent.action.BOOT_COMPLETED" />
-208-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:109:17-79
-208-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:109:25-76
+208-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
+208-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
 209                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-209-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:110:17-82
-209-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:110:25-79
+209-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:17-82
+209-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:25-79
 210            </intent-filter>
 211        </receiver>
 212        <receiver
-212-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:113:9-119:20
+212-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:113:9-119:20
 213            android:name="com.onesignal.UpgradeReceiver"
-213-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:114:13-57
+213-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:114:13-57
 214            android:exported="true" >
-214-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:115:13-36
+214-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:115:13-36
 215            <intent-filter>
-215-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:116:13-118:29
+215-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:116:13-118:29
 216                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-216-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:117:17-84
-216-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:117:25-81
+216-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:17-84
+216-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:25-81
 217            </intent-filter>
 218        </receiver>
 219
 220        <activity
-220-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:121:9-127:75
+220-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:121:9-127:75
 221            android:name="com.onesignal.NotificationOpenedReceiver"
-221-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:122:13-68
+221-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:122:13-68
 222            android:excludeFromRecents="true"
-222-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:123:13-46
+222-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:123:13-46
 223            android:exported="true"
-223-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:124:13-36
+223-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:124:13-36
 224            android:noHistory="true"
-224-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:125:13-37
+224-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:125:13-37
 225            android:taskAffinity=""
-225-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:126:13-36
+225-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:126:13-36
 226            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-226-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:127:13-72
+226-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:127:13-72
 227        <activity
-227-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:128:9-133:75
+227-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:128:9-133:75
 228            android:name="com.onesignal.NotificationOpenedReceiverAndroid22AndOlder"
-228-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:129:13-85
+228-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:129:13-85
 229            android:excludeFromRecents="true"
-229-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:130:13-46
+229-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:130:13-46
 230            android:exported="true"
-230-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:131:13-36
+230-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:131:13-36
 231            android:noHistory="true"
-231-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:132:13-37
+231-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:132:13-37
 232            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-232-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:133:13-72
+232-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:133:13-72
 233
 234        <provider
-234-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:31:9-39:20
+234-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:31:9-39:20
 235            android:name="androidx.startup.InitializationProvider"
-235-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:32:13-67
+235-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:32:13-67
 236            android:authorities="com.twiliovoicereactnativereferenceapp.androidx-startup"
-236-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:33:13-68
+236-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:33:13-68
 237            android:exported="false" >
-237-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:34:13-37
+237-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:34:13-37
 238            <meta-data
-238-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:36:13-38:52
+238-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:36:13-38:52
 239                android:name="androidx.work.WorkManagerInitializer"
-239-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:37:17-68
+239-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:37:17-68
 240                android:value="androidx.startup" />
-240-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:38:17-49
+240-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:38:17-49
 241            <meta-data
-241-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/0600c01200a15d28be51c363a5966e0a/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:31:13-33:52
+241-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:31:13-33:52
 242                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-242-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/0600c01200a15d28be51c363a5966e0a/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:32:17-75
+242-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:32:17-75
 243                android:value="androidx.startup" />
-243-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/0600c01200a15d28be51c363a5966e0a/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:33:17-49
+243-->[androidx.emoji2:emoji2:1.0.0] /Users/macpro/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:33:17-49
 244            <meta-data
-244-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/1cd050ea9a8e353d93f3ac418f600638/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:31:13-33:52
+244-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:31:13-33:52
 245                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-245-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/1cd050ea9a8e353d93f3ac418f600638/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:32:17-78
+245-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:32:17-78
 246                android:value="androidx.startup" />
-246-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/1cd050ea9a8e353d93f3ac418f600638/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:33:17-49
+246-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/macpro/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:33:17-49
 247        </provider>
 248
 249        <service
-249-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:41:9-46:35
+249-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:41:9-46:35
 250            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
-250-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:42:13-88
+250-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:42:13-88
 251            android:directBootAware="false"
-251-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:43:13-44
+251-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:43:13-44
 252            android:enabled="@bool/enable_system_alarm_service_default"
-252-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:44:13-72
+252-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:44:13-72
 253            android:exported="false" />
-253-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:45:13-37
+253-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:45:13-37
 254        <service
-254-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:47:9-53:35
+254-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:47:9-53:35
 255            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-255-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:48:13-84
+255-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:48:13-84
 256            android:directBootAware="false"
-256-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:49:13-44
+256-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:49:13-44
 257            android:enabled="@bool/enable_system_job_service_default"
-257-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:50:13-70
+257-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:50:13-70
 258            android:exported="true"
-258-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:51:13-36
+258-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:51:13-36
 259            android:permission="android.permission.BIND_JOB_SERVICE" />
-259-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:52:13-69
+259-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:52:13-69
 260        <service
-260-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:54:9-59:35
+260-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:54:9-59:35
 261            android:name="androidx.work.impl.foreground.SystemForegroundService"
-261-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:55:13-81
+261-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:55:13-81
 262            android:directBootAware="false"
-262-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:56:13-44
+262-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:56:13-44
 263            android:enabled="@bool/enable_system_foreground_service_default"
-263-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:57:13-77
+263-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:57:13-77
 264            android:exported="false" />
-264-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:58:13-37
+264-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:58:13-37
 265
 266        <receiver
-266-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:61:9-66:35
+266-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:61:9-66:35
 267            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
-267-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:62:13-88
+267-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:62:13-88
 268            android:directBootAware="false"
-268-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:63:13-44
+268-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:63:13-44
 269            android:enabled="true"
-269-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:64:13-35
+269-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:64:13-35
 270            android:exported="false" />
-270-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:65:13-37
+270-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:65:13-37
 271        <receiver
-271-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:67:9-77:20
+271-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:67:9-77:20
 272            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
-272-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:68:13-106
+272-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:68:13-106
 273            android:directBootAware="false"
-273-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:69:13-44
+273-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:69:13-44
 274            android:enabled="false"
-274-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:70:13-36
+274-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:70:13-36
 275            android:exported="false" >
-275-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:71:13-37
+275-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:71:13-37
 276            <intent-filter>
-276-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:73:13-76:29
+276-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:73:13-76:29
 277                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-277-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:17-87
-277-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:25-84
+277-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:17-87
+277-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:25-84
 278                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-278-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:17-90
-278-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:25-87
+278-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:17-90
+278-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:25-87
 279            </intent-filter>
 280        </receiver>
 281        <receiver
-281-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:78:9-88:20
+281-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:78:9-88:20
 282            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
-282-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:79:13-104
+282-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:79:13-104
 283            android:directBootAware="false"
-283-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:80:13-44
+283-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:80:13-44
 284            android:enabled="false"
-284-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:81:13-36
+284-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:81:13-36
 285            android:exported="false" >
-285-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:82:13-37
+285-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:82:13-37
 286            <intent-filter>
-286-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:84:13-87:29
+286-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:84:13-87:29
 287                <action android:name="android.intent.action.BATTERY_OKAY" />
-287-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:17-77
-287-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:25-74
+287-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:17-77
+287-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:25-74
 288                <action android:name="android.intent.action.BATTERY_LOW" />
-288-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:17-76
-288-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:25-73
+288-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:17-76
+288-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:25-73
 289            </intent-filter>
 290        </receiver>
 291        <receiver
-291-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:89:9-99:20
+291-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:89:9-99:20
 292            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
-292-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:90:13-104
+292-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:90:13-104
 293            android:directBootAware="false"
-293-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:91:13-44
+293-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:91:13-44
 294            android:enabled="false"
-294-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:92:13-36
+294-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:92:13-36
 295            android:exported="false" >
-295-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:93:13-37
+295-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:93:13-37
 296            <intent-filter>
-296-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:95:13-98:29
+296-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:95:13-98:29
 297                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
-297-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:17-83
-297-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:25-80
+297-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:17-83
+297-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:25-80
 298                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
-298-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:17-82
-298-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:25-79
+298-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:17-82
+298-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:25-79
 299            </intent-filter>
 300        </receiver>
 301        <receiver
-301-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:100:9-109:20
+301-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:100:9-109:20
 302            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
-302-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:101:13-103
+302-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:101:13-103
 303            android:directBootAware="false"
-303-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:102:13-44
+303-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:102:13-44
 304            android:enabled="false"
-304-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:103:13-36
+304-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:103:13-36
 305            android:exported="false" >
-305-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:104:13-37
+305-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:104:13-37
 306            <intent-filter>
-306-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:106:13-108:29
+306-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:106:13-108:29
 307                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-307-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:17-79
-307-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:25-76
+307-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:17-79
+307-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:25-76
 308            </intent-filter>
 309        </receiver>
 310        <receiver
-310-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:110:9-121:20
+310-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:110:9-121:20
 311            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
-311-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:111:13-88
+311-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:111:13-88
 312            android:directBootAware="false"
-312-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:112:13-44
+312-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:112:13-44
 313            android:enabled="false"
-313-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:113:13-36
+313-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:113:13-36
 314            android:exported="false" >
-314-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:114:13-37
+314-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:114:13-37
 315            <intent-filter>
-315-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:116:13-120:29
+315-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:116:13-120:29
 316                <action android:name="android.intent.action.BOOT_COMPLETED" />
-316-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:109:17-79
-316-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:109:25-76
+316-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
+316-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
 317                <action android:name="android.intent.action.TIME_SET" />
-317-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:17-73
-317-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:25-70
+317-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:17-73
+317-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:25-70
 318                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-318-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:17-81
-318-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:25-78
+318-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:17-81
+318-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:25-78
 319            </intent-filter>
 320        </receiver>
 321        <receiver
-321-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:122:9-131:20
+321-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:122:9-131:20
 322            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
-322-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:123:13-99
+322-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:123:13-99
 323            android:directBootAware="false"
-323-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:124:13-44
+323-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:124:13-44
 324            android:enabled="@bool/enable_system_alarm_service_default"
-324-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:125:13-72
+324-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:125:13-72
 325            android:exported="false" >
-325-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:126:13-37
+325-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:126:13-37
 326            <intent-filter>
-326-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:128:13-130:29
+326-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:128:13-130:29
 327                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
-327-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:17-98
-327-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:25-95
+327-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:17-98
+327-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:25-95
 328            </intent-filter>
 329        </receiver>
 330        <receiver
-330-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:132:9-142:20
+330-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:132:9-142:20
 331            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
-331-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:133:13-78
+331-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:133:13-78
 332            android:directBootAware="false"
-332-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:134:13-44
+332-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:134:13-44
 333            android:enabled="true"
-333-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:135:13-35
+333-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:135:13-35
 334            android:exported="true"
-334-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:136:13-36
+334-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:136:13-36
 335            android:permission="android.permission.DUMP" >
-335-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:137:13-57
+335-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:137:13-57
 336            <intent-filter>
-336-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:139:13-141:29
+336-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:139:13-141:29
 337                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
-337-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:17-88
-337-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/279cefd1017655bf1dff1f003fe37691/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:25-85
+337-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:17-88
+337-->[androidx.work:work-runtime:2.7.1] /Users/macpro/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:25-85
 338            </intent-filter>
 339        </receiver>
 340
 341        <service
-341-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/e7e481eb03864561318fda6a4e12d066/transformed/room-runtime-2.2.5/AndroidManifest.xml:25:9-28:40
+341-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:25:9-28:40
 342            android:name="androidx.room.MultiInstanceInvalidationService"
-342-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/e7e481eb03864561318fda6a4e12d066/transformed/room-runtime-2.2.5/AndroidManifest.xml:26:13-74
+342-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:26:13-74
 343            android:directBootAware="true"
-343-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/e7e481eb03864561318fda6a4e12d066/transformed/room-runtime-2.2.5/AndroidManifest.xml:27:13-43
+343-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:27:13-43
 344            android:exported="false" />
-344-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/e7e481eb03864561318fda6a4e12d066/transformed/room-runtime-2.2.5/AndroidManifest.xml:28:13-37
+344-->[androidx.room:room-runtime:2.2.5] /Users/macpro/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:28:13-37
 345
 346        <receiver
-346-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:31:9-38:20
+346-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:31:9-38:20
 347            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
-347-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:32:13-78
+347-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:32:13-78
 348            android:exported="true"
-348-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:33:13-36
+348-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:33:13-36
 349            android:permission="com.google.android.c2dm.permission.SEND" >
-349-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:34:13-73
+349-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:34:13-73
 350            <intent-filter>
-350-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:35:13-37:29
+350-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:35:13-37:29
 351                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-351-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:57:17-81
-351-->[com.onesignal:OneSignal:4.8.5] /Users/macpro/.gradle/caches/transforms-3/67fbd37beeddc393f639ebc78d2a60e7/transformed/jetified-OneSignal-4.8.5/AndroidManifest.xml:57:25-78
+351-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:17-81
+351-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:25-78
 352            </intent-filter>
 353        </receiver>
 354        <!--
@@ -688,105 +688,105 @@
 356             but set to not exported to explicitly avoid allowing another app to call it.
 357        -->
 358        <service
-358-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:44:9-51:19
+358-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:44:9-51:19
 359            android:name="com.google.firebase.messaging.FirebaseMessagingService"
-359-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:45:13-82
+359-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:45:13-82
 360            android:directBootAware="true"
-360-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:46:13-43
+360-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:46:13-43
 361            android:exported="false" >
-361-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:47:13-37
+361-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:47:13-37
 362            <intent-filter android:priority="-500" >
-362-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:35:9-37:25
+362-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:35:9-37:25
 363                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-363-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:36:11-72
-363-->/Users/macpro/Desktop/twilioVoice/app/android/app/src/main/AndroidManifest.xml:36:19-69
+363-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:11-72
+363-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:19-69
 364            </intent-filter>
 365        </service>
 366        <service
-366-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:52:9-58:19
+366-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:52:9-58:19
 367            android:name="com.google.firebase.components.ComponentDiscoveryService"
-367-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:53:13-84
+367-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:53:13-84
 368            android:directBootAware="true"
-368-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:34:13-43
+368-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:34:13-43
 369            android:exported="false" >
-369-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:54:13-37
+369-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:54:13-37
 370            <meta-data
-370-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:55:13-57:85
+370-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:55:13-57:85
 371                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
-371-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:56:17-119
+371-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:56:17-119
 372                android:value="com.google.firebase.components.ComponentRegistrar" />
-372-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/d715f140de81f55237ec06c946b17c8a/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:57:17-82
+372-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:57:17-82
 373            <meta-data
-373-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/b83a6f9e560439e132b139c2a2f53dda/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:27:13-29:85
+373-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:27:13-29:85
 374                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
-374-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/b83a6f9e560439e132b139c2a2f53dda/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:28:17-115
+374-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:28:17-115
 375                android:value="com.google.firebase.components.ComponentRegistrar" />
-375-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/b83a6f9e560439e132b139c2a2f53dda/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:29:17-82
+375-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/macpro/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:29:17-82
 376            <meta-data
-376-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/651e97a9a787059efb1d61a330459e46/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:17:13-19:85
+376-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:17:13-19:85
 377                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
-377-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/651e97a9a787059efb1d61a330459e46/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:18:17-127
+377-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:18:17-127
 378                android:value="com.google.firebase.components.ComponentRegistrar" />
-378-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/651e97a9a787059efb1d61a330459e46/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:19:17-82
+378-->[com.google.firebase:firebase-installations:17.1.3] /Users/macpro/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:19:17-82
 379        </service>
 380        <service
-380-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
+380-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
 381            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-381-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
+381-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
 382            android:exported="false" >
-382-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
+382-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
 383            <meta-data
-383-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
+383-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
 384                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
-384-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
+384-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
 385                android:value="cct" />
-385-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/eeff405fea4daf3d90e3ecf0880d485e/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
+385-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/macpro/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
 386        </service>
 387        <service
-387-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
+387-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
 388            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
-388-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
+388-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
 389            android:exported="false"
-389-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
+389-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
 390            android:permission="android.permission.BIND_JOB_SERVICE" >
-390-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
+390-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
 391        </service>
 392
 393        <receiver
-393-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
+393-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
 394            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
-394-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
+394-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
 395            android:exported="false" />
-395-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d77b78276ad0a7d187a4493b3f2fc813/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
+395-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/macpro/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
 396
 397        <provider
-397-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:25:9-30:39
+397-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:25:9-30:39
 398            android:name="com.google.firebase.provider.FirebaseInitProvider"
-398-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:26:13-77
+398-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:26:13-77
 399            android:authorities="com.twiliovoicereactnativereferenceapp.firebaseinitprovider"
-399-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:27:13-72
+399-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:27:13-72
 400            android:directBootAware="true"
-400-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:28:13-43
+400-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:28:13-43
 401            android:exported="false"
-401-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:29:13-37
+401-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:29:13-37
 402            android:initOrder="100" />
-402-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/3bcb2af6a690cfeb184536fed76e4236/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:30:13-36
+402-->[com.google.firebase:firebase-common:20.3.1] /Users/macpro/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:30:13-36
 403
 404        <activity
-404-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/44079be51d2167142bef929bb8a3386b/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:9-22:45
+404-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:9-22:45
 405            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-405-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/44079be51d2167142bef929bb8a3386b/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:19-85
+405-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:19-85
 406            android:exported="false"
-406-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/44079be51d2167142bef929bb8a3386b/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:22:19-43
+406-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:22:19-43
 407            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-407-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/44079be51d2167142bef929bb8a3386b/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:21:19-78
+407-->[com.google.android.gms:play-services-base:18.0.1] /Users/macpro/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:21:19-78
 408
 409        <meta-data
-409-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/2bcfc14035d8cf6b6f2664ac8bb73830/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:21:9-23:69
+409-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:21:9-23:69
 410            android:name="com.google.android.gms.version"
-410-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/2bcfc14035d8cf6b6f2664ac8bb73830/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:22:13-58
+410-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:22:13-58
 411            android:value="@integer/google_play_services_version" />
-411-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/2bcfc14035d8cf6b6f2664ac8bb73830/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:23:13-66
+411-->[com.google.android.gms:play-services-basement:18.1.0] /Users/macpro/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:23:13-66
 412    </application>
 413
 414</manifest>

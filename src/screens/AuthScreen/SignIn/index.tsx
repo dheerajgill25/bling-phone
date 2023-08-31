@@ -1,25 +1,19 @@
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import { loginAndRegister } from '../../../store/voice/registration';
-import { StackParamList } from '../../types';
-import { type Dispatch, type State } from '../../../store/app';
-import { Button, TextInput } from 'react-native-paper';
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+import { loginAndRegister } from "../../../store/loginAndRegister";
+import { StackParamList } from "../../types";
+import { type Dispatch, type State } from "../../../store/app";
+import { Button, TextInput } from "react-native-paper";
 
-const BlingLogo = require('../../../../assets/icons/bling_logo.png');
+const BlingLogo = require("../../../../assets/icons/bling_logo.png");
 type userLoginProp = {
   username?: string;
   password?: string;
 };
 
-type singInProp = NativeStackScreenProps<StackParamList, 'SignIn'>;
+type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
   const handleSignIn = async () => {
@@ -27,13 +21,10 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
       username: username,
       password: password,
     };
-    const loginAction = await dispatch(loginAndRegister(params));
-    if (loginAndRegister.rejected.match(loginAction)) {
-      console.error(loginAction.payload || loginAction.error);
-    }
+    dispatch(loginAndRegister(params));
   };
-  const [username, setUsername] = React.useState('');
-  const [password, setPassword] = React.useState('');
+  const [username, setUsername] = React.useState("");
+  const [password, setPassword] = React.useState("");
 
   return (
     <View style={styles.container}>
@@ -43,7 +34,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
       <Text style={styles.heading}>Get Started</Text>
       {/* <Text style={styles.label}>Email:</Text> */}
       <TextInput
-      mode='outlined'
+        mode="outlined"
         onChangeText={setUsername}
         style={styles.input}
         outlineStyle={styles.outlineInput}
@@ -60,36 +51,42 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         contentStyle={styles.contentStyle}
         placeholder="Enter Password"
         secureTextEntry
-      // right={<TextInput.Icon icon="eye" />}
+        // right={<TextInput.Icon icon="eye" />}
       />
-     <View style={{ display: 'flex',
-    flexDirection: 'row',
-    justifyContent:'flex-end', marginRight:10 }}>
-     <Text
+      <View
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "flex-end",
+          marginRight: 10,
+        }}
+      >
+        <Text
           style={{
-            fontWeight: 'bold',
-            color:'purple'
+            fontWeight: "bold",
+            color: "purple",
           }}
-          onPress={()=>{}}>
+          onPress={() => {}}
+        >
           Forgot Password?
         </Text>
-     </View>
-      <Button  mode="contained" onPress={handleSignIn} style={styles.submitBtn}>
-      Submit
-     </Button>
-     <View style={styles.footerSingin}>
+      </View>
+      <Button mode="contained" onPress={handleSignIn} style={styles.submitBtn}>
+        Submit
+      </Button>
+      <View style={styles.footerSingin}>
         <Text style={styles.label}>Don't have a account ?</Text>
         <Text
           style={{
-            fontWeight: 'bold',
-            textDecorationLine: 'underline',
-            color:'blue'
+            fontWeight: "bold",
+            textDecorationLine: "underline",
+            color: "blue",
           }}
-          onPress={() => navigation.navigate('SignUp')}>
+          onPress={() => navigation.navigate("SignUp")}
+        >
           Sign Up
         </Text>
       </View>
-     
     </View>
   );
 };
@@ -97,50 +94,48 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    content: 'center',
+    content: "center",
     padding: 10,
   },
-  contentStyle:{
+  contentStyle: {
     // height:44,
   },
-  outlineInput:{
-    borderRadius:32,
-    borderColor:'purple'
-
+  outlineInput: {
+    borderRadius: 32,
+    borderColor: "purple",
   },
   input: {
-    height:52,
-    marginBottom:20,
-
+    height: 52,
+    marginBottom: 20,
   },
   heading: {
     fontSize: 40,
     margin: 10,
-    marginBottom:30,
-    alignSelf: 'center',
-    color:'purple',
-    fontWeight:'bold'
+    marginBottom: 30,
+    alignSelf: "center",
+    color: "purple",
+    fontWeight: "bold",
   },
   footerSingin: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent:'center'
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "center",
   },
   label: {
     marginLeft: 10,
     marginRight: 10,
   },
   submitBtn: {
-    marginBottom:10,
+    marginBottom: 10,
     marginTop: 50,
-    backgroundColor:'purple'
+    backgroundColor: "purple",
   },
   submitBtnLabel: {
-    textAlign: 'center',
+    textAlign: "center",
   },
   logoContainer: {
-    marginTop: '10%',
-    alignSelf: 'center',
+    marginTop: "10%",
+    alignSelf: "center",
   },
 });
 

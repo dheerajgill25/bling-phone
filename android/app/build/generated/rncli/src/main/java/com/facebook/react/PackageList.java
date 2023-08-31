@@ -19,6 +19,8 @@ import com.twiliovoicereactnative.TwilioVoiceReactNativePackage;
 import com.auth0.react.A0Auth0Package;
 // react-native-config
 import com.lugg.RNCConfig.RNCConfigPackage;
+// react-native-gesture-handler
+import com.swmansion.gesturehandler.RNGestureHandlerPackage;
 // react-native-onesignal
 import com.geektime.rnonesignalandroid.ReactNativeOneSignalPackage;
 // react-native-reanimated
@@ -80,6 +82,7 @@ public class PackageList {
       new TwilioVoiceReactNativePackage(),
       new A0Auth0Package(),
       new RNCConfigPackage(),
+      new RNGestureHandlerPackage(),
       new ReactNativeOneSignalPackage(),
       new ReanimatedPackage(),
       new SafeAreaContextPackage(),

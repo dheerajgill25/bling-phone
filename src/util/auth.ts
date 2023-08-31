@@ -1,14 +1,21 @@
-import { getEnvVariable } from './env';
-import Auth0, { type SaveCredentialsParams } from 'react-native-auth0';
-import { fetch, defaultUrl } from './fetch';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getEnvVariable } from "./env";
+import Auth0, { type SaveCredentialsParams } from "react-native-auth0";
+import { fetch, defaultUrl } from "./fetch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-type loginParam = {
+export type loginParam = {
   username: string;
   password: string;
 };
 
-type signupParam = {
+export type loginResponse = {
+  name: string;
+  userId: string;
+  email: string;
+  worker: string;
+};
+
+export type signupParam = {
   email: string;
   password: string;
   referredBy?: string;
@@ -16,32 +23,54 @@ type signupParam = {
   phoneNumber: string;
 };
 
+export type phoneResponseType = {
+  blingPhoneNumber: string;
+};
+
+export type getProfileResType = {
+  phone: string;
+  playerId: string;
+  clientId: string;
+  image: string;
+};
+
+export type CallLog = {
+  operatorName: string;
+  toNumber: string;
+  callType: string;
+  recordUrl: string;
+  customerNumber: string;
+  id: string;
+  startTime: string;
+  endTime: string;
+};
+
 export function initializeAuth() {
-  const domain = getEnvVariable('DOMAIN_NAME');
-  const clientId = getEnvVariable('CLIENT_ID');
+  const domain = getEnvVariable("DOMAIN_NAME");
+  const clientId = getEnvVariable("CLIENT_ID");
 
   const auth0 = new Auth0({
     domain,
     clientId,
   });
 
-  const storeSession = async (value) => {
-    try {
-      await AsyncStorage.setItem('my-key', value);
-    } catch (e) {
-      // saving error
+  const checkLoginStatus = async (params: loginParam) => {
+    const authData = _paramsToString(params);
+    const payload = await fetch(`${defaultUrl}/platform/login?${authData}`, {
+      method: "POST",
+    });
+    const { data } = await payload.json();
+    console.log("this is the reponse", data);
+    if (data.status !== "success") {
+      throw new Error("Failed to check login");
     }
-  };
-
-  const getSession = () => {};
-
-  const checkLoginStatus = async () => {
-    const { accessToken } = await auth0.credentialsManager.getCredentials();
-    const { email } = await auth0.auth.userInfo({ token: accessToken });
-    return {
-      accessToken,
-      email,
-    };
+    return data as loginResponse;
+    // const { accessToken } = await auth0.credentialsManager.getCredentials();
+    // const { email } = await auth0.auth.userInfo({ token: accessToken });
+    // return {
+    //   accessToken,
+    //   email,
+    // };
   };
 
   // const signup = async (params: signupParam) => {
@@ -49,39 +78,79 @@ export function initializeAuth() {
   // }
 
   const _paramsToString = (params: any) => {
-    if (!params || typeof params !== 'object') {
-      return '';
+    if (!params || typeof params !== "object") {
+      return "";
     }
     return Object.keys(params)
       .map((param) => `${param}=${params[param]}`)
-      .join('&');
+      .join("&");
   };
+
   const login = async (params: loginParam) => {
     const authData = _paramsToString(params);
-    console.log('loginData', authData);
-    const payload = await fetch(`${defaultUrl}/platform/login?${authData}`, {
-      method: 'POST',
+    console.log("login params", params);
+    const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
+      method: "POST",
     });
-    console.log('login-payload', payload);
-    const { data } = await payload.json();
+    const { data } = await res.json();
+    console.log("this is the reponse", data);
+    if (data.status !== "success") {
+      throw new Error("Failed to Login");
+    }
     return data;
+  };
+
+  //data handling client
+  const getProfile = async (userId: string) => {
+    const res = await fetch(`${defaultUrl}/client/${userId}`);
+    const { data } = await res.json();
+    return {
+      phone: data.client.phoneNumber,
+      playerId: data.client.playerId,
+      clientId: data.client.id,
+      image: data.image,
+    } as getProfileResType;
+  };
+
+  // data handling phone
+  const getPhone = async (userId: string) => {
+    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
+    const data = await res.json();
+    return data as phoneResponseType;
+  };
+
+  const getCallLogs = async (userId: string) => {
+    try {
+      const res = await fetch(
+        `${defaultUrl}/platform/callRecords/?clientId=${userId}`
+      );
+      const data = await res.json();
+
+      if (!data) {
+        throw new Error("Request Failed");
+      }
+
+      return data as [CallLog];
+    } catch (e) {
+      throw new Error("Request Failed");
+    }
   };
 
   const signup = async (params: signupParam) => {
     const { ...signupData } = params;
     Object.assign(signupData, {
-      plan: 'free',
-      mainPlan: 'free',
+      plan: "free",
+      mainPlan: "free",
       ipadd: null,
     });
     const authData = _paramsToString(signupData);
-    console.log('signupData', authData);
+    console.log("signupData", authData);
     const payload = await fetch(`${defaultUrl}/platform/signup?${authData}`, {
-      method: 'POST',
+      method: "POST",
     });
-    console.log('payload from response', payload);
+    console.log("payload from response", payload);
     const { data } = await payload.json();
-    console.log('return data from auth', data);
+    console.log("return data from auth", data);
     return data;
   };
 
@@ -91,11 +160,45 @@ export function initializeAuth() {
     // Alert("In Progress");
   };
 
+  //Verifies oneSignal device player-id and userId with backend
+  const verifyPlayerId = async (
+    playerId: string | undefined,
+    userId: string
+  ) => {
+    const urlWithParams: any = new URL(
+      "https://dashback.bling-test.xyz/phone/player"
+    );
+    urlWithParams.searchParams.append("playerId", playerId);
+    urlWithParams.searchParams.append("userId", userId);
+    fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then(async (response) => {
+        console.log("Store Player id to server response: ", response.status);
+        if (response.status == 200) {
+          console.log("verified player id", playerId);
+          if (playerId) {
+            await AsyncStorage.setItem("oneSignalId", playerId);
+          }
+        }
+      })
+      .catch((err) => {
+        console.log("Store player Id Error: ", err);
+      });
+  };
+
   return {
     checkLoginStatus,
     login,
     logout,
     signup,
+    getProfile,
+    getCallLogs,
+    getPhone,
+    verifyPlayerId,
   };
 }
 
