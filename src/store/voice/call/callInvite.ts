@@ -4,33 +4,34 @@ import {
   miniSerializeError,
   type PayloadAction,
   type SerializedError,
-} from '@reduxjs/toolkit';
+} from "@reduxjs/toolkit";
 import {
   Call as TwilioCall,
   type CallInvite as TwilioCallInvite,
-} from '@twilio/voice-react-native-sdk';
-import { match } from 'ts-pattern';
+} from "@twilio/voice-react-native-sdk";
+import { match } from "ts-pattern";
 import {
   getCallInfo,
   getCallInviteInfo,
   type CallInfo,
   type CallInviteInfo,
-} from './';
-import { connectEvent, setActiveCallInfo } from './activeCall';
-import { type AsyncStoreSlice } from '../../app';
-import { createTypedAsyncThunk, generateThunkActionTypes } from '../../common';
-import { navigateToCallInviteScreen } from '../../../util/behavior';
-import { callMap, callInviteMap } from '../../../util/voice';
-import { settlePromise } from '../../../util/settlePromise';
-import { getNavigate } from '../../../util/navigation';
+} from "./";
+import { connectEvent, setActiveCallInfo } from "./activeCall";
+import { type AsyncStoreSlice } from "../../app";
+import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
+import { navigateToCallInviteScreen } from "../../../util/behavior";
+import { callMap, callInviteMap, voice } from "../../../util/voice";
+import { settlePromise } from "../../../util/settlePromise";
+import { getNavigate } from "../../../util/navigation";
+import { auth } from "../../../util/auth";
 
-const sliceName = 'callInvite' as const;
+const sliceName = "callInvite" as const;
 
 /**
  * Receive call invite action.
  */
 export const receiveActionTypes = generateThunkActionTypes(
-  `${sliceName}/receive`,
+  `${sliceName}/receive`
 );
 export const receiveCallInvite = createTypedAsyncThunk<
   string,
@@ -42,15 +43,15 @@ export const receiveCallInvite = createTypedAsyncThunk<
     setCallInvite({
       id: requestId,
       info: getCallInviteInfo(callInvite),
-      status: 'idle',
-    }),
+      status: "idle",
+    })
   );
 
   /**
    * Hard-code navigation to the Incoming Call screen for tests.
    */
   if (navigateToCallInviteScreen) {
-    getNavigate()?.('Incoming Call');
+    getNavigate()?.("Incoming Call");
   }
 
   return requestId;
@@ -61,20 +62,20 @@ export const receiveCallInvite = createTypedAsyncThunk<
  */
 export type AcceptCallInviteRejectValue =
   | {
-      reason: 'ID_NOT_FOUND_MAP';
+      reason: "ID_NOT_FOUND_MAP";
     }
   | {
-      reason: 'ID_NOT_FOUND_STATE';
+      reason: "ID_NOT_FOUND_STATE";
     }
   | {
-      reason: 'STATUS_NOT_IDLE';
+      reason: "STATUS_NOT_IDLE";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const acceptActionTypes = generateThunkActionTypes(
-  `${sliceName}/accept`,
+  `${sliceName}/accept`
 );
 export const acceptCallInvite = createTypedAsyncThunk<
   CallInfo,
@@ -84,32 +85,66 @@ export const acceptCallInvite = createTypedAsyncThunk<
   acceptActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
     const callInvite = callInviteMap.get(id);
-    if (typeof callInvite === 'undefined') {
-      return rejectWithValue({ reason: 'ID_NOT_FOUND_MAP' });
+    if (typeof callInvite === "undefined") {
+      return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });
     }
 
     const callInviteEntity = getState().voice.call.callInvite.entities[id];
-    if (typeof callInviteEntity === 'undefined') {
-      return rejectWithValue({ reason: 'ID_NOT_FOUND_STATE' });
+    const token = getState().voice.accessToken;
+    const userData = getState().user;
+    const profile = getState().profile;
+    if (typeof callInviteEntity === "undefined") {
+      return rejectWithValue({ reason: "ID_NOT_FOUND_STATE" });
     }
 
-    if (callInviteEntity.status !== 'idle') {
-      return rejectWithValue({ reason: 'STATUS_NOT_IDLE' });
+    if (callInviteEntity.status !== "idle") {
+      return rejectWithValue({ reason: "STATUS_NOT_IDLE" });
     }
 
     dispatch(
       setCallInvite({
-        action: 'accept',
+        action: "accept",
         id: callInviteEntity.id,
         info: callInviteEntity.info,
-        status: 'pending',
-      }),
+        status: "pending",
+      })
     );
 
-    const acceptResult = await settlePromise(callInvite.accept());
-    if (acceptResult.status === 'rejected') {
+    //const acceptResult = await settlePromise(callInvite.accept());
+    //console.log("this is the accept result", acceptResult, callInvite);
+    // const acceptResult = voice.connect(callInvite);
+    console.log("call parameters", {
+      To: `+${callInvite.getTo()}`,
+      uuId: callInvite.getCallSid(),
+      clientId: userData.userId,
+      name: userData.name,
+      operatorId: userData.userId,
+      // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
+      From: `+${callInvite.getFrom()}`,
+      accept: "true",
+      callNotFromCampaign: "true",
+      Web: "false",
+    });
+    const acceptResult = await settlePromise(
+      voice.connect(token.value, {
+        params: {
+          To: `+${callInvite.getTo()}`,
+          uuId: callInvite.getCallSid(),
+          clientId: userData.userId,
+          name: userData.name,
+          operatorId: userData.userId,
+          // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
+          From: `+${callInvite.getFrom()}`,
+          accept: "true",
+          callNotFromCampaign: "true",
+          Web: "false",
+        },
+      })
+    );
+
+    if (acceptResult.status === "rejected") {
       return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
+        reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(acceptResult.reason),
       });
     }
@@ -121,15 +156,15 @@ export const acceptCallInvite = createTypedAsyncThunk<
     callMap.set(id, call);
 
     call.on(TwilioCall.Event.ConnectFailure, (error) =>
-      console.error('ConnectFailure:', error),
+      console.error("ConnectFailure:", error)
     );
     call.on(TwilioCall.Event.Reconnecting, (error) =>
-      console.error('Reconnecting:', error),
+      console.error("Reconnecting:", error)
     );
     call.on(TwilioCall.Event.Disconnected, (error) => {
       // The type of error here is "TwilioError | undefined".
       if (error) {
-        console.error('Disconnected:', error);
+        console.error("Disconnected:", error);
       }
     });
 
@@ -144,7 +179,8 @@ export const acceptCallInvite = createTypedAsyncThunk<
     });
 
     return callInfo;
-  },
+    //return callInvite;
+  }
 );
 
 /**
@@ -152,21 +188,22 @@ export const acceptCallInvite = createTypedAsyncThunk<
  */
 export type RejectCallInviteRejectValue =
   | {
-      reason: 'ID_NOT_FOUND_MAP';
+      reason: "ID_NOT_FOUND_MAP";
     }
   | {
-      reason: 'ID_NOT_FOUND_STATE';
+      reason: "ID_NOT_FOUND_STATE";
     }
   | {
-      reason: 'STATUS_NOT_IDLE';
+      reason: "STATUS_NOT_IDLE";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const rejectActionTypes = generateThunkActionTypes(
-  `${sliceName}/reject`,
+  `${sliceName}/reject`
 );
+
 export const rejectCallInvite = createTypedAsyncThunk<
   void,
   { id: string },
@@ -175,38 +212,42 @@ export const rejectCallInvite = createTypedAsyncThunk<
   rejectActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
     const callInvite = callInviteMap.get(id);
-    if (typeof callInvite === 'undefined') {
-      return rejectWithValue({ reason: 'ID_NOT_FOUND_MAP' });
+    const userData = getState().user;
+    if (typeof callInvite === "undefined") {
+      return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });
     }
 
     const callInviteEntity = getState().voice.call.callInvite.entities[id];
-    if (typeof callInviteEntity === 'undefined') {
-      return rejectWithValue({ reason: 'ID_NOT_FOUND_STATE' });
+    if (typeof callInviteEntity === "undefined") {
+      return rejectWithValue({ reason: "ID_NOT_FOUND_STATE" });
     }
 
-    if (callInviteEntity.status !== 'idle') {
-      return rejectWithValue({ reason: 'STATUS_NOT_IDLE' });
+    if (callInviteEntity.status !== "idle") {
+      return rejectWithValue({ reason: "STATUS_NOT_IDLE" });
     }
 
     dispatch(
       setCallInvite({
-        action: 'reject',
+        action: "reject",
         id: callInviteEntity.id,
         info: callInviteEntity.info,
-        status: 'pending',
-      }),
+        status: "pending",
+      })
     );
-
-    const rejectResult = await settlePromise(callInvite.reject());
-    if (rejectResult.status === 'rejected') {
+    const rejectCallInstance = await auth.rejectCall(
+      userData.userId,
+      callInvite.getCallSid()
+    );
+    const rejectResult = await settlePromise(rejectCallInstance.reject());
+    if (rejectResult.status === "rejected") {
       return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
+        reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(rejectResult.reason),
       });
     }
 
     dispatch(removeCallInvite(id));
-  },
+  }
 );
 
 /**
@@ -218,21 +259,21 @@ type BaseCallInviteEntity = {
 };
 type CallInviteAcceptEntity = BaseCallInviteEntity &
   AsyncStoreSlice<
-    { action: 'accept'; callInfo: CallInfo }, // fulfilled
-    { action: 'accept' } & (
+    { action: "accept"; callInfo: CallInfo }, // fulfilled
+    { action: "accept" } & (
       | AcceptCallInviteRejectValue
       | { error: SerializedError }
     ), // rejected
-    { action: 'accept' } // pending
+    { action: "accept" } // pending
   >;
 type CallInviteRejectEntity = BaseCallInviteEntity &
   AsyncStoreSlice<
-    { action: 'reject' }, // fulfilled
-    { action: 'reject' } & (
+    { action: "reject" }, // fulfilled
+    { action: "reject" } & (
       | RejectCallInviteRejectValue
       | { error: SerializedError }
     ), // rejected
-    { action: 'reject' } // pending
+    { action: "reject" } // pending
   >;
 export type CallInviteEntity = CallInviteAcceptEntity | CallInviteRejectEntity;
 export const callInviteAdapter = createEntityAdapter<CallInviteEntity>();
@@ -240,7 +281,7 @@ export const callInviteSlice = createSlice({
   name: sliceName,
   initialState: callInviteAdapter.getInitialState(),
   reducers: {
-    removeCallInvite(state, action: PayloadAction<CallInviteEntity['id']>) {
+    removeCallInvite(state, action: PayloadAction<CallInviteEntity["id"]>) {
       callInviteAdapter.removeOne(state, action.payload);
     },
     setCallInvite(state, action: PayloadAction<CallInviteEntity>) {
@@ -253,7 +294,7 @@ export const callInviteSlice = createSlice({
      */
     builder.addCase(acceptCallInvite.fulfilled, (state, action) => {
       match(state.entities[action.meta.arg.id])
-        .with({ action: 'accept', status: 'pending' }, (call) => {
+        .with({ action: "accept", status: "pending" }, (call) => {
           callInviteAdapter.setOne(state, {
             action: call.action,
             callInfo: action.payload,
@@ -267,7 +308,7 @@ export const callInviteSlice = createSlice({
 
     builder.addCase(acceptCallInvite.rejected, (state, action) => {
       match(state.entities[action.meta.arg.id])
-        .with({ action: 'accept', status: 'pending' }, (call) => {
+        .with({ action: "accept", status: "pending" }, (call) => {
           callInviteAdapter.setOne(state, {
             action: call.action,
             id: call.id,
@@ -284,7 +325,7 @@ export const callInviteSlice = createSlice({
      */
     builder.addCase(rejectCallInvite.fulfilled, (state, action) => {
       match(state.entities[action.meta.arg.id])
-        .with({ action: 'reject', status: 'pending' }, (call) => {
+        .with({ action: "reject", status: "pending" }, (call) => {
           callInviteAdapter.setOne(state, {
             action: call.action,
             id: call.id,
@@ -297,7 +338,7 @@ export const callInviteSlice = createSlice({
 
     builder.addCase(rejectCallInvite.rejected, (state, action) => {
       match(state.entities[action.meta.arg.id])
-        .with({ action: 'reject', status: 'pending' }, (call) => {
+        .with({ action: "reject", status: "pending" }, (call) => {
           callInviteAdapter.setOne(state, {
             action: call.action,
             id: call.id,

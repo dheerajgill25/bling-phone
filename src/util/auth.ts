@@ -2,6 +2,8 @@ import { getEnvVariable } from "./env";
 import Auth0, { type SaveCredentialsParams } from "react-native-auth0";
 import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { json } from "../../jest.config";
+import { CallInvite } from "@twilio/voice-react-native-sdk";
 
 export type loginParam = {
   username: string;
@@ -189,6 +191,26 @@ export function initializeAuth() {
         console.log("Store player Id Error: ", err);
       });
   };
+  const rejectCall = async (clientId: string, confId: string) => {
+    // const urlWithParams: any = new URL(`${defaultUrl}/platform/rejectCall`);
+    // urlWithParams.searchParams.append("clientId", clientId);
+    // urlWithParams.searchParams.append("confId", confId);
+    // urlWithParams.searchParams.append("callType", "reject_incoming_call");
+
+    const data = await fetch(`${defaultUrl}/platform/rejectCall`, {
+      method: "POST",
+      body: JSON.stringify({
+        clientId,
+        confId,
+        callType: "reject_incoming_call",
+      }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const res = await data.json();
+    return res;
+  };
 
   return {
     checkLoginStatus,
@@ -199,6 +221,7 @@ export function initializeAuth() {
     getCallLogs,
     getPhone,
     verifyPlayerId,
+    rejectCall,
   };
 }
 

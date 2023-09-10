@@ -2,10 +2,10 @@ import {
   type Call as TwilioCall,
   type CallInvite as TwilioCallInvite,
   type CustomParameters,
-} from '@twilio/voice-react-native-sdk';
-import { type AsyncStoreSlice } from '../../app';
+} from "@twilio/voice-react-native-sdk";
+import { type AsyncStoreSlice } from "../../app";
 
-export type RecipientType = 'client' | 'number';
+export type RecipientType = "client" | "number";
 
 export type CallInfo = {
   sid?: string;
@@ -44,14 +44,25 @@ export type CallInviteInfo = {
 };
 
 export const getCallInviteInfo = (
-  callInvite: TwilioCallInvite,
+  callInvite: TwilioCallInvite
 ): CallInviteInfo => {
   const callSid = callInvite.getCallSid();
   const customParameters = callInvite.getCustomParameters();
   const from = callInvite.getFrom();
   const state = callInvite.getState();
   const to = callInvite.getTo();
-
+  console.log(
+    "these are the params coming",
+    callSid,
+    customParameters,
+    from,
+    state,
+    to
+  );
+  // const { callSid, from, to } = callInvite;
+  // const customParameters = {} as CustomParameters;
+  // const state = "pending";
+  // console.log("traspiling call invite configs", callInvite);
   return {
     callSid,
     customParameters,
@@ -87,11 +98,11 @@ export type BaseCall = {
 }>;
 
 export type IncomingCall = {
-  direction: 'incoming';
+  direction: "incoming";
 } & BaseCall;
 
 export type OutgoingCall = {
-  direction: 'outgoing';
+  direction: "outgoing";
   recipientType: RecipientType;
   to: string;
 } & BaseCall;

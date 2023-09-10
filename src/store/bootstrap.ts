@@ -14,7 +14,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { loginAndRegister } from "./loginAndRegister";
 import OneSignal from "react-native-onesignal";
 import Sound from "react-native-sound";
-OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -86,6 +85,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
      * Handle an incoming, pending, call invite.
      */
     const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
+      console.log("handle pending call");
       await dispatch(receiveCallInvite(callInvite));
     };
     voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
@@ -185,7 +185,7 @@ export const bootstrapCalls = createTypedAsyncThunk<
         error: miniSerializeError(callsResult.reason),
       });
     }
-
+    console.log("handling calls", callsResult);
     const calls = callsResult.value;
     for (const call of calls.values()) {
       await dispatch(handleCall({ call }));
@@ -224,15 +224,23 @@ export const bootstarapOneSignalType = generateThunkActionTypes(
 );
 export const bootstrapOneSignal = createTypedAsyncThunk(
   bootstarapOneSignalType.prefix,
-  (_, { getState }) => {
-    const state = getState();
+  async (_, { getState, dispatch }) => {
+    const user = getState().user;
+    const profile = getState().profile;
+    // if (user.status !== "fulfilled" || profile.status !== "fulfilled") {
+    //   console.log("not fullfilled profile and user in notification");
+    //   throw new Error("error");
+    // }
+    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+
+    OneSignal.setLogLevel(6, 0);
 
     var whoosh: any;
     // promptForPushNotificationsWithUserResponse will show the native iOS or Android notification permission prompt.
     // We recommend removing the following code and instead using an In-App Message to prompt for notification permission (See step 8)
     OneSignal.promptForPushNotificationsWithUserResponse();
 
-    const soundFile = require("../../assets/ringg.wav");
+    //const soundFile = require("../../assets/ringg.wav");
 
     // Method for handling notifications received while app in foreground
     OneSignal.setNotificationWillShowInForegroundHandler(
@@ -243,7 +251,27 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         // );
         let notification = notificationReceivedEvent.getNotification();
         const data = notification.body;
-        console.log("body of the notification: ", data);
+        // await dispatch(receiveCallInvite({
+        //   callSid: ,
+        //   from,
+        //   to,
+        //   state
+        // }));
+        console.log("body of the notification: ", data, notification);
+        // voice.connect(token.value, {
+        //   params: {
+        //     To: `+${to}`,
+        //     recipientType,
+        //     uuId: conferenceId,
+        //     outbound: "true",
+        //     clientId: userData.userId,
+        //     name: userData.name,
+        //     operatorId: userData.userId,
+        //     // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
+        //     blingNumber: `+${phone}`,
+        //     From: `+${phone}`,
+        //   },
+        // });
         if (data === "incoming_call") {
           //PLAYING SOUND FROM HERE
           Sound.setCategory("Playback");
@@ -253,12 +281,12 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               return;
             }
             // loaded successfully
-            console.log(
-              "duration in seconds: " +
-                whoosh.getDuration() +
-                "number of channels: " +
-                whoosh.getNumberOfChannels()
-            );
+            // console.log(
+            //   "duration in seconds: " +
+            //     whoosh.getDuration() +
+            //     "number of channels: " +
+            //     whoosh.getNumberOfChannels()
+            // );
             // Play the sound with an onEnd callback
             whoosh.play(() => {
               // if (success) {
@@ -281,9 +309,16 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       console.log("OneSignal: notification opened:", notification);
       if (data === "incoming_call") {
         whoosh.stop(() => {
-          console.log("STOPPED");
+          // console.log("STOPPED");
         });
       }
+
+      const navigate = getNavigate();
+      if (typeof navigate === "undefined") {
+        return;
+      }
+      navigate("Incoming Call");
+      return "Call";
     });
 
     //verify the device with user Id,

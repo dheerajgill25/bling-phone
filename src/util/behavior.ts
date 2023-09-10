@@ -1,1 +1,1 @@
-export const navigateToCallInviteScreen = false;
+export const navigateToCallInviteScreen = true;

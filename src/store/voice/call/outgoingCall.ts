@@ -94,17 +94,18 @@ export const makeOutgoingCall = createTypedAsyncThunk<
         error: miniSerializeError(error),
       });
     }
-    console.log("these are the param", {
-      To: `+${to}`,
-      recipientType,
-      uuId: conferenceId,
-      outbound: true,
-      clientId: userData.userId,
-      name: userData.name,
-      operatorId: userData.userId,
-      blingNumber: `+${phone}`,
-      From: `+${phone}`,
-    });
+    // console.log("these are the param", {
+    //   To: `+${to}`,
+    //   recipientType,
+    //   uuId: conferenceId,
+    //   outbound: true,
+    //   clientId: userData.userId,
+    //   name: userData.name,
+    //   operatorId: userData.userId,
+    //   // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
+    //   blingNumber: `+${phone}`,
+    //   From: `+${phone}`,
+    // });
     const outgoingCallResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -115,6 +116,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           clientId: userData.userId,
           name: userData.name,
           operatorId: userData.userId,
+          // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
           blingNumber: `+${phone}`,
           From: `+${phone}`,
         },
