@@ -26,13 +26,11 @@ const CallHistoryScreen = () => {
     <View>
       <FlatList
         data={callLogs || []}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <View key={item.id}>
-            <Text>From : {item.customerNumber}</Text>
-            <Text>To: {item.toNumber}</Text>
-            <Text>To: {item.callType}</Text>
-            <Text>To: {item.recordUrl}</Text>
-            <AudioPlayer url={item.recordUrl} />
+            <Text>{index + 1} - {item.customerNumber} {item.callType}</Text>
+            {/* <Text>{item.recordUrl}</Text> */}
+            {/* <AudioPlayer url={item.recordUrl} /> */}
           </View>
         )}
       />

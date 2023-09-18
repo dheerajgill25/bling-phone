@@ -30,9 +30,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   greetingText: {
-    fontWeight: "bold",
-    fontSize: 32,
+    fontWeight: "400",
+    fontSize: 30,
     // marginTop: 8,
+    color:'black',
     textAlign: "center",
   },
   logoContainer: {
@@ -106,6 +107,7 @@ const Home: React.FC = () => {
         <Text style={styles.greetingText}>
           Welcome {user?.name ? user?.name : "User"}
         </Text>
+        {/* <Text>Client ID:</Text> */}
         {/* <View style={styles.client}>
           <Text>Client ID:</Text>
           <TouchableHighlight onPress={handleLogout}>

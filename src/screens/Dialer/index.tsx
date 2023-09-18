@@ -36,11 +36,11 @@ const Dialer: React.FC = () => {
         onPress={dialpad.input.handle}
       />
       <View style={styles.buttons}>
-        <ToggleClientInputButton
+        {/* <ToggleClientInputButton
           disabled={recipientToggle.isDisabled}
           onPress={recipientToggle.handle}
           recipientType={recipientToggle.type}
-        />
+        /> */}
         <MakeCallButton
           disabled={makeCall.isDisabled}
           onPress={makeCall.handle}
@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
   buttons: {
     display: 'flex',
     flexDirection: 'row',
+    paddingLeft:100
   },
   emptyButton: {
     width: 96,

@@ -9,42 +9,42 @@
 9        android:targetSdkVersion="33" />
 10
 11    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-11-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:5:5-77
-11-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:5:22-75
+11-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:5:5-77
+11-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:5:22-75
 12    <uses-permission android:name="android.permission.INTERNET" />
-12-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:4:5-67
-12-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:4:22-64
+12-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:5-67
+12-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:22-64
 13    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-13-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:5:5-81
-13-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:5:22-78
+13-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:5-81
+13-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:22-78
 14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-14-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:6:5-77
-14-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:6:22-74
+14-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:5-77
+14-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:22-74
 15    <uses-permission android:name="android.permission.WAKE_LOCK" />
-15-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:7:5-68
-15-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:7:22-65
+15-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:5-68
+15-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:22-65
 16    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:5-76
 16-->[com.facebook.flipper:flipper:0.125.0] /Users/macpro/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:22-73
 17    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
-17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/bling/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-75
-17-->[:twilio_voice-react-native-sdk] /Users/macpro/Desktop/bling/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-72
+17-->[:twilio_voice-react-native-sdk] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-75
+17-->[:twilio_voice-react-native-sdk] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-72
 18
 19    <queries>
-19-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:5-20:15
+19-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:5-20:15
 20        <intent>
-20-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-19:18
+20-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-19:18
 21            <action android:name="android.intent.action.VIEW" />
-21-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-21-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+21-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+21-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 22
 23            <category android:name="android.intent.category.BROWSABLE" />
-23-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
-23-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
+23-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+23-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
 24
 25            <data android:scheme="https" />
-25-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
-25-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
+25-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
+25-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
 26        </intent>
 27    </queries> <!-- Create a unique permission for your app and use it so only your app can receive your OneSignal messages. -->
 28    <permission
@@ -148,148 +148,148 @@
 70-->[com.twilio:audioswitch:1.1.7] /Users/macpro/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:22-73
 71
 72    <application
-72-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:9:5-57:19
+72-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:5-57:19
 73        android:name="com.twiliovoicereactnativereferenceapp.MainApplication"
-73-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:10:7-38
+73-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:10:7-38
 74        android:allowBackup="false"
-74-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:14:7-34
+74-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:14:7-34
 75        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
 75-->[androidx.core:core:1.7.0] /Users/macpro/.gradle/caches/transforms-3/ed53a65dbcf62351ad2d3d78c8d5ad55/transformed/core-1.7.0/AndroidManifest.xml:24:18-86
 76        android:debuggable="true"
 77        android:icon="@mipmap/ic_launcher"
-77-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:12:7-41
+77-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:12:7-41
 78        android:label="@string/app_name"
-78-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:11:7-39
+78-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:11:7-39
 79        android:networkSecurityConfig="@xml/network_security_config"
-79-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:16:7-67
+79-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:16:7-67
 80        android:roundIcon="@mipmap/ic_launcher_round"
-80-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:13:7-52
+80-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:13:7-52
 81        android:theme="@style/AppTheme"
-81-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:15:7-38
+81-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:15:7-38
 82        android:usesCleartextTraffic="true" >
-82-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:8:9-44
+82-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:8:9-44
 83        <activity
-83-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:9-111
+83-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:9-111
 84            android:name="com.facebook.react.devsupport.DevSettingsActivity"
-84-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:19-83
+84-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:19-83
 85            android:exported="false" />
-85-->/Users/macpro/Desktop/bling/android/app/src/debug/AndroidManifest.xml:11:84-108
+85-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:84-108
 86        <activity
-86-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:17:7-28:18
+86-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:7-28:18
 87            android:name="com.twiliovoicereactnativereferenceapp.MainActivity"
-87-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:18:9-37
+87-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:18:9-37
 88            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
-88-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:20:9-118
+88-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:20:9-118
 89            android:exported="true"
-89-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:23:9-32
+89-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:23:9-32
 90            android:label="@string/app_name"
-90-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:19:9-41
+90-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:9-41
 91            android:launchMode="singleTask"
-91-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:21:9-40
+91-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:21:9-40
 92            android:windowSoftInputMode="adjustPan" >
-92-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:22:9-48
+92-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:22:9-48
 93            <intent-filter>
-93-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:24:9-27:25
+93-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:24:9-27:25
 94                <action android:name="android.intent.action.MAIN" />
-94-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:25:13-65
-94-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:25:21-62
+94-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:25:13-65
+94-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:25:21-62
 95
 96                <category android:name="android.intent.category.LAUNCHER" />
-96-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:26:13-73
-96-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:26:23-70
+96-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:26:13-73
+96-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:26:23-70
 97            </intent-filter>
 98        </activity> <!-- Twilio Voice -->
 99        <!-- [START fcm_listener] -->
 100        <service
-100-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:31:7-38:17
+100-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:31:7-38:17
 101            android:name="com.twiliovoicereactnative.VoiceFirebaseMessagingService"
-101-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:32:9-80
+101-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:32:9-80
 102            android:exported="true"
-102-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:34:9-32
+102-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:34:9-32
 103            android:stopWithTask="false" >
-103-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:33:9-37
+103-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:9-37
 104            <intent-filter>
-104-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:35:9-37:25
+104-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:35:9-37:25
 105                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-105-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:11-72
-105-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:19-69
+105-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:11-72
+105-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:19-69
 106            </intent-filter>
 107        </service>
 108        <service
-108-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:39:7-47:17
+108-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:39:7-47:17
 109            android:name="com.twiliovoicereactnative.IncomingCallNotificationService"
-109-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:41:9-82
+109-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:41:9-82
 110            android:enabled="true"
-110-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:40:9-31
+110-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:40:9-31
 111            android:exported="true" >
-111-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:42:9-32
+111-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:42:9-32
 112            <intent-filter>
-112-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:43:9-46:25
+112-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:43:9-46:25
 113                <action android:name="ACTION_ACCEPT" />
-113-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:44:11-50
-113-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:44:19-47
+113-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:44:11-50
+113-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:44:19-47
 114                <action android:name="ACTION_REJECT" />
-114-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:45:11-50
-114-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:45:19-47
+114-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:45:11-50
+114-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:45:19-47
 115            </intent-filter>
 116        </service>
 117
 118        <activity
-118-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:48:7-56:35
+118-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:48:7-56:35
 119            android:name="com.twiliovoicereactnative.NotificationProxyActivity"
-119-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:49:9-76
+119-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:49:9-76
 120            android:excludeFromRecents="true"
-120-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:52:9-42
+120-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:52:9-42
 121            android:exported="true"
-121-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:56:9-32
+121-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:56:9-32
 122            android:launchMode="singleTask"
-122-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:54:9-40
+122-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:54:9-40
 123            android:noHistory="true"
-123-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:51:9-33
+123-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:51:9-33
 124            android:parentActivityName="com.twiliovoicereactnativereferenceapp.MainActivity"
-124-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:50:9-51
+124-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:50:9-51
 125            android:taskAffinity=""
-125-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:53:9-32
+125-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:53:9-32
 126            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-126-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:55:9-68
+126-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:55:9-68
 127        <activity
-127-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-28:75
+127-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-28:75
 128            android:name="com.auth0.react.AuthenticationActivity"
-128-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-66
+128-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-66
 129            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden"
-129-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-115
+129-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-115
 130            android:exported="false"
-130-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
+130-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
 131            android:launchMode="singleTask"
-131-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-44
+131-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-44
 132            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-132-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-72
+132-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-72
 133        <activity
-133-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:9-45:20
+133-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:9-45:20
 134            android:name="com.auth0.react.RedirectActivity"
-134-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-60
+134-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-60
 135            android:exported="true" >
-135-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:13-36
+135-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:13-36
 136            <intent-filter android:autoVerify="true" >
-136-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-44:29
-136-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:17-42
+136-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-44:29
+136-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:17-42
 137                <action android:name="android.intent.action.VIEW" />
-137-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-137-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+137-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+137-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 138
 139                <category android:name="android.intent.category.DEFAULT" />
-139-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:17-76
-139-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:27-73
+139-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:17-76
+139-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:27-73
 140                <category android:name="android.intent.category.BROWSABLE" />
-140-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
-140-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
+140-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+140-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
 141
 142                <data
-142-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
+142-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
 143                    android:host="dev-15bi2zuozhmiliwm.us.auth0.com"
 144                    android:pathPrefix="/android/com.twiliovoicereactnativereferenceapp/callback"
 145                    android:scheme="com.twiliovoicereactnativereferenceapp" />
-145-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
+145-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
 146            </intent-filter>
 147        </activity>
 148
@@ -343,8 +343,8 @@
 175            <intent-filter>
 175-->[com.onesignal:OneSignal:4.8.6] /Users/macpro/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:76:13-78:29
 176                <action android:name="android.intent.action.VIEW" />
-176-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-176-->[:react-native-auth0] /Users/macpro/Desktop/bling/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+176-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+176-->[:react-native-auth0] /Users/macpro/Documents/GitHub/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 177            </intent-filter>
 178        </activity>
 179
@@ -696,10 +696,10 @@
 361            android:exported="false" >
 361-->[com.google.firebase:firebase-messaging:23.1.2] /Users/macpro/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:47:13-37
 362            <intent-filter android:priority="-500" >
-362-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:35:9-37:25
+362-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:35:9-37:25
 363                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-363-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:11-72
-363-->/Users/macpro/Desktop/bling/android/app/src/main/AndroidManifest.xml:36:19-69
+363-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:11-72
+363-->/Users/macpro/Documents/GitHub/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:19-69
 364            </intent-filter>
 365        </service>
 366        <service

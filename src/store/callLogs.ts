@@ -44,7 +44,15 @@ export const getLogs = createTypedAsyncThunk<
       error: miniSerializeError("Log Fetch Error"),
     });
   }
-  return callLogResult.value;
+  // Sort the call logs by createdDate in descending order.
+const sortedCallLogs = callLogResult.value.sort((a, b) => {
+  return new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime();
+});
+
+// Take the top 10 data from the sorted list.
+const top10CallLogs = sortedCallLogs.slice(0, 10);
+
+  return top10CallLogs;
 });
 
 interface CallLogStoreType {

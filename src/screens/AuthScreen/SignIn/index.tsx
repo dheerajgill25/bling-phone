@@ -64,7 +64,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         <Text
           style={{
             fontWeight: "bold",
-            color: "purple",
+            color: "#855CF8",
           }}
           onPress={() => {}}
         >
@@ -79,8 +79,9 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         <Text
           style={{
             fontWeight: "bold",
-            textDecorationLine: "underline",
-            color: "blue",
+            // textDecorationLine: "underline",
+            marginTop: 10,
+            color: "#855CF8",
           }}
           onPress={() => navigation.navigate("SignUp")}
         >
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
   },
   outlineInput: {
     borderRadius: 32,
-    borderColor: "purple",
+    borderColor: "#855CF8",
   },
   input: {
     height: 52,
@@ -113,8 +114,8 @@ const styles = StyleSheet.create({
     margin: 10,
     marginBottom: 30,
     alignSelf: "center",
-    color: "purple",
-    fontWeight: "bold",
+    color: "black",
+    fontWeight: "400",
   },
   footerSingin: {
     display: "flex",
@@ -124,11 +125,12 @@ const styles = StyleSheet.create({
   label: {
     marginLeft: 10,
     marginRight: 10,
+    marginTop: 10
   },
   submitBtn: {
     marginBottom: 10,
     marginTop: 50,
-    backgroundColor: "purple",
+    backgroundColor: "#855CF8",
   },
   submitBtnLabel: {
     textAlign: "center",

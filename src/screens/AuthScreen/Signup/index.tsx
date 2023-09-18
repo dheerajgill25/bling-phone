@@ -66,7 +66,7 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
         onChangeText={setPassword}
         placeholder="Enter Password"
         secureTextEntry
-        right={<TextInput.Icon icon="eye" />}
+        // right={<TextInput.Icon icon="eye" />}
       />
       {/* <Text style={styles.label}>Phone:</Text> */}
       <TextInput
@@ -91,8 +91,8 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
         <Text
           style={{
             fontWeight: "bold",
-            textDecorationLine: "underline",
-            color: "blue",
+            // textDecorationLine: "underline",
+            color: "#855CF8",
           }}
           onPress={() => navigation.navigate("SignIn")}
         >
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   },
   outlineInput: {
     borderRadius: 32,
-    borderColor: "purple",
+    borderColor: "#855CF8",
   },
   input: {
     height: 52,
@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
     margin: 10,
     marginBottom: 30,
     alignSelf: "center",
-    fontWeight: "bold",
-    color: "purple",
+    fontWeight: "400",
+    color: "black",
   },
   footerSingin: {
     display: "flex",
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     marginBottom: 10,
     marginTop: 50,
-    backgroundColor: "purple",
+    backgroundColor: "#855CF8",
   },
 
   logoContainer: {

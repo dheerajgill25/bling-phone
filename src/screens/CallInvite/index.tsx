@@ -5,7 +5,7 @@ import MakeCallButton from '../../components/Call/MakeCallButton';
 import EndCallButton from '../../components/Call/EndCallButton';
 import { useCallInvite } from './hooks';
 
-const TwilioLogo = require('../../../assets/icons/twilio-logo.png');
+const TwilioLogo = require('../../../assets/icons/bling_logo.png');
 
 const CallInvite: React.FC = () => {
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
@@ -23,7 +23,7 @@ const CallInvite: React.FC = () => {
     <View style={styles.container} testID="call_invite">
       <Image style={styles.logo} source={TwilioLogo} resizeMode="contain" />
       <RemoteParticipant
-        title={callInviteEntity.info.from}
+        title={'+'+callInviteEntity.info.from}
         subtitle="Incoming Call"
       />
       <View />
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   logo: {
-    maxHeight: '25%',
+    maxWidth: '40%',
   },
 });
 

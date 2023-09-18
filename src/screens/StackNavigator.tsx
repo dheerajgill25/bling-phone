@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { Image, Text, TouchableOpacity } from "react-native";
+import { Image, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import ActiveCall from "./ActiveCall";
 import TabNavigator from "./TabNavigator";
@@ -40,11 +40,11 @@ const StackNavigator = () => {
   if (!isLoggedIn) {
     return (
       <Stack.Navigator>
-        <Stack.Screen
+        {/* <Stack.Screen
           name="Welcome"
           options={{ headerShown: false }}
           component={Welcome}
-        />
+        /> */}
         <Stack.Screen
           options={{ headerShown: false }}
           name="SignIn"
