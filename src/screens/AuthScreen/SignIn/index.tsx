@@ -6,6 +6,7 @@ import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
 import { type Dispatch, type State } from "../../../store/app";
 import { Button, TextInput } from "react-native-paper";
+import { showToast } from "../../../store/toast";
 
 const BlingLogo = require("../../../../assets/icons/bling_logo.png");
 type userLoginProp = {
@@ -17,11 +18,15 @@ type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
   const handleSignIn = async () => {
-    const params = {
-      username: username,
-      password: password,
-    };
-    dispatch(loginAndRegister(params));
+    if (username && password) {
+      const params = {
+        username: username,
+        password: password,
+      };
+      dispatch(loginAndRegister(params));
+    } else {
+      dispatch(showToast({ visible: true, message: "Email and password required" }));
+    }
   };
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -125,7 +130,7 @@ const styles = StyleSheet.create({
   label: {
     marginLeft: 10,
     marginRight: 10,
-    marginTop: 10
+    marginTop: 10,
   },
   submitBtn: {
     marginBottom: 10,

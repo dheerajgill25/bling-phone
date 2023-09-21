@@ -1,8 +1,4 @@
-import {
-  createSlice,
-  miniSerializeError,
-  type SerializedError,
-} from "@reduxjs/toolkit";
+import { createSlice, miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
 import { useReducer } from "react";
 import { Platform } from "react-native";
 import { fetch, defaultUrl } from "../../util/fetch";
@@ -35,8 +31,6 @@ export const getAccessToken = createTypedAsyncThunk<
     rejectValue: GetAccessTokenRejectValue;
   }
 >("voice/getAccessToken", async (params, { getState, rejectWithValue }) => {
-  console.log("Get Access Token: @@@@@ ", params);
-
   const user = getState().user;
 
   if (user?.status !== "fulfilled") {

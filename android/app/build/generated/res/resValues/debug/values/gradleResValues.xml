@@ -8,8 +8,6 @@
     <!-- Value from build type: debug -->
     <integer name="react_native_inspector_proxy_port">8081</integer>
     <!-- Value from default config. -->
-    <string name="AUTH0_AUDIENCE" translatable="false">"https://dev-15bi2zuozhmiliwm.us.auth0.com/api/v2/"</string>
-    <!-- Value from default config. -->
     <string name="AUTH0_CLIENT_ID" translatable="false">"xxxxxxxxxxxxxx"</string>
     <!-- Value from default config. -->
     <string name="AUTH0_CLIENT_SECRET" translatable="false">"xxxxxxxxxxxxxx"</string>
@@ -22,7 +20,7 @@
     <!-- Value from default config. -->
     <string name="CLIENT_ID" translatable="false">"AT2tHThWuOWgGcJqTwidF8D0w7kLMb5l"</string>
     <!-- Value from default config. -->
-    <string name="DEFAULT_URL" translatable="false">"https://dashback.bling-test.xyz"</string>
+    <string name="DEFAULT_URL" translatable="false">"https://dashback.bling-test.xyz/"</string>
     <!-- Value from default config. -->
     <string name="DOMAIN_NAME" translatable="false">"dev-15bi2zuozhmiliwm.us.auth0.com"</string>
     <!-- Value from default config. -->

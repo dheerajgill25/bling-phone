@@ -4,14 +4,11 @@ import { userSlice } from "./user";
 import { loginAndRegisterSlice } from "./loginAndRegister";
 import { callLogSlice } from "./callLogs";
 import { profileSlice } from "./profile";
+import { toastSlice, toastSliceName } from "./toast";
 export const logActionType: Middleware = () => (next) => (action) => {
   console.log(
     action.type.match(/\/rejected$/g)
-      ? `${action.type} ${JSON.stringify(
-          action.error || action.payload,
-          null,
-          2
-        )}`
+      ? `${action.type} ${JSON.stringify(action.error || action.payload, null, 2)}`
       : action.type
   );
 
@@ -26,6 +23,7 @@ export const createStore = (...middlewares: Middleware[]) =>
       voice: voiceReducer,
       [callLogSlice.name]: callLogSlice.reducer,
       [profileSlice.name]: profileSlice.reducer,
+      [toastSliceName]: toastSlice.reducer,
     },
     middleware(getDefaultMiddleware) {
       return getDefaultMiddleware().concat(...middlewares);

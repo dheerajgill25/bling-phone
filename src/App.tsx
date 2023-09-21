@@ -12,6 +12,8 @@ import {
   bootstrapOneSignal,
 } from "./store/bootstrap";
 import { navigationRef } from "./util/navigation";
+import Toaster from "./components/Toaster";
+import NetworkInfo from "./components/NetInfo";
 
 const App = () => {
   React.useEffect(() => {
@@ -31,6 +33,7 @@ const App = () => {
       <PaperProvider>
         <NavigationContainer ref={navigationRef}>
           <StackNavigator />
+          <Toaster />
         </NavigationContainer>
       </PaperProvider>
     </Provider>

@@ -1392,6 +1392,21 @@ drawable abc_textfield_search_activated_mtrl_alpha
 drawable abc_textfield_search_default_mtrl_alpha
 drawable abc_textfield_search_material
 drawable abc_vector_test
+drawable assets_icons_activecall
+drawable assets_icons_backspace
+drawable assets_icons_bling_logo
+drawable assets_icons_dialpaddark
+drawable assets_icons_dialpadselected
+drawable assets_icons_endcall
+drawable assets_icons_hidedialpad
+drawable assets_icons_home
+drawable assets_icons_homeselected
+drawable assets_icons_information
+drawable assets_icons_makecall
+drawable assets_icons_mute
+drawable assets_icons_muteactive
+drawable assets_icons_speaker
+drawable assets_icons_speakeractive
 drawable autofill_inline_suggestion_chip_background
 drawable avd_hide_password
 drawable avd_show_password
@@ -1471,6 +1486,9 @@ drawable mtrl_popupmenu_background
 drawable mtrl_popupmenu_background_dark
 drawable mtrl_tabs_default_indicator
 drawable navigation_empty_icon
+drawable node_modules_reactnavigation_drawer_src_views_assets_toggledrawericon
+drawable node_modules_reactnavigation_elements_src_assets_backicon
+drawable node_modules_reactnavigation_elements_src_assets_backiconmask
 drawable notification_action_background
 drawable notification_bg
 drawable notification_bg_low
@@ -2013,6 +2031,7 @@ menu example_menu2
 mipmap ic_launcher
 mipmap ic_launcher_round
 plurals mtrl_badge_content_description
+raw assets_ringg
 raw consumer_onesignal_keep
 raw disconnect
 raw firebase_common_keep
@@ -2020,7 +2039,6 @@ raw incoming
 raw outgoing
 raw ringg
 raw ringtone
-string AUTH0_AUDIENCE
 string AUTH0_CLIENT_ID
 string AUTH0_CLIENT_SECRET
 string AUTH0_PASSWORD

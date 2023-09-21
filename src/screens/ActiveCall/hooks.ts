@@ -1,28 +1,28 @@
-import { useNavigation } from '@react-navigation/native';
-import { AudioDevice as TwilioAudioDevice } from '@twilio/voice-react-native-sdk';
-import React from 'react';
-import { match, P } from 'ts-pattern';
-import { type Dispatch } from '../../store/app';
-import { useTypedDispatch } from '../../store/common';
+import { useNavigation } from "@react-navigation/native";
+import { AudioDevice as TwilioAudioDevice } from "@twilio/voice-react-native-sdk";
+import React from "react";
+import { match, P } from "ts-pattern";
+import { type Dispatch } from "../../store/app";
+import { useTypedDispatch } from "../../store/common";
 import {
   type ActiveCall,
   disconnectActiveCall,
   muteActiveCall,
   sendDigitsActiveCall,
-} from '../../store/voice/call/activeCall';
+} from "../../store/voice/call/activeCall";
 import {
   type AudioDeviceInfo,
   type AudioDevicesState,
   getAudioDevices,
   selectAudioDevice,
-} from '../../store/voice/audioDevices';
-import { StackNavigationProp } from '../types';
+} from "../../store/voice/audioDevices";
+import { StackNavigationProp } from "../types";
 import {
   useActiveCall,
   useActiveCallRemoteParticipant,
   useActiveCallDuration,
-} from '../../hooks/activeCall';
-import { useAudioDevices } from '../../hooks/audioDevices';
+} from "../../hooks/activeCall";
+import { useAudioDevices } from "../../hooks/audioDevices";
 
 /**
  * Hook for dialpad handlers and state.
@@ -32,21 +32,21 @@ import { useAudioDevices } from '../../hooks/audioDevices';
  */
 const useDialpad = (
   activeCall: ActiveCall | undefined,
-  dispatch: ReturnType<typeof useTypedDispatch>,
+  dispatch: ReturnType<typeof useTypedDispatch>
 ) => {
   const [isVisible, setIsVisible] = React.useState<boolean>(false);
 
   const [handle, isDisabled] = React.useMemo(
     () =>
       match<typeof activeCall, [(s: string) => void, boolean]>(activeCall)
-        .with({ info: { state: 'connected' } }, (c) => [
+        .with({ info: { state: "connected" } }, (c) => [
           (dialpadInput: string) => {
             dispatch(sendDigitsActiveCall({ id: c.id, digits: dialpadInput }));
           },
           false,
         ])
         .otherwise(() => [() => {}, true]),
-    [dispatch, activeCall],
+    [dispatch, activeCall]
   );
 
   return { handle, isDisabled, isVisible, setIsVisible };
@@ -60,12 +60,12 @@ const useDialpad = (
  */
 const useMute = (
   activeCall: ActiveCall | undefined,
-  dispatch: ReturnType<typeof useTypedDispatch>,
+  dispatch: ReturnType<typeof useTypedDispatch>
 ) => {
   const [handle, isDisabled, isActive] = React.useMemo(
     () =>
       match<typeof activeCall, [() => void, boolean, boolean]>(activeCall)
-        .with({ info: { state: 'connected' } }, (c) => {
+        .with({ info: { state: "connected" } }, (c) => {
           const isMuted = Boolean(c.info.isMuted);
           return [
             () => {
@@ -76,7 +76,7 @@ const useMute = (
           ];
         })
         .otherwise(() => [() => {}, true, false]),
-    [dispatch, activeCall],
+    [dispatch, activeCall]
   );
 
   return { handle, isActive, isDisabled };
@@ -90,19 +90,19 @@ const useMute = (
  */
 const useHangup = (
   activeCall: ActiveCall | undefined,
-  dispatch: ReturnType<typeof useTypedDispatch>,
+  dispatch: ReturnType<typeof useTypedDispatch>
 ) => {
   const [handle, isDisabled] = React.useMemo(
     () =>
       match<typeof activeCall, [() => void, boolean]>(activeCall)
-        .with({ info: { state: P.not('disconnected') } }, (c) => [
+        .with({ info: { state: P.not("disconnected") } }, (c) => [
           () => {
             dispatch(disconnectActiveCall({ id: c.id }));
           },
           false,
         ])
         .otherwise(() => [() => {}, true]),
-    [dispatch, activeCall],
+    [dispatch, activeCall]
   );
 
   return { handle, isDisabled };
@@ -111,15 +111,11 @@ const useHangup = (
 const matchOnAudioDevices = (
   audioDevices: AudioDeviceInfo[],
   selectedDevice: AudioDeviceInfo | null,
-  dispatch: Dispatch,
+  dispatch: Dispatch
 ) => {
-  const earpieceDevice = audioDevices.find(
-    (dev) => dev.type === TwilioAudioDevice.Type.Earpiece,
-  );
+  const earpieceDevice = audioDevices.find((dev) => dev.type === TwilioAudioDevice.Type.Earpiece);
 
-  const speakerDevice = audioDevices.find(
-    (dev) => dev.type === TwilioAudioDevice.Type.Speaker,
-  );
+  const speakerDevice = audioDevices.find((dev) => dev.type === TwilioAudioDevice.Type.Speaker);
 
   return match<
     [typeof earpieceDevice, typeof speakerDevice, typeof selectedDevice],
@@ -134,7 +130,7 @@ const matchOnAudioDevices = (
         },
         false,
         true,
-      ],
+      ]
     )
     .with(
       [P._, P.not(undefined), null],
@@ -145,7 +141,7 @@ const matchOnAudioDevices = (
         },
         false,
         false,
-      ],
+      ]
     )
     .otherwise(() => [() => {}, true, false]);
 };
@@ -160,21 +156,19 @@ const matchOnAudioDevices = (
 const useSelectAudioOutputDevice = (
   activeCall: ActiveCall | undefined,
   audioDevices: AudioDevicesState,
-  dispatch: ReturnType<typeof useTypedDispatch>,
+  dispatch: ReturnType<typeof useTypedDispatch>
 ) => {
   const [handle, isDisabled, isActive] = React.useMemo(
     () =>
-      match<
-        [typeof activeCall, typeof audioDevices],
-        [() => void, boolean, boolean]
-      >([activeCall, audioDevices])
-        .with(
-          [{ info: { state: 'connected' } }, { status: 'fulfilled' }],
-          ([_, au]) =>
-            matchOnAudioDevices(au.audioDevices, au.selectedDevice, dispatch),
+      match<[typeof activeCall, typeof audioDevices], [() => void, boolean, boolean]>([
+        activeCall,
+        audioDevices,
+      ])
+        .with([{ info: { state: "connected" } }, { status: "fulfilled" }], ([_, au]) =>
+          matchOnAudioDevices(au.audioDevices, au.selectedDevice, dispatch)
         )
         .otherwise(() => [() => {}, false, false]),
-    [dispatch, audioDevices, activeCall],
+    [dispatch, audioDevices, activeCall]
   );
 
   return { handle, isActive, isDisabled };
@@ -187,7 +181,7 @@ const useSelectAudioOutputDevice = (
  */
 const useActiveCallScreen = (callSid?: string) => {
   const dispatch = useTypedDispatch();
-  const navigation = useNavigation<StackNavigationProp<'App'>>();
+  const navigation = useNavigation<StackNavigationProp<"App">>();
 
   const audioDevices = useAudioDevices();
 
@@ -202,9 +196,7 @@ const useActiveCallScreen = (callSid?: string) => {
     const getAudioDevicesEffect = async () => {
       const getAudioDevicesAction = await dispatch(getAudioDevices());
       if (getAudioDevices.rejected.match(getAudioDevicesAction)) {
-        console.error(
-          getAudioDevicesAction.payload || getAudioDevicesAction.error,
-        );
+        console.error(getAudioDevicesAction.payload || getAudioDevicesAction.error);
       }
     };
     getAudioDevicesEffect();
@@ -215,12 +207,9 @@ const useActiveCallScreen = (callSid?: string) => {
    */
   React.useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    if (
-      activeCall?.status === 'fulfilled' &&
-      activeCall.info.state === 'disconnected'
-    ) {
+    if (activeCall?.status === "fulfilled" && activeCall.info.state === "disconnected") {
       timeoutId = setTimeout(() => {
-        navigation.navigate('App');
+        navigation.navigate("App");
       }, 1000);
     }
     return () => {
@@ -235,11 +224,7 @@ const useActiveCallScreen = (callSid?: string) => {
       dialpad: useDialpad(activeCall, dispatch),
       hangup: useHangup(activeCall, dispatch),
       mute: useMute(activeCall, dispatch),
-      selectAudioOutputDevice: useSelectAudioOutputDevice(
-        activeCall,
-        audioDevices,
-        dispatch,
-      ),
+      selectAudioOutputDevice: useSelectAudioOutputDevice(activeCall, audioDevices, dispatch),
     },
     callStatus,
     remoteParticipant,

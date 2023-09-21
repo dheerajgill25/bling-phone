@@ -4,46 +4,36 @@ import {
   miniSerializeError,
   type PayloadAction,
   type SerializedError,
-} from '@reduxjs/toolkit';
-import { Call as TwilioCall } from '@twilio/voice-react-native-sdk';
-import { match } from 'ts-pattern';
-import {
-  type CallInfo,
-  getCallInfo,
-  type IncomingCall,
-  type OutgoingCall,
-} from './';
-import { createTypedAsyncThunk, generateThunkActionTypes } from '../../common';
-import { callMap } from '../../../util/voice';
-import { settlePromise } from '../../../util/settlePromise';
-import { makeOutgoingCall } from './outgoingCall';
-import { acceptCallInvite } from './callInvite';
+} from "@reduxjs/toolkit";
+import { Call as TwilioCall } from "@twilio/voice-react-native-sdk";
+import { match } from "ts-pattern";
+import { type CallInfo, getCallInfo, type IncomingCall, type OutgoingCall } from "./";
+import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
+import { callMap } from "../../../util/voice";
+import { settlePromise } from "../../../util/settlePromise";
+import { makeOutgoingCall } from "./outgoingCall";
+import { acceptCallInvite } from "./callInvite";
 
-const sliceName = 'activeCall' as const;
+const sliceName = "activeCall" as const;
 
 /**
  * Handle existing call action. Used when bootstrapping the app or receiving a
  * call that was accepted through the native layer.
  */
-export const handleCallActionType = generateThunkActionTypes(
-  `${sliceName}/handleCall`,
-);
+export const handleCallActionType = generateThunkActionTypes(`${sliceName}/handleCall`);
 export const handleCall = createTypedAsyncThunk<CallInfo, { call: TwilioCall }>(
   handleCallActionType.prefix,
   async ({ call }, { dispatch, requestId }) => {
     const callInfo = getCallInfo(call);
     callMap.set(requestId, call);
 
-    call.on(TwilioCall.Event.ConnectFailure, (error) =>
-      console.error('ConnectFailure:', error),
-    );
-    call.on(TwilioCall.Event.Reconnecting, (error) =>
-      console.error('Reconnecting:', error),
-    );
+    call.on(TwilioCall.Event.ConnectFailure, (error) => console.error("ConnectFailure:", error));
+    call.on(TwilioCall.Event.Reconnecting, (error) => console.error("Reconnecting:", error));
     call.on(TwilioCall.Event.Disconnected, (error) => {
+      call.disconnect();
       // The type of error here is "TwilioError | undefined".
       if (error) {
-        console.error('Disconnected:', error);
+        console.error("Disconnected:", error);
       }
     });
 
@@ -58,21 +48,19 @@ export const handleCall = createTypedAsyncThunk<CallInfo, { call: TwilioCall }>(
     });
 
     return callInfo;
-  },
+  }
 );
 
 /**
  * Disconnect active call action.
  */
-export const disconnectActionType = generateThunkActionTypes(
-  `${sliceName}/disconnect`,
-);
+export const disconnectActionType = generateThunkActionTypes(`${sliceName}/disconnect`);
 export type DisconnectRejectValue =
   | {
-      reason: 'CALL_ID_NOT_FOUND';
+      reason: "CALL_ID_NOT_FOUND";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const disconnectActiveCall = createTypedAsyncThunk<
@@ -81,14 +69,14 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   { rejectValue: DisconnectRejectValue }
 >(disconnectActionType.prefix, async ({ id }, { rejectWithValue }) => {
   const call = callMap.get(id);
-  if (typeof call === 'undefined') {
-    return rejectWithValue({ reason: 'CALL_ID_NOT_FOUND' });
+  if (typeof call === "undefined") {
+    return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
   }
 
   const disconnectResult = await settlePromise(call.disconnect());
-  if (disconnectResult.status === 'rejected') {
+  if (disconnectResult.status === "rejected") {
     return rejectWithValue({
-      reason: 'NATIVE_MODULE_REJECTED',
+      reason: "NATIVE_MODULE_REJECTED",
       error: miniSerializeError(disconnectResult.reason),
     });
   }
@@ -100,35 +88,32 @@ export const disconnectActiveCall = createTypedAsyncThunk<
 export const muteActionType = generateThunkActionTypes(`${sliceName}/mute`);
 export type MuteRejectValue =
   | {
-      reason: 'CALL_ID_NOT_FOUND';
+      reason: "CALL_ID_NOT_FOUND";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const muteActiveCall = createTypedAsyncThunk<
   void,
   { id: string; shouldMute: boolean },
   { rejectValue: MuteRejectValue }
->(
-  muteActionType.prefix,
-  async ({ id, shouldMute }, { dispatch, rejectWithValue }) => {
-    const call = callMap.get(id);
-    if (typeof call === 'undefined') {
-      return rejectWithValue({ reason: 'CALL_ID_NOT_FOUND' });
-    }
+>(muteActionType.prefix, async ({ id, shouldMute }, { dispatch, rejectWithValue }) => {
+  const call = callMap.get(id);
+  if (typeof call === "undefined") {
+    return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
+  }
 
-    const muteResult = await settlePromise(call.mute(shouldMute));
-    if (muteResult.status === 'rejected') {
-      return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
-        error: miniSerializeError(muteResult.reason),
-      });
-    }
+  const muteResult = await settlePromise(call.mute(shouldMute));
+  if (muteResult.status === "rejected") {
+    return rejectWithValue({
+      reason: "NATIVE_MODULE_REJECTED",
+      error: miniSerializeError(muteResult.reason),
+    });
+  }
 
-    dispatch(setActiveCallInfo({ id, info: getCallInfo(call) }));
-  },
-);
+  dispatch(setActiveCallInfo({ id, info: getCallInfo(call) }));
+});
 
 /**
  * Hold active call action.
@@ -136,48 +121,43 @@ export const muteActiveCall = createTypedAsyncThunk<
 export const holdActionType = generateThunkActionTypes(`${sliceName}/hold`);
 export type HoldRejectValue =
   | {
-      reason: 'CALL_ID_NOT_FOUND';
+      reason: "CALL_ID_NOT_FOUND";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const holdActiveCall = createTypedAsyncThunk<
   void,
   { id: string; shouldHold: boolean },
   { rejectValue: MuteRejectValue }
->(
-  holdActionType.prefix,
-  async ({ id, shouldHold }, { dispatch, rejectWithValue }) => {
-    const call = callMap.get(id);
-    if (typeof call === 'undefined') {
-      return rejectWithValue({ reason: 'CALL_ID_NOT_FOUND' });
-    }
+>(holdActionType.prefix, async ({ id, shouldHold }, { dispatch, rejectWithValue }) => {
+  const call = callMap.get(id);
+  if (typeof call === "undefined") {
+    return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
+  }
 
-    const holdResult = await settlePromise(call.hold(shouldHold));
-    if (holdResult.status === 'rejected') {
-      return rejectWithValue({
-        reason: 'NATIVE_MODULE_REJECTED',
-        error: miniSerializeError(holdResult.reason),
-      });
-    }
+  const holdResult = await settlePromise(call.hold(shouldHold));
+  if (holdResult.status === "rejected") {
+    return rejectWithValue({
+      reason: "NATIVE_MODULE_REJECTED",
+      error: miniSerializeError(holdResult.reason),
+    });
+  }
 
-    dispatch(setActiveCallInfo({ id, info: getCallInfo(call) }));
-  },
-);
+  dispatch(setActiveCallInfo({ id, info: getCallInfo(call) }));
+});
 
 /**
  * Action to send DTMF tones over active call.
  */
-export const sendDigitsActionType = generateThunkActionTypes(
-  `${sliceName}/sendDigits`,
-);
+export const sendDigitsActionType = generateThunkActionTypes(`${sliceName}/sendDigits`);
 export type SendDigitsRejectValue =
   | {
-      reason: 'CALL_ID_NOT_FOUND';
+      reason: "CALL_ID_NOT_FOUND";
     }
   | {
-      reason: 'NATIVE_MODULE_REJECTED';
+      reason: "NATIVE_MODULE_REJECTED";
       error: SerializedError;
     };
 export const sendDigitsActiveCall = createTypedAsyncThunk<
@@ -186,14 +166,14 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
   { rejectValue: SendDigitsRejectValue }
 >(sendDigitsActionType.prefix, async ({ id, digits }, { rejectWithValue }) => {
   const call = callMap.get(id);
-  if (typeof call === 'undefined') {
-    return rejectWithValue({ reason: 'CALL_ID_NOT_FOUND' });
+  if (typeof call === "undefined") {
+    return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
   }
 
   const sendDigitsResult = await settlePromise(call.sendDigits(digits));
-  if (sendDigitsResult.status === 'rejected') {
+  if (sendDigitsResult.status === "rejected") {
     return rejectWithValue({
-      reason: 'NATIVE_MODULE_REJECTED',
+      reason: "NATIVE_MODULE_REJECTED",
       error: miniSerializeError(sendDigitsResult.reason),
     });
   }
@@ -205,18 +185,15 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
 export type ActiveCall = OutgoingCall | IncomingCall;
 export const activeCallAdapter = createEntityAdapter<ActiveCall>();
 export const activeCallSlice = createSlice({
-  name: 'activeCall',
+  name: "activeCall",
   initialState: activeCallAdapter.getInitialState(),
   reducers: {
     /**
      * Updates the info of a call.
      */
-    setActiveCallInfo(
-      state,
-      action: PayloadAction<{ id: string; info: CallInfo }>,
-    ) {
+    setActiveCallInfo(state, action: PayloadAction<{ id: string; info: CallInfo }>) {
       match(state.entities[action.payload.id])
-        .with({ status: 'fulfilled' }, (call) => {
+        .with({ status: "fulfilled" }, (call) => {
           call.info = action.payload.info;
         })
         .otherwise(() => {});
@@ -228,10 +205,7 @@ export const activeCallSlice = createSlice({
      * once and only once a call is connected, but in the off-chance it is
      * called multiple times for the same call, the sequential calls are no-op.
      */
-    connectEvent(
-      state,
-      action: PayloadAction<{ id: string; timestamp: number }>,
-    ) {
+    connectEvent(state, action: PayloadAction<{ id: string; timestamp: number }>) {
       match(state.entities[action.payload.id])
         .with({ initialConnectTimestamp: undefined }, (call) => {
           activeCallAdapter.setOne(state, {
@@ -252,14 +226,14 @@ export const activeCallSlice = createSlice({
       match(state.entities[requestId])
         .with(undefined, () => {
           activeCallAdapter.setOne(state, {
-            direction: 'incoming',
+            direction: "incoming",
             id: requestId,
-            status: 'fulfilled',
+            status: "fulfilled",
             action: {
-              disconnect: { status: 'idle' },
-              hold: { status: 'idle' },
-              mute: { status: 'idle' },
-              sendDigits: { status: 'idle' },
+              disconnect: { status: "idle" },
+              hold: { status: "idle" },
+              mute: { status: "idle" },
+              sendDigits: { status: "idle" },
             },
             info: action.payload,
             initialConnectTimestamp: undefined,
@@ -277,7 +251,7 @@ export const activeCallSlice = createSlice({
       match(state.entities[requestId])
         .with(undefined, () => {
           activeCallAdapter.setOne(state, {
-            direction: 'outgoing',
+            direction: "outgoing",
             id: requestId,
             recipientType: arg.recipientType,
             status: requestStatus,
@@ -291,26 +265,23 @@ export const activeCallSlice = createSlice({
       const { requestId, requestStatus } = action.meta;
 
       match(state.entities[requestId])
-        .with(
-          { direction: 'outgoing', status: 'pending' },
-          ({ direction, recipientType, to }) => {
-            activeCallAdapter.setOne(state, {
-              action: {
-                disconnect: { status: 'idle' },
-                hold: { status: 'idle' },
-                mute: { status: 'idle' },
-                sendDigits: { status: 'idle' },
-              },
-              direction,
-              id: requestId,
-              info: action.payload,
-              initialConnectTimestamp: undefined,
-              recipientType,
-              status: requestStatus,
-              to,
-            });
-          },
-        )
+        .with({ direction: "outgoing", status: "pending" }, ({ direction, recipientType, to }) => {
+          activeCallAdapter.setOne(state, {
+            action: {
+              disconnect: { status: "idle" },
+              hold: { status: "idle" },
+              mute: { status: "idle" },
+              sendDigits: { status: "idle" },
+            },
+            direction,
+            id: requestId,
+            info: action.payload,
+            initialConnectTimestamp: undefined,
+            recipientType,
+            status: requestStatus,
+            to,
+          });
+        })
         .otherwise(() => {});
     });
 
@@ -318,18 +289,15 @@ export const activeCallSlice = createSlice({
       const { requestId, requestStatus } = action.meta;
 
       match(state.entities[requestId])
-        .with(
-          { direction: 'outgoing', status: 'pending' },
-          ({ direction, recipientType, to }) => {
-            activeCallAdapter.setOne(state, {
-              direction,
-              id: requestId,
-              recipientType,
-              status: requestStatus,
-              to,
-            });
-          },
-        )
+        .with({ direction: "outgoing", status: "pending" }, ({ direction, recipientType, to }) => {
+          activeCallAdapter.setOne(state, {
+            direction,
+            id: requestId,
+            recipientType,
+            status: requestStatus,
+            to,
+          });
+        })
         .otherwise(() => {});
     });
 
@@ -348,7 +316,7 @@ export const activeCallSlice = createSlice({
       match(state.entities[arg.id])
         .with(undefined, () => {
           activeCallAdapter.setOne(state, {
-            direction: 'incoming',
+            direction: "incoming",
             id: arg.id,
             status: requestStatus,
           });
@@ -360,13 +328,13 @@ export const activeCallSlice = createSlice({
       const { arg, requestStatus } = action.meta;
 
       match(state.entities[arg.id])
-        .with({ direction: 'incoming', status: 'pending' }, ({ direction }) => {
+        .with({ direction: "incoming", status: "pending" }, ({ direction }) => {
           activeCallAdapter.setOne(state, {
             action: {
-              disconnect: { status: 'idle' },
-              hold: { status: 'idle' },
-              mute: { status: 'idle' },
-              sendDigits: { status: 'idle' },
+              disconnect: { status: "idle" },
+              hold: { status: "idle" },
+              mute: { status: "idle" },
+              sendDigits: { status: "idle" },
             },
             direction,
             id: arg.id,
@@ -382,7 +350,7 @@ export const activeCallSlice = createSlice({
       const { arg, requestStatus } = action.meta;
 
       match(state.entities[arg.id])
-        .with({ direction: 'incoming', status: 'pending' }, ({ direction }) => {
+        .with({ direction: "incoming", status: "pending" }, ({ direction }) => {
           activeCallAdapter.setOne(state, {
             direction,
             id: arg.id,
@@ -397,32 +365,32 @@ export const activeCallSlice = createSlice({
      */
     (
       [
-        [disconnectActiveCall, 'disconnect'],
-        [holdActiveCall, 'hold'],
-        [muteActiveCall, 'mute'],
-        [sendDigitsActiveCall, 'sendDigits'],
+        [disconnectActiveCall, "disconnect"],
+        [holdActiveCall, "hold"],
+        [muteActiveCall, "mute"],
+        [sendDigitsActiveCall, "sendDigits"],
       ] as const
     ).forEach(([thunk, sliceKey]) => {
       builder.addCase(thunk.pending, (state, action) => {
         match(state.entities[action.meta.arg.id])
-          .with({ action: { [sliceKey]: { status: 'idle' } } }, (call) => {
-            call.action[sliceKey] = { status: 'pending' };
+          .with({ action: { [sliceKey]: { status: "idle" } } }, (call) => {
+            call.action[sliceKey] = { status: "pending" };
           })
           .otherwise(() => {});
       });
 
       builder.addCase(thunk.fulfilled, (state, action) => {
         match(state.entities[action.meta.arg.id])
-          .with({ action: { [sliceKey]: { status: 'pending' } } }, (call) => {
-            call.action[sliceKey].status = 'fulfilled';
+          .with({ action: { [sliceKey]: { status: "pending" } } }, (call) => {
+            call.action[sliceKey].status = "fulfilled";
           })
           .otherwise(() => {});
       });
 
       builder.addCase(thunk.rejected, (state, action) => {
         match(state.entities[action.meta.arg.id])
-          .with({ action: { [sliceKey]: { status: 'pending' } } }, (call) => {
-            call.action[sliceKey].status = 'rejected';
+          .with({ action: { [sliceKey]: { status: "pending" } } }, (call) => {
+            call.action[sliceKey].status = "rejected";
           })
           .otherwise(() => {});
       });

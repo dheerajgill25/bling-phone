@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../../store/app";
 import { signupAndRegister } from "../../../store/loginAndRegister";
 import { Button, TextInput } from "react-native-paper";
+import { showToast } from "../../../store/toast";
 
 type userLoginProp = {
   username?: string;
@@ -32,6 +33,9 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
     };
     const singupAction = await dispatch(signupAndRegister(params));
     if (signupAndRegister.rejected.match(singupAction)) {
+      dispatch(
+        showToast({ message: signupAndRegister.payload || signupAndRegister.error, visible: true })
+      );
       console.error(signupAndRegister.payload || signupAndRegister.error);
     }
   };

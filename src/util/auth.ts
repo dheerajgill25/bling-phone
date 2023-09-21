@@ -62,7 +62,6 @@ export function initializeAuth() {
       method: "POST",
     });
     const { data } = await payload.json();
-    console.log("this is the reponse", data);
     if (data.status !== "success") {
       throw new Error("Failed to check login");
     }
@@ -90,7 +89,6 @@ export function initializeAuth() {
 
   const login = async (params: loginParam) => {
     const authData = _paramsToString(params);
-    console.log("login params", params);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });
@@ -123,9 +121,7 @@ export function initializeAuth() {
 
   const getCallLogs = async (userId: string) => {
     try {
-      const res = await fetch(
-        `${defaultUrl}/platform/callRecords/?clientId=${userId}`
-      );
+      const res = await fetch(`${defaultUrl}/platform/callRecords/?clientId=${userId}`);
       const data = await res.json();
 
       if (!data) {
@@ -163,13 +159,8 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async (
-    playerId: string | undefined,
-    userId: string
-  ) => {
-    const urlWithParams: any = new URL(
-      "https://dashback.bling-test.xyz/phone/player"
-    );
+  const verifyPlayerId = async (playerId: string | undefined, userId: string) => {
+    const urlWithParams: any = new URL("https://dashback.bling-test.xyz/phone/player");
     urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);
     fetch(urlWithParams, {
