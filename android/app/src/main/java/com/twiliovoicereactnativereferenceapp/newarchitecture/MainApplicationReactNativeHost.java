@@ -1,4 +1,4 @@
-package com.twiliovoicereactnativereferenceapp.newarchitecture;
+package com.bling.cloud.newarchitecture;
 
 import android.app.Application;
 import androidx.annotation.NonNull;
@@ -19,9 +19,9 @@ import com.facebook.react.fabric.CoreComponentsRegistry;
 import com.facebook.react.fabric.FabricJSIModuleProvider;
 import com.facebook.react.fabric.ReactNativeConfig;
 import com.facebook.react.uimanager.ViewManagerRegistry;
-import com.twiliovoicereactnativereferenceapp.BuildConfig;
-import com.twiliovoicereactnativereferenceapp.newarchitecture.components.MainComponentsRegistry;
-import com.twiliovoicereactnativereferenceapp.newarchitecture.modules.MainApplicationTurboModuleManagerDelegate;
+import com.bling.cloud.BuildConfig;
+import com.bling.cloud.newarchitecture.components.MainComponentsRegistry;
+import com.bling.cloud.newarchitecture.modules.MainApplicationTurboModuleManagerDelegate;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -4,10 +4,11 @@ import { getAccessToken } from "./voice/accessToken";
 import { register } from "./voice/registration";
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
-import { login, logout, signup, profile } from "./user";
+import { login, logout, signup } from "./user";
 import { showToast } from "./toast";
 import { showloader } from "./loader";
-
+import AppUser from "../repo/user";
+import { setAppUserToken } from "./appUser";
 const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
@@ -49,8 +50,14 @@ export const loginAndRegister = createTypedAsyncThunk<
     await dispatch(logout());
     return rejectWithValue({ reason: "LOGIN_REJECTED" });
   }
-
-  const getAccessTokenResult = await dispatch(getAccessToken());
+  const _token = await AppUser.getUserAccessToken();
+  dispatch(setAppUserToken(_token?.value));
+  let getAccessTokenResult: any;
+  if (_token) {
+    getAccessTokenResult = _token;
+  } else {
+    getAccessTokenResult = await dispatch(getAccessToken());
+  }
   if (getAccessToken.rejected.match(getAccessTokenResult)) {
     await dispatch(logout());
     dispatch(showloader(false));
@@ -59,7 +66,6 @@ export const loginAndRegister = createTypedAsyncThunk<
       reason: "GET_ACCESS_TOKEN_REJECTED",
     });
   }
-  console.log("Get Access Token---: ", getAccessTokenResult);
   dispatch(showloader(false));
   // const registerActionResult = await dispatch(register());
   // if (register.rejected.match(registerActionResult)) {

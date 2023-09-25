@@ -1,4 +1,4 @@
-package com.twiliovoicereactnativereferenceapp;
+package com.bling.cloud;
 
 import com.wix.detox.Detox;
 import com.wix.detox.config.DetoxConfig;

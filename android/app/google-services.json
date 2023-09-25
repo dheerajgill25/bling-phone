@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "471869112373",
-    "project_id": "blingapp-b1819",
-    "storage_bucket": "blingapp-b1819.appspot.com"
+    "project_number": "898376218859",
+    "project_id": "blingphoneapp",
+    "storage_bucket": "blingphoneapp.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:471869112373:android:e619f8d15e5e708f05b17c",
+        "mobilesdk_app_id": "1:898376218859:android:ae14de11ee2c2ba0e5a6ae",
         "android_client_info": {
-          "package_name": "com.twiliovoicereactnativereferenceapp"
+          "package_name": "com.bling.cloud"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "471869112373-rf7m51uhojbr4p3tjnb74mecpsrgb4jp.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB9FICrwdaBFHduSv6YmdEOjJiPCVm1svI"
+          "current_key": "AIzaSyDhzxHq3gcZvBR2_BW806syIVsKE8eZBhc"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "471869112373-rf7m51uhojbr4p3tjnb74mecpsrgb4jp.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

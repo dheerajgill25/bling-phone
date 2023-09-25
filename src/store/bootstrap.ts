@@ -12,10 +12,11 @@ import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { loginAndRegister } from "./loginAndRegister";
 import OneSignal from "react-native-onesignal";
 import Sound from "react-native-sound";
 import { auth } from "../util/auth";
+import { setAppUserToken } from "./appUser";
+import { login } from "./user";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -37,20 +38,33 @@ export const bootstrapUser = createTypedAsyncThunk<
   void,
   { rejectValue: BootstrapUserRejectValue }
 >(bootstrapUserActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
-  const storedParam = await AsyncStorage.getItem("user");
-
-  if (!storedParam) {
+  const accessToken = await AsyncStorage.getItem("accessToken");
+  const user = await AsyncStorage.getItem("loggedInUser");
+  const _user: any = JSON.parse(String(user));
+  if (_user)
+    dispatch(
+      //@ts-ignore
+      login.fulfilled({
+        email: _user?.email,
+        name: _user?.name,
+        worker: _user?.worker,
+        userId: _user?.userId,
+      })
+    );
+  const _storedToken = JSON.parse(String(accessToken));
+  if (!_storedToken?.value) {
     return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
   }
-  const param = JSON.parse(storedParam || "") as {
-    username: string;
-    password: string;
-  };
-  const checkLoginStatusResult = await dispatch(loginAndRegister(param));
+  dispatch(setAppUserToken(_storedToken?.value));
+  // const param = JSON.parse(storedParam || "") as {
+  //   username: string;
+  //   password: string;
+  // };
+  // const checkLoginStatusResult = await dispatch(loginAndRegister(param));
 
-  if (loginAndRegister.rejected.match(checkLoginStatusResult)) {
-    return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
-  }
+  // if (loginAndRegister.rejected.match(checkLoginStatusResult)) {
+  //   return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
+  // }
 
   // const getAccessTokenResult = await dispatch(getAccessToken());
   // if (getAccessToken.rejected.match(getAccessTokenResult)) {
@@ -82,7 +96,6 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
    * Handle an incoming, pending, call invite.
    */
   const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
-    console.log("handle-----", callInvite);
     await dispatch(receiveCallInvite(callInvite));
   };
   voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
@@ -142,7 +155,6 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
   }
 
   const callInvites = callInvitesResult.value;
-  console.log("callInvites000000", callInvites);
   for (const callInvite of callInvites.values()) {
     handlePendingCallInvite(callInvite);
   }
@@ -173,7 +185,6 @@ export const bootstrapCalls = createTypedAsyncThunk<
       error: miniSerializeError(callsResult.reason),
     });
   }
-  console.log("handling calls", callsResult);
   const calls = callsResult.value;
   for (const call of calls.values()) {
     await dispatch(handleCall({ call }));

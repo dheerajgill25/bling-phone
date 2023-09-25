@@ -5,6 +5,8 @@ import { fetch, defaultUrl } from "../../util/fetch";
 import { settlePromise } from "../../util/settlePromise";
 import { type AsyncStoreSlice } from "../app";
 import { createTypedAsyncThunk } from "../common";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setAppUserToken } from "../appUser";
 
 export type GetAccessTokenRejectValue =
   | {
@@ -30,7 +32,7 @@ export const getAccessToken = createTypedAsyncThunk<
   {
     rejectValue: GetAccessTokenRejectValue;
   }
->("voice/getAccessToken", async (params, { getState, rejectWithValue }) => {
+>("voice/getAccessToken", async (params, { getState, rejectWithValue, dispatch }) => {
   const user = getState().user;
 
   if (user?.status !== "fulfilled") {
@@ -53,6 +55,7 @@ export const getAccessToken = createTypedAsyncThunk<
   const tokenResponse = fetchResult.value;
 
   const tokenTextResult = await settlePromise(tokenResponse.text());
+  await AsyncStorage.setItem("accessToken", JSON.stringify(tokenTextResult));
 
   if (!tokenResponse.ok) {
     const error =
@@ -74,6 +77,7 @@ export const getAccessToken = createTypedAsyncThunk<
   }
 
   const token = tokenTextResult.value;
+  dispatch(setAppUserToken(token));
   return token;
 });
 

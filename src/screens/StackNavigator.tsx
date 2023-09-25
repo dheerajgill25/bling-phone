@@ -16,6 +16,8 @@ import DrawerContent from "./DrawerContent";
 import { useNavigation } from "@react-navigation/native";
 import CallHistoryScreen from "./CallHistory";
 import NetworkInfo from "../components/NetInfo";
+import Icon from "react-native-vector-icons/Ionicons";
+import MatIcon from "react-native-vector-icons/MaterialCommunityIcons";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -25,31 +27,23 @@ const DrawerContainer = () => {
   return (
     <Drawer.Navigator
       screenOptions={{
-        drawerActiveTintColor: "blue",
+        drawerActiveTintColor: "#855cf8",
         drawerInactiveTintColor: "#000",
       }}
       drawerContent={(props: DrawerContentComponentProps) => <DrawerContent {...props} />}
-      // screenOptions={{
-      //   headerLeft: () => <HeaderLeft />,
-      // }}
-      // options={({ navigation }) => ({
-      //   title: "Home",
-      //   headerLeft: () => (
-      //     <TouchableOpacity onPress={() => navigation.toggleDrawer()}>
-      //       <Image
-      //         source={require("../../assets/icons/hamberger.png")}
-      //         resizeMode="contain"
-      //       />
-      //     </TouchableOpacity>
-      //   ),
-      //   headerLeftContainerStyle: { paddingLeft: 10 },
-      // })}
     >
       <Drawer.Screen
         name="App"
         options={{
           headerShown: true,
-          drawerLabel: ({ color }) => <Text style={[style.logoutText, { color }]}>App</Text>,
+          drawerLabel: ({}) => <Text style={[style.logoutText, { color: "white" }]}>Home</Text>,
+          drawerIcon: () => <Icon name="home-outline" size={20} color={"white"} />,
+          headerTitle: "Home",
+          headerTitleAlign: "center",
+          headerTitleStyle: {
+            fontSize: 19,
+            fontWeight: "600",
+          },
         }}
         component={TabNavigator}
       />
@@ -75,25 +69,28 @@ const DrawerContainer = () => {
         options={{
           headerShown: true,
           drawerLabel: ({ color }) => (
-            <Text style={[style.logoutText, { color }]}>Call history</Text>
+            <Text style={[style.logoutText, { color: "white" }]}>Call history</Text>
           ),
+          drawerIcon: () => <MatIcon name="history" size={20} color={"white"} />,
+          headerTitleStyle: {
+            fontSize: 19,
+            fontWeight: "600",
+          },
+          headerTitle: "Call History",
+          headerTitleAlign: "center",
         }}
       />
     </Drawer.Navigator>
   );
 };
 const StackNavigator = () => {
-  const style = useStyle();
+  const token: any = useSelector((state: State) => state.appUser.appUser.token);
   const user = useSelector((state: State) => state.user);
-  const loginAndRegister = useSelector((state: State) => state.authAndRegister);
-  if (user === null) {
-    return <Text>Application not bootstrapped.</Text>;
-  }
-  const isLoggedIn = loginAndRegister?.status === "fulfilled" && user?.status === "fulfilled";
+  const isUserInvalid = !user || user?.userId === undefined || user?.userId === null;
   return (
     <NetworkInfo>
       <Stack.Navigator>
-        {!isLoggedIn ? (
+        {isUserInvalid ? (
           <Stack.Group>
             <Stack.Screen options={{ headerShown: false }} name="SignIn" component={SignIn} />
             <Stack.Screen options={{ headerShown: false }} name="SignUp" component={SignUp} />
@@ -119,7 +116,7 @@ function useStyle() {
     },
     logoutText: {
       fontWeight: "900",
-      color: "black",
+      color: "white",
       letterSpacing: 0.6,
     },
   });

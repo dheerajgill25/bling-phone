@@ -5,6 +5,9 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { auth, loginParam, loginResponse, CallLog } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setAppUserToken } from "./appUser";
+import { navigationRef } from "../util/navigation";
+import { setTimeout } from "../util/setTimeout";
 
 export const sliceName = "user" as const;
 
@@ -39,6 +42,7 @@ export const login = createTypedAsyncThunk<
     "user",
     JSON.stringify({ username: params.username, password: params.password })
   );
+  await AsyncStorage.setItem("loggedInUser", JSON.stringify(loginResult.value));
   return loginResult.value;
 });
 
@@ -70,8 +74,12 @@ export const signup = createTypedAsyncThunk<
 export const logoutActionTypes = generateThunkActionTypes(`${sliceName}/logout`);
 export const logout = createTypedAsyncThunk<void, void, { rejectValue: RejectValue }>(
   logoutActionTypes.prefix,
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, dispatch }) => {
     await AsyncStorage.removeItem("user");
+    await AsyncStorage.removeItem("accessToken");
+    await AsyncStorage.clear();
+    dispatch(setAppUserToken(undefined));
+    setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
     const clearSessionResult = await settlePromise(auth.logout());
     if (clearSessionResult.status === "rejected") {
       return rejectWithValue({

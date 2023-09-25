@@ -6,6 +6,7 @@ import { callLogSlice } from "./callLogs";
 import { profileSlice } from "./profile";
 import { toastSlice, toastSliceName } from "./toast";
 import { loaderSlice, loaderSliceName } from "./loader";
+import { appUserSlice, appUserSliceName } from "./appUser";
 export const logActionType: Middleware = () => (next) => (action) => {
   console.log(
     action.type.match(/\/rejected$/g)
@@ -26,6 +27,7 @@ export const createStore = (...middlewares: Middleware[]) =>
       [profileSlice.name]: profileSlice.reducer,
       [toastSliceName]: toastSlice.reducer,
       [loaderSliceName]: loaderSlice.reducer,
+      [appUserSliceName]: appUserSlice.reducer,
     },
     middleware(getDefaultMiddleware) {
       return getDefaultMiddleware().concat(...middlewares);

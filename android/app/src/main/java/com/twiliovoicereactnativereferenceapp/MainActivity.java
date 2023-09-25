@@ -1,4 +1,4 @@
-package com.twiliovoicereactnativereferenceapp;
+package com.bling.cloud;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;

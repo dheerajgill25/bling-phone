@@ -23,13 +23,13 @@ DerivedData
 
 # Android/IntelliJ
 #
-build/
+build*
 .idea
-.gradle/
+.gradle*
 local.properties
 *.iml
 *.hprof
-
+./android/app/build*
 # node.js
 #
 node_modules/

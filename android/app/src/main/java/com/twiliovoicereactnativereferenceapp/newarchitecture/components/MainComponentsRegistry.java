@@ -1,4 +1,4 @@
-package com.twiliovoicereactnativereferenceapp.newarchitecture.components;
+package com.bling.cloud.newarchitecture.components;
 
 import com.facebook.jni.HybridData;
 import com.facebook.proguard.annotations.DoNotStrip;
