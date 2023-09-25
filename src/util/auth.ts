@@ -4,6 +4,8 @@ import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { json } from "../../jest.config";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
+import { appDispatch } from "../store/app";
+import { showloader } from "../store/loader";
 
 export type loginParam = {
   username: string;
@@ -88,6 +90,7 @@ export function initializeAuth() {
   };
 
   const login = async (params: loginParam) => {
+    appDispatch(showloader(true));
     const authData = _paramsToString(params);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
@@ -95,15 +98,19 @@ export function initializeAuth() {
     const { data } = await res.json();
     console.log("this is the reponse", data);
     if (data.status !== "success") {
+      appDispatch(showloader(false));
       throw new Error("Failed to Login");
     }
+    appDispatch(showloader(false));
     return data;
   };
 
   //data handling client
   const getProfile = async (userId: string) => {
+    appDispatch(showloader(true));
     const res = await fetch(`${defaultUrl}/client/${userId}`);
     const { data } = await res.json();
+    appDispatch(showloader(false));
     return {
       phone: data.client.phoneNumber,
       playerId: data.client.playerId,
@@ -120,21 +127,24 @@ export function initializeAuth() {
   };
 
   const getCallLogs = async (userId: string) => {
+    appDispatch(showloader(true));
     try {
       const res = await fetch(`${defaultUrl}/platform/callRecords/?clientId=${userId}`);
       const data = await res.json();
-
+      appDispatch(showloader(false));
       if (!data) {
+        appDispatch(showloader(false));
         throw new Error("Request Failed");
       }
-
       return data as [CallLog];
     } catch (e) {
+      appDispatch(showloader(false));
       throw new Error("Request Failed");
     }
   };
 
   const signup = async (params: signupParam) => {
+    appDispatch(showloader(true));
     const { ...signupData } = params;
     Object.assign(signupData, {
       plan: "free",
@@ -142,13 +152,11 @@ export function initializeAuth() {
       ipadd: null,
     });
     const authData = _paramsToString(signupData);
-    console.log("signupData", authData);
     const payload = await fetch(`${defaultUrl}/platform/signup?${authData}`, {
       method: "POST",
     });
-    console.log("payload from response", payload);
     const { data } = await payload.json();
-    console.log("return data from auth", data);
+    appDispatch(showloader(false));
     return data;
   };
 
@@ -172,7 +180,6 @@ export function initializeAuth() {
       .then(async (response) => {
         console.log("Store Player id to server response: ", response.status);
         if (response.status == 200) {
-          console.log("verified player id", playerId);
           if (playerId) {
             await AsyncStorage.setItem("oneSignalId", playerId);
           }

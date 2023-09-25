@@ -5,6 +5,7 @@ import { loginAndRegisterSlice } from "./loginAndRegister";
 import { callLogSlice } from "./callLogs";
 import { profileSlice } from "./profile";
 import { toastSlice, toastSliceName } from "./toast";
+import { loaderSlice, loaderSliceName } from "./loader";
 export const logActionType: Middleware = () => (next) => (action) => {
   console.log(
     action.type.match(/\/rejected$/g)
@@ -24,6 +25,7 @@ export const createStore = (...middlewares: Middleware[]) =>
       [callLogSlice.name]: callLogSlice.reducer,
       [profileSlice.name]: profileSlice.reducer,
       [toastSliceName]: toastSlice.reducer,
+      [loaderSliceName]: loaderSlice.reducer,
     },
     middleware(getDefaultMiddleware) {
       return getDefaultMiddleware().concat(...middlewares);
@@ -37,7 +39,7 @@ export type Store = ReturnType<typeof createStore>;
 export type State = ReturnType<Store["getState"]>;
 
 export type Dispatch = Store["dispatch"];
-
+export const appDispatch: Dispatch = defaultStore.dispatch;
 export type AsyncStoreSlice<R = {}, S = {}, T = {}, U = {}> =
   | ({ status: "fulfilled" } & R)
   | ({ status: "rejected" } & S)

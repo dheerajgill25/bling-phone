@@ -20,7 +20,68 @@ import NetworkInfo from "../components/NetInfo";
 const Stack = createNativeStackNavigator<StackParamList>();
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
-
+const DrawerContainer = () => {
+  const style = useStyle();
+  return (
+    <Drawer.Navigator
+      screenOptions={{
+        drawerActiveTintColor: "blue",
+        drawerInactiveTintColor: "#000",
+      }}
+      drawerContent={(props: DrawerContentComponentProps) => <DrawerContent {...props} />}
+      // screenOptions={{
+      //   headerLeft: () => <HeaderLeft />,
+      // }}
+      // options={({ navigation }) => ({
+      //   title: "Home",
+      //   headerLeft: () => (
+      //     <TouchableOpacity onPress={() => navigation.toggleDrawer()}>
+      //       <Image
+      //         source={require("../../assets/icons/hamberger.png")}
+      //         resizeMode="contain"
+      //       />
+      //     </TouchableOpacity>
+      //   ),
+      //   headerLeftContainerStyle: { paddingLeft: 10 },
+      // })}
+    >
+      <Drawer.Screen
+        name="App"
+        options={{
+          headerShown: true,
+          drawerLabel: ({ color }) => <Text style={[style.logoutText, { color }]}>App</Text>,
+        }}
+        component={TabNavigator}
+      />
+      <Drawer.Screen
+        name="Call"
+        component={ActiveCall}
+        options={{
+          headerShown: false,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="Incoming Call"
+        component={CallInvite}
+        options={{
+          headerShown: false,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="Call History"
+        component={CallHistoryScreen}
+        options={{
+          headerShown: true,
+          drawerLabel: ({ color }) => (
+            <Text style={[style.logoutText, { color }]}>Call history</Text>
+          ),
+        }}
+      />
+    </Drawer.Navigator>
+  );
+};
 const StackNavigator = () => {
   const style = useStyle();
   const user = useSelector((state: State) => state.user);
@@ -28,108 +89,26 @@ const StackNavigator = () => {
   if (user === null) {
     return <Text>Application not bootstrapped.</Text>;
   }
-
-  //const isLoggedIn = user?.status === 'fulfilled' && user.accessToken;
   const isLoggedIn = loginAndRegister?.status === "fulfilled" && user?.status === "fulfilled";
-  if (
-    (loginAndRegister?.status === "pending" || user?.status === "pending") &&
-    (user?.status !== "rejected" || loginAndRegister?.status !== "rejected")
-  ) {
-    return <Busy />;
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <NetworkInfo>
-        <Stack.Navigator>
-          {/* <Stack.Screen
-          name="Welcome"
-          options={{ headerShown: false }}
-          component={Welcome}
-        /> */}
-          <Stack.Screen options={{ headerShown: false }} name="SignIn" component={SignIn} />
-          <Stack.Screen options={{ headerShown: false }} name="SignUp" component={SignUp} />
-        </Stack.Navigator>
-      </NetworkInfo>
-    );
-  }
-
   return (
     <NetworkInfo>
-      <Drawer.Navigator
-        screenOptions={{
-          drawerActiveTintColor: "blue",
-          drawerInactiveTintColor: "#000",
-        }}
-        drawerContent={(props: DrawerContentComponentProps) => <DrawerContent {...props} />}
-        // screenOptions={{
-        //   headerLeft: () => <HeaderLeft />,
-        // }}
-        // options={({ navigation }) => ({
-        //   title: "Home",
-        //   headerLeft: () => (
-        //     <TouchableOpacity onPress={() => navigation.toggleDrawer()}>
-        //       <Image
-        //         source={require("../../assets/icons/hamberger.png")}
-        //         resizeMode="contain"
-        //       />
-        //     </TouchableOpacity>
-        //   ),
-        //   headerLeftContainerStyle: { paddingLeft: 10 },
-        // })}
-      >
-        <Drawer.Screen
-          name="App"
-          options={{
-            headerShown: true,
-            drawerLabel: ({ color }) => <Text style={[style.logoutText, { color }]}>App</Text>,
-          }}
-          component={TabNavigator}
-        />
-        <Drawer.Screen
-          name="Call"
-          component={ActiveCall}
-          options={{
-            headerShown: false,
-            drawerItemStyle: { display: "none" },
-          }}
-        />
-        <Drawer.Screen
-          name="Incoming Call"
-          component={CallInvite}
-          options={{
-            headerShown: false,
-            drawerItemStyle: { display: "none" },
-          }}
-        />
-        <Drawer.Screen
-          name="Call History"
-          component={CallHistoryScreen}
-          options={{
-            headerShown: true,
-            drawerLabel: ({ color }) => (
-              <Text style={[style.logoutText, { color }]}>Call history</Text>
-            ),
-          }}
-        />
-      </Drawer.Navigator>
+      <Stack.Navigator>
+        {!isLoggedIn ? (
+          <Stack.Group>
+            <Stack.Screen options={{ headerShown: false }} name="SignIn" component={SignIn} />
+            <Stack.Screen options={{ headerShown: false }} name="SignUp" component={SignUp} />
+          </Stack.Group>
+        ) : (
+          <Stack.Screen
+            name={"Drawer"}
+            component={DrawerContainer}
+            options={{ headerShown: false }}
+          />
+        )}
+      </Stack.Navigator>
     </NetworkInfo>
   );
 };
-
-function HeaderLeft(): JSX.Element {
-  const navigation = useNavigation();
-
-  const openMenu = () => {
-    navigation.toggleDrawer();
-  };
-  return (
-    <TouchableOpacity onPress={openMenu}>
-      <Image source={require("../../assets/icons/hamberger.png")} resizeMode="contain" />
-    </TouchableOpacity>
-  );
-  // render your Button
-}
 
 export default StackNavigator;
 

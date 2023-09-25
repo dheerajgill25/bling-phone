@@ -6,6 +6,7 @@ import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { login, logout, signup, profile } from "./user";
 import { showToast } from "./toast";
+import { showloader } from "./loader";
 
 const sliceName = "authAndRegister" as const;
 
@@ -40,9 +41,11 @@ export const loginAndRegister = createTypedAsyncThunk<
     rejectValue: LoginAndRegisterRejectValue;
   }
 >(loginAndRegisterActionTypes.prefix, async (params, { dispatch, rejectWithValue }) => {
+  dispatch(showloader(true));
   const loginActionResult = await dispatch(login(params));
   if (login.rejected.match(loginActionResult)) {
     dispatch(showToast({ message: "Check your email and password", visible: true }));
+    dispatch(showloader(false));
     await dispatch(logout());
     return rejectWithValue({ reason: "LOGIN_REJECTED" });
   }
@@ -50,13 +53,14 @@ export const loginAndRegister = createTypedAsyncThunk<
   const getAccessTokenResult = await dispatch(getAccessToken());
   if (getAccessToken.rejected.match(getAccessTokenResult)) {
     await dispatch(logout());
+    dispatch(showloader(false));
     dispatch(showToast({ message: "Server error please wait sometime", visible: true }));
     return rejectWithValue({
       reason: "GET_ACCESS_TOKEN_REJECTED",
     });
   }
   console.log("Get Access Token---: ", getAccessTokenResult);
-
+  dispatch(showloader(false));
   // const registerActionResult = await dispatch(register());
   // if (register.rejected.match(registerActionResult)) {
   //   return rejectWithValue({ reason: "REGISTER_REJECTED" });

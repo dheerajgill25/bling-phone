@@ -1,23 +1,20 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useSelector } from "react-redux";
+import { State } from "../store/app";
 
 export type Props = { delayMs?: number };
 
 const Busy: React.FC<Props> = ({ delayMs = 500 }) => {
-  const [doAnimate, setDoAnimate] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setDoAnimate(true);
-    }, delayMs);
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [delayMs]);
-
+  const isLoading = useSelector((state: State) => state.loader.isLoading);
   return (
-    <View style={styles.container}>{doAnimate ? <ActivityIndicator size="large" /> : null}</View>
+    <React.Fragment>
+      {isLoading && (
+        <View style={styles.container}>
+          <ActivityIndicator size="large" />
+        </View>
+      )}
+    </React.Fragment>
   );
 };
 

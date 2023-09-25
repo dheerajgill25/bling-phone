@@ -12,781 +12,907 @@
 11-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:5:5-77
 11-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:5:22-75
 12    <uses-permission android:name="android.permission.INTERNET" />
-12-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:5-67
-12-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:22-64
+12-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:2:2-64
+12-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:2:19-61
 13    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-13-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:5-81
-13-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:22-78
+13-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:3:2-78
+13-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:3:19-75
 14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-14-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:5-77
-14-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:22-74
+14-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:2-74
+14-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:4:19-71
 15    <uses-permission android:name="android.permission.WAKE_LOCK" />
-15-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:5-68
-15-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:22-65
-16    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-16-->[com.facebook.flipper:flipper:0.125.0] /Users/deepu/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:5-76
-16-->[com.facebook.flipper:flipper:0.125.0] /Users/deepu/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:22-73
-17    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-17-->[:react-native-community_netinfo] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-community/netinfo/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-79
-17-->[:react-native-community_netinfo] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-community/netinfo/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-76
-18    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
-18-->[:twilio_voice-react-native-sdk] /Volumes/Untitled2/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-75
-18-->[:twilio_voice-react-native-sdk] /Volumes/Untitled2/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-72
-19
-20    <queries>
-20-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:5-20:15
-21        <intent>
-21-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-19:18
-22            <action android:name="android.intent.action.VIEW" />
-22-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-22-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
-23
-24            <category android:name="android.intent.category.BROWSABLE" />
-24-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
-24-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
+15-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:2-65
+15-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:5:19-62
+16    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+16-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:2-72
+16-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:6:19-69
+17    <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" />
+17-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:2-78
+17-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:7:19-75
+18    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+18-->[com.facebook.flipper:flipper:0.125.0] /Users/deepu/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:5-76
+18-->[com.facebook.flipper:flipper:0.125.0] /Users/deepu/.gradle/caches/transforms-3/3cda3956dd3d855c1997383bb8d0fb06/transformed/jetified-flipper-0.125.0/AndroidManifest.xml:16:22-73
+19    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+19-->[:react-native-community_netinfo] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-community/netinfo/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-79
+19-->[:react-native-community_netinfo] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-community/netinfo/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-76
+20    <uses-permission android:name="android.permission.DISABLE_KEYGUARD" />
+20-->[:twilio_voice-react-native-sdk] /Volumes/Untitled2/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:5-75
+20-->[:twilio_voice-react-native-sdk] /Volumes/Untitled2/ReactNative_Phone/node_modules/@twilio/voice-react-native-sdk/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:7:22-72
+21
+22    <queries>
+22-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:5-20:15
+23        <intent>
+23-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-19:18
+24            <action android:name="android.intent.action.VIEW" />
+24-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+24-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
 25
-26            <data android:scheme="https" />
-26-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
-26-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
-27        </intent>
-28    </queries> <!-- Create a unique permission for your app and use it so only your app can receive your OneSignal messages. -->
-29    <permission
-29-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:7:5-9:47
-30        android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE"
-30-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:8:9-63
-31        android:protectionLevel="signature" />
-31-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:9:9-44
-32
-33    <uses-permission android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE" /> <!-- OneSignal SDK has runtime checks Android version. -->
-33-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:5-79
-33-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:22-76
-34    <!-- <uses-sdk tools:overrideLibrary="android.support.customtabs"/> -->
-35    <!-- Required runtime permission to display notifications on Android 13 -->
-36    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- c2dm RECEIVE are basic requirements for push messages through Google's FCM -->
-36-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:5-77
-36-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:22-74
-37    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
-37-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:5-82
-37-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:22-79
-38    <!--
-39 Required so the device vibrates on receiving a push notification.
-40         Vibration settings of the device still apply.
-41    -->
-42    <uses-permission android:name="android.permission.VIBRATE" />
-42-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:5-66
-42-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:22-63
-43    <!--
-44 Use to restore notifications the user hasn't interacted with.
-45         They could be missed notifications if the user reboots their device if this isn't in place.
-46    -->
-47    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- START: ShortcutBadger -->
-47-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:5-81
-47-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:22-78
-48    <!-- Samsung -->
-49    <uses-permission android:name="com.sec.android.provider.badge.permission.READ" />
-49-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:5-86
-49-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:22-83
-50    <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE" /> <!-- HTC -->
-50-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:5-87
-50-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:22-84
-51    <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS" />
-51-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:5-81
-51-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:22-78
-52    <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT" /> <!-- Sony -->
-52-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:5-83
-52-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:22-80
-53    <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE" />
-53-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:5-88
-53-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:22-85
-54    <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE" /> <!-- Apex -->
-54-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:5-92
-54-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:22-89
-55    <uses-permission android:name="com.anddoes.launcher.permission.UPDATE_COUNT" /> <!-- Solid -->
-55-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:5-84
-55-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:22-81
-56    <uses-permission android:name="com.majeur.launcher.permission.UPDATE_BADGE" /> <!-- Huawei -->
-56-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:5-83
-56-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:22-80
-57    <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE" />
-57-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:5-91
-57-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:22-88
-58    <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS" />
-58-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:5-92
-58-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:22-89
-59    <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS" /> <!-- ZUK -->
-59-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:5-93
-59-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:22-90
-60    <uses-permission android:name="android.permission.READ_APP_BADGE" /> <!-- OPPO -->
-60-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:5-73
-60-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:22-70
-61    <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS" />
-61-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:5-82
-61-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:22-79
-62    <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS" /> <!-- EvMe -->
-62-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:5-83
-62-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:22-80
-63    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_READ" />
-63-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:5-88
-63-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:22-85
-64    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_WRITE" />
-64-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:5-89
-64-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:22-86
-65    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-65-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:5-71
-65-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:22-68
-66    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-66-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:5-80
-66-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:22-77
-67    <uses-permission
-67-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:9:5-11:38
-68        android:name="android.permission.BLUETOOTH"
-68-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:10:9-52
-69        android:maxSdkVersion="30" />
-69-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:11:9-35
-70    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-70-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:5-76
-70-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:22-73
-71
-72    <application
-72-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:5-57:19
-73        android:name="com.twiliovoicereactnativereferenceapp.MainApplication"
-73-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:10:7-38
-74        android:allowBackup="false"
-74-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:14:7-34
-75        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-75-->[androidx.core:core:1.7.0] /Users/deepu/.gradle/caches/transforms-3/ed53a65dbcf62351ad2d3d78c8d5ad55/transformed/core-1.7.0/AndroidManifest.xml:24:18-86
-76        android:debuggable="true"
-77        android:icon="@mipmap/ic_launcher"
-77-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:12:7-41
-78        android:label="@string/app_name"
-78-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:11:7-39
-79        android:networkSecurityConfig="@xml/network_security_config"
-79-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:16:7-67
-80        android:roundIcon="@mipmap/ic_launcher_round"
-80-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:13:7-52
-81        android:theme="@style/AppTheme"
-81-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:15:7-38
-82        android:usesCleartextTraffic="true" >
-82-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:8:9-44
-83        <activity
-83-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:9-111
-84            android:name="com.facebook.react.devsupport.DevSettingsActivity"
-84-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:19-83
-85            android:exported="false" />
-85-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:84-108
-86        <activity
-86-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:7-28:18
-87            android:name="com.twiliovoicereactnativereferenceapp.MainActivity"
-87-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:18:9-37
-88            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
-88-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:20:9-118
-89            android:exported="true"
-89-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:23:9-32
-90            android:label="@string/app_name"
-90-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:9-41
-91            android:launchMode="singleTask"
-91-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:21:9-40
-92            android:windowSoftInputMode="adjustPan" >
-92-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:22:9-48
-93            <intent-filter>
-93-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:24:9-27:25
-94                <action android:name="android.intent.action.MAIN" />
-94-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:25:13-65
-94-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:25:21-62
-95
-96                <category android:name="android.intent.category.LAUNCHER" />
-96-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:26:13-73
-96-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:26:23-70
-97            </intent-filter>
-98        </activity> <!-- Twilio Voice -->
-99        <!-- [START fcm_listener] -->
-100        <service
-100-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:31:7-38:17
-101            android:name="com.twiliovoicereactnative.VoiceFirebaseMessagingService"
-101-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:32:9-80
-102            android:exported="true"
-102-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:34:9-32
-103            android:stopWithTask="false" >
-103-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:9-37
-104            <intent-filter>
-104-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:35:9-37:25
-105                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-105-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:11-72
-105-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:19-69
-106            </intent-filter>
-107        </service>
-108        <service
-108-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:39:7-47:17
-109            android:name="com.twiliovoicereactnative.IncomingCallNotificationService"
-109-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:41:9-82
-110            android:enabled="true"
-110-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:40:9-31
-111            android:exported="true" >
-111-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:42:9-32
-112            <intent-filter>
-112-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:43:9-46:25
-113                <action android:name="ACTION_ACCEPT" />
-113-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:44:11-50
-113-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:44:19-47
-114                <action android:name="ACTION_REJECT" />
-114-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:45:11-50
-114-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:45:19-47
-115            </intent-filter>
-116        </service>
-117
-118        <activity
-118-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:48:7-56:35
-119            android:name="com.twiliovoicereactnative.NotificationProxyActivity"
-119-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:49:9-76
-120            android:excludeFromRecents="true"
-120-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:52:9-42
-121            android:exported="true"
-121-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:56:9-32
-122            android:launchMode="singleTask"
-122-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:54:9-40
-123            android:noHistory="true"
-123-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:51:9-33
-124            android:parentActivityName="com.twiliovoicereactnativereferenceapp.MainActivity"
-124-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:50:9-51
-125            android:taskAffinity=""
-125-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:53:9-32
-126            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-126-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:55:9-68
-127        <activity
-127-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-28:75
-128            android:name="com.auth0.react.AuthenticationActivity"
-128-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-66
-129            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden"
-129-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-115
-130            android:exported="false"
-130-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
-131            android:launchMode="singleTask"
-131-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-44
-132            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-132-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-72
-133        <activity
-133-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:9-45:20
-134            android:name="com.auth0.react.RedirectActivity"
-134-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-60
-135            android:exported="true" >
-135-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:13-36
-136            <intent-filter android:autoVerify="true" >
-136-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-44:29
-136-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:17-42
-137                <action android:name="android.intent.action.VIEW" />
-137-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-137-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+26            <category android:name="android.intent.category.BROWSABLE" />
+26-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+26-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
+27
+28            <data android:scheme="https" />
+28-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
+28-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
+29        </intent>
+30    </queries> <!-- Create a unique permission for your app and use it so only your app can receive your OneSignal messages. -->
+31    <permission
+31-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:7:5-9:47
+32        android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE"
+32-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:8:9-63
+33        android:protectionLevel="signature" />
+33-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:9:9-44
+34
+35    <uses-permission android:name="com.twiliovoicereactnativereferenceapp.permission.C2D_MESSAGE" /> <!-- OneSignal SDK has runtime checks Android version. -->
+35-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:5-79
+35-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:11:22-76
+36    <!-- <uses-sdk tools:overrideLibrary="android.support.customtabs"/> -->
+37    <!-- Required runtime permission to display notifications on Android 13 -->
+38    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- c2dm RECEIVE are basic requirements for push messages through Google's FCM -->
+38-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:5-77
+38-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:16:22-74
+39    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+39-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:5-82
+39-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:18:22-79
+40    <!--
+41 Required so the device vibrates on receiving a push notification.
+42         Vibration settings of the device still apply.
+43    -->
+44    <uses-permission android:name="android.permission.VIBRATE" />
+44-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:5-66
+44-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:24:22-63
+45    <!--
+46 Use to restore notifications the user hasn't interacted with.
+47         They could be missed notifications if the user reboots their device if this isn't in place.
+48    -->
+49    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- START: ShortcutBadger -->
+49-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:5-81
+49-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:30:22-78
+50    <!-- Samsung -->
+51    <uses-permission android:name="com.sec.android.provider.badge.permission.READ" />
+51-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:5-86
+51-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:32:22-83
+52    <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE" /> <!-- HTC -->
+52-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:5-87
+52-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:33:22-84
+53    <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS" />
+53-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:5-81
+53-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:34:22-78
+54    <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT" /> <!-- Sony -->
+54-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:5-83
+54-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:35:22-80
+55    <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE" />
+55-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:5-88
+55-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:36:22-85
+56    <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE" /> <!-- Apex -->
+56-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:5-92
+56-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:37:22-89
+57    <uses-permission android:name="com.anddoes.launcher.permission.UPDATE_COUNT" /> <!-- Solid -->
+57-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:5-84
+57-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:38:22-81
+58    <uses-permission android:name="com.majeur.launcher.permission.UPDATE_BADGE" /> <!-- Huawei -->
+58-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:5-83
+58-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:39:22-80
+59    <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE" />
+59-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:5-91
+59-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:40:22-88
+60    <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS" />
+60-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:5-92
+60-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:41:22-89
+61    <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS" /> <!-- ZUK -->
+61-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:5-93
+61-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:42:22-90
+62    <uses-permission android:name="android.permission.READ_APP_BADGE" /> <!-- OPPO -->
+62-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:5-73
+62-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:43:22-70
+63    <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS" />
+63-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:5-82
+63-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:44:22-79
+64    <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS" /> <!-- EvMe -->
+64-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:5-83
+64-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:45:22-80
+65    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_READ" />
+65-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:5-88
+65-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:46:22-85
+66    <uses-permission android:name="me.everything.badger.permission.BADGE_COUNT_WRITE" />
+66-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:5-89
+66-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:47:22-86
+67    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+67-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:5-71
+67-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:10:22-68
+68    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+68-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:5-80
+68-->[com.twilio:voice-android:6.1.3] /Users/deepu/.gradle/caches/transforms-3/0e341a2fc6483fc296691fe5e85895be/transformed/jetified-voice-android-6.1.3/AndroidManifest.xml:11:22-77
+69    <uses-permission
+69-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:9:5-11:38
+70        android:name="android.permission.BLUETOOTH"
+70-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:10:9-52
+71        android:maxSdkVersion="30" />
+71-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:11:9-35
+72    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+72-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:5-76
+72-->[com.twilio:audioswitch:1.1.7] /Users/deepu/.gradle/caches/transforms-3/5867931bcd5a546be9b5ef53c39fe04f/transformed/jetified-audioswitch-1.1.7/AndroidManifest.xml:12:22-73
+73
+74    <application
+74-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:2-34:16
+75        android:name="com.twiliovoicereactnativereferenceapp.MainApplication"
+75-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:15-46
+76        android:allowBackup="false"
+76-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:161-188
+77        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+77-->[androidx.core:core:1.7.0] /Users/deepu/.gradle/caches/transforms-3/ed53a65dbcf62351ad2d3d78c8d5ad55/transformed/core-1.7.0/AndroidManifest.xml:24:18-86
+78        android:debuggable="true"
+79        android:icon="@mipmap/ic_launcher"
+79-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:80-114
+80        android:label="@string/app_name"
+80-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:47-79
+81        android:networkSecurityConfig="@xml/network_security_config"
+81-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:221-281
+82        android:roundIcon="@mipmap/ic_launcher_round"
+82-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:115-160
+83        android:theme="@style/AppTheme"
+83-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:8:189-220
+84        android:usesCleartextTraffic="true" >
+84-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:8:9-44
+85        <activity
+85-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:9-111
+86            android:name="com.facebook.react.devsupport.DevSettingsActivity"
+86-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:19-83
+87            android:exported="false" />
+87-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/debug/AndroidManifest.xml:11:84-108
+88        <activity
+88-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:3-14:14
+89            android:name="com.twiliovoicereactnativereferenceapp.MainActivity"
+89-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:13-41
+90            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+90-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:75-184
+91            android:exported="true"
+91-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:257-280
+92            android:label="@string/app_name"
+92-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:42-74
+93            android:launchMode="singleTask"
+93-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:185-216
+94            android:windowSoftInputMode="adjustPan" >
+94-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:9:217-256
+95            <intent-filter>
+95-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:10:4-13:20
+96                <action android:name="android.intent.action.MAIN" />
+96-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:11:5-57
+96-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:11:13-54
+97
+98                <category android:name="android.intent.category.LAUNCHER" />
+98-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:12:5-65
+98-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:12:15-62
+99            </intent-filter>
+100        </activity> <!-- Twilio Voice -->
+101        <!-- [START fcm_listener] -->
+102        <service
+102-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:3-21:13
+103            android:name="com.twiliovoicereactnative.VoiceFirebaseMessagingService"
+103-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:12-83
+104            android:exported="true"
+104-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:113-136
+105            android:stopWithTask="false" >
+105-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:17:84-112
+106            <intent-filter>
+106-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:18:4-20:20
+107                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+107-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:5-66
+107-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:13-63
+108            </intent-filter>
+109        </service>
+110
+111        <receiver
+111-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:22:3-26:14
+112            android:name="com.twiliovoicereactnativereferenceapp.PhoneStateReceiver"
+112-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:22:13-47
+113            android:exported="true" >
+113-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:22:48-71
+114            <intent-filter>
+114-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:23:4-25:20
+115                <action android:name="android.intent.action.PHONE_STATE" />
+115-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:24:5-64
+115-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:24:13-61
+116            </intent-filter>
+117        </receiver>
+118
+119        <service
+119-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:27:3-32:13
+120            android:name="com.twiliovoicereactnative.IncomingCallNotificationService"
+120-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:27:35-108
+121            android:enabled="true"
+121-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:27:12-34
+122            android:exported="true" >
+122-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:27:109-132
+123            <intent-filter>
+123-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:28:4-31:20
+124                <action android:name="ACTION_ACCEPT" />
+124-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:29:5-44
+124-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:29:13-41
+125                <action android:name="ACTION_REJECT" />
+125-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:30:5-44
+125-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:30:13-41
+126            </intent-filter>
+127        </service>
+128
+129        <activity
+129-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:3-325
+130            android:name="com.twiliovoicereactnative.NotificationProxyActivity"
+130-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:13-80
+131            android:excludeFromRecents="true"
+131-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:149-182
+132            android:exported="true"
+132-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:299-322
+133            android:launchMode="singleTask"
+133-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:207-238
+134            android:noHistory="true"
+134-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:124-148
+135            android:parentActivityName="com.twiliovoicereactnativereferenceapp.MainActivity"
+135-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:81-123
+136            android:taskAffinity=""
+136-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:183-206
+137            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+137-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:33:239-298
 138
-139                <category android:name="android.intent.category.DEFAULT" />
-139-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:17-76
-139-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:27-73
-140                <category android:name="android.intent.category.BROWSABLE" />
-140-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
-140-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
-141
-142                <data
-142-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
-143                    android:host="dev-15bi2zuozhmiliwm.us.auth0.com"
-144                    android:pathPrefix="/android/com.twiliovoicereactnativereferenceapp/callback"
-145                    android:scheme="com.twiliovoicereactnativereferenceapp" />
-145-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
-146            </intent-filter>
-147        </activity>
-148
-149        <receiver
-149-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:50:9-61:20
-150            android:name="com.onesignal.FCMBroadcastReceiver"
-150-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:51:13-62
-151            android:exported="true"
-151-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:52:13-36
-152            android:permission="com.google.android.c2dm.permission.SEND" >
-152-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:53:13-73
-153
-154            <!-- High priority so OneSignal payloads can be filtered from other FCM receivers -->
-155            <intent-filter android:priority="999" >
-155-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:13-60:29
-155-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:28-50
-156                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-156-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:17-81
-156-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:25-78
-157
-158                <category android:name="com.twiliovoicereactnativereferenceapp" />
-158-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:17-61
-158-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:27-58
-159            </intent-filter>
-160        </receiver>
-161
-162        <service
-162-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:63:9-69:19
-163            android:name="com.onesignal.HmsMessageServiceOneSignal"
-163-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:64:13-68
-164            android:exported="false" >
-164-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:65:13-37
-165            <intent-filter>
-165-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:66:13-68:29
-166                <action android:name="com.huawei.push.action.MESSAGING_EVENT" />
-166-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:17-81
-166-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:25-78
-167            </intent-filter>
-168        </service>
-169
-170        <activity
-170-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:71:9-79:20
-171            android:name="com.onesignal.NotificationOpenedActivityHMS"
-171-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:72:13-71
-172            android:exported="true"
-172-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:73:13-36
-173            android:noHistory="true"
-173-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:74:13-37
-174            android:theme="@android:style/Theme.Translucent.NoTitleBar" >
-174-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:75:13-72
-175            <intent-filter>
-175-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:76:13-78:29
-176                <action android:name="android.intent.action.VIEW" />
-176-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
-176-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
-177            </intent-filter>
-178        </activity>
-179
-180        <service
-180-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:81:9-83:40
-181            android:name="com.onesignal.FCMIntentService"
-181-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:82:13-58
-182            android:exported="false" />
-182-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:83:13-37
-183        <service
-183-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:84:9-87:72
-184            android:name="com.onesignal.FCMIntentJobService"
-184-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:85:13-61
-185            android:exported="false"
-185-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:86:13-37
-186            android:permission="android.permission.BIND_JOB_SERVICE" />
-186-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:87:13-69
-187        <service
-187-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:88:9-91:43
-188            android:name="com.onesignal.SyncService"
-188-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:89:13-53
-189            android:exported="false"
-189-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:90:13-37
-190            android:stopWithTask="true" />
-190-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:91:13-40
-191        <service
-191-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:92:9-95:72
-192            android:name="com.onesignal.SyncJobService"
-192-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:93:13-56
+139        <service
+139-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:12:9-14:40
+140            android:name="io.invertase.firebase.messaging.ReactNativeFirebaseMessagingHeadlessService"
+140-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:13-103
+141            android:exported="false" />
+141-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-37
+142        <service
+142-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:15:9-21:19
+143            android:name="io.invertase.firebase.messaging.ReactNativeFirebaseMessagingService"
+143-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-95
+144            android:exported="false" >
+144-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:17:13-37
+145            <intent-filter>
+145-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:18:4-20:20
+146                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+146-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:5-66
+146-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:13-63
+147            </intent-filter>
+148        </service>
+149
+150        <receiver
+150-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-30:20
+151            android:name="io.invertase.firebase.messaging.ReactNativeFirebaseMessagingReceiver"
+151-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-96
+152            android:exported="true"
+152-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-36
+153            android:permission="com.google.android.c2dm.permission.SEND" >
+153-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-73
+154            <intent-filter>
+154-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-29:29
+155                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+155-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:17-81
+155-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:25-78
+156            </intent-filter>
+157        </receiver>
+158
+159        <meta-data
+159-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:9-34:36
+160            android:name="firebase_messaging_auto_init_enabled"
+160-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:13-64
+161            android:value="true" />
+161-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:34:13-33
+162        <meta-data
+162-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:35:9-37:32
+163            android:name="com.google.firebase.messaging.default_notification_channel_id"
+163-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:36:13-89
+164            android:value="" />
+164-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:13-29
+165        <meta-data
+165-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:38:9-40:47
+166            android:name="com.google.firebase.messaging.default_notification_color"
+166-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:39:13-84
+167            android:resource="@color/white" />
+167-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:40:13-44
+168        <meta-data
+168-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:9:9-11:36
+169            android:name="app_data_collection_default_enabled"
+169-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:10:13-63
+170            android:value="true" />
+170-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:11:13-33
+171
+172        <service
+172-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:13:9-21:19
+173            android:name="com.google.firebase.components.ComponentDiscoveryService"
+173-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-84
+174            android:directBootAware="true"
+174-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:15:13-43
+175            android:exported="false" >
+175-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-37
+176            <meta-data
+176-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-20:85
+177                android:name="com.google.firebase.components:io.invertase.firebase.app.ReactNativeFirebaseAppRegistrar"
+177-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:19:17-120
+178                android:value="com.google.firebase.components.ComponentRegistrar" />
+178-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:20:17-82
+179            <meta-data
+179-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:53:13-55:85
+180                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+180-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:54:17-119
+181                android:value="com.google.firebase.components.ComponentRegistrar" />
+181-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:55:17-82
+182            <meta-data
+182-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:27:13-29:85
+183                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+183-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:28:17-115
+184                android:value="com.google.firebase.components.ComponentRegistrar" />
+184-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:29:17-82
+185            <meta-data
+185-->[com.google.firebase:firebase-installations:17.1.4] /Users/deepu/.gradle/caches/transforms-3/31b5649a20916ef19fd74f1f9bbe1ca3/transformed/jetified-firebase-installations-17.1.4/AndroidManifest.xml:15:13-17:85
+186                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+186-->[com.google.firebase:firebase-installations:17.1.4] /Users/deepu/.gradle/caches/transforms-3/31b5649a20916ef19fd74f1f9bbe1ca3/transformed/jetified-firebase-installations-17.1.4/AndroidManifest.xml:16:17-127
+187                android:value="com.google.firebase.components.ComponentRegistrar" />
+187-->[com.google.firebase:firebase-installations:17.1.4] /Users/deepu/.gradle/caches/transforms-3/31b5649a20916ef19fd74f1f9bbe1ca3/transformed/jetified-firebase-installations-17.1.4/AndroidManifest.xml:17:17-82
+188        </service>
+189
+190        <provider
+190-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-27:38
+191            android:name="io.invertase.firebase.app.ReactNativeFirebaseAppInitProvider"
+191-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-88
+192            android:authorities="com.twiliovoicereactnativereferenceapp.reactnativefirebaseappinitprovider"
+192-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-86
 193            android:exported="false"
-193-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:94:13-37
-194            android:permission="android.permission.BIND_JOB_SERVICE" />
-194-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:95:13-69
+193-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
+194            android:initOrder="99" />
+194-->[:react-native-firebase_app] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/app/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-35
 195
 196        <activity
-196-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:97:9-100:75
-197            android:name="com.onesignal.PermissionsActivity"
-197-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:98:13-61
-198            android:exported="false"
-198-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:99:13-37
-199            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-199-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:100:13-72
-200
-201        <receiver
-201-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:102:9-104:39
-202            android:name="com.onesignal.NotificationDismissReceiver"
-202-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:103:13-69
-203            android:exported="true" />
-203-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:104:13-36
-204        <receiver
-204-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:105:9-112:20
-205            android:name="com.onesignal.BootUpReceiver"
-205-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:106:13-56
-206            android:exported="true" >
-206-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:107:13-36
-207            <intent-filter>
-207-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:108:13-111:29
-208                <action android:name="android.intent.action.BOOT_COMPLETED" />
-208-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
-208-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
-209                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-209-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:17-82
-209-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:25-79
-210            </intent-filter>
-211        </receiver>
-212        <receiver
-212-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:113:9-119:20
-213            android:name="com.onesignal.UpgradeReceiver"
-213-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:114:13-57
-214            android:exported="true" >
-214-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:115:13-36
-215            <intent-filter>
-215-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:116:13-118:29
-216                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-216-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:17-84
-216-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:25-81
-217            </intent-filter>
-218        </receiver>
-219
-220        <activity
-220-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:121:9-127:75
-221            android:name="com.onesignal.NotificationOpenedReceiver"
-221-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:122:13-68
-222            android:excludeFromRecents="true"
-222-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:123:13-46
-223            android:exported="true"
-223-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:124:13-36
-224            android:noHistory="true"
-224-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:125:13-37
-225            android:taskAffinity=""
-225-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:126:13-36
-226            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-226-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:127:13-72
-227        <activity
-227-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:128:9-133:75
-228            android:name="com.onesignal.NotificationOpenedReceiverAndroid22AndOlder"
-228-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:129:13-85
-229            android:excludeFromRecents="true"
-229-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:130:13-46
-230            android:exported="true"
-230-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:131:13-36
-231            android:noHistory="true"
-231-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:132:13-37
-232            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-232-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:133:13-72
-233
-234        <provider
-234-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:31:9-39:20
-235            android:name="androidx.startup.InitializationProvider"
-235-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:32:13-67
-236            android:authorities="com.twiliovoicereactnativereferenceapp.androidx-startup"
-236-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:33:13-68
-237            android:exported="false" >
-237-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:34:13-37
-238            <meta-data
-238-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:36:13-38:52
-239                android:name="androidx.work.WorkManagerInitializer"
-239-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:37:17-68
-240                android:value="androidx.startup" />
-240-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:38:17-49
-241            <meta-data
-241-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:31:13-33:52
-242                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-242-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:32:17-75
-243                android:value="androidx.startup" />
-243-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:33:17-49
-244            <meta-data
-244-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:31:13-33:52
-245                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-245-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:32:17-78
-246                android:value="androidx.startup" />
-246-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:33:17-49
-247        </provider>
+196-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:23:9-28:75
+197            android:name="com.auth0.react.AuthenticationActivity"
+197-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:24:13-66
+198            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden"
+198-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:25:13-115
+199            android:exported="false"
+199-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:26:13-37
+200            android:launchMode="singleTask"
+200-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-44
+201            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+201-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:13-72
+202        <activity
+202-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:29:9-45:20
+203            android:name="com.auth0.react.RedirectActivity"
+203-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:30:13-60
+204            android:exported="true" >
+204-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:31:13-36
+205            <intent-filter android:autoVerify="true" >
+205-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:32:13-44:29
+205-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:33:17-42
+206                <action android:name="android.intent.action.VIEW" />
+206-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+206-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+207
+208                <category android:name="android.intent.category.DEFAULT" />
+208-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:17-76
+208-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:37:27-73
+209                <category android:name="android.intent.category.BROWSABLE" />
+209-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:13-74
+209-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:16:23-71
+210
+211                <data
+211-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:13-44
+212                    android:host="dev-15bi2zuozhmiliwm.us.auth0.com"
+213                    android:pathPrefix="/android/com.twiliovoicereactnativereferenceapp/callback"
+214                    android:scheme="com.twiliovoicereactnativereferenceapp" />
+214-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:18:19-41
+215            </intent-filter>
+216        </activity>
+217
+218        <receiver
+218-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:50:9-61:20
+219            android:name="com.onesignal.FCMBroadcastReceiver"
+219-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:51:13-62
+220            android:exported="true"
+220-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:52:13-36
+221            android:permission="com.google.android.c2dm.permission.SEND" >
+221-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:53:13-73
+222
+223            <!-- High priority so OneSignal payloads can be filtered from other FCM receivers -->
+224            <intent-filter android:priority="999" >
+224-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:13-60:29
+224-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:56:28-50
+225                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+225-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:17-81
+225-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:25-78
+226
+227                <category android:name="com.twiliovoicereactnativereferenceapp" />
+227-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:17-61
+227-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:59:27-58
+228            </intent-filter>
+229        </receiver>
+230
+231        <service
+231-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:63:9-69:19
+232            android:name="com.onesignal.HmsMessageServiceOneSignal"
+232-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:64:13-68
+233            android:exported="false" >
+233-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:65:13-37
+234            <intent-filter>
+234-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:66:13-68:29
+235                <action android:name="com.huawei.push.action.MESSAGING_EVENT" />
+235-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:17-81
+235-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:67:25-78
+236            </intent-filter>
+237        </service>
+238
+239        <activity
+239-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:71:9-79:20
+240            android:name="com.onesignal.NotificationOpenedActivityHMS"
+240-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:72:13-71
+241            android:exported="true"
+241-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:73:13-36
+242            android:noHistory="true"
+242-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:74:13-37
+243            android:theme="@android:style/Theme.Translucent.NoTitleBar" >
+243-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:75:13-72
+244            <intent-filter>
+244-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:76:13-78:29
+245                <action android:name="android.intent.action.VIEW" />
+245-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:13-65
+245-->[:react-native-auth0] /Volumes/Untitled2/ReactNative_Phone/node_modules/react-native-auth0/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:14:21-62
+246            </intent-filter>
+247        </activity>
 248
 249        <service
-249-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:41:9-46:35
-250            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
-250-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:42:13-88
-251            android:directBootAware="false"
-251-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:43:13-44
-252            android:enabled="@bool/enable_system_alarm_service_default"
-252-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:44:13-72
-253            android:exported="false" />
-253-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:45:13-37
-254        <service
-254-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:47:9-53:35
-255            android:name="androidx.work.impl.background.systemjob.SystemJobService"
-255-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:48:13-84
-256            android:directBootAware="false"
-256-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:49:13-44
-257            android:enabled="@bool/enable_system_job_service_default"
-257-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:50:13-70
-258            android:exported="true"
-258-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:51:13-36
-259            android:permission="android.permission.BIND_JOB_SERVICE" />
-259-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:52:13-69
+249-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:81:9-83:40
+250            android:name="com.onesignal.FCMIntentService"
+250-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:82:13-58
+251            android:exported="false" />
+251-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:83:13-37
+252        <service
+252-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:84:9-87:72
+253            android:name="com.onesignal.FCMIntentJobService"
+253-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:85:13-61
+254            android:exported="false"
+254-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:86:13-37
+255            android:permission="android.permission.BIND_JOB_SERVICE" />
+255-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:87:13-69
+256        <service
+256-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:88:9-91:43
+257            android:name="com.onesignal.SyncService"
+257-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:89:13-53
+258            android:exported="false"
+258-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:90:13-37
+259            android:stopWithTask="true" />
+259-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:91:13-40
 260        <service
-260-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:54:9-59:35
-261            android:name="androidx.work.impl.foreground.SystemForegroundService"
-261-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:55:13-81
-262            android:directBootAware="false"
-262-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:56:13-44
-263            android:enabled="@bool/enable_system_foreground_service_default"
-263-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:57:13-77
-264            android:exported="false" />
-264-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:58:13-37
-265
-266        <receiver
-266-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:61:9-66:35
-267            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
-267-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:62:13-88
-268            android:directBootAware="false"
-268-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:63:13-44
-269            android:enabled="true"
-269-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:64:13-35
-270            android:exported="false" />
-270-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:65:13-37
-271        <receiver
-271-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:67:9-77:20
-272            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
-272-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:68:13-106
-273            android:directBootAware="false"
-273-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:69:13-44
-274            android:enabled="false"
-274-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:70:13-36
-275            android:exported="false" >
-275-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:71:13-37
+260-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:92:9-95:72
+261            android:name="com.onesignal.SyncJobService"
+261-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:93:13-56
+262            android:exported="false"
+262-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:94:13-37
+263            android:permission="android.permission.BIND_JOB_SERVICE" />
+263-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:95:13-69
+264
+265        <activity
+265-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:97:9-100:75
+266            android:name="com.onesignal.PermissionsActivity"
+266-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:98:13-61
+267            android:exported="false"
+267-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:99:13-37
+268            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+268-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:100:13-72
+269
+270        <receiver
+270-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:102:9-104:39
+271            android:name="com.onesignal.NotificationDismissReceiver"
+271-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:103:13-69
+272            android:exported="true" />
+272-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:104:13-36
+273        <receiver
+273-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:105:9-112:20
+274            android:name="com.onesignal.BootUpReceiver"
+274-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:106:13-56
+275            android:exported="true" >
+275-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:107:13-36
 276            <intent-filter>
-276-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:73:13-76:29
-277                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-277-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:17-87
-277-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:25-84
-278                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-278-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:17-90
-278-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:25-87
+276-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:108:13-111:29
+277                <action android:name="android.intent.action.BOOT_COMPLETED" />
+277-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
+277-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
+278                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+278-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:17-82
+278-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:110:25-79
 279            </intent-filter>
 280        </receiver>
 281        <receiver
-281-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:78:9-88:20
-282            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
-282-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:79:13-104
-283            android:directBootAware="false"
-283-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:80:13-44
-284            android:enabled="false"
-284-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:81:13-36
-285            android:exported="false" >
-285-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:82:13-37
-286            <intent-filter>
-286-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:84:13-87:29
-287                <action android:name="android.intent.action.BATTERY_OKAY" />
-287-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:17-77
-287-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:25-74
-288                <action android:name="android.intent.action.BATTERY_LOW" />
-288-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:17-76
-288-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:25-73
-289            </intent-filter>
-290        </receiver>
-291        <receiver
-291-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:89:9-99:20
-292            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
-292-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:90:13-104
-293            android:directBootAware="false"
-293-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:91:13-44
-294            android:enabled="false"
-294-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:92:13-36
-295            android:exported="false" >
-295-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:93:13-37
-296            <intent-filter>
-296-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:95:13-98:29
-297                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
-297-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:17-83
-297-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:25-80
-298                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
-298-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:17-82
-298-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:25-79
-299            </intent-filter>
-300        </receiver>
-301        <receiver
-301-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:100:9-109:20
-302            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
-302-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:101:13-103
-303            android:directBootAware="false"
-303-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:102:13-44
-304            android:enabled="false"
-304-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:103:13-36
-305            android:exported="false" >
-305-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:104:13-37
-306            <intent-filter>
-306-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:106:13-108:29
-307                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-307-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:17-79
-307-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:25-76
-308            </intent-filter>
-309        </receiver>
-310        <receiver
-310-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:110:9-121:20
-311            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
-311-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:111:13-88
-312            android:directBootAware="false"
-312-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:112:13-44
-313            android:enabled="false"
-313-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:113:13-36
-314            android:exported="false" >
-314-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:114:13-37
-315            <intent-filter>
-315-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:116:13-120:29
-316                <action android:name="android.intent.action.BOOT_COMPLETED" />
-316-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
-316-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
-317                <action android:name="android.intent.action.TIME_SET" />
-317-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:17-73
-317-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:25-70
-318                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-318-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:17-81
-318-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:25-78
-319            </intent-filter>
-320        </receiver>
-321        <receiver
-321-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:122:9-131:20
-322            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
-322-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:123:13-99
-323            android:directBootAware="false"
-323-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:124:13-44
-324            android:enabled="@bool/enable_system_alarm_service_default"
-324-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:125:13-72
-325            android:exported="false" >
-325-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:126:13-37
-326            <intent-filter>
-326-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:128:13-130:29
-327                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
-327-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:17-98
-327-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:25-95
-328            </intent-filter>
-329        </receiver>
-330        <receiver
-330-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:132:9-142:20
-331            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
-331-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:133:13-78
-332            android:directBootAware="false"
-332-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:134:13-44
-333            android:enabled="true"
-333-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:135:13-35
-334            android:exported="true"
-334-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:136:13-36
-335            android:permission="android.permission.DUMP" >
-335-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:137:13-57
-336            <intent-filter>
-336-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:139:13-141:29
-337                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
-337-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:17-88
-337-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:25-85
-338            </intent-filter>
-339        </receiver>
-340
-341        <service
-341-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:25:9-28:40
-342            android:name="androidx.room.MultiInstanceInvalidationService"
-342-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:26:13-74
-343            android:directBootAware="true"
-343-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:27:13-43
-344            android:exported="false" />
-344-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:28:13-37
-345
-346        <receiver
-346-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:31:9-38:20
-347            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
-347-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:32:13-78
-348            android:exported="true"
-348-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:33:13-36
-349            android:permission="com.google.android.c2dm.permission.SEND" >
-349-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:34:13-73
-350            <intent-filter>
-350-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:35:13-37:29
-351                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-351-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:17-81
-351-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:57:25-78
-352            </intent-filter>
-353        </receiver>
-354        <!--
-355             FirebaseMessagingService performs security checks at runtime,
-356             but set to not exported to explicitly avoid allowing another app to call it.
-357        -->
-358        <service
-358-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:44:9-51:19
-359            android:name="com.google.firebase.messaging.FirebaseMessagingService"
-359-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:45:13-82
-360            android:directBootAware="true"
-360-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:46:13-43
-361            android:exported="false" >
-361-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:47:13-37
-362            <intent-filter android:priority="-500" >
-362-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:35:9-37:25
-363                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-363-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:11-72
-363-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:36:19-69
-364            </intent-filter>
-365        </service>
-366        <service
-366-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:52:9-58:19
-367            android:name="com.google.firebase.components.ComponentDiscoveryService"
-367-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:53:13-84
-368            android:directBootAware="true"
-368-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:34:13-43
-369            android:exported="false" >
-369-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:54:13-37
-370            <meta-data
-370-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:55:13-57:85
-371                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
-371-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:56:17-119
-372                android:value="com.google.firebase.components.ComponentRegistrar" />
-372-->[com.google.firebase:firebase-messaging:23.1.2] /Users/deepu/.gradle/caches/transforms-3/eebdbb2b1fa763240bcbeb97477f2063/transformed/jetified-firebase-messaging-23.1.2/AndroidManifest.xml:57:17-82
-373            <meta-data
-373-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:27:13-29:85
-374                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
-374-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:28:17-115
-375                android:value="com.google.firebase.components.ComponentRegistrar" />
-375-->[com.google.firebase:firebase-datatransport:18.1.7] /Users/deepu/.gradle/caches/transforms-3/bce218ed5b2c9016047ba0fb2527649b/transformed/jetified-firebase-datatransport-18.1.7/AndroidManifest.xml:29:17-82
-376            <meta-data
-376-->[com.google.firebase:firebase-installations:17.1.3] /Users/deepu/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:17:13-19:85
-377                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
-377-->[com.google.firebase:firebase-installations:17.1.3] /Users/deepu/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:18:17-127
-378                android:value="com.google.firebase.components.ComponentRegistrar" />
-378-->[com.google.firebase:firebase-installations:17.1.3] /Users/deepu/.gradle/caches/transforms-3/fbcbd274d2be4e8b7293a501a62c8921/transformed/jetified-firebase-installations-17.1.3/AndroidManifest.xml:19:17-82
-379        </service>
-380        <service
-380-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
-381            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-381-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
-382            android:exported="false" >
-382-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
-383            <meta-data
-383-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
-384                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
-384-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
-385                android:value="cct" />
-385-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
-386        </service>
-387        <service
-387-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
-388            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
-388-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
-389            android:exported="false"
-389-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
-390            android:permission="android.permission.BIND_JOB_SERVICE" >
-390-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
-391        </service>
-392
-393        <receiver
-393-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
-394            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
-394-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
-395            android:exported="false" />
-395-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
-396
-397        <provider
-397-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:25:9-30:39
-398            android:name="com.google.firebase.provider.FirebaseInitProvider"
-398-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:26:13-77
-399            android:authorities="com.twiliovoicereactnativereferenceapp.firebaseinitprovider"
-399-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:27:13-72
-400            android:directBootAware="true"
-400-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:28:13-43
-401            android:exported="false"
-401-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:29:13-37
-402            android:initOrder="100" />
-402-->[com.google.firebase:firebase-common:20.3.1] /Users/deepu/.gradle/caches/transforms-3/92136dc094e707155b3893e6f8018d3e/transformed/jetified-firebase-common-20.3.1/AndroidManifest.xml:30:13-36
-403
-404        <activity
-404-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:9-22:45
-405            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-405-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:19-85
-406            android:exported="false"
-406-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:22:19-43
-407            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-407-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:21:19-78
-408
-409        <meta-data
-409-->[com.google.android.gms:play-services-basement:18.1.0] /Users/deepu/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:21:9-23:69
-410            android:name="com.google.android.gms.version"
-410-->[com.google.android.gms:play-services-basement:18.1.0] /Users/deepu/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:22:13-58
-411            android:value="@integer/google_play_services_version" />
-411-->[com.google.android.gms:play-services-basement:18.1.0] /Users/deepu/.gradle/caches/transforms-3/fd65d04a008a31e024919f0f8feeb6e3/transformed/jetified-play-services-basement-18.1.0/AndroidManifest.xml:23:13-66
-412    </application>
-413
-414</manifest>
+281-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:113:9-119:20
+282            android:name="com.onesignal.UpgradeReceiver"
+282-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:114:13-57
+283            android:exported="true" >
+283-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:115:13-36
+284            <intent-filter>
+284-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:116:13-118:29
+285                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+285-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:17-84
+285-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:117:25-81
+286            </intent-filter>
+287        </receiver>
+288
+289        <activity
+289-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:121:9-127:75
+290            android:name="com.onesignal.NotificationOpenedReceiver"
+290-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:122:13-68
+291            android:excludeFromRecents="true"
+291-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:123:13-46
+292            android:exported="true"
+292-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:124:13-36
+293            android:noHistory="true"
+293-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:125:13-37
+294            android:taskAffinity=""
+294-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:126:13-36
+295            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+295-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:127:13-72
+296        <activity
+296-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:128:9-133:75
+297            android:name="com.onesignal.NotificationOpenedReceiverAndroid22AndOlder"
+297-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:129:13-85
+298            android:excludeFromRecents="true"
+298-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:130:13-46
+299            android:exported="true"
+299-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:131:13-36
+300            android:noHistory="true"
+300-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:132:13-37
+301            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+301-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:133:13-72
+302
+303        <provider
+303-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:31:9-39:20
+304            android:name="androidx.startup.InitializationProvider"
+304-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:32:13-67
+305            android:authorities="com.twiliovoicereactnativereferenceapp.androidx-startup"
+305-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:33:13-68
+306            android:exported="false" >
+306-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:34:13-37
+307            <meta-data
+307-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:36:13-38:52
+308                android:name="androidx.work.WorkManagerInitializer"
+308-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:37:17-68
+309                android:value="androidx.startup" />
+309-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:38:17-49
+310            <meta-data
+310-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:31:13-33:52
+311                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+311-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:32:17-75
+312                android:value="androidx.startup" />
+312-->[androidx.emoji2:emoji2:1.0.0] /Users/deepu/.gradle/caches/transforms-3/570264fcfbd40ca83b80c72486c31469/transformed/jetified-emoji2-1.0.0/AndroidManifest.xml:33:17-49
+313            <meta-data
+313-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:31:13-33:52
+314                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+314-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:32:17-78
+315                android:value="androidx.startup" />
+315-->[androidx.lifecycle:lifecycle-process:2.4.0] /Users/deepu/.gradle/caches/transforms-3/5df2ab546e8df9cccbcde1d9c255f836/transformed/jetified-lifecycle-process-2.4.0/AndroidManifest.xml:33:17-49
+316        </provider>
+317
+318        <service
+318-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:41:9-46:35
+319            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+319-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:42:13-88
+320            android:directBootAware="false"
+320-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:43:13-44
+321            android:enabled="@bool/enable_system_alarm_service_default"
+321-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:44:13-72
+322            android:exported="false" />
+322-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:45:13-37
+323        <service
+323-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:47:9-53:35
+324            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+324-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:48:13-84
+325            android:directBootAware="false"
+325-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:49:13-44
+326            android:enabled="@bool/enable_system_job_service_default"
+326-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:50:13-70
+327            android:exported="true"
+327-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:51:13-36
+328            android:permission="android.permission.BIND_JOB_SERVICE" />
+328-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:52:13-69
+329        <service
+329-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:54:9-59:35
+330            android:name="androidx.work.impl.foreground.SystemForegroundService"
+330-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:55:13-81
+331            android:directBootAware="false"
+331-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:56:13-44
+332            android:enabled="@bool/enable_system_foreground_service_default"
+332-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:57:13-77
+333            android:exported="false" />
+333-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:58:13-37
+334
+335        <receiver
+335-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:61:9-66:35
+336            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+336-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:62:13-88
+337            android:directBootAware="false"
+337-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:63:13-44
+338            android:enabled="true"
+338-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:64:13-35
+339            android:exported="false" />
+339-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:65:13-37
+340        <receiver
+340-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:67:9-77:20
+341            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+341-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:68:13-106
+342            android:directBootAware="false"
+342-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:69:13-44
+343            android:enabled="false"
+343-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:70:13-36
+344            android:exported="false" >
+344-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:71:13-37
+345            <intent-filter>
+345-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:73:13-76:29
+346                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+346-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:17-87
+346-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:74:25-84
+347                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+347-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:17-90
+347-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:75:25-87
+348            </intent-filter>
+349        </receiver>
+350        <receiver
+350-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:78:9-88:20
+351            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+351-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:79:13-104
+352            android:directBootAware="false"
+352-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:80:13-44
+353            android:enabled="false"
+353-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:81:13-36
+354            android:exported="false" >
+354-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:82:13-37
+355            <intent-filter>
+355-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:84:13-87:29
+356                <action android:name="android.intent.action.BATTERY_OKAY" />
+356-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:17-77
+356-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:85:25-74
+357                <action android:name="android.intent.action.BATTERY_LOW" />
+357-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:17-76
+357-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:86:25-73
+358            </intent-filter>
+359        </receiver>
+360        <receiver
+360-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:89:9-99:20
+361            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+361-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:90:13-104
+362            android:directBootAware="false"
+362-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:91:13-44
+363            android:enabled="false"
+363-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:92:13-36
+364            android:exported="false" >
+364-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:93:13-37
+365            <intent-filter>
+365-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:95:13-98:29
+366                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+366-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:17-83
+366-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:96:25-80
+367                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+367-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:17-82
+367-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:97:25-79
+368            </intent-filter>
+369        </receiver>
+370        <receiver
+370-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:100:9-109:20
+371            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+371-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:101:13-103
+372            android:directBootAware="false"
+372-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:102:13-44
+373            android:enabled="false"
+373-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:103:13-36
+374            android:exported="false" >
+374-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:104:13-37
+375            <intent-filter>
+375-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:106:13-108:29
+376                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+376-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:17-79
+376-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:107:25-76
+377            </intent-filter>
+378        </receiver>
+379        <receiver
+379-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:110:9-121:20
+380            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+380-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:111:13-88
+381            android:directBootAware="false"
+381-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:112:13-44
+382            android:enabled="false"
+382-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:113:13-36
+383            android:exported="false" >
+383-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:114:13-37
+384            <intent-filter>
+384-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:116:13-120:29
+385                <action android:name="android.intent.action.BOOT_COMPLETED" />
+385-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:17-79
+385-->[com.onesignal:OneSignal:4.8.6] /Users/deepu/.gradle/caches/transforms-3/35f988149aa78a691dd1056629555ed3/transformed/jetified-OneSignal-4.8.6/AndroidManifest.xml:109:25-76
+386                <action android:name="android.intent.action.TIME_SET" />
+386-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:17-73
+386-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:118:25-70
+387                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+387-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:17-81
+387-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:119:25-78
+388            </intent-filter>
+389        </receiver>
+390        <receiver
+390-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:122:9-131:20
+391            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+391-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:123:13-99
+392            android:directBootAware="false"
+392-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:124:13-44
+393            android:enabled="@bool/enable_system_alarm_service_default"
+393-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:125:13-72
+394            android:exported="false" >
+394-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:126:13-37
+395            <intent-filter>
+395-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:128:13-130:29
+396                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+396-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:17-98
+396-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:129:25-95
+397            </intent-filter>
+398        </receiver>
+399        <receiver
+399-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:132:9-142:20
+400            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+400-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:133:13-78
+401            android:directBootAware="false"
+401-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:134:13-44
+402            android:enabled="true"
+402-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:135:13-35
+403            android:exported="true"
+403-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:136:13-36
+404            android:permission="android.permission.DUMP" >
+404-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:137:13-57
+405            <intent-filter>
+405-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:139:13-141:29
+406                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+406-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:17-88
+406-->[androidx.work:work-runtime:2.7.1] /Users/deepu/.gradle/caches/transforms-3/ef39d144c751ec268d04c58cf077335c/transformed/work-runtime-2.7.1/AndroidManifest.xml:140:25-85
+407            </intent-filter>
+408        </receiver>
+409
+410        <service
+410-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:25:9-28:40
+411            android:name="androidx.room.MultiInstanceInvalidationService"
+411-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:26:13-74
+412            android:directBootAware="true"
+412-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:27:13-43
+413            android:exported="false" />
+413-->[androidx.room:room-runtime:2.2.5] /Users/deepu/.gradle/caches/transforms-3/cad44749ae7ebb41763c20c16fe635d5/transformed/room-runtime-2.2.5/AndroidManifest.xml:28:13-37
+414
+415        <receiver
+415-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:29:9-36:20
+416            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+416-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:30:13-78
+417            android:exported="true"
+417-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:31:13-36
+418            android:permission="com.google.android.c2dm.permission.SEND" >
+418-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:32:13-73
+419            <intent-filter>
+419-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:27:13-29:29
+420                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+420-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:17-81
+420-->[:react-native-firebase_messaging] /Volumes/Untitled2/ReactNative_Phone/node_modules/@react-native-firebase/messaging/android/build/intermediates/merged_manifest/debug/AndroidManifest.xml:28:25-78
+421            </intent-filter>
+422        </receiver>
+423        <!--
+424             FirebaseMessagingService performs security checks at runtime,
+425             but set to not exported to explicitly avoid allowing another app to call it.
+426        -->
+427        <service
+427-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:42:9-49:19
+428            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+428-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:43:13-82
+429            android:directBootAware="true"
+429-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:44:13-43
+430            android:exported="false" >
+430-->[com.google.firebase:firebase-messaging:23.2.1] /Users/deepu/.gradle/caches/transforms-3/aeceaf9e53b61a8c691601cc0f26ac7e/transformed/jetified-firebase-messaging-23.2.1/AndroidManifest.xml:45:13-37
+431            <intent-filter android:priority="-500" >
+431-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:18:4-20:20
+432                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+432-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:5-66
+432-->/Volumes/Untitled2/ReactNative_Phone/android/app/src/main/AndroidManifest.xml:19:13-63
+433            </intent-filter>
+434        </service>
+435        <service
+435-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
+436            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+436-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
+437            android:exported="false" >
+437-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
+438            <meta-data
+438-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
+439                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+439-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
+440                android:value="cct" />
+440-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/deepu/.gradle/caches/transforms-3/0138f571de38e4f6de556136b2fa6afd/transformed/jetified-transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
+441        </service>
+442        <service
+442-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
+443            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+443-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
+444            android:exported="false"
+444-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
+445            android:permission="android.permission.BIND_JOB_SERVICE" >
+445-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
+446        </service>
+447
+448        <receiver
+448-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
+449            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+449-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
+450            android:exported="false" />
+450-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/deepu/.gradle/caches/transforms-3/d3c8cc64e037fce4e19434ec0b378cb4/transformed/jetified-transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
+451
+452        <provider
+452-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:25:9-30:39
+453            android:name="com.google.firebase.provider.FirebaseInitProvider"
+453-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:26:13-77
+454            android:authorities="com.twiliovoicereactnativereferenceapp.firebaseinitprovider"
+454-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:27:13-72
+455            android:directBootAware="true"
+455-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:28:13-43
+456            android:exported="false"
+456-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:29:13-37
+457            android:initOrder="100" />
+457-->[com.google.firebase:firebase-common:20.3.3] /Users/deepu/.gradle/caches/transforms-3/363eaa2171b8472d220c821789b8f188/transformed/jetified-firebase-common-20.3.3/AndroidManifest.xml:30:13-36
+458
+459        <activity
+459-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:23:9-27:75
+460            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+460-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:24:13-93
+461            android:excludeFromRecents="true"
+461-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:25:13-46
+462            android:exported="false"
+462-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:26:13-37
+463            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+463-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:27:13-72
+464        <!--
+465            Service handling Google Sign-In user revocation. For apps that do not integrate with
+466            Google Sign-In, this service will never be started.
+467        -->
+468        <service
+468-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:33:9-37:51
+469            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+469-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:34:13-89
+470            android:exported="true"
+470-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:35:13-36
+471            android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION"
+471-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:36:13-107
+472            android:visibleToInstantApps="true" />
+472-->[com.google.android.gms:play-services-auth:20.6.0] /Users/deepu/.gradle/caches/transforms-3/5bb729bad03db11ae22885e4f60c2a36/transformed/jetified-play-services-auth-20.6.0/AndroidManifest.xml:37:13-48
+473
+474        <activity
+474-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:9-22:45
+475            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+475-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:20:19-85
+476            android:exported="false"
+476-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:22:19-43
+477            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+477-->[com.google.android.gms:play-services-base:18.0.1] /Users/deepu/.gradle/caches/transforms-3/38ec5e5b4be46f3ef65836fc443fbeba/transformed/jetified-play-services-base-18.0.1/AndroidManifest.xml:21:19-78
+478
+479        <meta-data
+479-->[com.google.android.gms:play-services-basement:18.2.0] /Users/deepu/.gradle/caches/transforms-3/b111804b8b53892e984abd81d3a23de7/transformed/jetified-play-services-basement-18.2.0/AndroidManifest.xml:21:9-23:69
+480            android:name="com.google.android.gms.version"
+480-->[com.google.android.gms:play-services-basement:18.2.0] /Users/deepu/.gradle/caches/transforms-3/b111804b8b53892e984abd81d3a23de7/transformed/jetified-play-services-basement-18.2.0/AndroidManifest.xml:22:13-58
+481            android:value="@integer/google_play_services_version" />
+481-->[com.google.android.gms:play-services-basement:18.2.0] /Users/deepu/.gradle/caches/transforms-3/b111804b8b53892e984abd81d3a23de7/transformed/jetified-play-services-basement-18.2.0/AndroidManifest.xml:23:13-66
+482    </application>
+483
+484</manifest>

@@ -1,5 +1,5 @@
 import { NavigationContainer } from "@react-navigation/native";
-import React from "react";
+import React, { useEffect } from "react";
 import { Provider } from "react-redux";
 import StackNavigator from "./screens/StackNavigator";
 import { defaultStore } from "./store/app";
@@ -13,9 +13,17 @@ import {
 } from "./store/bootstrap";
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
-import NetworkInfo from "./components/NetInfo";
-
+import Busy from "./components/Busy";
+import messaging from "@react-native-firebase/messaging";
 const App = () => {
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+      console.log("FCM Message Data:", remoteMessage.data);
+    });
+
+    return unsubscribe;
+  }, []);
+
   React.useEffect(() => {
     const bootstrap = async () => {
       await defaultStore.dispatch(bootstrapUser());
@@ -34,6 +42,7 @@ const App = () => {
         <NavigationContainer ref={navigationRef}>
           <StackNavigator />
           <Toaster />
+          <Busy />
         </NavigationContainer>
       </PaperProvider>
     </Provider>

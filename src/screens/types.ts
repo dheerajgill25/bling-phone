@@ -17,6 +17,7 @@ export type StackParamList = {
   Auth: undefined;
   SignIn: undefined;
   SignUp: undefined;
+  Drawer: undefined;
   Welcome: {};
 };
 export type DrawerParamList = {
@@ -26,8 +27,10 @@ export type DrawerParamList = {
   "Call History": undefined;
 };
 
-export type StackScreenProps<T extends keyof StackParamList> =
-  NativeStackScreenProps<StackParamList, T>;
+export type StackScreenProps<T extends keyof StackParamList> = NativeStackScreenProps<
+  StackParamList,
+  T
+>;
 
 export type TabParamList = {
   Home: undefined;
@@ -35,11 +38,9 @@ export type TabParamList = {
   About: undefined;
 };
 
-export type TabNavScreenProps<T extends keyof TabParamList> =
-  BottomTabScreenProps<TabParamList, T>;
+export type TabNavScreenProps<T extends keyof TabParamList> = BottomTabScreenProps<TabParamList, T>;
 
-export type StackNavigationProp<T extends keyof StackParamList> =
-  CompositeNavigationProp<
-    NativeStackNavigationProp<StackParamList, T>,
-    BottomTabNavigationProp<TabParamList>
-  >;
+export type StackNavigationProp<T extends keyof StackParamList> = CompositeNavigationProp<
+  NativeStackNavigationProp<StackParamList, T>,
+  BottomTabNavigationProp<TabParamList>
+>;

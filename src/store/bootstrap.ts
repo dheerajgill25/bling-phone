@@ -3,17 +3,19 @@ import {
   Voice,
   Call as TwilioCall,
   CallInvite as TwilioCallInvite,
+  CallInvite,
 } from "@twilio/voice-react-native-sdk";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { handleCall } from "./voice/call/activeCall";
 import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
-import { getNavigate } from "../util/navigation";
+import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { loginAndRegister } from "./loginAndRegister";
 import OneSignal from "react-native-onesignal";
 import Sound from "react-native-sound";
+import { auth } from "../util/auth";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -80,6 +82,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
    * Handle an incoming, pending, call invite.
    */
   const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
+    console.log("handle-----", callInvite);
     await dispatch(receiveCallInvite(callInvite));
   };
   voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
@@ -118,10 +121,12 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
   });
 
   voice.on(Voice.Event.CallInviteRejected, (callInvite: TwilioCallInvite) => {
+    callInvite.reject();
     handleSettledCallInvite(callInvite);
   });
 
   voice.on(Voice.Event.CancelledCallInvite, (callInvite: TwilioCallInvite) => {
+    callInvite.reject();
     handleSettledCallInvite(callInvite);
   });
 
@@ -137,6 +142,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
   }
 
   const callInvites = callInvitesResult.value;
+  console.log("callInvites000000", callInvites);
   for (const callInvite of callInvites.values()) {
     handlePendingCallInvite(callInvite);
   }
@@ -201,103 +207,107 @@ export const bootstrapNavigation = createTypedAsyncThunk(
 export const bootstarapOneSignalType = generateThunkActionTypes("bootstrap/oneSignal");
 export const bootstrapOneSignal = createTypedAsyncThunk(
   bootstarapOneSignalType.prefix,
-  async (_, { getState, dispatch }) => {
+  async (_, { getState, dispatch, rejectWithValue }) => {
     const user = getState().user;
     const profile = getState().profile;
-    // if (user.status !== "fulfilled" || profile.status !== "fulfilled") {
-    //   console.log("not fullfilled profile and user in notification");
-    //   throw new Error("error");
-    // }
+    if (user.status !== "fulfilled") {
+      return rejectWithValue({
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError("User Not Exist"),
+      });
+    }
+    const userId = user.userId as string;
+    const profileResult = await settlePromise(auth.getProfile(userId));
+    if (profileResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError(profileResult.reason),
+      });
+    }
+    const clientId = profileResult.value.clientId;
+    const profileImage = profileResult.value.image;
+    //@ts-ignore
+    const phoneNumberResult = await settlePromise(auth.getPhone(clientId, userId));
+    if (phoneNumberResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError(phoneNumberResult.reason),
+      });
+    }
+    const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
+
+    let playerId = (await AsyncStorage.getItem("oneSignalId")) as string | undefined;
+    if (!playerId) {
+      const deviceState = await OneSignal.getDeviceState();
+      playerId = deviceState?.userId;
+      const verifyDevice = await settlePromise(auth.verifyPlayerId(playerId, userId));
+      AsyncStorage.setItem("oneSignalId", playerId || "");
+    }
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
 
     OneSignal.setLogLevel(6, 0);
-
     var whoosh: any;
-    // promptForPushNotificationsWithUserResponse will show the native iOS or Android notification permission prompt.
-    // We recommend removing the following code and instead using an In-App Message to prompt for notification permission (See step 8)
     OneSignal.promptForPushNotificationsWithUserResponse();
-
-    //const soundFile = require("../../assets/ringg.wav");
-
-    // Method for handling notifications received while app in foreground
     OneSignal.setNotificationWillShowInForegroundHandler(async (notificationReceivedEvent) => {
-      // console.log(
-      //   'OneSignal: notification will show in foreground:',
-      //   notificationReceivedEvent,
-      // );
       let notification = notificationReceivedEvent.getNotification();
       const data = notification.body;
-      // await dispatch(receiveCallInvite({
-      //   callSid: ,
-      //   from,
-      //   to,
-      //   state
-      // }));
       console.log("body of the notification: ", data, notification);
-      // voice.connect(token.value, {
-      //   params: {
-      //     To: `+${to}`,
-      //     recipientType,
-      //     uuId: conferenceId,
-      //     outbound: "true",
-      //     clientId: userData.userId,
-      //     name: userData.name,
-      //     operatorId: userData.userId,
-      //     // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
-      //     blingNumber: `+${phone}`,
-      //     From: `+${phone}`,
-      //   },
-      // });
+
       if (data === "incoming_call") {
-        //PLAYING SOUND FROM HERE
         Sound.setCategory("Playback");
         whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {
           if (error) {
-            // console.log('failed to load the sound', error);
+            console.log("failed to load the sound", error);
             return;
           }
-          // loaded successfully
-          // console.log(
-          //   "duration in seconds: " +
-          //     whoosh.getDuration() +
-          //     "number of channels: " +
-          //     whoosh.getNumberOfChannels()
-          // );
-          // Play the sound with an onEnd callback
-          whoosh.play(() => {
-            // if (success) {
-            //   console.log('successfully finished playing');
-            // } else {
-            //   console.log('playback failed due to audio decoding errors');
-            // }
+          whoosh.play((success: any) => {
+            if (success) {
+              console.log("successfully finished playing");
+            } else {
+              console.log("playback failed due to audio decoding errors");
+            }
           });
         });
-        //PLAYING SOUND TILL HERE
-      }
-
-      // console.log('notification: ', notification);
-      notificationReceivedEvent.complete(notification);
-    });
-
-    OneSignal.setNotificationOpenedHandler((notification) => {
-      const data = notification.notification.body;
-      console.log("OneSignal: notification opened:", notification);
-      const navigate = getNavigate();
-      if (data === "incoming_call") {
-        setTimeout(() => {
-          if (typeof navigate === "undefined") {
-            return;
-          }
-          navigate("Incoming Call");
-        }, 4000);
+        whoosh.setVolume(0.5);
+        whoosh.setPan(1);
+        whoosh.setNumberOfLoops(-1);
+        console.log("volume: " + whoosh.getVolume());
+        console.log("pan: " + whoosh.getPan());
+        console.log("loops: " + whoosh.getNumberOfLoops());
+        whoosh.setCurrentTime(2.5);
+        whoosh.getCurrentTime((seconds: string) => console.log("at " + seconds));
+        whoosh.pause();
         whoosh.stop(() => {
-          // console.log("STOPPED");
+          whoosh.play();
         });
       }
-
-      return "Call";
+      notificationReceivedEvent.complete(notification);
+      whoosh?.release();
     });
 
-    //verify the device with user Id,
+    OneSignal.setNotificationOpenedHandler(async (notification) => {
+      const _notification = notification.notification;
+      const body: any = _notification.body;
+      const meta: any = _notification.additionalData;
+      const callType = (body.split(" ")[0] || "").toLowerCase();
+      const callInvite = new CallInvite(
+        {
+          uuid: meta?.confId || "",
+          callSid: meta?.confId || "",
+          from: meta?.customerNumber || "",
+          to: phoneNumber,
+        },
+        "pending" as any
+      );
+
+      if (callType == "incoming") {
+        await dispatch(receiveCallInvite(callInvite));
+        setTimeout(() => {
+          //@ts-ignore
+          navigationRef.current?.navigate("Incoming Call");
+          whoosh?.stop();
+        }, 5000);
+      }
+    });
   }
 );

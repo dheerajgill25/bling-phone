@@ -24,19 +24,26 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
 
   const handleSignUp = async () => {
-    const params = {
-      email,
-      password,
-      phoneNumber,
-      fullname,
-      referredBy,
-    };
-    const singupAction = await dispatch(signupAndRegister(params));
-    if (signupAndRegister.rejected.match(singupAction)) {
-      dispatch(
-        showToast({ message: signupAndRegister.payload || signupAndRegister.error, visible: true })
-      );
-      console.error(signupAndRegister.payload || signupAndRegister.error);
+    if (email && password && phoneNumber && fullname) {
+      const params = {
+        email,
+        password,
+        phoneNumber,
+        fullname,
+        referredBy,
+      };
+      const singupAction = await dispatch(signupAndRegister(params));
+      if (signupAndRegister.rejected.match(singupAction)) {
+        dispatch(
+          showToast({
+            message: signupAndRegister.payload || signupAndRegister.error,
+            visible: true,
+          })
+        );
+        console.error(signupAndRegister.payload || signupAndRegister.error);
+      }
+    } else {
+      dispatch(showToast({ message: "Please fill Name,Email,Password,PhoneNo", visible: true }));
     }
   };
 
@@ -145,6 +152,7 @@ const styles = StyleSheet.create({
   label: {
     marginLeft: 10,
     marginRight: 10,
+    color: "black",
   },
   submitBtn: {
     marginBottom: 10,

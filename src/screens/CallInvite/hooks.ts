@@ -1,14 +1,15 @@
-import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import { useSelector } from 'react-redux';
-import { type State } from '../../store/app';
-import { useTypedDispatch } from '../../store/common';
+import { useNavigation } from "@react-navigation/native";
+import React from "react";
+import { useSelector } from "react-redux";
+import { type State } from "../../store/app";
+import { useTypedDispatch } from "../../store/common";
 import {
   acceptCallInvite,
   type CallInviteEntity,
   rejectCallInvite,
-} from '../../store/voice/call/callInvite';
-import { StackNavigationProp } from '../types';
+} from "../../store/voice/call/callInvite";
+import { StackNavigationProp } from "../types";
+import Sound from "react-native-sound";
 
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
@@ -18,23 +19,23 @@ type HookReturnValue = {
 
 export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
-  const navigation = useNavigation<StackNavigationProp<'Incoming Call'>>();
+  const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
 
   // Get the first incoming call invite.
-  const callInviteEntity: CallInviteEntity | undefined = useSelector(
-    (state: State) => {
-      if (state.voice.call.callInvite.ids.length === 0) {
-        return undefined;
-      }
-      const [id] = state.voice.call.callInvite.ids;
-      return state.voice.call.callInvite.entities[id];
-    },
-  );
+  const callInviteEntity: CallInviteEntity | undefined = useSelector((state: State) => {
+    if (state.voice.call.callInvite.ids.length === 0) {
+      return undefined;
+    }
+    const [id] = state.voice.call.callInvite.ids;
+    return state.voice.call.callInvite.entities[id];
+  });
 
   const handleAccept = React.useCallback(async () => {
+    let whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {});
+    whoosh.stop();
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
-      navigation.navigate('Call', {});
+      navigation.navigate("Call", {});
     }
   }, [callInviteEntity, dispatch, navigation]);
 
@@ -45,7 +46,7 @@ export const useCallInvite = (): HookReturnValue => {
   }, [callInviteEntity, dispatch]);
 
   React.useEffect(() => {
-    if (typeof callInviteEntity !== 'undefined') {
+    if (typeof callInviteEntity !== "undefined") {
       return;
     }
 
