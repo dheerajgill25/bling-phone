@@ -12,6 +12,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 export default function DrawerContent(props: DrawerContentComponentProps): React.ReactNode {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
+  const profile = useSelector((state: State) => state.profile);
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/bling_logo.png");
   const [firstCharactor, setFirstCharactor] = useState("");
@@ -38,6 +39,7 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
           </View>
           <View style={style.detail}>
             <Text style={style.name}>{user?.name}</Text>
+            <Text style={style.email}>+{profile?.phone}</Text>
             <Text style={style.email}>{user?.email}</Text>
           </View>
         </View>

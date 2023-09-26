@@ -11,6 +11,8 @@ import HideDialpadButton from "./HideDialpadButton";
 import useActiveCallScreen from "./hooks";
 import { voice } from "../../util/voice";
 import useSpeaker from "./useSpeaker";
+import { useSelector } from "react-redux";
+import { State } from "../../store/app";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -64,7 +66,6 @@ const ActiveCall: React.FC<Props> = ({
     ),
     [dialpad, hangup, mute, selectedDevice]
   );
-
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />

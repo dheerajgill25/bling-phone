@@ -23,6 +23,7 @@ import {
   useActiveCallDuration,
 } from "../../hooks/activeCall";
 import { useAudioDevices } from "../../hooks/audioDevices";
+import { callMap } from "../../util/voice";
 
 /**
  * Hook for dialpad handlers and state.
@@ -188,7 +189,6 @@ const useActiveCallScreen = (callSid?: string) => {
   const activeCall = useActiveCall(callSid);
   const remoteParticipant = useActiveCallRemoteParticipant(activeCall);
   const callStatus = useActiveCallDuration(activeCall);
-
   /**
    * Refresh the list of audio devices when the call screen is mounted.
    */

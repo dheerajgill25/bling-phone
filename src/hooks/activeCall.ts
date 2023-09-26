@@ -87,8 +87,12 @@ export const useActiveCallRemoteParticipant = (activeCall: ActiveCall | undefine
   const remoteParticipantId = React.useMemo<string>(
     () =>
       match(activeCall)
-        .with({ direction: "incoming", status: "fulfilled" }, (c) => c.info.from || "")
-        .with({ direction: "outgoing" }, (c) => c.to)
+        .with({ direction: "incoming", status: "fulfilled" }, (c) => {
+          return c.info.from || "";
+        })
+        .with({ direction: "outgoing" }, (c) => {
+          return c.to;
+        })
         .otherwise(() => ""),
     [activeCall]
   );
