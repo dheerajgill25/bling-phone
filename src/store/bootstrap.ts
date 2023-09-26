@@ -16,7 +16,9 @@ import OneSignal from "react-native-onesignal";
 import Sound from "react-native-sound";
 import { auth } from "../util/auth";
 import { setAppUserToken } from "./appUser";
-import { login } from "./user";
+import { login, UserStoreData } from "./user";
+import { showloader } from "./loader";
+import { getAccessToken } from "./voice/accessToken";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -38,9 +40,10 @@ export const bootstrapUser = createTypedAsyncThunk<
   void,
   { rejectValue: BootstrapUserRejectValue }
 >(bootstrapUserActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
+  dispatch(showloader(true));
   const accessToken = await AsyncStorage.getItem("accessToken");
   const user = await AsyncStorage.getItem("loggedInUser");
-  const _user: any = JSON.parse(String(user));
+  const _user: UserStoreData = JSON.parse(String(user));
   if (_user)
     dispatch(
       //@ts-ignore
@@ -51,11 +54,12 @@ export const bootstrapUser = createTypedAsyncThunk<
         userId: _user?.userId,
       })
     );
-  const _storedToken = JSON.parse(String(accessToken));
-  if (!_storedToken?.value) {
-    return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
-  }
-  dispatch(setAppUserToken(_storedToken?.value));
+  // const _storedToken = JSON.parse(String(accessToken));
+  // if (!_storedToken?.value) {
+  //   dispatch(showloader(false));
+  //   return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
+  // }
+  // dispatch(setAppUserToken(_storedToken?.value));
   // const param = JSON.parse(storedParam || "") as {
   //   username: string;
   //   password: string;
@@ -65,17 +69,19 @@ export const bootstrapUser = createTypedAsyncThunk<
   // if (loginAndRegister.rejected.match(checkLoginStatusResult)) {
   //   return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
   // }
-
-  // const getAccessTokenResult = await dispatch(getAccessToken());
-  // if (getAccessToken.rejected.match(getAccessTokenResult)) {
-  //   return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-  // }
+  if (_user?.userId) {
+    const getAccessTokenResult = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(getAccessTokenResult)) {
+      return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
+    }
+    console.log("getAccessTokenResult", getAccessTokenResult);
+  }
 
   // const registerResult = await dispatch(register());
   // if (register.rejected.match(registerResult)) {
   //   return rejectWithValue({ reason: "REGISTER_REJECTED" });
   // }
-
+  dispatch(showloader(false));
   return "LOGGED_IN";
 });
 

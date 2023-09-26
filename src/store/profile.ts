@@ -73,6 +73,7 @@ export const getProfile = createTypedAsyncThunk<
     //   notificationReceivedEvent,
     // );
     let notification = notificationReceivedEvent.getNotification();
+    console.log("notification", notification);
     const body = notification.body;
     const meta = notification.additionalData;
     const callType = (body.split(" ")[0] || "").toLowerCase();
@@ -111,6 +112,7 @@ export const getProfile = createTypedAsyncThunk<
         });
       });
       //PLAYING SOUND TILL HERE
+      OneSignal.removeNotification(Number(notification.androidNotificationId));
     }
 
     // console.log('notification: ', notification);

@@ -120,7 +120,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
 
     console.log("outgoingCallResult", outgoingCallResult);
     // console.log('outgoingCallResult.value', outgoingCallResult.value);
-      
+
     if (outgoingCallResult.status === "rejected") {
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",

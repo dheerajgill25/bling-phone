@@ -1,24 +1,29 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import EndCallButton from "../../components/Call/EndCallButton";
 import { useCallInvite } from "./hooks";
+import { navigationRef } from "../../util/navigation";
 
 const TwilioLogo = require("../../../assets/icons/bling_logo.png");
 
 const CallInvite: React.FC = () => {
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
-
   /**
    * Display nothing if there is no call invite and we're somehow on this
    * screen. This should not happen because we only render this screen in the
    * navigator when there is a call invite in the app state.
    */
+  // useEffect(() => {
+  //   if (!callInviteEntity) {
+  //     navigationRef.current?.goBack();
+  //     return;
+  //   }
+  // }, [callInviteEntity]);
   if (!callInviteEntity) {
     return null;
   }
-
   return (
     <View style={styles.container} testID="call_invite">
       <Image style={styles.logo} source={TwilioLogo} resizeMode="contain" />

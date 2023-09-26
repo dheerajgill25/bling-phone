@@ -7,13 +7,10 @@ import TabNavigator from "./TabNavigator";
 import { type StackParamList, type DrawerParamList } from "./types";
 import { type State } from "../store/app";
 import CallInvite from "./CallInvite";
-import Busy from "../components/Busy";
-import Welcome from "./Welcome";
 import SignIn from "./AuthScreen/SignIn";
 import SignUp from "./AuthScreen/Signup";
 import { createDrawerNavigator, DrawerContentComponentProps } from "@react-navigation/drawer";
 import DrawerContent from "./DrawerContent";
-import { useNavigation } from "@react-navigation/native";
 import CallHistoryScreen from "./CallHistory";
 import NetworkInfo from "../components/NetInfo";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -84,7 +81,6 @@ const DrawerContainer = () => {
   );
 };
 const StackNavigator = () => {
-  const token: any = useSelector((state: State) => state.appUser.appUser.token);
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = !user || user?.userId === undefined || user?.userId === null;
   return (

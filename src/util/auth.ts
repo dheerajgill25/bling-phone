@@ -90,7 +90,6 @@ export function initializeAuth() {
   };
 
   const login = async (params: loginParam) => {
-    appDispatch(showloader(true));
     const authData = _paramsToString(params);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
@@ -177,7 +176,6 @@ export function initializeAuth() {
       },
     })
       .then(async (response) => {
-        console.log("Store Player id to server response: ", response.status);
         if (response.status == 200) {
           if (playerId) {
             await AsyncStorage.setItem("oneSignalId", playerId);
@@ -189,13 +187,12 @@ export function initializeAuth() {
       });
   };
   const rejectCall = async (clientId: string, confId: string) => {
-    const data = await fetch(`${defaultUrl}/platform/rejectCall`, {
+    const urlWithParams: any = new URL(`${defaultUrl}/platform/rejectCall`);
+    urlWithParams.searchParams.append("clientId", clientId);
+    urlWithParams.searchParams.append("confId", confId);
+    urlWithParams.searchParams.append("callType", "reject_incoming_call");
+    const data = await fetch(urlWithParams, {
       method: "POST",
-      body: JSON.stringify({
-        clientId,
-        confId,
-        callType: "reject_incoming_call",
-      }),
       headers: {
         "Content-Type": "application/json",
       },

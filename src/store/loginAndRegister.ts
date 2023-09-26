@@ -50,14 +50,7 @@ export const loginAndRegister = createTypedAsyncThunk<
     await dispatch(logout());
     return rejectWithValue({ reason: "LOGIN_REJECTED" });
   }
-  const _token = await AppUser.getUserAccessToken();
-  dispatch(setAppUserToken(_token?.value));
-  let getAccessTokenResult: any;
-  if (_token) {
-    getAccessTokenResult = _token;
-  } else {
-    getAccessTokenResult = await dispatch(getAccessToken());
-  }
+  const getAccessTokenResult = await dispatch(getAccessToken());
   if (getAccessToken.rejected.match(getAccessTokenResult)) {
     await dispatch(logout());
     dispatch(showloader(false));
@@ -71,7 +64,7 @@ export const loginAndRegister = createTypedAsyncThunk<
   // if (register.rejected.match(registerActionResult)) {
   //   return rejectWithValue({ reason: "REGISTER_REJECTED" });
   // }
-  //console.log("register account result ---: ", getAccessTokenResult);
+  console.log("register account result ---: ", getAccessTokenResult);
 });
 
 const signupAndRegisterActionTypes = generateThunkActionTypes(`${sliceName}/signupAndRegister`);

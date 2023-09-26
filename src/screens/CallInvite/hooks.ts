@@ -10,6 +10,8 @@ import {
 } from "../../store/voice/call/callInvite";
 import { StackNavigationProp } from "../types";
 import Sound from "react-native-sound";
+import { disconnectActiveCall } from "../../store/voice/call/activeCall";
+import { callInviteMap } from "../../util/voice";
 
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
@@ -20,7 +22,6 @@ type HookReturnValue = {
 export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
-
   // Get the first incoming call invite.
   const callInviteEntity: CallInviteEntity | undefined = useSelector((state: State) => {
     if (state.voice.call.callInvite.ids.length === 0) {
@@ -29,7 +30,6 @@ export const useCallInvite = (): HookReturnValue => {
     const [id] = state.voice.call.callInvite.ids;
     return state.voice.call.callInvite.entities[id];
   });
-
   const handleAccept = React.useCallback(async () => {
     let whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {});
     whoosh.stop();
@@ -41,10 +41,13 @@ export const useCallInvite = (): HookReturnValue => {
 
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
-      await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
+      const call = callInviteMap.get(callInviteEntity?.id);
+      if (call) {
+        dispatch(rejectCallInvite({ id: callInviteEntity.id }));
+        call.reject();
+      }
     }
   }, [callInviteEntity, dispatch]);
-
   React.useEffect(() => {
     if (typeof callInviteEntity !== "undefined") {
       return;

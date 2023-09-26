@@ -45,6 +45,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         outlineStyle={styles.outlineInput}
         contentStyle={styles.contentStyle}
         placeholder="Enter Email"
+        keyboardType="email-address"
       />
       <View></View>
       {/* <Text style={styles.label}>Password:</Text> */}

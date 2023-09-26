@@ -88,7 +88,7 @@ const useMute = (
  * @param dispatch - The dispatch function for the Redux store.
  * @returns - Handlers and state for the hangup button.
  */
-const useHangup = (
+export const useHangup = (
   activeCall: ActiveCall | undefined,
   dispatch: ReturnType<typeof useTypedDispatch>
 ) => {
@@ -218,7 +218,6 @@ const useActiveCallScreen = (callSid?: string) => {
       }
     };
   }, [activeCall, navigation]);
-
   return {
     button: {
       dialpad: useDialpad(activeCall, dispatch),
