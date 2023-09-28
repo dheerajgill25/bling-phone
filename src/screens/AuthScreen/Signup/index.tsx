@@ -1,14 +1,21 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, KeyboardAvoidingView, Image } from "react-native";
 import { StackParamList } from "../../types";
-const BlingLogo = require("../../../../assets/icons/bling_logo.png");
+const BlingLogo = require("../../../../assets/icons/logo.png");
 import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../../store/app";
 import { signupAndRegister } from "../../../store/loginAndRegister";
 import { Button, TextInput } from "react-native-paper";
 import { showToast } from "../../../store/toast";
-
+import { AppColor } from "../../../theme/AppColor";
+import { AppFontFamily } from "../../../theme/AppFontFamily";
+import AppText from "../../../components/UI/AppText";
+import AppTextInput from "../../../components/UI/AppTextInput";
+import Icon from "react-native-vector-icons/Ionicons";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
+import KeyboardAvoidingWrapper from "../../../components/UI/AppKeyboardAvoidingView";
+import AppButton from "../../../components/UI/AppButton";
 type userLoginProp = {
   username?: string;
   password?: string;
@@ -21,6 +28,7 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
   const [phoneNumber, setPhone] = React.useState("");
   const [fullname, setFullName] = React.useState("");
   const [referredBy, setReffered] = React.useState("");
+  const [isSecureEntry, setIsSecureEntry] = useState(false);
   const dispatch = useDispatch<Dispatch>();
 
   const handleSignUp = async () => {
@@ -36,10 +44,12 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
       if (signupAndRegister.rejected.match(singupAction)) {
         dispatch(
           showToast({
+            //@ts-ignore
             message: signupAndRegister.payload || signupAndRegister.error,
             visible: true,
           })
         );
+        //@ts-ignore
         console.error(signupAndRegister.payload || signupAndRegister.error);
       }
     } else {
@@ -49,71 +59,74 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Get Started</Text>
-      {/* <Text style={styles.label}>Full Name:</Text> */}
-      <TextInput
-        mode="outlined"
-        onChangeText={setFullName}
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        placeholder="Enter Name"
-      />
-      {/* <Text style={styles.label}>Email:</Text> */}
-      <TextInput
-        mode="outlined"
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        onChangeText={setEmail}
-        placeholder="Enter Email"
-      />
-      {/* <Text style={styles.label}>Password:</Text> */}
-      <TextInput
-        mode="outlined"
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        onChangeText={setPassword}
-        placeholder="Enter Password"
-        secureTextEntry
-        // right={<TextInput.Icon icon="eye" />}
-      />
-      {/* <Text style={styles.label}>Phone:</Text> */}
-      <TextInput
-        mode="outlined"
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        onChangeText={setPhone}
-        placeholder="Phone No."
-      />
-      {/* <Text style={styles.label}>Reffered By :</Text> */}
-      <TextInput
-        mode="outlined"
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        onChangeText={setReffered}
-        placeholder="Reffered By"
-      />
-      <View style={styles.footerSingin}>
-        <Text style={styles.label}>Already have a account ?</Text>
-        <Text
-          style={{
-            fontWeight: "bold",
-            // textDecorationLine: "underline",
-            color: "#855CF8",
-          }}
-          onPress={() => navigation.navigate("SignIn")}
-        >
-          Sign In
-        </Text>
-      </View>
+      <KeyboardAvoidingWrapper scrollable>
+        <React.Fragment>
+          <View style={styles.logoContainer}>
+            <Image source={BlingLogo} style={styles.logo} resizeMode="contain" />
+          </View>
+          <AppText style={styles.heading}>Create Account</AppText>
+          <AppTextInput
+            label="Enter Name"
+            leftIcon={<FontAwesome name="user-circle-o" size={20} color={AppColor.primary} />}
+            placeholder="Enter Name"
+            placeholderTextColor={AppColor.textSecondary}
+            keyboardType="default"
+            onChangeText={setFullName}
+            value={fullname}
+          />
+          <AppTextInput
+            label="Email Address"
+            leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
+            placeholder="user@email.com"
+            placeholderTextColor={AppColor.textSecondary}
+            keyboardType="email-address"
+            onChangeText={setEmail}
+            value={email}
+          />
+          <AppTextInput
+            label="Phone number"
+            leftIcon={<FontAwesome name="phone" size={20} color={AppColor.primary} />}
+            placeholder="Phone number"
+            placeholderTextColor={AppColor.textSecondary}
+            keyboardType="number-pad"
+            onChangeText={setPhone}
+            value={phoneNumber}
+          />
+          <AppTextInput
+            label="Password"
+            leftIcon={<Icon name="lock-closed-outline" size={20} color={AppColor.primary} />}
+            rightIcon={
+              <Icon
+                name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
+                size={20}
+                color={AppColor.primary}
+                onPress={() => setIsSecureEntry(!isSecureEntry)}
+              />
+            }
+            placeholder="Password"
+            placeholderTextColor={AppColor.textSecondary}
+            secureTextEntry={!isSecureEntry}
+            onChangeText={setPassword}
+            value={password}
+          />
 
-      <Button mode="contained" onPress={handleSignUp} style={styles.submitBtn}>
-        Submit
-      </Button>
+          <AppTextInput
+            label="Reffered By"
+            placeholder="Reffered By"
+            placeholderTextColor={AppColor.textSecondary}
+            onChangeText={setReffered}
+            value={referredBy}
+          />
+
+          <AppButton onPress={handleSignUp} label="Sign Up" />
+          <View style={styles.footerSingin}>
+            <AppText style={styles.label}>Already have a account ?</AppText>
+            <AppText style={styles.signUp} onPress={() => navigation.navigate("SignIn")}>
+              Sign In
+            </AppText>
+          </View>
+        </React.Fragment>
+      </KeyboardAvoidingWrapper>
     </View>
   );
 };
@@ -121,48 +134,68 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    content: "center",
-    padding: 10,
+    justifyContent: "center",
+    paddingHorizontal: 30,
   },
   contentStyle: {
     // height:44,
   },
   outlineInput: {
     borderRadius: 32,
-    borderColor: "#855CF8",
+    borderColor: AppColor.primary,
   },
   input: {
-    height: 52,
     marginBottom: 20,
   },
   heading: {
-    fontSize: 40,
-    margin: 10,
-    marginBottom: 30,
-    alignSelf: "center",
-    fontWeight: "400",
-    color: "black",
+    fontSize: 24,
+    color: AppColor.textPrimary,
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    marginBottom: 20,
   },
   footerSingin: {
     display: "flex",
     flexDirection: "row",
-    justifyContent: "flex-end",
-    marginRight: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginVertical: 20,
   },
   label: {
-    marginLeft: 10,
-    marginRight: 10,
-    color: "black",
+    color: AppColor.textPrimary,
+    fontWeight: "400",
   },
   submitBtn: {
     marginBottom: 10,
     marginTop: 50,
-    backgroundColor: "#855CF8",
+    backgroundColor: AppColor.primary,
   },
-
+  submitBtnLabel: {
+    textAlign: "center",
+  },
   logoContainer: {
-    marginTop: "10%",
-    alignSelf: "center",
+    maxWidth: "100%",
+    marginVertical: 30,
+  },
+  logo: {
+    height: 50,
+    width: 150,
+  },
+  rowContainer: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  forgetText: {
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: AppColor.primary,
+    textDecorationLine: "underline",
+    fontSize: 14,
+  },
+  signUp: {
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: AppColor.primary,
   },
 });
 

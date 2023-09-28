@@ -13,12 +13,11 @@ import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
-import Sound from "react-native-sound";
 import { auth } from "../util/auth";
-import { setAppUserToken } from "./appUser";
 import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
+import SoundRepo from "../repo/SoundRepo";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -268,38 +267,10 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(async (notificationReceivedEvent) => {
       let notification = notificationReceivedEvent.getNotification();
       const data = notification.body;
-      console.log("body of the notification: ", data, notification);
-
       if (data === "incoming_call") {
-        Sound.setCategory("Playback");
-        whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {
-          if (error) {
-            console.log("failed to load the sound", error);
-            return;
-          }
-          whoosh.play((success: any) => {
-            if (success) {
-              console.log("successfully finished playing");
-            } else {
-              console.log("playback failed due to audio decoding errors");
-            }
-          });
-        });
-        whoosh.setVolume(0.5);
-        whoosh.setPan(1);
-        whoosh.setNumberOfLoops(-1);
-        console.log("volume: " + whoosh.getVolume());
-        console.log("pan: " + whoosh.getPan());
-        console.log("loops: " + whoosh.getNumberOfLoops());
-        whoosh.setCurrentTime(2.5);
-        whoosh.getCurrentTime((seconds: string) => console.log("at " + seconds));
-        whoosh.pause();
-        whoosh.stop(() => {
-          whoosh.play();
-        });
+        SoundRepo.play();
       }
       notificationReceivedEvent.complete(notification);
-      whoosh?.release();
     });
 
     OneSignal.setNotificationOpenedHandler(async (notification) => {
@@ -322,7 +293,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Incoming Call");
-          whoosh?.stop();
         }, 5000);
       }
     });

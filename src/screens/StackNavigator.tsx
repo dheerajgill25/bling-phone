@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { Image, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import ActiveCall from "./ActiveCall";
 import TabNavigator from "./TabNavigator";
@@ -15,6 +15,9 @@ import CallHistoryScreen from "./CallHistory";
 import NetworkInfo from "../components/NetInfo";
 import Icon from "react-native-vector-icons/Ionicons";
 import MatIcon from "react-native-vector-icons/MaterialCommunityIcons";
+import { AppFontFamily } from "../theme/AppFontFamily";
+import AppText from "../components/UI/AppText";
+import { AppColor } from "../theme/AppColor";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -33,13 +36,13 @@ const DrawerContainer = () => {
         name="App"
         options={{
           headerShown: true,
-          drawerLabel: ({}) => <Text style={[style.logoutText, { color: "white" }]}>Home</Text>,
+          drawerLabel: ({}) => <AppText style={style.logoutText}>Home</AppText>,
           drawerIcon: () => <Icon name="home-outline" size={20} color={"white"} />,
           headerTitle: "Home",
           headerTitleAlign: "center",
           headerTitleStyle: {
             fontSize: 19,
-            fontWeight: "600",
+            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
           },
         }}
         component={TabNavigator}
@@ -65,13 +68,11 @@ const DrawerContainer = () => {
         component={CallHistoryScreen}
         options={{
           headerShown: true,
-          drawerLabel: ({ color }) => (
-            <Text style={[style.logoutText, { color: "white" }]}>Call history</Text>
-          ),
+          drawerLabel: ({ color }) => <AppText style={style.logoutText}>Call history</AppText>,
           drawerIcon: () => <MatIcon name="history" size={20} color={"white"} />,
           headerTitleStyle: {
             fontSize: 19,
-            fontWeight: "600",
+            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
           },
           headerTitle: "Call History",
           headerTitleAlign: "center",
@@ -111,9 +112,11 @@ function useStyle() {
       flex: 1,
     },
     logoutText: {
-      fontWeight: "900",
-      color: "white",
+      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+      color: AppColor.white,
       letterSpacing: 0.6,
+      lineHeight: 24,
+      fontSize: 16,
     },
   });
 }

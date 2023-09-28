@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { type RecipientType } from '../../store/voice/call';
+import React from "react";
+import { StyleSheet, TextInput, View } from "react-native";
+import { type RecipientType } from "../../store/voice/call";
+import AppText from "../../components/UI/AppText";
 
 export type Props = {
   outgoingNumber: string;
@@ -16,11 +17,11 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   setOutgoingIdentity,
 }) => {
   const formattedNumber = React.useMemo(() => {
-    return outgoingNumber.length > 0 ? `+${outgoingNumber}` : '';
+    return outgoingNumber.length > 0 ? `+${outgoingNumber}` : "";
   }, [outgoingNumber]);
   return (
     <View style={styles.container}>
-      {recipientType === 'client' ? (
+      {recipientType === "client" ? (
         <TextInput
           autoFocus={true}
           defaultValue={outgoingIdentity}
@@ -29,11 +30,11 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
           testID="client_text_input"
         />
       ) : (
-        <Text style={numberStyle} testID="formatted_number">
+        <AppText style={numberStyle} testID="formatted_number">
           {formattedNumber}
-        </Text>
+        </AppText>
       )}
-      <Text style={styles.subtitle} />
+      <AppText style={styles.subtitle} children={undefined} />
     </View>
   );
 };
@@ -41,14 +42,14 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
 const styles = StyleSheet.create({
   container: {},
   title: {
-    color: 'black',
+    color: "black",
     fontSize: 24,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
-    color: 'black',
+    color: "black",
     fontSize: 12,
-    textAlign: 'center',
+    textAlign: "center",
   },
   number: {
     padding: 10.5,

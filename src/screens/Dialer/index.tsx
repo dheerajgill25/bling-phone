@@ -1,15 +1,18 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import BackspaceButton from './BackspaceButton';
-import MakeCallButton from '../../components/Call/MakeCallButton';
-import ToggleClientInputButton from './ToggleClientInputButton';
-import Dialpad from '../../components/Dialpad';
-import OutgoingRemoteParticipant from './OutgoingRemoteParticipant';
-import useDialer from './hooks';
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import BackspaceButton from "./BackspaceButton";
+import MakeCallButton from "../../components/Call/MakeCallButton";
+import Dialpad from "../../components/Dialpad";
+import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
+import useDialer from "./hooks";
+import { useSelector } from "react-redux";
+import { State, appDispatch } from "../../store/app";
+import { UserStoreData } from "../../store/user";
+import { showToast } from "../../store/toast";
 
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
-
+  const user = useSelector((state: State) => state.user);
   const backspaceButton = React.useMemo(
     () =>
       dialpad.backspace.isDisabled ? (
@@ -17,9 +20,17 @@ const Dialer: React.FC = () => {
       ) : (
         <BackspaceButton onPress={dialpad.backspace.handle} />
       ),
-    [dialpad.backspace.isDisabled, dialpad.backspace.handle],
+    [dialpad.backspace.isDisabled, dialpad.backspace.handle]
   );
-
+  const handleDoCall = () => {
+    if (user && user?.worker) {
+      makeCall.handle();
+    } else {
+      appDispatch(
+        showToast({ visible: true, message: "You don't have subscribed plan please and re-login" })
+      );
+    }
+  };
   return (
     <View style={styles.container} testID="dialer">
       <View style={styles.spacer} />
@@ -31,20 +42,14 @@ const Dialer: React.FC = () => {
           setOutgoingIdentity={outgoing.client.setValue}
         />
       </View>
-      <Dialpad
-        disabled={dialpad.input.isDisabled}
-        onPress={dialpad.input.handle}
-      />
+      <Dialpad disabled={dialpad.input.isDisabled} onPress={dialpad.input.handle} />
       <View style={styles.buttons}>
         {/* <ToggleClientInputButton
           disabled={recipientToggle.isDisabled}
           onPress={recipientToggle.handle}
           recipientType={recipientToggle.type}
         /> */}
-        <MakeCallButton
-          disabled={makeCall.isDisabled}
-          onPress={makeCall.handle}
-        />
+        <MakeCallButton disabled={makeCall.isDisabled} onPress={handleDoCall} />
         {backspaceButton}
       </View>
       <View style={styles.spacer} />
@@ -54,22 +59,22 @@ const Dialer: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
   },
   spacer: {
     flexGrow: 1,
   },
   remoteParticipant: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     padding: 16,
   },
   buttons: {
-    display: 'flex',
-    flexDirection: 'row',
-    paddingLeft:100
+    display: "flex",
+    flexDirection: "row",
+    paddingLeft: 100,
   },
   emptyButton: {
     width: 96,

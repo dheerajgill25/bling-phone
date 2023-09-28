@@ -19,7 +19,7 @@
 #import <react/config/ReactNativeConfig.h>
 
 #import <React/RCTLinkingManager.h>
-
+#import "RNBootSplash.h"
 - (BOOL)application:(UIApplication *)app openURL:(NSURL *)url
             options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> *)options
 {
@@ -164,7 +164,17 @@ continueUserActivity:(NSUserActivity *)userActivity
 {
   return RCTAppSetupDefaultModuleFromClass(moduleClass);
 }
+- (UIView *)createRootViewWithBridge:(RCTBridge *)bridge
+                          moduleName:(NSString *)moduleName
+                           initProps:(NSDictionary *)initProps {
+  UIView *rootView = [super createRootViewWithBridge:bridge
+                                          moduleName:moduleName
+                                           initProps:initProps];
 
+  [RNBootSplash initWithStoryboard:@"BootSplash" rootView:rootView]; // ⬅️ initialize the splash screen
+
+  return rootView;
+                           }
 #endif
 
 @end

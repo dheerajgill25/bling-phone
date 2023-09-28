@@ -15,6 +15,8 @@ import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
 import messaging from "@react-native-firebase/messaging";
+import { voice } from "./util/voice";
+import { Platform } from "react-native";
 const App = () => {
   useEffect(() => {
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
@@ -25,6 +27,15 @@ const App = () => {
   }, []);
 
   React.useEffect(() => {
+    if (Platform.OS == "ios")
+      voice.setCallKitConfiguration({
+        callKitRingtoneSound: "ringg.wav",
+        callKitIconTemplateImageData: "",
+        callKitIncludesCallsInRecents: false,
+        callKitMaximumCallGroups: 0,
+        callKitMaximumCallsPerCallGroup: 0,
+        callKitSupportedHandleTypes: [1],
+      });
     const bootstrap = async () => {
       await defaultStore.dispatch(bootstrapUser());
       await defaultStore.dispatch(bootstrapCalls());

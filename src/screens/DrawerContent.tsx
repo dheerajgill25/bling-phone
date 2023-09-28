@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
@@ -9,6 +9,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../store/user";
 import { type Dispatch, type State } from "../store/app";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import AppText from "../components/UI/AppText";
+import { AppFontFamily } from "../theme/AppFontFamily";
 export default function DrawerContent(props: DrawerContentComponentProps): React.ReactNode {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
@@ -33,14 +35,14 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
       <View style={style.wrapper}>
         <View style={style.userSection}>
           <View style={style.nameWrapper}>
-            <Text style={style.nameIcon}>{`${firstCharactor ? firstCharactor : ""}${
+            <AppText style={style.nameIcon}>{`${firstCharactor ? firstCharactor : ""}${
               lastNameCharactor ? lastNameCharactor : ""
-            }`}</Text>
+            }`}</AppText>
           </View>
           <View style={style.detail}>
-            <Text style={style.name}>{user?.name}</Text>
-            <Text style={style.email}>+{profile?.phone}</Text>
-            <Text style={style.email}>{user?.email}</Text>
+            <AppText style={style.name}>{user?.name}</AppText>
+            <AppText style={style.email}>+{profile?.phone}</AppText>
+            <AppText style={style.email}>{user?.email}</AppText>
           </View>
         </View>
       </View>
@@ -50,7 +52,7 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
       <View style={style.view}>
         <TouchableOpacity style={style.rowVerticalCenter} onPress={() => dispatch(logout())}>
           <Icon name="logout" size={20} color={"white"} />
-          <Text style={style.logoutText}>Logout</Text>
+          <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
       </View>
     </View>
@@ -71,7 +73,7 @@ function useStyle() {
       borderTopColor: "#ccc",
     },
     logoutText: {
-      fontWeight: "600",
+      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
       color: "white",
       letterSpacing: 0.6,
       marginLeft: 30,
@@ -91,8 +93,8 @@ function useStyle() {
     name: {
       marginBottom: 5,
       fontSize: 15,
-      fontWeight: "bold",
       color: "white",
+      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
     },
     email: {
       color: "white",

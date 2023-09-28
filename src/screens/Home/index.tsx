@@ -3,11 +3,13 @@ import { StyleSheet, Text, View, Image } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../store/app";
 import { getProfile } from "../../store/profile";
-const BlingLogo = require("../../../assets/icons/bling_logo.png");
+import AppText from "../../components/UI/AppText";
+import { AppColor } from "../../theme/AppColor";
+const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#F4F4F6",
+    backgroundColor: AppColor.white,
     height: "100%",
     width: "100%",
     display: "flex",
@@ -33,7 +35,7 @@ const styles = StyleSheet.create({
     fontWeight: "400",
     fontSize: 30,
     // marginTop: 8,
-    color:'black',
+    color: "black",
     textAlign: "center",
   },
   logoContainer: {
@@ -41,7 +43,8 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   logo: {
-    maxHeight: "100%",
+    height: 50,
+    width: 250,
   },
   logoutText: {
     color: "#0263E0",
@@ -101,12 +104,10 @@ const Home: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.logoContainer}>
-        <Image style={styles.logo} source={BlingLogo} resizeMode="contain" />
+        <Image style={styles.logo} source={BlingLogo} resizeMode="cover" />
       </View>
       <View style={styles.body}>
-        <Text style={styles.greetingText}>
-          Welcome {user?.name ? user?.name : "User"}
-        </Text>
+        <AppText style={styles.greetingText}>Welcome {user?.name ? user?.name : "User"}</AppText>
         {/* <Text>Client ID:</Text> */}
         {/* <View style={styles.client}>
           <Text>Client ID:</Text>

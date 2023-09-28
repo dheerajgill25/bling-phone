@@ -11,6 +11,7 @@ import { receiveCallInvite } from "./voice/call/callInvite";
 
 import Sound from "react-native-sound";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
+import SoundRepo from "../repo/SoundRepo";
 
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 
@@ -59,12 +60,9 @@ export const getProfile = createTypedAsyncThunk<
     AsyncStorage.setItem("oneSignalId", playerId || "");
   }
 
-  var whoosh: any;
   // promptForPushNotificationsWithUserResponse will show the native iOS or Android notification permission prompt.
   // We recommend removing the following code and instead using an In-App Message to prompt for notification permission (See step 8)
   OneSignal.promptForPushNotificationsWithUserResponse();
-
-  const soundFile = require("../../assets/ringg.wav");
 
   // Method for handling notifications received while app in foreground
   OneSignal.setNotificationWillShowInForegroundHandler(async (notificationReceivedEvent) => {
@@ -87,31 +85,8 @@ export const getProfile = createTypedAsyncThunk<
       "pending" as any
     );
     if (callType === "incoming") {
-      //PLAYING SOUND FROM HERE
+      SoundRepo.play();
       await dispatch(receiveCallInvite(callInvite));
-      Sound.setCategory("Playback");
-      whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {
-        if (error) {
-          // console.log('failed to load the sound', error);
-          return;
-        }
-        // loaded successfully
-        console.log(
-          "duration in seconds: " +
-            whoosh.getDuration() +
-            "number of channels: " +
-            whoosh.getNumberOfChannels()
-        );
-        // Play the sound with an onEnd callback
-        whoosh.play(() => {
-          // if (success) {
-          //   console.log('successfully finished playing');
-          // } else {
-          //   console.log('playback failed due to audio decoding errors');
-          // }
-        });
-      });
-      //PLAYING SOUND TILL HERE
       OneSignal.removeNotification(Number(notification.androidNotificationId));
     }
 

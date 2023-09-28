@@ -13,7 +13,7 @@ import android.view.WindowManager;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-
+import com.zoontek.rnbootsplash.RNBootSplash;
 public class MainActivity extends ReactActivity {
   private static final String TAG = "MainActivity";
   private static final int MIC_PERMISSION_REQUEST_CODE = 1;
@@ -55,8 +55,8 @@ public class MainActivity extends ReactActivity {
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
+    RNBootSplash.init(this, R.style.BootTheme); 
     super.onCreate(savedInstanceState);
-
     if (!checkPermissionForMicrophone()) {
       requestPermissionForMicrophone();
     }

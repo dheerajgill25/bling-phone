@@ -1,0 +1,8 @@
+export const AppColor = {
+  primary: "#855cf9",
+  secondary: "#4e3996",
+  textPrimary: "#18191f",
+  textSecondary: "#848484",
+  white: "white",
+  borderColor: "#eae7fc",
+};

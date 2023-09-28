@@ -1,14 +1,20 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import { useDispatch, useSelector } from "react-redux";
+import React, { useState } from "react";
+import { View, StyleSheet, Image } from "react-native";
+import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
-import { type Dispatch, type State } from "../../../store/app";
-import { Button, TextInput } from "react-native-paper";
+import { type Dispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
+import AppText from "../../../components/UI/AppText";
+import AppButton from "../../../components/UI/AppButton";
+import { AppColor } from "../../../theme/AppColor";
+import AppTextInput from "../../../components/UI/AppTextInput";
+import Icon from "react-native-vector-icons/Ionicons";
+import AppCheckbox from "../../../components/UI/AppCheckbox";
+import { AppFontFamily } from "../../../theme/AppFontFamily";
 
-const BlingLogo = require("../../../../assets/icons/bling_logo.png");
+const BlingLogo = require("../../../../assets/icons/logo.png");
 type userLoginProp = {
   username?: string;
   password?: string;
@@ -30,69 +36,56 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
   };
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
-
+  const [isChecked, setIsChecked] = useState(false);
+  const [isSecureEntry, setIsSecureEntry] = useState(false);
+  const handleCheckboxChange = (newState: boolean) => {
+    setIsChecked(newState);
+  };
   return (
     <View style={styles.container}>
       <View style={styles.logoContainer}>
-        <Image source={BlingLogo} resizeMode="contain" />
+        <Image source={BlingLogo} style={styles.logo} resizeMode="contain" />
       </View>
-      <Text style={styles.heading}>Get Started</Text>
-      {/* <Text style={styles.label}>Email:</Text> */}
-      <TextInput
-        mode="outlined"
-        onChangeText={setUsername}
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        placeholder="Enter Email"
+      <AppText style={styles.heading}>Welcome Back</AppText>
+      <AppTextInput
+        label="Email Address"
+        leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
+        placeholder="user@email.com"
+        placeholderTextColor={AppColor.textSecondary}
         keyboardType="email-address"
+        onChangeText={setUsername}
+        value={username}
       />
-      <View></View>
-      {/* <Text style={styles.label}>Password:</Text> */}
-      <TextInput
-        mode="outlined"
+      <AppTextInput
+        label="Password"
+        leftIcon={<Icon name="lock-closed-outline" size={20} color={AppColor.primary} />}
+        rightIcon={
+          <Icon
+            name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
+            size={20}
+            color={AppColor.primary}
+            onPress={() => setIsSecureEntry(!isSecureEntry)}
+          />
+        }
+        placeholder="Password"
+        placeholderTextColor={AppColor.textSecondary}
+        secureTextEntry={!isSecureEntry}
         onChangeText={setPassword}
-        style={styles.input}
-        outlineStyle={styles.outlineInput}
-        contentStyle={styles.contentStyle}
-        placeholder="Enter Password"
-        secureTextEntry
-        // right={<TextInput.Icon icon="eye" />}
+        value={password}
       />
-      <View
-        style={{
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "flex-end",
-          marginRight: 10,
-        }}
-      >
-        <Text
-          style={{
-            fontWeight: "bold",
-            color: "#855CF8",
-          }}
-          onPress={() => {}}
-        >
+      {/* 
+      <View style={styles.rowContainer}>
+        <AppCheckbox label="Remember me" checked={isChecked} onChange={handleCheckboxChange} />
+        <AppText style={styles.forgetText} onPress={() => {}}>
           Forgot Password?
-        </Text>
-      </View>
-      <Button mode="contained" onPress={handleSignIn} style={styles.submitBtn}>
-        Submit
-      </Button>
+        </AppText>
+      </View> */}
+      <AppButton label="Sign In" onPress={handleSignIn} />
       <View style={styles.footerSingin}>
-        <Text style={styles.label}>Don't have a account ?</Text>
-        <Text
-          style={{
-            fontWeight: "bold",
-            // textDecorationLine: "underline",
-            marginTop: 10,
-            color: "#855CF8",
-          }}
-          onPress={() => navigation.navigate("SignUp")}
-        >
+        <AppText style={styles.label}>Don't have a account ?</AppText>
+        <AppText style={styles.signUp} onPress={() => navigation.navigate("SignUp")}>
           Sign Up
-        </Text>
+        </AppText>
       </View>
     </View>
   );
@@ -101,50 +94,68 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    content: "center",
-    padding: 10,
+    justifyContent: "center",
+    paddingHorizontal: 30,
   },
   contentStyle: {
     // height:44,
   },
   outlineInput: {
     borderRadius: 32,
-    borderColor: "#855CF8",
+    borderColor: AppColor.primary,
   },
   input: {
-    height: 52,
     marginBottom: 20,
   },
   heading: {
-    fontSize: 40,
-    margin: 10,
-    marginBottom: 30,
-    alignSelf: "center",
-    color: "black",
-    fontWeight: "400",
+    fontSize: 24,
+    color: AppColor.textPrimary,
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    marginBottom: 20,
   },
   footerSingin: {
     display: "flex",
     flexDirection: "row",
     justifyContent: "center",
+    alignItems: "center",
+    marginVertical: 20,
   },
   label: {
-    marginLeft: 10,
-    marginRight: 10,
-    marginTop: 10,
-    color: "black",
+    color: AppColor.textPrimary,
+    fontWeight: "400",
   },
   submitBtn: {
     marginBottom: 10,
     marginTop: 50,
-    backgroundColor: "#855CF8",
+    backgroundColor: AppColor.primary,
   },
   submitBtnLabel: {
     textAlign: "center",
   },
   logoContainer: {
-    marginTop: "10%",
-    alignSelf: "center",
+    maxWidth: "100%",
+    marginBottom: 30,
+  },
+  logo: {
+    height: 50,
+    width: 150,
+  },
+  rowContainer: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  forgetText: {
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: AppColor.primary,
+    textDecorationLine: "underline",
+    fontSize: 14,
+  },
+  signUp: {
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: AppColor.primary,
   },
 });
 

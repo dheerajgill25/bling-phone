@@ -1,11 +1,14 @@
 import React, { useEffect } from "react";
-import { Text, View, FlatList, StyleSheet } from "react-native";
+import { View, FlatList, StyleSheet } from "react-native";
 import { State, Dispatch } from "../../store/app";
 import { useSelector, useDispatch } from "react-redux";
 import { getLogs } from "../../store/callLogs";
 import Busy from "../../components/Busy";
 import { Searchbar } from "react-native-paper";
 import { CallLog } from "../../util/auth";
+import AppText from "../../components/UI/AppText";
+import { AppColor } from "../../theme/AppColor";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 const CallHistoryScreen = () => {
   const { status, callLogs } = useSelector((state: State) => state.callLogs);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -51,31 +54,29 @@ const CallHistoryScreen = () => {
         renderItem={({ item, index }) => (
           <View style={style.row} key={item.id}>
             <View>
-              <Text style={style.customerNumber}>{String(item.customerNumber).trim()}</Text>
-              <Text style={style.time}>
+              <AppText style={style.customerNumber}>{String(item.customerNumber).trim()}</AppText>
+              <AppText style={style.time}>
                 {new Date(item.startTime).toLocaleString("en-US", {
                   hour: "numeric",
                   minute: "numeric",
                   second: "numeric",
                   hour12: true,
                 })}
-              </Text>
+              </AppText>
             </View>
-            <Text
-              style={[
-                style.callType,
-                {
-                  color:
-                    item.callType == "Missed Call"
-                      ? "red"
-                      : item.callType == "outgoing_call"
-                      ? "green"
-                      : "black",
-                },
-              ]}
+            <AppText
+              style={{
+                ...style.callType,
+                color:
+                  item.callType == "Missed Call"
+                    ? "red"
+                    : item.callType == "outgoing_call"
+                    ? "green"
+                    : "black",
+              }}
             >
               {item.callType}
-            </Text>
+            </AppText>
             {/* <Text>{item.recordUrl}</Text> */}
             {/* <AudioPlayer url={item.recordUrl} /> */}
           </View>
@@ -93,10 +94,10 @@ function useStyle() {
       flex: 1,
       paddingHorizontal: 20,
       paddingTop: 30,
-      backgroundColor: "#fff",
+      backgroundColor: AppColor.white,
     },
     textInput: {
-      backgroundColor: "#fff",
+      backgroundColor: AppColor.white,
       borderWidth: 1,
       borderColor: "blue",
       borderRadius: 10,
@@ -114,11 +115,12 @@ function useStyle() {
     customerNumber: {
       color: "black",
       fontSize: 15,
-      fontWeight: "600",
+      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
     },
     callType: {
       fontSize: 15,
       textTransform: "capitalize",
+      fontFamily: AppFontFamily.JOSEFIN_REGULAR,
     },
     time: {
       fontSize: 13,

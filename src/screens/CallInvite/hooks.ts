@@ -9,9 +9,8 @@ import {
   rejectCallInvite,
 } from "../../store/voice/call/callInvite";
 import { StackNavigationProp } from "../types";
-import Sound from "react-native-sound";
-import { disconnectActiveCall } from "../../store/voice/call/activeCall";
 import { callInviteMap } from "../../util/voice";
+import SoundRepo from "../../repo/SoundRepo";
 
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
@@ -31,8 +30,7 @@ export const useCallInvite = (): HookReturnValue => {
     return state.voice.call.callInvite.entities[id];
   });
   const handleAccept = React.useCallback(async () => {
-    let whoosh = new Sound("ringg.wav", Sound.MAIN_BUNDLE, (error) => {});
-    whoosh.stop();
+    SoundRepo.stop();
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       navigation.navigate("Call", {});
@@ -45,6 +43,7 @@ export const useCallInvite = (): HookReturnValue => {
       if (call) {
         dispatch(rejectCallInvite({ id: callInviteEntity.id }));
         call.reject();
+        SoundRepo.stop();
       }
     }
   }, [callInviteEntity, dispatch]);
