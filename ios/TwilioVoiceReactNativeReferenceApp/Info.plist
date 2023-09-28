@@ -80,13 +80,12 @@
 	<false/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>JosefinSans-Bold.ttf</string>
-		<string>JosefinSans-ExtraLight.ttf</string>
-		<string>JosefinSans-Light.ttf</string>
-		<string>JosefinSans-Medium.ttf</string>
-		<string>JosefinSans-Regular.ttf</string>
-		<string>JosefinSans-SemiBold.ttf</string>
-		<string>JosefinSans-Thin.ttf</string>
+		<string>Poppins-Black.ttf</string>
+		<string>Poppins-Bold.ttf</string>
+		<string>Poppins-Light.ttf</string>
+		<string>Poppins-Medium.ttf</string>
+		<string>Poppins-Regular.ttf</string>
+		<string>Poppins-SemiBold.ttf</string>
 	</array>
 </dict>
 </plist>

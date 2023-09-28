@@ -1,8 +1,8 @@
 export enum AppFontFamily {
-  JOSEFIN_REGULAR = "JosefinSans-Regular",
-  JOSEFIN_BLACK = "JosefinSans-Black",
-  JOSEFIN_MEDIUM = "JosefinSans-Medium",
-  JOSEFIN_BOLD = "JosefinSans-Bold",
-  JOSEFIN_LIGHT = "JosefinSans-Light",
-  JOSEFIN_SEMI_BOLD = "JosefinSans-SemiBold",
+  JOSEFIN_REGULAR = "Poppins-Regular",
+  JOSEFIN_BLACK = "Poppins-Black",
+  JOSEFIN_MEDIUM = "Poppins-Medium",
+  JOSEFIN_BOLD = "Poppins-Bold",
+  JOSEFIN_LIGHT = "Poppins-Light",
+  JOSEFIN_SEMI_BOLD = "Poppins-SemiBold",
 }

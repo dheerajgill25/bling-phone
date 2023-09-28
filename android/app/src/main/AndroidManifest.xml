@@ -31,5 +31,6 @@
 			</intent-filter>
 		</service>
 		<activity android:name="com.twiliovoicereactnative.NotificationProxyActivity" android:parentActivityName=".MainActivity" android:noHistory="true" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTask" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="true" />
+		<meta-data android:name="com.onesignal.NotificationServiceExtension" android:value="com.bling.cloud.NotificationServiceExtension" />
 	</application>
 </manifest>

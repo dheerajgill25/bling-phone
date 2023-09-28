@@ -17,14 +17,16 @@ import Busy from "./components/Busy";
 import messaging from "@react-native-firebase/messaging";
 import { voice } from "./util/voice";
 import { Platform } from "react-native";
+import { NativeEventEmitter, NativeModules } from "react-native";
+const eventEmitter = new NativeEventEmitter(NativeModules.NotificationServiceExtensionModule);
 const App = () => {
-  useEffect(() => {
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      console.log("FCM Message Data:", remoteMessage.data);
-    });
+  // useEffect(() => {
+  //   const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+  //     console.log("FCM Message Data:", remoteMessage.data);
+  //   });
 
-    return unsubscribe;
-  }, []);
+  //   return unsubscribe;
+  // }, []);
 
   React.useEffect(() => {
     if (Platform.OS == "ios")
@@ -36,6 +38,10 @@ const App = () => {
         callKitMaximumCallsPerCallGroup: 0,
         callKitSupportedHandleTypes: [1],
       });
+
+    const eventListener = eventEmitter.addListener("NotificationEvent", (event) => {
+      console.log("NotificationEvent Received In JS: ", event); // "someValue"
+    });
     const bootstrap = async () => {
       await defaultStore.dispatch(bootstrapUser());
       await defaultStore.dispatch(bootstrapCalls());
@@ -45,6 +51,9 @@ const App = () => {
     };
 
     bootstrap();
+    return () => {
+      eventEmitter.removeAllListeners("NotificationEvent");
+    };
   }, []);
 
   return (

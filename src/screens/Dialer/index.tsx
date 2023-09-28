@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import { State, appDispatch } from "../../store/app";
 import { UserStoreData } from "../../store/user";
 import { showToast } from "../../store/toast";
+import { AppColor } from "../../theme/AppColor";
 
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
@@ -27,7 +28,10 @@ const Dialer: React.FC = () => {
       makeCall.handle();
     } else {
       appDispatch(
-        showToast({ visible: true, message: "You don't have subscribed plan please and re-login" })
+        showToast({
+          visible: true,
+          message: "You don't have subscribed plan please subscribe and re-login",
+        })
       );
     }
   };
@@ -63,6 +67,7 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "column",
     height: "100%",
+    backgroundColor: AppColor.white,
   },
   spacer: {
     flexGrow: 1,

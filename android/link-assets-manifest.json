@@ -2,32 +2,28 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "assets/fonts/JosefinSans-Bold.ttf",
-      "sha1": "57aae89112d94e577486ffa80b64e6f68efad405"
+      "path": "assets/fonts/Poppins-Black.ttf",
+      "sha1": "645e04c53c6b5b35bce654a811ebce16af8aa721"
     },
     {
-      "path": "assets/fonts/JosefinSans-ExtraLight.ttf",
-      "sha1": "8ed1237c0a6e66289d71495286c21a43067ce3ba"
+      "path": "assets/fonts/Poppins-Bold.ttf",
+      "sha1": "875cf0cecd647bcf22e79d633d868c1b1ec98dfa"
     },
     {
-      "path": "assets/fonts/JosefinSans-Light.ttf",
-      "sha1": "aaeeb6568b2b9eb9fc75603c28d94340e9b0e448"
+      "path": "assets/fonts/Poppins-Light.ttf",
+      "sha1": "e247a92158e112f8bf7b638c8d95381d66b00dbb"
     },
     {
-      "path": "assets/fonts/JosefinSans-Medium.ttf",
-      "sha1": "bd44ede64c8f0a8f786f0f6ddb8edcfc143c35e0"
+      "path": "assets/fonts/Poppins-Medium.ttf",
+      "sha1": "283f21b44efbdbf276ba802be2d949a36bbc4233"
     },
     {
-      "path": "assets/fonts/JosefinSans-Regular.ttf",
-      "sha1": "6536e6e113fbc08c6b53ca4ce261015c462c8718"
+      "path": "assets/fonts/Poppins-Regular.ttf",
+      "sha1": "fdd3002e7d814ee47c1c1b8487c72c6bbb3a2d00"
     },
     {
-      "path": "assets/fonts/JosefinSans-SemiBold.ttf",
-      "sha1": "776fb7e3dd894383df9468a3b8c16cdc8654d439"
-    },
-    {
-      "path": "assets/fonts/JosefinSans-Thin.ttf",
-      "sha1": "1d4f678af1d1ce17bb48e97511b0eafaa27b89d2"
+      "path": "assets/fonts/Poppins-SemiBold.ttf",
+      "sha1": "8a4ace9392d06bcb7f8ea2f5169b07e4c383a90d"
     }
   ]
 }

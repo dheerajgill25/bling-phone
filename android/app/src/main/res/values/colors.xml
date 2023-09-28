@@ -1,3 +1,8 @@
 <resources>
-    <color name="bootsplash_background">#FFFFFF</color>
+	<color name="bootsplash_background">
+		#FFFFFF
+	</color>
+	<color name="colorPrimary">
+		#855cf9
+	</color>
 </resources>

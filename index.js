@@ -5,10 +5,11 @@ import messaging from "@react-native-firebase/messaging";
 import "./src/util/voice";
 import SoundRepo from "./src/repo/SoundRepo";
 import RNBootSplash from "react-native-bootsplash";
+
 RNBootSplash.hide({ fade: true });
-messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-  console.log("Message handled in the background!", _data);
-  SoundRepo.play();
-});
+// messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+//   console.log("Message handled in the background!", remoteMessage);
+//   SoundRepo.play();
+// });
 LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
 AppRegistry.registerComponent(appName, () => App);

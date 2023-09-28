@@ -1,5 +1,7 @@
 package com.bling.cloud;
 
+
+import com.bling.cloud.MyAppPackage;
 import android.app.Application;
 import android.content.Context;
 import com.facebook.react.PackageList;
@@ -12,9 +14,15 @@ import com.facebook.soloader.SoLoader;
 import com.bling.cloud.newarchitecture.MainApplicationReactNativeHost;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
 
 public class MainApplication extends Application implements ReactApplication {
-
+  private NotificationServiceExtensionModule notificationServiceExtensionModule;
   private final ReactNativeHost mReactNativeHost =
       new ReactNativeHost(this) {
         @Override
@@ -28,6 +36,7 @@ public class MainApplication extends Application implements ReactApplication {
           List<ReactPackage> packages = new PackageList(this).getPackages();
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // packages.add(new MyReactNativePackage());
+          packages.add(new MyAppPackage());
           return packages;
         }
 
@@ -36,6 +45,28 @@ public class MainApplication extends Application implements ReactApplication {
           return "index";
         }
       };
+     private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Uri soundUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.ringg); // Set the ringtone resource
+            AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .build();
+
+            NotificationChannel channel = new NotificationChannel(
+                "bling_phone_incoming_call", // Channel ID, should match the OneSignal category
+                "Incoming Calls", // Channel name
+                NotificationManager.IMPORTANCE_HIGH // Importance level
+            );
+
+            channel.setDescription("Incoming call notifications");
+            channel.setSound(soundUri, audioAttributes); // Set the custom ringtone
+            channel.enableVibration(true); // Enable vibration if desired
+
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
 
   private final ReactNativeHost mNewArchitectureNativeHost =
       new MainApplicationReactNativeHost(this);
@@ -56,6 +87,7 @@ public class MainApplication extends Application implements ReactApplication {
     ReactFeatureFlags.useTurboModules = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED;
     SoLoader.init(this, /* native exopackage */ false);
     initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
+    createNotificationChannel();
   }
 
   /**
