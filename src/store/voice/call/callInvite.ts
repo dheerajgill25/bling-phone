@@ -190,31 +190,24 @@ export const rejectCallInvite = createTypedAsyncThunk<
   if (callInviteEntity.status !== "idle") {
     return rejectWithValue({ reason: "STATUS_NOT_IDLE" });
   }
-  // dispatch(
-  //   setCallInvite({
-  //     action: "reject",
-  //     id: callInviteEntity.id,
-  //     info: callInviteEntity.info,
-  //     status: "pending",
-  //   })
-  // );
-  // const rejectResult = await settlePromise(callInvite.reject());
-  // if (rejectResult.status === "rejected") {
-  //   return rejectWithValue({
-  //     reason: "NATIVE_MODULE_REJECTED",
-  //     error: miniSerializeError(rejectResult.reason),
-  //   });
-  // }
+  dispatch(
+    setCallInvite({
+      action: "reject",
+      id: callInviteEntity.id,
+      info: callInviteEntity.info,
+      status: "pending",
+    })
+  );
 
-  // const rejectCallInstance = await auth.rejectCall(userData.userId, callInvite.getCallSid());
-  // console.log("rejectCallInstance", rejectCallInstance);
-  // const rejectResult = await settlePromise(rejectCallInstance.reject());
-  // if (rejectResult.status === "rejected") {
-  //   return rejectWithValue({
-  //     reason: "NATIVE_MODULE_REJECTED",
-  //     error: miniSerializeError(rejectResult.reason),
-  //   });
-  // }
+  const rejectCallInstance = await auth.rejectCall(userData.userId, callInvite.getCallSid());
+  console.log("rejectCallInstance", rejectCallInstance);
+  const rejectResult = await settlePromise(rejectCallInstance.reject());
+  if (rejectResult.status === "rejected") {
+    return rejectWithValue({
+      reason: "NATIVE_MODULE_REJECTED",
+      error: miniSerializeError(rejectResult.reason),
+    });
+  }
   dispatch(removeCallInvite(id));
 });
 

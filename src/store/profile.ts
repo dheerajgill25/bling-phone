@@ -53,6 +53,7 @@ export const getProfile = createTypedAsyncThunk<
   const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
 
   let playerId = (await AsyncStorage.getItem("oneSignalId")) as string | undefined;
+  console.log("playerId", playerId);
   if (!playerId) {
     const deviceState = await OneSignal.getDeviceState();
     playerId = deviceState?.userId;
@@ -71,7 +72,6 @@ export const getProfile = createTypedAsyncThunk<
     //   notificationReceivedEvent,
     // );
     let notification = notificationReceivedEvent.getNotification();
-    console.log("notification", notification);
     const body = notification.body;
     const meta = notification.additionalData;
     const callType = (body.split(" ")[0] || "").toLowerCase();
@@ -88,6 +88,10 @@ export const getProfile = createTypedAsyncThunk<
       SoundRepo.play();
       await dispatch(receiveCallInvite(callInvite));
       OneSignal.removeNotification(Number(notification.androidNotificationId));
+    }
+
+    if (callType === "missed") {
+      SoundRepo.stop();
     }
 
     // console.log('notification: ', notification);
@@ -110,9 +114,7 @@ export const getProfile = createTypedAsyncThunk<
     if (callType === "incoming") {
       //PLAYING SOUND FROM HERE
       dispatch(receiveCallInvite(callInvite));
-      // whoosh.stop(() => {
-      //   console.log("STOPPED");
-      // });
+      SoundRepo.stop();
     }
     return "Call";
   });

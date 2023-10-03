@@ -255,6 +255,10 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     let playerId = (await AsyncStorage.getItem("oneSignalId")) as string | undefined;
     if (!playerId) {
       const deviceState = await OneSignal.getDeviceState();
+      let areNotificationsEnabled = deviceState?.hasNotificationPermission;
+      if (!areNotificationsEnabled) {
+        OneSignal.addTrigger("showPrompt", "true");
+      }
       playerId = deviceState?.userId;
       const verifyDevice = await settlePromise(auth.verifyPlayerId(playerId, userId));
       AsyncStorage.setItem("oneSignalId", playerId || "");
@@ -293,6 +297,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Incoming Call");
+          SoundRepo.stop();
         }, 5000);
       }
     });

@@ -29,6 +29,7 @@ const ActiveCall: React.FC<Props> = ({
     remoteParticipant,
   } = useActiveCallScreen(callSid);
   const { selectedDevice, selectAudioDeviceHandler, setSelectedDevice } = useSpeaker();
+  console.log("callStatus====", callStatus);
   const handleEndCall = () => {
     hangup.handle();
     setSelectedDevice(false);

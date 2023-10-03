@@ -187,12 +187,13 @@ export function initializeAuth() {
       });
   };
   const rejectCall = async (clientId: string, confId: string) => {
-    const urlWithParams: any = new URL(`${defaultUrl}/platform/rejectCall`);
-    urlWithParams.searchParams.append("clientId", clientId);
-    urlWithParams.searchParams.append("confId", confId);
-    urlWithParams.searchParams.append("callType", "reject_incoming_call");
-    const data = await fetch(urlWithParams, {
+    const data = await fetch(`${defaultUrl}/platform/rejectCall`, {
       method: "POST",
+      body: JSON.stringify({
+        clientId,
+        confId,
+        callType: "reject_incoming_call",
+      }),
       headers: {
         "Content-Type": "application/json",
       },
