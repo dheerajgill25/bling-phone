@@ -29,7 +29,7 @@ const ActiveCall: React.FC<Props> = ({
     remoteParticipant,
   } = useActiveCallScreen(callSid);
   const { selectedDevice, selectAudioDeviceHandler, setSelectedDevice } = useSpeaker();
-  console.log("callStatus====", callStatus);
+  const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const handleEndCall = () => {
     hangup.handle();
     setSelectedDevice(false);
@@ -71,7 +71,10 @@ const ActiveCall: React.FC<Props> = ({
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />
       <View style={styles.remoteParticipant}>
-        <RemoteParticipant title={remoteParticipant} subtitle={callStatus} />
+        <RemoteParticipant
+          title={remoteParticipant || callReceipt?.phoneNumber}
+          subtitle={callStatus}
+        />
       </View>
       {dialpad.isVisible ? dialpadView : callControlView}
       <View style={styles.containerSpacer} />

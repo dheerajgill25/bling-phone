@@ -202,6 +202,15 @@ export function initializeAuth() {
     return res;
   };
 
+  const getCallReceipt = async (phoneNumber: string, clientId: string) => {
+    const data = await fetch(`${defaultUrl}/crm/phone?phone=${phoneNumber}&clientId=${clientId}`, {
+      method: "GET",
+    });
+    const res = await data.json();
+    console.log(res);
+    return res;
+  };
+
   return {
     checkLoginStatus,
     login,
@@ -212,6 +221,7 @@ export function initializeAuth() {
     getPhone,
     verifyPlayerId,
     rejectCall,
+    getCallReceipt,
   };
 }
 

@@ -18,6 +18,7 @@ import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
+import { setCallReceipt } from "./appUser";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -73,7 +74,6 @@ export const bootstrapUser = createTypedAsyncThunk<
     if (getAccessToken.rejected.match(getAccessTokenResult)) {
       return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
     }
-    console.log("getAccessTokenResult", getAccessTokenResult);
   }
 
   // const registerResult = await dispatch(register());
@@ -256,6 +256,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     if (!playerId) {
       const deviceState = await OneSignal.getDeviceState();
       let areNotificationsEnabled = deviceState?.hasNotificationPermission;
+      console.log("areNotificationsEnabled", areNotificationsEnabled);
       if (!areNotificationsEnabled) {
         OneSignal.addTrigger("showPrompt", "true");
       }
@@ -294,6 +295,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
       if (callType == "incoming") {
         await dispatch(receiveCallInvite(callInvite));
+        dispatch(setCallReceipt({ phoneNumber: String(meta?.customerNumber), name: "" }));
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Incoming Call");

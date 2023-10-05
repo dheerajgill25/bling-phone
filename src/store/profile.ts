@@ -12,6 +12,7 @@ import { receiveCallInvite } from "./voice/call/callInvite";
 import Sound from "react-native-sound";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
+import { setCallReceipt } from "./appUser";
 
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 
@@ -58,6 +59,7 @@ export const getProfile = createTypedAsyncThunk<
     const deviceState = await OneSignal.getDeviceState();
     playerId = deviceState?.userId;
     const verifyDevice = await settlePromise(auth.verifyPlayerId(playerId, userId));
+    console.log(verifyDevice);
     AsyncStorage.setItem("oneSignalId", playerId || "");
   }
 
@@ -87,6 +89,7 @@ export const getProfile = createTypedAsyncThunk<
     if (callType === "incoming") {
       SoundRepo.play();
       await dispatch(receiveCallInvite(callInvite));
+      dispatch(setCallReceipt({ phoneNumber: String(meta?.customerNumber), name: "" }));
       OneSignal.removeNotification(Number(notification.androidNotificationId));
     }
 
@@ -112,8 +115,9 @@ export const getProfile = createTypedAsyncThunk<
       "pending" as any
     );
     if (callType === "incoming") {
-      //PLAYING SOUND FROM HERE
       dispatch(receiveCallInvite(callInvite));
+      dispatch(setCallReceipt({ phoneNumber: String(meta?.customerNumber), name: "" }));
+      //PLAYING SOUND FROM HERE
       SoundRepo.stop();
     }
     return "Call";
