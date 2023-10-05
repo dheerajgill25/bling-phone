@@ -16,9 +16,11 @@ import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
 import messaging from "@react-native-firebase/messaging";
 import { voice } from "./util/voice";
-import { Platform } from "react-native";
+import { Platform, SafeAreaView } from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
-const eventEmitter = new NativeEventEmitter(NativeModules.NotificationServiceExtensionModule);
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import OneSignal from "react-native-onesignal";
+
 const App = () => {
   // useEffect(() => {
   //   const unsubscribe = messaging().onMessage(async (remoteMessage) => {
@@ -29,19 +31,14 @@ const App = () => {
   // }, []);
 
   React.useEffect(() => {
-    if (Platform.OS == "ios")
-      voice.setCallKitConfiguration({
-        callKitRingtoneSound: "ringg.wav",
-        callKitIconTemplateImageData: "",
-        callKitIncludesCallsInRecents: false,
-        callKitMaximumCallGroups: 0,
-        callKitMaximumCallsPerCallGroup: 0,
-        callKitSupportedHandleTypes: [1],
+    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+    let eventEmitter: any
+    if (Platform.OS == "android") {
+      eventEmitter = new NativeEventEmitter(NativeModules.NotificationServiceExtensionModule);
+      const eventListener = eventEmitter?.addListener("NotificationEvent", (event: any) => {
+        console.log("NotificationEvent Received In JS: ", event); // "someValue"
       });
-
-    const eventListener = eventEmitter.addListener("NotificationEvent", (event) => {
-      console.log("NotificationEvent Received In JS: ", event); // "someValue"
-    });
+    }
     const bootstrap = async () => {
       await defaultStore.dispatch(bootstrapUser());
       await defaultStore.dispatch(bootstrapCalls());
@@ -52,20 +49,24 @@ const App = () => {
 
     bootstrap();
     return () => {
-      eventEmitter.removeAllListeners("NotificationEvent");
+      eventEmitter?.removeAllListeners("NotificationEvent");
     };
   }, []);
 
   return (
-    <Provider store={defaultStore}>
-      <PaperProvider>
-        <NavigationContainer ref={navigationRef}>
-          <StackNavigator />
-          <Toaster />
-          <Busy />
-        </NavigationContainer>
-      </PaperProvider>
-    </Provider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }}>
+      <Provider store={defaultStore}>
+        <PaperProvider>
+          <NavigationContainer ref={navigationRef}>
+            <StackNavigator />
+            <Toaster />
+            <Busy />
+          </NavigationContainer>
+        </PaperProvider>
+      </Provider>
+    </SafeAreaView>
+    </GestureHandlerRootView>
   );
 };
 
