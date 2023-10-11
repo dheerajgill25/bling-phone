@@ -7,8 +7,6 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { login, logout, signup } from "./user";
 import { showToast } from "./toast";
 import { showloader } from "./loader";
-import AppUser from "../repo/user";
-import { setAppUserToken } from "./appUser";
 const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
@@ -45,7 +43,6 @@ export const loginAndRegister = createTypedAsyncThunk<
   dispatch(showloader(true));
   const loginActionResult = await dispatch(login(params));
   if (login.rejected.match(loginActionResult)) {
-    dispatch(showToast({ message: "Check your email and password", visible: true }));
     dispatch(showloader(false));
     await dispatch(logout());
     return rejectWithValue({ reason: "LOGIN_REJECTED" });
@@ -60,10 +57,6 @@ export const loginAndRegister = createTypedAsyncThunk<
     });
   }
   dispatch(showloader(false));
-  // const registerActionResult = await dispatch(register());
-  // if (register.rejected.match(registerActionResult)) {
-  //   return rejectWithValue({ reason: "REGISTER_REJECTED" });
-  // }
   console.log("register account result ---: ", getAccessTokenResult);
 });
 

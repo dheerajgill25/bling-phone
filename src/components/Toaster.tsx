@@ -19,6 +19,7 @@ const Toaster = () => {
         },
       }}
       theme={{ mode: "adaptive", roundness: 30 }}
+      wrapperStyle={{ top: 20 }}
     >
       {message}
     </Snackbar>

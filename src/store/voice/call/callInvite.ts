@@ -199,15 +199,15 @@ export const rejectCallInvite = createTypedAsyncThunk<
     })
   );
 
-  const rejectCallInstance = await auth.rejectCall(userData.userId, callInvite.getCallSid());
-  console.log("rejectCallInstance", rejectCallInstance);
-  const rejectResult = await settlePromise(rejectCallInstance.reject());
-  if (rejectResult.status === "rejected") {
-    return rejectWithValue({
-      reason: "NATIVE_MODULE_REJECTED",
-      error: miniSerializeError(rejectResult.reason),
-    });
-  }
+  // const rejectCallInstance = await auth.rejectCall(userData.userId, callInvite.getCallSid());
+  // console.log("rejectCallInstance", rejectCallInstance);
+  // const rejectResult = await settlePromise(rejectCallInstance.reject());
+  // if (rejectResult.status === "rejected") {
+  //   return rejectWithValue({
+  //     reason: "NATIVE_MODULE_REJECTED",
+  //     error: miniSerializeError(rejectResult.reason),
+  //   });
+  // }
   dispatch(removeCallInvite(id));
 });
 

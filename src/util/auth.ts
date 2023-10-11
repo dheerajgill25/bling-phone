@@ -6,6 +6,7 @@ import { json } from "../../jest.config";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
+import { showToast } from "../store/toast";
 
 export type loginParam = {
   username: string;
@@ -68,17 +69,7 @@ export function initializeAuth() {
       throw new Error("Failed to check login");
     }
     return data as loginResponse;
-    // const { accessToken } = await auth0.credentialsManager.getCredentials();
-    // const { email } = await auth0.auth.userInfo({ token: accessToken });
-    // return {
-    //   accessToken,
-    //   email,
-    // };
   };
-
-  // const signup = async (params: signupParam) => {
-  //   const {} = await fetch('platform/login', params);
-  // }
 
   const _paramsToString = (params: any) => {
     if (!params || typeof params !== "object") {
@@ -88,12 +79,14 @@ export function initializeAuth() {
       .map((param) => `${param}=${params[param]}`)
       .join("&");
   };
-
   const login = async (params: loginParam) => {
     const authData = _paramsToString(params);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });
+    if (res && res.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
     const { data } = await res.json();
     if (data.status !== "success") {
       appDispatch(showloader(false));
@@ -153,6 +146,9 @@ export function initializeAuth() {
     const payload = await fetch(`${defaultUrl}/platform/signup?${authData}`, {
       method: "POST",
     });
+    if (payload && payload.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
     const { data } = await payload.json();
     appDispatch(showloader(false));
     return data;
@@ -198,6 +194,9 @@ export function initializeAuth() {
         "Content-Type": "application/json",
       },
     });
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
     const res = await data.json();
     return res;
   };
@@ -206,8 +205,10 @@ export function initializeAuth() {
     const data = await fetch(`${defaultUrl}/crm/phone?phone=${phoneNumber}&clientId=${clientId}`, {
       method: "GET",
     });
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
     const res = await data.json();
-    console.log(res);
     return res;
   };
 

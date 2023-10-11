@@ -3,16 +3,18 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
+    "android": "cd android && ./gradlew clean && cd .. && react-native run-android",
     "ios": "react-native run-ios",
     "start": "react-native start",
     "test": "jest",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "detox:build": "detox build",  
+    "detox:build": "detox build",
     "clean": "watchman watch-del-all && rm -rf $TMPDIR/react-native-packager-cache-* && rm -rf $TMPDIR/metro-bundler-cache-* &&  rm -rf node_modules yarn.lock &&  yarn cache clean",
     "ios:clean": "cd ios && xcodebuild clean && rm -rf ~/Library/Caches/CocoaPods && rm -rf Pods && rm -rf ~/Library/Developer/Xcode/DerivedData/* && pod cache clean --all && pod deintegrate && pod setup && pod install && cd ..",
-    "android:debug": "cd android &&  ./gradlew clean assembleDebug  && cd ..",
+    "android:debug": "cd android && ENVFILE=.env ./gradlew clean assembleDebug  && cd ..",
+    "bundle": "export ENVFILE=.env.production &&react-native bundle --platform android --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --dev false --reset-cache --assets-dest android/app/src/main/res/",
+    "android:build:release": "export ENVFILE=.env.production && cd android && ./gradlew clean assembleRelease && cd ..",
     "detox:test": "detox test"
   },
   "dependencies": {

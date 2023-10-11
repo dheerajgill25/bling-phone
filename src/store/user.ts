@@ -2,13 +2,14 @@ import { createSlice, miniSerializeError, type SerializedError } from "@reduxjs/
 import { match } from "ts-pattern";
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
-import { auth, loginParam, loginResponse, CallLog } from "../util/auth";
+import { auth, loginResponse } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setAppUserToken } from "./appUser";
 import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
 import { showloader } from "./loader";
+import { showToast } from "./toast";
 
 export const sliceName = "user" as const;
 
@@ -34,18 +35,20 @@ export const login = createTypedAsyncThunk<
   dispatch(showloader(true));
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
+    dispatch(showToast({ message: String(loginResult?.reason), visible: true }));
     dispatch(showloader(false));
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(loginResult.reason),
     });
   }
-  // set token to async storage to fetch for checkLoginStatus
-  await AsyncStorage.setItem(
-    "user",
-    JSON.stringify({ username: params.username, password: params.password })
-  );
-  await AsyncStorage.setItem("loggedInUser", JSON.stringify(loginResult.value));
+  if (loginResult.value) {
+    await AsyncStorage.setItem(
+      "user",
+      JSON.stringify({ username: params.username, password: params.password })
+    );
+    await AsyncStorage.setItem("loggedInUser", JSON.stringify(loginResult.value));
+  }
   dispatch(showloader(false));
   return loginResult.value;
 });
@@ -60,10 +63,10 @@ export const signup = createTypedAsyncThunk<
     phoneNumber: string;
   },
   { rejectValue: RejectValue }
->(signupActionTypes.prefix, async (params, { rejectWithValue }) => {
+>(signupActionTypes.prefix, async (params, { dispatch, rejectWithValue }) => {
   const signUpResult = await settlePromise(auth.signup(params));
-  console.log("SIGNUP ERROR -", signUpResult);
   if (signUpResult.status === "rejected") {
+    dispatch(showToast({ message: String(signUpResult?.reason), visible: true }));
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(signUpResult.reason),
@@ -81,7 +84,7 @@ export const logout = createTypedAsyncThunk<void, void, { rejectValue: RejectVal
   async (_, { rejectWithValue, dispatch }) => {
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
-    await AsyncStorage.clear();
+    await AsyncStorage.removeItem("loggedInUser");
     dispatch(setAppUserToken(undefined));
     setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
     const clearSessionResult = await settlePromise(auth.logout());
