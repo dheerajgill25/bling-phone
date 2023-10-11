@@ -54,7 +54,7 @@ const App = () => {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1,backgroundColor:'white' }}>
     <SafeAreaView style={{ flex: 1 }}>
       <Provider store={defaultStore}>
         <PaperProvider>

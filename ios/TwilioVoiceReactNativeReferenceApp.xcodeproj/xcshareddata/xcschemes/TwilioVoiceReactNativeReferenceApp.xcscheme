@@ -83,6 +83,7 @@
    </AnalyzeAction>
    <ArchiveAction
       buildConfiguration = "Release"
+      customArchiveName = "Bling-Phone"
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
