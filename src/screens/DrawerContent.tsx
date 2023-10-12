@@ -30,7 +30,7 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
-        <Image source={BlingLogo} style={style.logo} />
+        <Image source={BlingLogo} style={style.logo} resizeMode="center" resizeMethod='resize' />
       </View>
       <View style={style.wrapper}>
         <View style={style.userSection}>
@@ -82,7 +82,6 @@ function useStyle() {
     logo: {
       height: 70,
       width: 250,
-      resizeMode: "center",
       tintColor: "white",
     },
     wrapper: {

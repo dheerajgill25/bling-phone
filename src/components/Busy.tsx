@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { View, ActivityIndicator, Modal, StyleSheet, Animated, Easing } from "react-native";
 import { useSelector } from "react-redux";
-import { State } from "../store/app";
+import { State, appDispatch } from "../store/app";
+import { showloader } from "../store/loader";
 
 export type Props = { delayMs?: number };
 
 const Busy: React.FC<Props> = ({ delayMs = 500 }) => {
   const isLoading = useSelector((state: State) => state.loader.isLoading);
   const [animation] = useState(new Animated.Value(0));
-
   useEffect(() => {
     if (isLoading) {
       startAnimation();
+    }
+    let timeout = setTimeout(()=>  appDispatch(showloader(false)),3000)
+    return ()=>{
+      clearTimeout(timeout)
     }
   }, [isLoading]);
 

@@ -20,8 +20,6 @@
   "dependencies": {
     "@react-native-async-storage/async-storage": "^1.19.2",
     "@react-native-community/netinfo": "^9.4.1",
-    "@react-native-firebase/app": "^18.4.0",
-    "@react-native-firebase/messaging": "^18.4.0",
     "@react-navigation/bottom-tabs": "^6.5.3",
     "@react-navigation/drawer": "^6.6.3",
     "@react-navigation/native": "^6.1.7",

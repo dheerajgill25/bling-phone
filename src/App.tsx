@@ -2,7 +2,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import React, { useEffect } from "react";
 import { Provider } from "react-redux";
 import StackNavigator from "./screens/StackNavigator";
-import { defaultStore } from "./store/app";
+import { appDispatch, defaultStore } from "./store/app";
 import { PaperProvider } from "react-native-paper";
 import {
   bootstrapCalls,
@@ -14,22 +14,14 @@ import {
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
-import messaging from "@react-native-firebase/messaging";
 import { voice } from "./util/voice";
 import { Platform, SafeAreaView } from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import OneSignal from "react-native-onesignal";
+import { showloader } from "./store/loader";
 
 const App = () => {
-  // useEffect(() => {
-  //   const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-  //     console.log("FCM Message Data:", remoteMessage.data);
-  //   });
-
-  //   return unsubscribe;
-  // }, []);
-
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
     let eventEmitter: any
@@ -45,6 +37,7 @@ const App = () => {
       await defaultStore.dispatch(bootstrapCallInvites());
       await defaultStore.dispatch(bootstrapNavigation());
       await defaultStore.dispatch(bootstrapOneSignal());
+      appDispatch(showloader(false));
     };
 
     bootstrap();

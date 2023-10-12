@@ -127,6 +127,7 @@ export function initializeAuth() {
         appDispatch(showloader(false));
         throw new Error("Request Failed");
       }
+      appDispatch(showloader(false));
       return data as [CallLog];
     } catch (e) {
       appDispatch(showloader(false));

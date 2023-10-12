@@ -57,7 +57,6 @@ export const loginAndRegister = createTypedAsyncThunk<
     });
   }
   dispatch(showloader(false));
-  console.log("register account result ---: ", getAccessTokenResult);
 });
 
 const signupAndRegisterActionTypes = generateThunkActionTypes(`${sliceName}/signupAndRegister`);

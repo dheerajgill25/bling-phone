@@ -7,6 +7,7 @@ import { type AsyncStoreSlice } from "../app";
 import { createTypedAsyncThunk } from "../common";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setAppUserToken } from "../appUser";
+import { showloader } from "../loader";
 
 export type GetAccessTokenRejectValue =
   | {
@@ -78,6 +79,7 @@ export const getAccessToken = createTypedAsyncThunk<
 
   const token = tokenTextResult.value;
   dispatch(setAppUserToken(token));
+  dispatch(showloader(false));
   return token;
 });
 
