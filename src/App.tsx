@@ -1,5 +1,5 @@
 import { NavigationContainer } from "@react-navigation/native";
-import React, { useEffect } from "react";
+import React from "react";
 import { Provider } from "react-redux";
 import StackNavigator from "./screens/StackNavigator";
 import { appDispatch, defaultStore } from "./store/app";
@@ -14,7 +14,6 @@ import {
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
-import { voice } from "./util/voice";
 import { Platform, SafeAreaView } from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from 'react-native-gesture-handler';

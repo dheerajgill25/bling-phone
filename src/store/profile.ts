@@ -54,25 +54,15 @@ export const getProfile = createTypedAsyncThunk<
   const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
 
   let playerId = (await AsyncStorage.getItem("oneSignalId")) as string | undefined;
-  console.log("playerId", playerId);
   if (!playerId) {
     const deviceState = await OneSignal.getDeviceState();
     playerId = deviceState?.userId;
     const verifyDevice = await settlePromise(auth.verifyPlayerId(playerId, userId));
-    console.log(verifyDevice);
     AsyncStorage.setItem("oneSignalId", playerId || "");
   }
 
-  // promptForPushNotificationsWithUserResponse will show the native iOS or Android notification permission prompt.
-  // We recommend removing the following code and instead using an In-App Message to prompt for notification permission (See step 8)
   OneSignal.promptForPushNotificationsWithUserResponse();
-
-  // Method for handling notifications received while app in foreground
   OneSignal.setNotificationWillShowInForegroundHandler(async (notificationReceivedEvent) => {
-    // console.log(
-    //   'OneSignal: notification will show in foreground:',
-    //   notificationReceivedEvent,
-    // );
     let notification = notificationReceivedEvent.getNotification();
     const body = notification.body;
     const meta = notification.additionalData;

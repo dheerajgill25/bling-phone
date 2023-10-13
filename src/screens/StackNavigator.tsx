@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import ActiveCall from "./ActiveCall";
 import TabNavigator from "./TabNavigator";
@@ -31,6 +31,7 @@ const DrawerContainer = () => {
         drawerInactiveTintColor: "#000",
       }}
       drawerContent={(props: DrawerContentComponentProps) => <DrawerContent {...props} />}
+    
     >
       <Drawer.Screen
         name="App"

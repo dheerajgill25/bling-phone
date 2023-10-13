@@ -281,7 +281,6 @@ export const callInviteSlice = createSlice({
     builder.addCase(rejectCallInvite.fulfilled, (state, action) => {
       match(state.entities[action.meta.arg.id])
         .with({ action: "reject", status: "pending" }, (call) => {
-          console.log("call-----", call);
           callInviteAdapter.setOne(state, {
             action: call.action,
             id: call.id,
