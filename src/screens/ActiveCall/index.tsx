@@ -1,18 +1,17 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { StyleSheet, View } from "react-native";
 import Dialpad from "../../components/Dialpad";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
 import EndCallButton from "../../components/Call/EndCallButton";
-import { type StackScreenProps } from "../types";
 import MuteButton from "./MuteButton";
 import SelectAudioOutputDeviceButton from "./SelectAudioOutputDeviceButton";
 import ShowDialpadButton from "./ShowDialpadButton";
 import HideDialpadButton from "./HideDialpadButton";
 import useActiveCallScreen from "./hooks";
-import { voice } from "../../util/voice";
-import useSpeaker from "./useSpeaker";
+import { callMap, voice } from "../../util/voice";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
+import { StackScreenProps } from "../types";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -24,49 +23,24 @@ const ActiveCall: React.FC<Props> = ({
   },
 }) => {
   const {
-    button: { dialpad, hangup, mute, selectAudioOutputDevice },
+    button: { dialpad, hangup },
     callStatus,
     remoteParticipant,
+    activeCall
   } = useActiveCallScreen(callSid);
-  const { selectedDevice, selectAudioDeviceHandler, setSelectedDevice } = useSpeaker();
+
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
+  const [isMuted, setIsMuted] = useState(false);
+
   const handleEndCall = () => {
     hangup.handle();
-    setSelectedDevice(false);
   };
-  const dialpadView = React.useMemo(
-    () => (
-      <>
-        <Dialpad disabled={dialpad.isDisabled} onPress={dialpad.handle} />
-        <View style={styles.buttonBox}>
-          <HideDialpadButton onPress={() => dialpad.setIsVisible(false)} />
-          <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
-          <View style={styles.buttonSpacer} />
-        </View>
-      </>
-    ),
-    [dialpad, hangup]
-  );
+  const handleMute = async () => {
+    const call = callMap.get(String(activeCall?.id));
+    const _isMute = await call?.mute(!isMuted);
+    setIsMuted(Boolean(_isMute));
+  };
 
-  const callControlView = React.useMemo(
-    () => (
-      <>
-        <View style={styles.buttonBox}>
-          <MuteButton active={mute.isActive} disabled={mute.isDisabled} onPress={mute.handle} />
-          <ShowDialpadButton
-            disabled={dialpad.isDisabled}
-            onPress={() => dialpad.setIsVisible(true)}
-          />
-          <SelectAudioOutputDeviceButton
-            active={selectedDevice}
-            onPress={selectAudioDeviceHandler}
-          />
-        </View>
-        <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
-      </>
-    ),
-    [dialpad, hangup, mute, selectedDevice]
-  );
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />
@@ -76,9 +50,51 @@ const ActiveCall: React.FC<Props> = ({
           subtitle={callStatus}
         />
       </View>
-      {dialpad.isVisible ? dialpadView : callControlView}
+      {dialpad.isVisible ? (
+        <DialpadView
+          dialpad={dialpad}
+          hangup={hangup}
+          handleEndCall={handleEndCall}
+        />
+      ) : (
+        <CallControlView
+          isMuted={isMuted}
+          handleMute={handleMute}
+          dialpad={dialpad}
+          hangup={hangup}
+        />
+      )}
       <View style={styles.containerSpacer} />
     </View>
+  );
+};
+
+const DialpadView = ({ dialpad, hangup, handleEndCall }) => (
+  <>
+    <Dialpad disabled={dialpad.isDisabled} onPress={dialpad.handle} />
+    <View style={styles.buttonBox}>
+      <HideDialpadButton onPress={() => dialpad.setIsVisible(false)} />
+      <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
+      <View style={styles.buttonSpacer} />
+    </View>
+  </>
+);
+
+const CallControlView = ({ isMuted, handleMute, dialpad, hangup }) => {
+ 
+  return (
+    <>
+      <View style={styles.buttonBox}>
+        <MuteButton active={isMuted} onPress={handleMute} />
+        <ShowDialpadButton
+          disabled={dialpad.isDisabled}
+          onPress={() => dialpad.setIsVisible(true)}
+        />
+        <SelectAudioOutputDeviceButton
+        />
+      </View>
+      <EndCallButton disabled={hangup.isDisabled} onPress={hangup.handle} />
+    </>
   );
 };
 

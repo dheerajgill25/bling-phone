@@ -1,39 +1,55 @@
-import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import Button, { type Props as ButtonProps } from '../../components/Button';
+import React, { useState, useEffect } from "react";
+import { Image, StyleSheet } from "react-native";
+import Button from "../../components/Button";
+import { voice } from "../../util/voice";
+import { AudioDevice } from "@twilio/voice-react-native-sdk";
 
-const SelectAudioDeviceSource = require('../../../assets/icons/speaker.png');
-const ActiveSelectAudioDeviceSource = require('../../../assets/icons/speaker-active.png');
+const SelectAudioDeviceSource = require("../../../assets/icons/speaker.png");
+const ActiveSelectAudioDeviceSource = require("../../../assets/icons/speaker-active.png");
 
-export type Props = {
-  active?: boolean;
-} & Pick<ButtonProps, 'disabled' | 'onPress'>;
+const SelectAudioOutputDeviceButton: React.FC = ({}) => {
+  const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
+  let [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
 
-const SelectAudioOutputDeviceButton: React.FC<Props> = ({
-  active,
-  disabled,
-  onPress,
-}) => (
-  <Button size={96} disabled={disabled} onPress={onPress}>
-    {active ? (
-      <Image
-        source={ActiveSelectAudioDeviceSource}
-        resizeMode="contain"
-        style={styles.image}
-      />
-    ) : (
-      <Image
-        source={SelectAudioDeviceSource}
-        resizeMode="contain"
-        style={styles.image}
-      />
-    )}
-  </Button>
-);
+  async function fetchAudioDevices() {
+    try {
+      const { audioDevices } = await voice.getAudioDevices();
+      if (audioDevices.length === 0) {
+        console.error("No available audio devices.");
+        return;
+      }
+      const idx = audioDeviceIdx + 1;
+      const dev = audioDevices[idx % audioDevices.length];
+      const { type } = dev;
+      setSelectedDevice(type === AudioDevice.Type.Speaker);
+      setAudioDeviceIdx(idx);
+      await dev.select();
+    } catch (error) {
+      console.error("Error selecting audio device:", error);
+    }
+  }
+  return (
+    <Button size={96} onPress={fetchAudioDevices}>
+      {selectedDevice ? (
+        <Image
+          source={ActiveSelectAudioDeviceSource}
+          resizeMode="contain"
+          style={styles.image}
+        />
+      ) : (
+        <Image
+          source={SelectAudioDeviceSource}
+          resizeMode="contain"
+          style={styles.image}
+        />
+      )}
+    </Button>
+  );
+};
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: '50%',
+    maxHeight: "50%",
   },
 });
 

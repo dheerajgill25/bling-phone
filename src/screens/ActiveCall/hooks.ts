@@ -166,7 +166,7 @@ const useSelectAudioOutputDevice = (
         audioDevices,
       ])
         .with([{ info: { state: "connected" } }, { status: "fulfilled" }], ([_, au]) =>
-          matchOnAudioDevices(au.audioDevices, au.selectedDevice, dispatch)
+          matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
         .otherwise(() => [() => {}, false, false]),
     [dispatch, audioDevices, activeCall]
@@ -185,7 +185,6 @@ const useActiveCallScreen = (callSid?: string) => {
   const navigation = useNavigation<StackNavigationProp<"App">>();
 
   const audioDevices = useAudioDevices();
-
   const activeCall = useActiveCall(callSid);
   const remoteParticipant = useActiveCallRemoteParticipant(activeCall);
   const callStatus = useActiveCallDuration(activeCall);
@@ -227,6 +226,7 @@ const useActiveCallScreen = (callSid?: string) => {
     },
     callStatus,
     remoteParticipant,
+    activeCall
   };
 };
 
