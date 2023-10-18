@@ -1,6 +1,12 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import { View, Text, StyleSheet, KeyboardAvoidingView, Image } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Image,
+} from "react-native";
 import { StackParamList } from "../../types";
 const BlingLogo = require("../../../../assets/icons/logo.png");
 import { useDispatch, useSelector } from "react-redux";
@@ -30,9 +36,42 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
   const [referredBy, setReffered] = React.useState("");
   const [isSecureEntry, setIsSecureEntry] = useState(false);
   const dispatch = useDispatch<Dispatch>();
-
+  const isValidEmail = (email: string) => {
+    const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+    return emailRegex.test(email);
+  };
   const handleSignUp = async () => {
-    if (email && password && phoneNumber && fullname) {
+    if (fullname && phoneNumber) {
+      if (!email || !isValidEmail(email)) {
+        dispatch(
+          showToast({
+            message: "Please enter a valid email address",
+            visible: true,
+          })
+        );
+        return;
+      }
+
+      if (!phoneNumber || !isValidPhoneNumber(phoneNumber)) {
+        dispatch(
+          showToast({
+            message: "Please enter a valid phone number",
+            visible: true,
+          })
+        );
+        return;
+      }
+
+      if (!password || password.length < 8) {
+        dispatch(
+          showToast({
+            message: "Password must be at least 8 characters long",
+            visible: true,
+          })
+        );
+        return;
+      }
+
       const params = {
         email,
         password,
@@ -40,7 +79,9 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
         fullname,
         referredBy,
       };
+
       const singupAction = await dispatch(signupAndRegister(params));
+
       if (signupAndRegister.rejected.match(singupAction)) {
         dispatch(
           showToast({
@@ -53,21 +94,40 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
         console.error(signupAndRegister.payload || signupAndRegister.error);
       }
     } else {
-      dispatch(showToast({ message: "Please fill Name,Email,Password,PhoneNo", visible: true }));
+      dispatch(
+        showToast({
+          message: "Please fill Name, PhoneNo email ",
+          visible: true,
+        })
+      );
     }
   };
 
+  const isValidPhoneNumber = (phoneNumber: string) => {
+    const phoneNumberRegex = /^\d{10}$/;
+    return phoneNumberRegex.test(phoneNumber);
+  };
   return (
     <View style={styles.container}>
       <KeyboardAvoidingWrapper scrollable>
         <React.Fragment>
           <View style={styles.logoContainer}>
-            <Image source={BlingLogo} style={styles.logo} resizeMode="contain" />
+            <Image
+              source={BlingLogo}
+              style={styles.logo}
+              resizeMode="contain"
+            />
           </View>
           <AppText style={styles.heading}>Create Account</AppText>
           <AppTextInput
             label="Enter Name"
-            leftIcon={<FontAwesome name="user-circle-o" size={20} color={AppColor.primary} />}
+            leftIcon={
+              <FontAwesome
+                name="user-circle-o"
+                size={20}
+                color={AppColor.primary}
+              />
+            }
             placeholder="Enter Name"
             placeholderTextColor={AppColor.textSecondary}
             keyboardType="default"
@@ -85,7 +145,9 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
           />
           <AppTextInput
             label="Phone number"
-            leftIcon={<FontAwesome name="phone" size={20} color={AppColor.primary} />}
+            leftIcon={
+              <FontAwesome name="phone" size={20} color={AppColor.primary} />
+            }
             placeholder="Phone number"
             placeholderTextColor={AppColor.textSecondary}
             keyboardType="number-pad"
@@ -94,7 +156,13 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
           />
           <AppTextInput
             label="Password"
-            leftIcon={<Icon name="lock-closed-outline" size={20} color={AppColor.primary} />}
+            leftIcon={
+              <Icon
+                name="lock-closed-outline"
+                size={20}
+                color={AppColor.primary}
+              />
+            }
             rightIcon={
               <Icon
                 name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
@@ -121,7 +189,10 @@ const SignUp = ({ navigation }: singUpProp): JSX.Element => {
           <AppButton onPress={handleSignUp} label="Sign Up" />
           <View style={styles.footerSingin}>
             <AppText style={styles.label}>Already have a account ?</AppText>
-            <AppText style={styles.signUp} onPress={() => navigation.navigate("SignIn")}>
+            <AppText
+              style={styles.signUp}
+              onPress={() => navigation.navigate("SignIn")}
+            >
               Sign In
             </AppText>
           </View>

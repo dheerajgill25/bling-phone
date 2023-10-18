@@ -1,17 +1,14 @@
 import {
+  createAction,
   createSlice,
   miniSerializeError,
   type SerializedError,
 } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
-import { getAccessToken } from "./voice/accessToken";
-import { register } from "./voice/registration";
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
-import { login, logout, signup, profile } from "./user";
 import { CallLog, auth } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
-import { State } from "react-native-gesture-handler";
 
 const sliceName = "callLogs" as const;
 
@@ -19,7 +16,7 @@ export type CallLogsRejected = {
   reason: "LOGS_REJECTED";
   error: SerializedError;
 };
-
+export const resetCallLogs = createAction("RESET_CALL");
 const userCallLogType = generateThunkActionTypes(`${sliceName}/getLogs`);
 
 export const getLogs = createTypedAsyncThunk<
@@ -35,7 +32,6 @@ export const getLogs = createTypedAsyncThunk<
     });
   }
   const userId = userData.userId;
-
   const callLogResult = await settlePromise(auth.getCallLogs(userId));
 
   if (callLogResult.status !== "fulfilled") {
@@ -45,12 +41,14 @@ export const getLogs = createTypedAsyncThunk<
     });
   }
   // Sort the call logs by createdDate in descending order.
-const sortedCallLogs = callLogResult.value.sort((a, b) => {
-  return new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime();
-});
+  const sortedCallLogs = callLogResult.value.sort((a, b) => {
+    return (
+      new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
+    );
+  });
 
-// Take the top 10 data from the sorted list.
-const top10CallLogs = sortedCallLogs.slice(0, 10);
+  // Take the top 10 data from the sorted list.
+  const top10CallLogs = sortedCallLogs.slice(0, 10);
 
   return top10CallLogs;
 });
@@ -84,6 +82,10 @@ export const callLogSlice = createSlice({
         action: "getLogs",
         callLogs: action.payload,
       };
+    });
+    builder.addCase(resetCallLogs, () => {
+      {
+      }
     });
     builder.addCase(getLogs.rejected, (state, action) => {
       const requestStatus = action.meta;

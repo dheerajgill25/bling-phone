@@ -30,7 +30,8 @@ const Dialer: React.FC = () => {
       appDispatch(
         showToast({
           visible: true,
-          message: "You don't have subscribed plan please subscribe and re-login",
+          message:
+            "You don't have subscribed plan please subscribe and re-login",
         })
       );
     }
@@ -46,7 +47,10 @@ const Dialer: React.FC = () => {
           setOutgoingIdentity={outgoing.client.setValue}
         />
       </View>
-      <Dialpad disabled={dialpad.input.isDisabled} onPress={dialpad.input.handle} />
+      <Dialpad
+        disabled={dialpad.input.isDisabled}
+        onPress={dialpad.input.handle}
+      />
       <View style={styles.buttons}>
         {/* <ToggleClientInputButton
           disabled={recipientToggle.isDisabled}

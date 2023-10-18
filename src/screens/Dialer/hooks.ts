@@ -1,13 +1,14 @@
-import { Call as TwilioCall } from '@twilio/voice-react-native-sdk';
-import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import { match } from 'ts-pattern';
-import { useTypedDispatch } from '../../store/common';
-import { makeOutgoingCall as makeOutgoingCallAction } from '../../store/voice/call/outgoingCall';
-import { type RecipientType } from '../../store/voice/call';
-import { getAccessToken } from '../../store/voice/accessToken';
-import { type StackNavigationProp } from '../types';
-import { useActiveCall } from '../../hooks/activeCall';
+import { Call as TwilioCall } from "@twilio/voice-react-native-sdk";
+import { useNavigation } from "@react-navigation/native";
+import React from "react";
+import { match } from "ts-pattern";
+import { useTypedDispatch } from "../../store/common";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+import { type RecipientType } from "../../store/voice/call";
+import { getAccessToken } from "../../store/voice/accessToken";
+import { type StackNavigationProp } from "../types";
+import { useActiveCall } from "../../hooks/activeCall";
+import { showToast } from "../../store/toast";
 
 /**
  * Hook for the dialpad.
@@ -20,9 +21,9 @@ const useDialpad = (
   recipientType: RecipientType,
   outgoingNumber: string,
   setOutgoingNumber: React.Dispatch<React.SetStateAction<string>>,
-  isDialerDisabled: boolean,
+  isDialerDisabled: boolean
 ) => {
-  const isRecipientTypeNumber = recipientType === 'number';
+  const isRecipientTypeNumber = recipientType === "number";
 
   const handleInput = React.useCallback(
     (dialpadInput: string) => {
@@ -30,14 +31,14 @@ const useDialpad = (
         return;
       }
       setOutgoingNumber(
-        (currentOutgoingNumber) => currentOutgoingNumber + dialpadInput,
+        (currentOutgoingNumber) => currentOutgoingNumber + dialpadInput
       );
     },
-    [isRecipientTypeNumber, setOutgoingNumber],
+    [isRecipientTypeNumber, setOutgoingNumber]
   );
 
   const isInputDisabled = React.useMemo(() => {
-    return isDialerDisabled || recipientType !== 'number';
+    return isDialerDisabled || recipientType !== "number";
   }, [isDialerDisabled, recipientType]);
 
   const isBackspaceDisabled = React.useMemo(() => {
@@ -50,7 +51,7 @@ const useDialpad = (
     setOutgoingNumber((currentOutgoingNumber) =>
       currentOutgoingNumber.length > 0
         ? currentOutgoingNumber.slice(0, currentOutgoingNumber.length - 1)
-        : currentOutgoingNumber,
+        : currentOutgoingNumber
     );
   }, [setOutgoingNumber]);
 
@@ -71,10 +72,10 @@ const useDialpad = (
  * @returns - Handlers and state for the recipient type.
  */
 const useToggleRecipientType = (isDialerDisabled: boolean) => {
-  const [type, setType] = React.useState<RecipientType>('number');
+  const [type, setType] = React.useState<RecipientType>("number");
 
   const handle = React.useCallback(() => {
-    setType((currentType) => (currentType === 'client' ? 'number' : 'client'));
+    setType((currentType) => (currentType === "client" ? "number" : "client"));
   }, []);
 
   return { isDisabled: isDialerDisabled, handle, type };
@@ -93,40 +94,44 @@ const useToggleRecipientType = (isDialerDisabled: boolean) => {
  */
 const useMakeOutgoingCall = (
   dispatch: ReturnType<typeof useTypedDispatch>,
-  navigation: StackNavigationProp<'App'>,
+  navigation: StackNavigationProp<"App">,
   recipientType: RecipientType,
   outgoingClient: string,
   outgoingNumber: string,
-  isDialerDisabled: boolean,
+  isDialerDisabled: boolean
 ) => {
-  const to = recipientType === 'client' ? outgoingClient : outgoingNumber;
-
+  const to = recipientType === "client" ? outgoingClient : outgoingNumber;
   const handle = React.useCallback(async () => {
-    const tokenAction = await dispatch(getAccessToken());
-    if (getAccessToken.rejected.match(tokenAction)) {
-      console.error(tokenAction.payload || tokenAction.error);
-      return;
-    }
+    if (to.length >= 10) {
+      const tokenAction = await dispatch(getAccessToken());
+      if (getAccessToken.rejected.match(tokenAction)) {
+        console.error(tokenAction.payload || tokenAction.error);
+        return;
+      }
 
-    const callAction = await dispatch(
-      makeOutgoingCallAction({
-        recipientType,
-        to,
-      }),
-    );
-    if (makeOutgoingCallAction.rejected.match(callAction)) {
-      console.error(callAction.payload || callAction.error);
-      return;
-    }
+      const callAction = await dispatch(
+        makeOutgoingCallAction({
+          recipientType,
+          to,
+        })
+      );
+      if (makeOutgoingCallAction.rejected.match(callAction)) {
+        console.error(callAction.payload || callAction.error);
+        return;
+      }
 
-    navigation.navigate('Call', {});
+      navigation.navigate("Call", {});
+    } else {
+      dispatch(
+        showToast({ message: "Please enter valid number", visible: true })
+      );
+    }
   }, [dispatch, navigation, recipientType, to]);
 
-  const isDisabled = React.useMemo(() => {
-    return isDialerDisabled || recipientType === 'client'
+  const isDisabled =
+    isDialerDisabled || recipientType === "client"
       ? outgoingClient.length === 0
       : outgoingNumber.length === 0;
-  }, [isDialerDisabled, outgoingClient, outgoingNumber, recipientType]);
 
   return { handle, isDisabled };
 };
@@ -137,31 +142,31 @@ const useMakeOutgoingCall = (
  */
 const useDialer = () => {
   const dispatch = useTypedDispatch();
-  const navigation = useNavigation<StackNavigationProp<'App'>>();
+  const navigation = useNavigation<StackNavigationProp<"App">>();
 
   const activeCall = useActiveCall();
 
   const isDialerDisabled = React.useMemo(
     () =>
       match(activeCall)
-        .with({ status: 'pending' }, () => true)
+        .with({ status: "pending" }, () => true)
         .with(
-          { status: 'fulfilled' },
-          (c) => c.info.state !== TwilioCall.State.Disconnected,
+          { status: "fulfilled" },
+          (c) => c.info.state !== TwilioCall.State.Disconnected
         )
         .otherwise(() => false),
-    [activeCall],
+    [activeCall]
   );
 
-  const [outgoingClient, setOutgoingClient] = React.useState<string>('');
-  const [outgoingNumber, setOutgoingNumber] = React.useState<string>('');
+  const [outgoingClient, setOutgoingClient] = React.useState<string>("");
+  const [outgoingNumber, setOutgoingNumber] = React.useState<string>("");
 
   const recipientToggle = useToggleRecipientType(isDialerDisabled);
   const dialpad = useDialpad(
     recipientToggle.type,
     outgoingNumber,
     setOutgoingNumber,
-    isDialerDisabled,
+    isDialerDisabled
   );
   const makeCall = useMakeOutgoingCall(
     dispatch,
@@ -169,7 +174,7 @@ const useDialer = () => {
     recipientToggle.type,
     outgoingClient,
     outgoingNumber,
-    isDialerDisabled,
+    isDialerDisabled
   );
 
   return {

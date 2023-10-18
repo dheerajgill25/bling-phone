@@ -57,16 +57,15 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
-  
+  console.log(user);
   useEffect(() => {
     if (user.status === "fulfilled") {
       dispatch(getProfile());
-      
     }
   }, [user]);
 
   useEffect(() => {
-    dispatch(showloader(false))
+    dispatch(showloader(false));
   }, []);
 
   // useEffect(() => {
@@ -113,7 +112,9 @@ const Home: React.FC = () => {
         <Image style={styles.logo} source={BlingLogo} resizeMode="cover" />
       </View>
       <View style={styles.body}>
-        <AppText style={styles.greetingText}>Welcome {user?.name ? user?.name : "User"}</AppText>
+        <AppText style={styles.greetingText}>
+          Welcome {user?.name ? user?.name : "User"}
+        </AppText>
         {/* <Text>Client ID:</Text> */}
         {/* <View style={styles.client}>
           <Text>Client ID:</Text>

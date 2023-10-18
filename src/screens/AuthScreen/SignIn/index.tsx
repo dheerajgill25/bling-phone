@@ -1,10 +1,10 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
 import { View, StyleSheet, Image } from "react-native";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
-import { type Dispatch } from "../../../store/app";
+import { State, type Dispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
 import AppText from "../../../components/UI/AppText";
 import AppButton from "../../../components/UI/AppButton";
@@ -23,6 +23,7 @@ type userLoginProp = {
 type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
+
   const handleSignIn = async () => {
     if (username && password) {
       const params = {
@@ -31,7 +32,9 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
       };
       dispatch(loginAndRegister(params));
     } else {
-      dispatch(showToast({ visible: true, message: "Email and password required" }));
+      dispatch(
+        showToast({ visible: true, message: "Email and password required" })
+      );
     }
   };
   const [username, setUsername] = React.useState("");
@@ -58,7 +61,9 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
       />
       <AppTextInput
         label="Password"
-        leftIcon={<Icon name="lock-closed-outline" size={20} color={AppColor.primary} />}
+        leftIcon={
+          <Icon name="lock-closed-outline" size={20} color={AppColor.primary} />
+        }
         rightIcon={
           <Icon
             name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
@@ -83,7 +88,10 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
       <AppButton label="Sign In" onPress={handleSignIn} />
       <View style={styles.footerSingin}>
         <AppText style={styles.label}>Don't have a account ?</AppText>
-        <AppText style={styles.signUp} onPress={() => navigation.navigate("SignUp")}>
+        <AppText
+          style={styles.signUp}
+          onPress={() => navigation.navigate("SignUp")}
+        >
           Sign Up
         </AppText>
       </View>
@@ -96,7 +104,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     paddingHorizontal: 30,
-    backgroundColor:AppColor.white
+    backgroundColor: AppColor.white,
   },
   contentStyle: {
     // height:44,

@@ -16,7 +16,9 @@ const CallHistoryScreen = () => {
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
     if (query.length > 2) {
-      let filteredData = callLogs?.filter((ele: any) => String(ele.customerNumber).includes(query));
+      let filteredData = callLogs?.filter((ele: any) =>
+        String(ele.customerNumber).includes(query)
+      );
       setCallList([...filteredData]);
     } else {
       setCallList([...callLogs]);
@@ -26,6 +28,8 @@ const CallHistoryScreen = () => {
   useEffect(() => {
     if (callLogs && callLogs?.length > 0) {
       setCallList([...callLogs]);
+    } else {
+      setCallList([]);
     }
   }, [callLogs]);
 
@@ -51,10 +55,14 @@ const CallHistoryScreen = () => {
       />
       <FlatList
         data={callList || []}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item, index }) => (
           <View style={style.row} key={item.id}>
             <View>
-              <AppText style={style.customerNumber}>{String(item.customerNumber).trim()}</AppText>
+              <AppText style={style.customerNumber}>
+                {String(item.customerNumber).trim()}
+              </AppText>
               <AppText style={style.time}>
                 {new Date(item.startTime).toLocaleString("en-US", {
                   hour: "numeric",
@@ -77,8 +85,6 @@ const CallHistoryScreen = () => {
             >
               {item.callType}
             </AppText>
-            {/* <Text>{item.recordUrl}</Text> */}
-            {/* <AudioPlayer url={item.recordUrl} /> */}
           </View>
         )}
       />

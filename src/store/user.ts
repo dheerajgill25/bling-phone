@@ -1,4 +1,8 @@
-import { createSlice, miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  miniSerializeError,
+  type SerializedError,
+} from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
@@ -10,6 +14,8 @@ import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
 import { showloader } from "./loader";
 import { showToast } from "./toast";
+import { resetCallLogs } from "./callLogs";
+import { resetProfile } from "./profile";
 
 export const sliceName = "user" as const;
 
@@ -26,7 +32,9 @@ export type RejectValue = {
  */
 
 export const loginActionTypes = generateThunkActionTypes(`${sliceName}/login`);
-export const signupActionTypes = generateThunkActionTypes(`${sliceName}/signup`);
+export const signupActionTypes = generateThunkActionTypes(
+  `${sliceName}/signup`
+);
 export const login = createTypedAsyncThunk<
   loginResponse,
   { username: string; password: string },
@@ -35,7 +43,9 @@ export const login = createTypedAsyncThunk<
   dispatch(showloader(true));
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
-    dispatch(showToast({ message: String(loginResult?.reason), visible: true }));
+    dispatch(
+      showToast({ message: String(loginResult?.reason), visible: true })
+    );
     dispatch(showloader(false));
     return rejectWithValue({
       reason: "AUTH_REJECTED",
@@ -47,7 +57,10 @@ export const login = createTypedAsyncThunk<
       "user",
       JSON.stringify({ username: params.username, password: params.password })
     );
-    await AsyncStorage.setItem("loggedInUser", JSON.stringify(loginResult.value));
+    await AsyncStorage.setItem(
+      "loggedInUser",
+      JSON.stringify(loginResult.value)
+    );
   }
   dispatch(showloader(false));
   return loginResult.value;
@@ -66,36 +79,47 @@ export const signup = createTypedAsyncThunk<
 >(signupActionTypes.prefix, async (params, { dispatch, rejectWithValue }) => {
   const signUpResult = await settlePromise(auth.signup(params));
   if (signUpResult.status === "rejected") {
-    dispatch(showToast({ message: String(signUpResult?.reason), visible: true }));
+    dispatch(
+      showToast({ message: String(signUpResult?.reason), visible: true })
+    );
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(signUpResult.reason),
     });
   }
+  await AsyncStorage.setItem(
+    "loggedInUser",
+    JSON.stringify(signUpResult.value)
+  );
   return signUpResult.value;
 });
 
 /**
  * Logout action.
  */
-export const logoutActionTypes = generateThunkActionTypes(`${sliceName}/logout`);
-export const logout = createTypedAsyncThunk<void, void, { rejectValue: RejectValue }>(
-  logoutActionTypes.prefix,
-  async (_, { rejectWithValue, dispatch }) => {
-    await AsyncStorage.removeItem("user");
-    await AsyncStorage.removeItem("accessToken");
-    await AsyncStorage.removeItem("loggedInUser");
-    dispatch(setAppUserToken(undefined));
-    setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
-    const clearSessionResult = await settlePromise(auth.logout());
-    if (clearSessionResult.status === "rejected") {
-      return rejectWithValue({
-        reason: "AUTH_REJECTED",
-        error: miniSerializeError(clearSessionResult.reason),
-      });
-    }
-  }
+export const logoutActionTypes = generateThunkActionTypes(
+  `${sliceName}/logout`
 );
+export const logout = createTypedAsyncThunk<
+  void,
+  void,
+  { rejectValue: RejectValue }
+>(logoutActionTypes.prefix, async (_, { rejectWithValue, dispatch }) => {
+  await AsyncStorage.removeItem("user");
+  await AsyncStorage.removeItem("accessToken");
+  await AsyncStorage.removeItem("loggedInUser");
+  dispatch(setAppUserToken(undefined));
+  dispatch(resetProfile());
+  dispatch(resetCallLogs());
+  setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
+  const clearSessionResult = await settlePromise(auth.logout());
+  if (clearSessionResult.status === "rejected") {
+    return rejectWithValue({
+      reason: "AUTH_REJECTED",
+      error: miniSerializeError(clearSessionResult.reason),
+    });
+  }
+});
 
 /**
  * User slice configuration.
