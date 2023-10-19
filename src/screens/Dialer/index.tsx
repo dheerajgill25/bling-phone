@@ -45,6 +45,7 @@ const Dialer: React.FC = () => {
           outgoingNumber={outgoing.number.value}
           recipientType={recipientToggle.type}
           setOutgoingIdentity={outgoing.client.setValue}
+          onLongPress={() => outgoing.number.setValue("")}
         />
       </View>
       <Dialpad

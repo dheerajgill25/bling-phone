@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { type RecipientType } from "../../store/voice/call";
 import AppText from "../../components/UI/AppText";
 
@@ -8,6 +8,7 @@ export type Props = {
   outgoingIdentity: string;
   recipientType: RecipientType;
   setOutgoingIdentity: (id: string) => void;
+  onLongPress?: () => void;
 };
 
 const OutgoingRemoteParticipant: React.FC<Props> = ({
@@ -15,6 +16,7 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   outgoingIdentity,
   recipientType,
   setOutgoingIdentity,
+  onLongPress,
 }) => {
   const formattedNumber = React.useMemo(() => {
     return outgoingNumber.length > 0 ? `+${outgoingNumber}` : "";
@@ -30,9 +32,11 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
           testID="client_text_input"
         />
       ) : (
-        <AppText style={numberStyle} testID="formatted_number">
-          {formattedNumber}
-        </AppText>
+        <TouchableOpacity onLongPress={onLongPress}>
+          <AppText style={numberStyle} testID="formatted_number">
+            {formattedNumber}
+          </AppText>
+        </TouchableOpacity>
       )}
       <AppText style={styles.subtitle} children={undefined} />
     </View>

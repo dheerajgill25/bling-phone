@@ -1,36 +1,43 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React from "react";
+import { View, StyleSheet } from "react-native";
 import DialpadButton, {
   type Props as DialpadButtonProps,
-} from './DialpadButton';
-
+} from "./DialpadButton";
+import Sound from "react-native-sound";
+let sound: Sound | null = null;
+Sound.setCategory("Playback", true);
+sound = new Sound("effecttick.mp3", Sound.MAIN_BUNDLE, (error) => {
+  if (error) {
+    console.error("Error loading sound:", error);
+  }
+});
 const DIALPAD_DATA: [string, string][][] = [
   [
-    ['1', ''],
-    ['2', 'abc'],
-    ['3', 'def'],
+    ["1", ""],
+    ["2", "abc"],
+    ["3", "def"],
   ],
   [
-    ['4', 'ghi'],
-    ['5', 'jkl'],
-    ['6', 'mno'],
+    ["4", "ghi"],
+    ["5", "jkl"],
+    ["6", "mno"],
   ],
   [
-    ['7', 'pqrs'],
-    ['8', 'tuv'],
-    ['9', 'wxyz'],
+    ["7", "pqrs"],
+    ["8", "tuv"],
+    ["9", "wxyz"],
   ],
   [
-    ['*', ''],
-    ['0', '.'],
-    ['#', ''],
+    ["*", ""],
+    ["0", "."],
+    ["#", ""],
   ],
 ];
 
 export type Props = {
   data?: [string, string][][];
   onPress?: (value: string) => void;
-} & Pick<DialpadButtonProps, 'disabled'>;
+} & Pick<DialpadButtonProps, "disabled">;
 
 const Dialpad: React.FC<Props> = ({
   disabled,
@@ -39,7 +46,19 @@ const Dialpad: React.FC<Props> = ({
 }) => {
   const mapCol = React.useCallback(
     ([title, subtitle]: [string, string], buttonIdx: number) => {
-      const handle = onPress && (() => onPress(title));
+      const handle =
+        onPress &&
+        (() => {
+          if (sound)
+            sound.play((success) => {
+              if (success) {
+                console.log("Sound played successfully");
+              } else {
+                console.error("Error playing sound");
+              }
+            });
+          onPress(title);
+        });
       return (
         <View key={buttonIdx} style={styles.button}>
           <DialpadButton
@@ -51,7 +70,7 @@ const Dialpad: React.FC<Props> = ({
         </View>
       );
     },
-    [disabled, onPress],
+    [disabled, onPress]
   );
 
   const mapRow = React.useCallback(
@@ -60,7 +79,7 @@ const Dialpad: React.FC<Props> = ({
         {rowData.map(mapCol)}
       </View>
     ),
-    [mapCol],
+    [mapCol]
   );
 
   return (
@@ -72,16 +91,16 @@ const Dialpad: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   container: {
-    display: 'flex',
-    flexDirection: 'column',
+    display: "flex",
+    flexDirection: "column",
   },
   row: {
-    display: 'flex',
-    flexDirection: 'row',
+    display: "flex",
+    flexDirection: "row",
   },
   button: {
-    display: 'flex',
-    alignItems: 'center',
+    display: "flex",
+    alignItems: "center",
     flexGrow: 1,
   },
 });

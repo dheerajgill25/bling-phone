@@ -11,6 +11,7 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		1804C5962AE13AE0004F0C3B /* effecttick.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1804C5952AE13AE0004F0C3B /* effecttick.mp3 */; };
 		1816784E2AD8242B00E32DC4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */; };
 		1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED297162215061F000B7C4FE /* JavaScriptCore.framework */; };
 		195DC14B5511899A759BA5F1 /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0EFF8279ED48901871F19A71 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */; };
@@ -67,6 +68,7 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = TwilioVoiceReactNativeReferenceApp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = TwilioVoiceReactNativeReferenceApp/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = TwilioVoiceReactNativeReferenceApp/main.m; sourceTree = "<group>"; };
+		1804C5952AE13AE0004F0C3B /* effecttick.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = effecttick.mp3; sourceTree = "<group>"; };
 		1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "TwilioVoiceReactNativeReferenceApp/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		184286392AD85728008C72BA /* A0Auth0.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = A0Auth0.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		38E6C40DE53746E58E5CB98B /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				1804C5952AE13AE0004F0C3B /* effecttick.mp3 */,
 				1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */,
 				77FE66E02ACECAF80072F1E2 /* ringg.wav */,
 				77FE66DB2ACD8A6B0072F1E2 /* BlingScreen.storyboard */,
@@ -366,6 +369,7 @@
 				E7A8F9AACE6A42B9945E4309 /* Poppins-Bold.ttf in Resources */,
 				E22A8A512FA443C28A83F456 /* Poppins-Light.ttf in Resources */,
 				77FE66DC2ACD8A6B0072F1E2 /* BlingScreen.storyboard in Resources */,
+				1804C5962AE13AE0004F0C3B /* effecttick.mp3 in Resources */,
 				C25F0A4C6C0A4B89979ADCE7 /* Poppins-Medium.ttf in Resources */,
 				82AA1F8F6D3F4315B2C8BBBE /* Poppins-Regular.ttf in Resources */,
 				CCA8CD4D03E747319C674AFF /* Poppins-SemiBold.ttf in Resources */,

@@ -11,7 +11,10 @@ import { type Dispatch, type State } from "../store/app";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
-export default function DrawerContent(props: DrawerContentComponentProps): React.ReactNode {
+import { showAlert } from "../components/Alert";
+export default function DrawerContent(
+  props: DrawerContentComponentProps
+): React.ReactNode {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
   const profile = useSelector((state: State) => state.profile);
@@ -26,18 +29,32 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
       setLastNameCharactor(_name[1]?.charAt(0));
     }
   }, [user?.name]);
-
+  const handleLogout = () => {
+    showAlert({
+      message: "Are you sure to logout?",
+      buttons: [
+        {
+          title: "Okay",
+          onPress: () => dispatch(logout()),
+        },
+        {
+          title: "Cancel",
+          style: "cancel",
+        },
+      ],
+    });
+  };
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
-        <Image source={BlingLogo} style={style.logo}  />
+        <Image source={BlingLogo} style={style.logo} />
       </View>
       <View style={style.wrapper}>
         <View style={style.userSection}>
           <View style={style.nameWrapper}>
-            <AppText style={style.nameIcon}>{`${firstCharactor ? firstCharactor : ""}${
-              lastNameCharactor ? lastNameCharactor : ""
-            }`}</AppText>
+            <AppText style={style.nameIcon}>{`${
+              firstCharactor ? firstCharactor : ""
+            }${lastNameCharactor ? lastNameCharactor : ""}`}</AppText>
           </View>
           <View style={style.detail}>
             <AppText style={style.name}>{user?.name}</AppText>
@@ -50,7 +67,10 @@ export default function DrawerContent(props: DrawerContentComponentProps): React
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
       <View style={style.view}>
-        <TouchableOpacity style={style.rowVerticalCenter} onPress={() => dispatch(logout())}>
+        <TouchableOpacity
+          style={style.rowVerticalCenter}
+          onPress={handleLogout}
+        >
           <Icon name="logout" size={20} color={"white"} />
           <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
@@ -79,7 +99,7 @@ function useStyle() {
       marginLeft: 30,
     },
     logoWrapper: {
-      width:'100%'
+      width: "100%",
     },
     logo: {
       height: 70,
@@ -87,8 +107,8 @@ function useStyle() {
       resizeMode: "contain",
       alignSelf: "center",
       tintColor: "white",
-      maxWidth:"100%",
-      aspectRatio:1
+      maxWidth: "100%",
+      aspectRatio: 1,
     },
     wrapper: {
       backgroundColor: "#694e88",

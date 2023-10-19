@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, FlatList, StyleSheet } from "react-native";
+import { View, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { State, Dispatch } from "../../store/app";
 import { useSelector, useDispatch } from "react-redux";
 import { getLogs } from "../../store/callLogs";
@@ -9,8 +9,14 @@ import { CallLog } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { getAccessToken } from "../../store/voice/accessToken";
+import { type RecipientType } from "../../store/voice/call";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+import { useNavigation } from "@react-navigation/native";
+import { StackNavigationProp } from "../types";
 const CallHistoryScreen = () => {
   const { status, callLogs } = useSelector((state: State) => state.callLogs);
+  const navigation = useNavigation<StackNavigationProp<"App">>();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [callList, setCallList] = React.useState<CallLog[]>([]);
   const onChangeSearch = (query: string) => {
@@ -36,10 +42,32 @@ const CallHistoryScreen = () => {
   useEffect(() => {
     dispatch(getLogs());
   }, []);
-  if (status !== "fulfilled") {
-    <Busy />;
-  }
+
   const style = useStyle();
+  const doMakeCall = async (item: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    const { to, recipientType } = item;
+    const tokenAction = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(tokenAction)) {
+      console.error(tokenAction.payload || tokenAction.error);
+      return;
+    }
+
+    const callAction = await dispatch(
+      makeOutgoingCallAction({
+        recipientType,
+        to,
+      })
+    );
+    if (makeOutgoingCallAction.rejected.match(callAction)) {
+      console.error(callAction.payload || callAction.error);
+      return;
+    }
+
+    navigation.navigate("Call", {});
+  };
 
   return (
     <View style={style.container}>
@@ -58,16 +86,25 @@ const CallHistoryScreen = () => {
         bounces={false}
         showsVerticalScrollIndicator={false}
         renderItem={({ item, index }) => (
-          <View style={style.row} key={item.id}>
+          <TouchableOpacity
+            onPress={() =>
+              doMakeCall({ to: item?.customerNumber, recipientType: "number" })
+            }
+            style={style.row}
+            key={item.id}
+            activeOpacity={0.8}
+          >
             <View>
               <AppText style={style.customerNumber}>
                 {String(item.customerNumber).trim()}
               </AppText>
               <AppText style={style.time}>
                 {new Date(item.startTime).toLocaleString("en-US", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
                   hour: "numeric",
                   minute: "numeric",
-                  second: "numeric",
                   hour12: true,
                 })}
               </AppText>
@@ -85,7 +122,7 @@ const CallHistoryScreen = () => {
             >
               {item.callType}
             </AppText>
-          </View>
+          </TouchableOpacity>
         )}
       />
     </View>
