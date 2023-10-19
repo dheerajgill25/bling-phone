@@ -7,10 +7,9 @@ import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
 import { useSelector } from "react-redux";
 import { State, appDispatch } from "../../store/app";
-import { UserStoreData } from "../../store/user";
 import { showToast } from "../../store/toast";
 import { AppColor } from "../../theme/AppColor";
-
+import Clipboard from "@react-native-clipboard/clipboard";
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
@@ -19,7 +18,10 @@ const Dialer: React.FC = () => {
       dialpad.backspace.isDisabled ? (
         <View style={styles.emptyButton} />
       ) : (
-        <BackspaceButton onPress={dialpad.backspace.handle} />
+        <BackspaceButton
+          onLongPress={() => outgoing.number.setValue("")}
+          onPress={dialpad.backspace.handle}
+        />
       ),
     [dialpad.backspace.isDisabled, dialpad.backspace.handle]
   );
@@ -36,6 +38,10 @@ const Dialer: React.FC = () => {
       );
     }
   };
+  const doPaste = async () => {
+    const text = await Clipboard.getString();
+    outgoing.number.setValue(text);
+  };
   return (
     <View style={styles.container} testID="dialer">
       <View style={styles.spacer} />
@@ -45,7 +51,8 @@ const Dialer: React.FC = () => {
           outgoingNumber={outgoing.number.value}
           recipientType={recipientToggle.type}
           setOutgoingIdentity={outgoing.client.setValue}
-          onLongPress={() => outgoing.number.setValue("")}
+          onLongPress={() => Clipboard.setString(outgoing.number.value)}
+          onPaste={doPaste}
         />
       </View>
       <Dialpad

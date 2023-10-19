@@ -42,7 +42,6 @@ export const register = createTypedAsyncThunk<
   const voiceRegisterResult = await settlePromise(
     voice.register(accessToken.value)
   );
-  console.log("Voice Regester Result 44 ---", voiceRegisterResult);
   if (voiceRegisterResult.status === "rejected") {
     return rejectWithValue({
       reason: "NATIVE_MODULE_REJECTED",

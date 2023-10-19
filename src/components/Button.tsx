@@ -1,9 +1,9 @@
-import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import React from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 type InheritedTouchableOpacityProps = Pick<
-  TouchableOpacity['props'],
-  'disabled' | 'onPress' | 'accessibilityLabel' | 'testID'
+  TouchableOpacity["props"],
+  "disabled" | "onPress" | "accessibilityLabel" | "testID" | "onLongPress"
 >;
 
 export type Props = React.PropsWithChildren<
@@ -19,6 +19,7 @@ const Button: React.FC<Props> = ({
   onPress,
   size,
   testID,
+  onLongPress,
 }) => {
   const containerStyle = React.useMemo(
     () => ({
@@ -29,7 +30,7 @@ const Button: React.FC<Props> = ({
         opacity: disabled ? 0.2 : 1,
       },
     }),
-    [size, disabled],
+    [size, disabled]
   );
 
   return (
@@ -37,7 +38,9 @@ const Button: React.FC<Props> = ({
       disabled={disabled}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
-      testID={testID}>
+      testID={testID}
+      onLongPress={onLongPress}
+    >
       <View style={containerStyle}>{children}</View>
     </TouchableOpacity>
   );
@@ -45,12 +48,12 @@ const Button: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: '100%',
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: "100%",
+    width: "100%",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
 

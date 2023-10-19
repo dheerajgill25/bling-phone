@@ -9,6 +9,7 @@ export type Props = {
   recipientType: RecipientType;
   setOutgoingIdentity: (id: string) => void;
   onLongPress?: () => void;
+  onPaste?: () => void;
 };
 
 const OutgoingRemoteParticipant: React.FC<Props> = ({
@@ -17,12 +18,13 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   recipientType,
   setOutgoingIdentity,
   onLongPress,
+  onPaste,
 }) => {
   const formattedNumber = React.useMemo(() => {
     return outgoingNumber.length > 0 ? `+${outgoingNumber}` : "";
   }, [outgoingNumber]);
   return (
-    <View style={styles.container}>
+    <TouchableOpacity onLongPress={onPaste} style={styles.container}>
       {recipientType === "client" ? (
         <TextInput
           autoFocus={true}
@@ -39,7 +41,7 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
         </TouchableOpacity>
       )}
       <AppText style={styles.subtitle} children={undefined} />
-    </View>
+    </TouchableOpacity>
   );
 };
 

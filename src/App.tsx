@@ -49,16 +49,6 @@ const App = () => {
       eventEmitter?.removeAllListeners("NotificationEvent");
     };
   }, []);
-  useEffect(() => {
-    const setPushStatus = async () => {
-      const status = await OneSignal.getDeviceState();
-      console.log(status);
-      if (status && !status.hasNotificationPermission) {
-        OneSignal.addTrigger("prompt_ios", true);
-      }
-    };
-    setPushStatus();
-  }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

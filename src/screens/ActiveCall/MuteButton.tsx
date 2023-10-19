@@ -11,7 +11,13 @@ export type Props = {
 
 const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
   <Button size={96} disabled={disabled} onPress={onPress} testID="mute_button">
-    {active ? (
+    <Image
+      accessibilityLabel="mute_passive"
+      source={MuteSource}
+      resizeMode="contain"
+      style={[styles.image, { tintColor: active ? "blue" : "black" }]}
+    />
+    {/* {active ? (
       <Image
         accessibilityLabel="mute_active"
         source={MuteActiveSource}
@@ -25,7 +31,7 @@ const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
         resizeMode="contain"
         style={styles.image}
       />
-    )}
+    )} */}
   </Button>
 );
 

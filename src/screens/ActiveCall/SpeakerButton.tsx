@@ -11,11 +11,16 @@ export type Props = {
 
 const SpeakerButton: React.FC<Props> = ({ active, disabled, onPress }) => (
   <Button size={96} disabled={disabled} onPress={onPress}>
-    {active ? (
+    <Image
+      source={SpeakerSource}
+      resizeMode="contain"
+      style={[styles.image, { tintColor: active ? "blue" : "black" }]}
+    />
+    {/* {active ? (
       <Image source={ActiveSpeakerSource} resizeMode="contain" style={styles.image} />
     ) : (
       <Image source={SpeakerSource} resizeMode="contain" style={styles.image} />
-    )}
+    )} */}
   </Button>
 );
 
