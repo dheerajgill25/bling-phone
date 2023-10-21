@@ -24,7 +24,7 @@ const ActiveCall: React.FC<Props> = ({
   },
 }) => {
   const {
-    button: { dialpad, hangup },
+    button: { dialpad, hangup, mute },
     callStatus,
     remoteParticipant,
     activeCall,

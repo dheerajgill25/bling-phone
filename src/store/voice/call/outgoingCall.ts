@@ -17,14 +17,18 @@ export type MakeOutgoingCallRejectValue =
   | {
       reason: "PROFILE_NOT_SETUP";
     };
-export const makeOutgoingCallActionTypes = generateThunkActionTypes("call/makeOutgoing");
+export const makeOutgoingCallActionTypes =
+  generateThunkActionTypes("call/makeOutgoing");
 export const makeOutgoingCall = createTypedAsyncThunk<
   CallInfo,
   { recipientType: RecipientType; to: string },
   { rejectValue: MakeOutgoingCallRejectValue }
 >(
   makeOutgoingCallActionTypes.prefix,
-  async ({ to, recipientType }, { getState, dispatch, rejectWithValue, requestId }) => {
+  async (
+    { to, recipientType },
+    { getState, dispatch, rejectWithValue, requestId }
+  ) => {
     const token = getState().voice.accessToken;
     const userData = getState().user;
     const profile = getState().profile;
@@ -32,7 +36,8 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       return rejectWithValue({ reason: "TOKEN_UNFULFILLED" });
     }
     const conferenceId =
-      (await Math.random().toString(36).slice(2)) + Math.random().toString(36).slice(8);
+      (await Math.random().toString(36).slice(2)) +
+      Math.random().toString(36).slice(8);
     if (profile.status !== "fulfilled") {
       return rejectWithValue({ reason: "PROFILE_NOT_SETUP" });
     }
@@ -148,7 +153,9 @@ export const makeOutgoingCall = createTypedAsyncThunk<
 
     Object.values(TwilioCall.Event).forEach((callEvent) => {
       outgoingCall.on(callEvent, () => {
-        dispatch(setActiveCallInfo({ id: requestId, info: getCallInfo(outgoingCall) }));
+        dispatch(
+          setActiveCallInfo({ id: requestId, info: getCallInfo(outgoingCall) })
+        );
       });
     });
 

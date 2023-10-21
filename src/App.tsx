@@ -17,7 +17,6 @@ import Busy from "./components/Busy";
 import { Platform, SafeAreaView } from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import OneSignal from "react-native-onesignal";
 import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
 const App = () => {

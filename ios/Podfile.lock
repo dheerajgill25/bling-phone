@@ -379,7 +379,7 @@ PODS:
   - RNSound/Core (0.11.2):
     - React-Core
   - SimpleKeychain (1.0.1)
-  - twilio-voice-react-native (1.0.0-beta.2):
+  - twilio-voice-react-native (1.0.0-rc8):
     - React-Core
     - TwilioVoice (= 6.5.2)
   - TwilioVoice (6.5.2)
@@ -595,7 +595,7 @@ SPEC CHECKSUMS:
   RNScreens: 85d3880b52d34db7b8eeebe2f1a0e807c05e69fa
   RNSound: 6c156f925295bdc83e8e422e7d8b38d33bc71852
   SimpleKeychain: 130211269f88f038d7dc5254cf0b1b9ce978c398
-  twilio-voice-react-native: a589852e6b741ed6552ae431893cca4f0fc6e70a
+  twilio-voice-react-native: 0082c13a6d71e2b621bce7c784cfa95d197603a3
   TwilioVoice: e83f262f928c86a50a7ba978b26239f43af48126
   Yoga: dc109b79db907f0f589fc423e991b09ec42d2295
 
