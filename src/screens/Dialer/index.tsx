@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
@@ -10,9 +10,11 @@ import { State, appDispatch } from "../../store/app";
 import { showToast } from "../../store/toast";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
+import { setTimeout } from "../../util/setTimeout";
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
+  const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const backspaceButton = React.useMemo(
     () =>
       dialpad.backspace.isDisabled ? (
@@ -27,7 +29,9 @@ const Dialer: React.FC = () => {
   );
   const handleDoCall = () => {
     if (user && user?.worker) {
+      setIsDisabled(true);
       makeCall.handle();
+      setTimeout(() => setIsDisabled(false), 1000);
     } else {
       appDispatch(
         showToast({
@@ -65,7 +69,10 @@ const Dialer: React.FC = () => {
           onPress={recipientToggle.handle}
           recipientType={recipientToggle.type}
         /> */}
-        <MakeCallButton disabled={makeCall.isDisabled} onPress={handleDoCall} />
+        <MakeCallButton
+          disabled={isDisabled || makeCall.isDisabled}
+          onPress={handleDoCall}
+        />
         {backspaceButton}
       </View>
       <View style={styles.spacer} />
