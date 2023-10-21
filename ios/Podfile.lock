@@ -434,6 +434,7 @@ DEPENDENCIES:
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSound (from `../node_modules/react-native-sound`)
   - "twilio-voice-react-native (from `../node_modules/@twilio/voice-react-native-sdk`)"
+  - TwilioVoice (~> 6.5.2)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
@@ -598,6 +599,6 @@ SPEC CHECKSUMS:
   TwilioVoice: e83f262f928c86a50a7ba978b26239f43af48126
   Yoga: dc109b79db907f0f589fc423e991b09ec42d2295
 
-PODFILE CHECKSUM: e07ab3f49536603334d00321a6b73380610eaec5
+PODFILE CHECKSUM: 5b6436368aca3c67eff9f2b93c3304578b5ee919
 
 COCOAPODS: 1.13.0

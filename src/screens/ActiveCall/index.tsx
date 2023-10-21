@@ -12,6 +12,7 @@ import { callMap, voice } from "../../util/voice";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import { StackScreenProps } from "../types";
+import { Voice } from "@twilio/voice-react-native-sdk";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -26,7 +27,7 @@ const ActiveCall: React.FC<Props> = ({
     button: { dialpad, hangup },
     callStatus,
     remoteParticipant,
-    activeCall
+    activeCall,
   } = useActiveCallScreen(callSid);
 
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
@@ -81,7 +82,6 @@ const DialpadView = ({ dialpad, hangup, handleEndCall }) => (
 );
 
 const CallControlView = ({ isMuted, handleMute, dialpad, hangup }) => {
- 
   return (
     <>
       <View style={styles.buttonBox}>
@@ -90,8 +90,7 @@ const CallControlView = ({ isMuted, handleMute, dialpad, hangup }) => {
           disabled={dialpad.isDisabled}
           onPress={() => dialpad.setIsVisible(true)}
         />
-        <SelectAudioOutputDeviceButton
-        />
+        <SelectAudioOutputDeviceButton />
       </View>
       <EndCallButton disabled={hangup.isDisabled} onPress={hangup.handle} />
     </>
