@@ -98,7 +98,8 @@ const useMakeOutgoingCall = (
   recipientType: RecipientType,
   outgoingClient: string,
   outgoingNumber: string,
-  isDialerDisabled: boolean
+  isDialerDisabled: boolean,
+  setOutgoingNumber: React.Dispatch<React.SetStateAction<string>>
 ) => {
   const to = recipientType === "client" ? outgoingClient : outgoingNumber;
   const handle = React.useCallback(async () => {
@@ -119,7 +120,7 @@ const useMakeOutgoingCall = (
         console.error(callAction.payload || callAction.error);
         return;
       }
-
+      setOutgoingNumber("");
       navigation.navigate("Call", {});
     } else {
       dispatch(
@@ -174,7 +175,8 @@ const useDialer = () => {
     recipientToggle.type,
     outgoingClient,
     outgoingNumber,
-    isDialerDisabled
+    isDialerDisabled,
+    setOutgoingNumber
   );
 
   return {

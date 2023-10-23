@@ -18,6 +18,7 @@ import { callMap } from "../../../util/voice";
 import { settlePromise } from "../../../util/settlePromise";
 import { makeOutgoingCall } from "./outgoingCall";
 import { acceptCallInvite } from "./callInvite";
+import { getNavigate } from "../../../util/navigation";
 
 const sliceName = "activeCall" as const;
 
@@ -92,6 +93,11 @@ export const disconnectActiveCall = createTypedAsyncThunk<
       error: miniSerializeError(disconnectResult.reason),
     });
   }
+  const navigate = getNavigate();
+  if (typeof navigate === "undefined") {
+    return;
+  }
+  navigate("App");
 });
 
 /**
