@@ -71,7 +71,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
 
     try {
       const response = await fetch(
-        "https://dashback.bling-test.xyz/platform/twilio/outgoing",
+        "https://www.bling-center.com/platform/twilio/outgoing",
         // 'https://d8e2-2600-1700-5ab0-dc70-9ff-3fae-69-252.ngrok-free.app/platform/twilio/outgoing',
         {
           method: "POST",
