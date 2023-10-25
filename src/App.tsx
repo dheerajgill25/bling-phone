@@ -22,7 +22,7 @@ import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
 const App = () => {
   React.useEffect(() => {
-    // OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
     let eventEmitter: any;
     if (Platform.OS == "android") {
       eventEmitter = new NativeEventEmitter(

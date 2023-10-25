@@ -7,6 +7,7 @@ import { CallInvite } from "@twilio/voice-react-native-sdk";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
 import { showToast } from "../store/toast";
+import OneSignal from "react-native-onesignal";
 
 export type loginParam = {
   username: string;
@@ -120,7 +121,9 @@ export function initializeAuth() {
   const getCallLogs = async (userId: string) => {
     appDispatch(showloader(true));
     try {
-      const res = await fetch(`${defaultUrl}/platform/callRecords/?clientId=${userId}`);
+      const res = await fetch(
+        `${defaultUrl}/platform/callRecords/?clientId=${userId}`
+      );
       const data = await res.json();
       appDispatch(showloader(false));
       if (!data) {
@@ -162,8 +165,22 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async (playerId: string | undefined, userId: string) => {
-    const urlWithParams: any = new URL("https://dashback.bling-test.xyz/phone/player");
+  const verifyPlayerId = async (
+    playerId: string | undefined,
+    userId: string
+  ) => {
+    if (!playerId) {
+      OneSignal.getDeviceState().then((device) => {
+        if (device && !device.hasNotificationPermission) {
+          OneSignal.addTrigger("showPrompt", "true");
+          return;
+        }
+        playerId = device?.userId;
+      });
+    }
+    const urlWithParams: any = new URL(
+      "https://dashback.bling-test.xyz/phone/player"
+    );
     urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);
     fetch(urlWithParams, {
@@ -203,9 +220,12 @@ export function initializeAuth() {
   };
 
   const getCallReceipt = async (phoneNumber: string, clientId: string) => {
-    const data = await fetch(`${defaultUrl}/crm/phone?phone=${phoneNumber}&clientId=${clientId}`, {
-      method: "GET",
-    });
+    const data = await fetch(
+      `${defaultUrl}/crm/phone?phone=${phoneNumber}&clientId=${clientId}`,
+      {
+        method: "GET",
+      }
+    );
     if (data && data.status == 502) {
       throw new Error("502 Bad Gateway Error");
     }

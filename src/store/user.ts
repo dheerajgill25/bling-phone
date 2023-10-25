@@ -16,6 +16,7 @@ import { showloader } from "./loader";
 import { showToast } from "./toast";
 import { resetCallLogs } from "./callLogs";
 import { resetProfile } from "./profile";
+import OneSignal from "react-native-onesignal";
 
 export const sliceName = "user" as const;
 
@@ -61,6 +62,15 @@ export const login = createTypedAsyncThunk<
       "loggedInUser",
       JSON.stringify(loginResult.value)
     );
+    let playerId: any = await AsyncStorage.getItem("oneSignalId");
+    if (!playerId) {
+      const deviceState = await OneSignal.getDeviceState();
+      playerId = deviceState?.userId;
+      const verifyDevice = await settlePromise(
+        auth.verifyPlayerId(playerId, loginResult?.value?.userId)
+      );
+      AsyncStorage.setItem("oneSignalId", playerId || "");
+    }
   }
   dispatch(showloader(false));
   return loginResult.value;
@@ -108,6 +118,7 @@ export const logout = createTypedAsyncThunk<
   await AsyncStorage.removeItem("user");
   await AsyncStorage.removeItem("accessToken");
   await AsyncStorage.removeItem("loggedInUser");
+  await AsyncStorage.removeItem("oneSignalId");
   dispatch(setAppUserToken(undefined));
   dispatch(resetProfile());
   dispatch(resetCallLogs());
