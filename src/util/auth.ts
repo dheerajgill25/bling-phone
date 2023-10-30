@@ -179,7 +179,7 @@ export function initializeAuth() {
       });
     }
     const urlWithParams: any = new URL(
-      "https://dashback.bling-test.xyz/phone/player"
+      "https://www.bling-center.com/phone/player"
     );
     urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);
