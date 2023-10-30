@@ -37,7 +37,7 @@ const Dialer: React.FC = () => {
         showToast({
           visible: true,
           message:
-            "You don't have subscribed plan please subscribe and re-login",
+            "Setup one time Bling phone number on our web portal. Then come back and start using the app",
         })
       );
     }
