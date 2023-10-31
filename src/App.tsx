@@ -19,9 +19,10 @@ import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
+import OneSignal from "react-native-onesignal";
 const App = () => {
   React.useEffect(() => {
-    // OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
     let eventEmitter: any;
     if (Platform.OS == "android") {
       eventEmitter = new NativeEventEmitter(

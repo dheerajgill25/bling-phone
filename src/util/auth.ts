@@ -4,6 +4,7 @@ import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
+import OneSignal from "react-native-onesignal";
 
 export type loginParam = {
   username: string;
@@ -165,6 +166,16 @@ export function initializeAuth() {
     playerId: string | undefined,
     userId: string
   ) => {
+    if (!playerId) {
+      OneSignal.getDeviceState().then((device) => {
+        if (device && !device.hasNotificationPermission) {
+          OneSignal.addTrigger("showPrompt", "true");
+          return;
+        }
+        playerId = device?.userId;
+      });
+    }
+    console.log("playerId----", playerId);
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
