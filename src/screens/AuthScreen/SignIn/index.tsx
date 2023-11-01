@@ -86,7 +86,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         </AppText>
       </View> */}
       <AppButton label="Sign In" onPress={handleSignIn} />
-      <View style={styles.footerSingin}>
+      {/* <View style={styles.footerSingin}>
         <AppText style={styles.label}>Don't have a account ?</AppText>
         <AppText
           style={styles.signUp}
@@ -102,7 +102,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         >
           Sign Up
         </AppText>
-      </View>
+      </View> */}
     </View>
   );
 };
