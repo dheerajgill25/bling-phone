@@ -9,3 +9,8 @@
 
 # Add any project specific keep options here:
 -keep class com.bling.cloud.BuildConfig { *; }
+-keep class com.twilio.** { *; }
+-keep class tvo.webrtc.** { *; }
+-dontwarn tvo.webrtc.**
+-keep class com.twilio.voice.** { *; }
+-keepattributes InnerClasses
