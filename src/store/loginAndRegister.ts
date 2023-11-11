@@ -31,7 +31,9 @@ export type LoginAndRegisterRejectValue =
       reason: "REGISTER_REJECTED";
     };
 
-const loginAndRegisterActionTypes = generateThunkActionTypes(`${sliceName}/loginAndRegister`);
+const loginAndRegisterActionTypes = generateThunkActionTypes(
+  `${sliceName}/loginAndRegister`
+);
 
 export const loginAndRegister = createTypedAsyncThunk<
   void,
@@ -39,27 +41,37 @@ export const loginAndRegister = createTypedAsyncThunk<
   {
     rejectValue: LoginAndRegisterRejectValue;
   }
->(loginAndRegisterActionTypes.prefix, async (params, { dispatch, rejectWithValue }) => {
-  dispatch(showloader(true));
-  const loginActionResult = await dispatch(login(params));
-  if (login.rejected.match(loginActionResult)) {
+>(
+  loginAndRegisterActionTypes.prefix,
+  async (params, { dispatch, rejectWithValue }) => {
+    dispatch(showloader(true));
+    const loginActionResult = await dispatch(login(params));
+    if (login.rejected.match(loginActionResult)) {
+      dispatch(showloader(false));
+      await dispatch(logout());
+      return rejectWithValue({ reason: "LOGIN_REJECTED" });
+    }
+    const getAccessTokenResult = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(getAccessTokenResult)) {
+      await dispatch(logout());
+      dispatch(showloader(false));
+      dispatch(
+        showToast({
+          message: "Server error please wait sometime",
+          visible: true,
+        })
+      );
+      return rejectWithValue({
+        reason: "GET_ACCESS_TOKEN_REJECTED",
+      });
+    }
     dispatch(showloader(false));
-    await dispatch(logout());
-    return rejectWithValue({ reason: "LOGIN_REJECTED" });
   }
-  const getAccessTokenResult = await dispatch(getAccessToken());
-  if (getAccessToken.rejected.match(getAccessTokenResult)) {
-    await dispatch(logout());
-    dispatch(showloader(false));
-    dispatch(showToast({ message: "Server error please wait sometime", visible: true }));
-    return rejectWithValue({
-      reason: "GET_ACCESS_TOKEN_REJECTED",
-    });
-  }
-  dispatch(showloader(false));
-});
+);
 
-const signupAndRegisterActionTypes = generateThunkActionTypes(`${sliceName}/signupAndRegister`);
+const signupAndRegisterActionTypes = generateThunkActionTypes(
+  `${sliceName}/signupAndRegister`
+);
 
 export const signupAndRegister = createTypedAsyncThunk<
   void,
@@ -73,34 +85,43 @@ export const signupAndRegister = createTypedAsyncThunk<
   {
     rejectValue: SignUpRegisterRejectValue;
   }
->(signupAndRegisterActionTypes.prefix, async (params, { dispatch, rejectWithValue }) => {
-  const signupActionResult = await dispatch(signup(params));
-  if (signup.rejected.match(signupActionResult)) {
-    dispatch(showToast({ message: "Something went wrong", visible: true }));
-    return rejectWithValue({ reason: "SIGNUP_REJECTED" });
-  }
+>(
+  signupAndRegisterActionTypes.prefix,
+  async (params, { dispatch, rejectWithValue }) => {
+    const signupActionResult = await dispatch(signup(params));
+    if (signup.rejected.match(signupActionResult)) {
+      dispatch(showToast({ message: "Something went wrong", visible: true }));
+      return rejectWithValue({ reason: "SIGNUP_REJECTED" });
+    }
 
-  const getAccessTokenResult = await dispatch(getAccessToken());
-  if (getAccessToken.rejected.match(getAccessTokenResult)) {
-    await dispatch(logout());
-    dispatch(showToast({ message: "Server error please wait sometime", visible: true }));
-    return rejectWithValue({
-      reason: "GET_ACCESS_TOKEN_REJECTED",
-    });
-  }
+    const getAccessTokenResult = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(getAccessTokenResult)) {
+      await dispatch(logout());
+      dispatch(
+        showToast({
+          message: "Server error please wait sometime",
+          visible: true,
+        })
+      );
+      return rejectWithValue({
+        reason: "GET_ACCESS_TOKEN_REJECTED",
+      });
+    }
 
-  const registerActionResult = await dispatch(register());
-  if (register.rejected.match(registerActionResult)) {
-    dispatch(showToast({ message: "Something went wrong", visible: true }));
-    return rejectWithValue({ reason: "REGISTER_REJECTED" });
+    const registerActionResult = await dispatch(register());
+    if (register.rejected.match(registerActionResult)) {
+      dispatch(showToast({ message: "Something went wrong", visible: true }));
+      return rejectWithValue({ reason: "REGISTER_REJECTED" });
+    }
   }
-});
+);
 
 type LoginAndRegisterSlice = {
   action: "loginAndRegister" | "signupAndRegister";
 } & AsyncStoreSlice<
   {},
-  LoginAndRegisterRejectValue | { error: SerializedError; reason: "UNEXPECTED_ERROR" }
+  | LoginAndRegisterRejectValue
+  | { error: SerializedError; reason: "UNEXPECTED_ERROR" }
 >;
 
 export const loginAndRegisterSlice = createSlice({

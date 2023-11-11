@@ -19,6 +19,8 @@ import { settlePromise } from "../../../util/settlePromise";
 import { makeOutgoingCall } from "./outgoingCall";
 import { acceptCallInvite } from "./callInvite";
 import { getNavigate } from "../../../util/navigation";
+import { auth } from "../../../util/auth";
+import { getQuery } from "../../../util/query";
 
 const sliceName = "activeCall" as const;
 
@@ -190,20 +192,37 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
   void,
   { id: string; digits: string },
   { rejectValue: SendDigitsRejectValue }
->(sendDigitsActionType.prefix, async ({ id, digits }, { rejectWithValue }) => {
-  const call = callMap.get(id);
-  if (typeof call === "undefined") {
-    return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
-  }
+>(
+  sendDigitsActionType.prefix,
+  async ({ id, digits }, { rejectWithValue, getState }) => {
+    const user = getState().user;
+    const call = callMap.get(id);
+    if (user.status !== "fulfilled") {
+      return rejectWithValue({
+        //@ts-ignore
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError("User Not Exist"),
+      });
+    }
+    const userId = user.userId as string;
+    const profileResult = await settlePromise(auth.getProfile(userId));
+    if (profileResult.status === "rejected") {
+      return rejectWithValue({
+        //@ts-ignore
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError(profileResult.reason),
+      });
+    }
+    const clientId = profileResult.value.clientId;
+    if (typeof call === "undefined") {
+      return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
+    }
 
-  const sendDigitsResult = await settlePromise(call.sendDigits(digits));
-  if (sendDigitsResult.status === "rejected") {
-    return rejectWithValue({
-      reason: "NATIVE_MODULE_REJECTED",
-      error: miniSerializeError(sendDigitsResult.reason),
-    });
+    await settlePromise(
+      auth.doSendDigits(getQuery({ conferenceId: id, digit: digits, clientId }))
+    );
   }
-});
+);
 
 /**
  * Slice configuration.
@@ -226,6 +245,10 @@ export const activeCallSlice = createSlice({
           call.info = action.payload.info;
         })
         .otherwise(() => {});
+    },
+    setConfId(state, action: PayloadAction<string>) {
+      //@ts-ignore
+      state.confId = action.payload;
     },
     /**
      * Sets the initial connection timestamp.
@@ -436,4 +459,5 @@ export const activeCallSlice = createSlice({
   },
 });
 
-export const { connectEvent, setActiveCallInfo } = activeCallSlice.actions;
+export const { connectEvent, setActiveCallInfo, setConfId } =
+  activeCallSlice.actions;

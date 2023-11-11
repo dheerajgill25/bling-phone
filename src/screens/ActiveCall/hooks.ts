@@ -114,9 +114,13 @@ const matchOnAudioDevices = (
   selectedDevice: AudioDeviceInfo | null,
   dispatch: Dispatch
 ) => {
-  const earpieceDevice = audioDevices.find((dev) => dev.type === TwilioAudioDevice.Type.Earpiece);
+  const earpieceDevice = audioDevices.find(
+    (dev) => dev.type === TwilioAudioDevice.Type.Earpiece
+  );
 
-  const speakerDevice = audioDevices.find((dev) => dev.type === TwilioAudioDevice.Type.Speaker);
+  const speakerDevice = audioDevices.find(
+    (dev) => dev.type === TwilioAudioDevice.Type.Speaker
+  );
 
   return match<
     [typeof earpieceDevice, typeof speakerDevice, typeof selectedDevice],
@@ -161,12 +165,14 @@ const useSelectAudioOutputDevice = (
 ) => {
   const [handle, isDisabled, isActive] = React.useMemo(
     () =>
-      match<[typeof activeCall, typeof audioDevices], [() => void, boolean, boolean]>([
-        activeCall,
-        audioDevices,
-      ])
-        .with([{ info: { state: "connected" } }, { status: "fulfilled" }], ([_, au]) =>
-          matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
+      match<
+        [typeof activeCall, typeof audioDevices],
+        [() => void, boolean, boolean]
+      >([activeCall, audioDevices])
+        .with(
+          [{ info: { state: "connected" } }, { status: "fulfilled" }],
+          ([_, au]) =>
+            matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
         .otherwise(() => [() => {}, false, false]),
     [dispatch, audioDevices, activeCall]
@@ -195,7 +201,9 @@ const useActiveCallScreen = (callSid?: string) => {
     const getAudioDevicesEffect = async () => {
       const getAudioDevicesAction = await dispatch(getAudioDevices());
       if (getAudioDevices.rejected.match(getAudioDevicesAction)) {
-        console.error(getAudioDevicesAction.payload || getAudioDevicesAction.error);
+        console.error(
+          getAudioDevicesAction.payload || getAudioDevicesAction.error
+        );
       }
     };
     getAudioDevicesEffect();
@@ -206,7 +214,10 @@ const useActiveCallScreen = (callSid?: string) => {
    */
   React.useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    if (activeCall?.status === "fulfilled" && activeCall.info.state === "disconnected") {
+    if (
+      activeCall?.status === "fulfilled" &&
+      activeCall.info.state === "disconnected"
+    ) {
       timeoutId = setTimeout(() => {
         navigation.navigate("App");
       }, 1000);
@@ -222,11 +233,15 @@ const useActiveCallScreen = (callSid?: string) => {
       dialpad: useDialpad(activeCall, dispatch),
       hangup: useHangup(activeCall, dispatch),
       mute: useMute(activeCall, dispatch),
-      selectAudioOutputDevice: useSelectAudioOutputDevice(activeCall, audioDevices, dispatch),
+      selectAudioOutputDevice: useSelectAudioOutputDevice(
+        activeCall,
+        audioDevices,
+        dispatch
+      ),
     },
     callStatus,
     remoteParticipant,
-    activeCall
+    activeCall,
   };
 };
 

@@ -4,7 +4,7 @@ import { voice, callMap } from "../../../util/voice";
 import { settlePromise } from "../../../util/settlePromise";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { type CallInfo, getCallInfo, type RecipientType } from "./";
-import { connectEvent, setActiveCallInfo } from "./activeCall";
+import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
 
 export type MakeOutgoingCallRejectValue =
   | {
@@ -42,37 +42,10 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       return rejectWithValue({ reason: "PROFILE_NOT_SETUP" });
     }
     const phone = profile.phone;
-    // console.log('OUTBOUND EXTRA HEADER', {
-    //   To: `+${to}`,
-    //   customer: `+${to}`,
-    //   recipientType,
-    //   confId: conferenceId,
-    //   outbound: true,
-    //   clientId: userData.userId,
-    //   name: userData.name,
-    //   operatorId: 602,
-    // });
-
-    // const requestBody = {
-    //   To: `+${to}`,
-    //   customer: `+${to}`,
-    //   recipientType,
-    //   confId: conferenceId,
-    //   outbound: true,
-    //   clientId: 602,
-    //   // clientId: userData.userId,
-    //   name: userData.name,
-    //   // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
-    //   blingNumber: `+14706135214`,
-    //   operatorId: 602,
-    // };
-
-    // console.log('requestBody', requestBody);
 
     try {
       const response = await fetch(
         "https://www.bling-center.com/platform/twilio/outgoing",
-        // 'https://d8e2-2600-1700-5ab0-dc70-9ff-3fae-69-252.ngrok-free.app/platform/twilio/outgoing',
         {
           method: "POST",
           headers: {
@@ -81,9 +54,6 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           body: `To=+${to}&customer=+${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
         }
       );
-
-      console.log("response_response", response);
-
       if (!response.ok) {
         throw new Error(`HTTP error ${response.status}`);
       }
@@ -94,18 +64,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
         error: miniSerializeError(error),
       });
     }
-    // console.log("these are the param", {
-    //   To: `+${to}`,
-    //   recipientType,
-    //   uuId: conferenceId,
-    //   outbound: true,
-    //   clientId: userData.userId,
-    //   name: userData.name,
-    //   operatorId: userData.userId,
-    //   // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
-    //   blingNumber: `+${phone}`,
-    //   From: `+${phone}`,
-    // });
+    dispatch(setConfId(conferenceId));
     const outgoingCallResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -123,7 +82,6 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       })
     );
 
-    console.log("outgoingCallResult", outgoingCallResult);
     // console.log('outgoingCallResult.value', outgoingCallResult.value);
 
     if (outgoingCallResult.status === "rejected") {
@@ -132,7 +90,6 @@ export const makeOutgoingCall = createTypedAsyncThunk<
         error: miniSerializeError(outgoingCallResult.reason),
       });
     }
-
     const outgoingCall = outgoingCallResult.value;
 
     const callInfo = getCallInfo(outgoingCall);

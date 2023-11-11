@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { boolean } from "ts-pattern/dist/patterns";
 
 export const sliceName = "appUser" as const;
 export interface ICallReceipt {
@@ -12,10 +13,14 @@ export interface IappUser {
 interface IInitialState {
   appUser: IappUser;
   callReceipt: ICallReceipt;
+  isHold: boolean;
+  channel: any;
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
   callReceipt: {} as ICallReceipt,
+  isHold: false,
+  channel: null,
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -27,9 +32,16 @@ const appUserSlice = createSlice({
     setCallReceipt(state, action: PayloadAction<ICallReceipt>) {
       state.callReceipt = action.payload;
     },
+    setCallHold(state, action: PayloadAction<boolean>) {
+      state.isHold = action.payload;
+    },
+    setChannel(state, action: PayloadAction<any>) {
+      state.channel = action.payload;
+    },
   },
 });
-export const { setAppUserToken, setCallReceipt } = appUserSlice.actions;
+export const { setAppUserToken, setCallReceipt, setCallHold, setChannel } =
+  appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 
 export { appUserSlice };

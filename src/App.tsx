@@ -20,6 +20,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import OneSignal from "react-native-onesignal";
 import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
+import { auth } from "./util/auth";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
@@ -30,12 +31,11 @@ const App = () => {
       );
       const eventListener = eventEmitter?.addListener(
         "NotificationEvent",
-        (event: any) => {
-          console.log("NotificationEvent Received In JS: ", event); // "someValue"
-        }
+        (event: any) => {}
       );
     }
     const bootstrap = async () => {
+      await auth.getChannel();
       await defaultStore.dispatch(bootstrapUser());
       await defaultStore.dispatch(bootstrapCalls());
       await defaultStore.dispatch(bootstrapCallInvites());
@@ -49,6 +49,15 @@ const App = () => {
       eventEmitter?.removeAllListeners("NotificationEvent");
     };
   }, []);
+  useEffect(() => {
+    let timeout = setTimeout(() => {
+      defaultStore.dispatch(showloader(false));
+    }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>
