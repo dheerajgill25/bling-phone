@@ -49,6 +49,15 @@ const App = () => {
       eventEmitter?.removeAllListeners("NotificationEvent");
     };
   }, []);
+  useEffect(() => {
+    let timeout = setTimeout(() => {
+      defaultStore.dispatch(showloader(false));
+    }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

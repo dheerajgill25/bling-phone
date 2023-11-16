@@ -4,7 +4,10 @@ import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
+import { showToast } from "../store/toast";
 import OneSignal from "react-native-onesignal";
+import { setCallHold, setChannel } from "../store/appUser";
+import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 
 export type loginParam = {
   username: string;
@@ -83,10 +86,12 @@ export function initializeAuth() {
       method: "POST",
     });
     if (res && res.status == 502) {
+      await doPostError({ message: "SIGN_IN 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
     const { data } = await res.json();
     if (data.status !== "success") {
+      await doPostError({ message: `SIGN_IN ${data?.status}` });
       appDispatch(showloader(false));
       throw new Error("Failed to Login");
     }
@@ -114,6 +119,12 @@ export function initializeAuth() {
     const data = await res.json();
     return data as phoneResponseType;
   };
+  // data handling phone
+  const getClientPhone = async (userId: string) => {
+    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
+    const data = await res.json();
+    appDispatch(setPhoneNumber(data));
+  };
 
   const getCallLogs = async (userId: string) => {
     appDispatch(showloader(true));
@@ -121,15 +132,29 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
       );
-      const data = await res.json();
+      const data: CallLog[] = await res.json();
       appDispatch(showloader(false));
       if (!data) {
         appDispatch(showloader(false));
         throw new Error("Request Failed");
       }
+      if (data && data && data.length > 0) {
+        const sortedCallLogs = data.sort((a, b) => {
+          return (
+            //@ts-ignore
+            new Date(b.createdDate).getTime() -
+            //@ts-ignore
+            new Date(a.createdDate).getTime()
+          );
+        });
+        const top10CallLogs = sortedCallLogs.slice(0, 10);
+        appDispatch(setCallHistory(top10CallLogs));
+      } else {
+        appDispatch(setCallHistory([]));
+      }
       appDispatch(showloader(false));
-      return data as [CallLog];
     } catch (e) {
+      await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
       appDispatch(showloader(false));
       throw new Error("Request Failed");
     }
@@ -148,9 +173,16 @@ export function initializeAuth() {
       method: "POST",
     });
     if (payload && payload.status == 502) {
+      await doPostError({ message: `SIGN_UP 502 Bad Gateway Error` });
       throw new Error("502 Bad Gateway Error");
     }
+
     const { data } = await payload.json();
+    if (data && data.status !== "success") {
+      await doPostError({ message: `SIGN_UP ${payload?.status}` });
+      appDispatch(showloader(false));
+      throw new Error("Failed to SIGN UP");
+    }
     appDispatch(showloader(false));
     return data;
   };
@@ -175,7 +207,6 @@ export function initializeAuth() {
         playerId = device?.userId;
       });
     }
-    console.log("playerId----", playerId);
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
@@ -194,7 +225,8 @@ export function initializeAuth() {
           }
         }
       })
-      .catch((err) => {
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
         console.log("Store player Id Error: ", err);
       });
   };
@@ -211,9 +243,15 @@ export function initializeAuth() {
       },
     });
     if (data && data.status == 502) {
+      await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+
     const res = await data.json();
+    if (res && res.status !== "success") {
+      await doPostError({ message: `REJECT_CALL ${res?.status}` });
+      appDispatch(showloader(false));
+    }
     return res;
   };
 
@@ -225,10 +263,110 @@ export function initializeAuth() {
       }
     );
     if (data && data.status == 502) {
+      await doPostError({ message: "CALL_RECEIPT 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
     const res = await data.json();
+    if (res && res.status !== "success") {
+      await doPostError({ message: `CALL_RECEIPT ${res?.status}` });
+      appDispatch(showloader(false));
+    }
     return res;
+  };
+
+  const doHoldCall = async (req: any) => {
+    const data = await fetch(`${defaultUrl}/platform/twilio/holdCall?${req}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (data && data.status == 502) {
+      await doPostError({ message: "HOLD_CALL 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
+    }
+
+    if (data && data.status == 200) {
+      appDispatch(setCallHold(true));
+    } else {
+      await doPostError({ message: "HOLD_CALL ERROR IN HOLD CALL" });
+    }
+  };
+
+  const doUnhold = async (req: any) => {
+    const data = await fetch(
+      `${defaultUrl}/platform/twilio/resumeCall?${req}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    if (data && data.status == 502) {
+      await doPostError({ message: "RESUME_HOLD 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
+    }
+    if (data && data.status == 200) {
+      appDispatch(setCallHold(false));
+    } else {
+      await doPostError({ message: "RESUME_HOLD ERROR IN RESUME HOLD CALL" });
+    }
+  };
+
+  const doSendDigits = async (req: any) => {
+    const data = await fetch(
+      `${defaultUrl}/platform/twilio/send/digit?${req}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    if (data && data.status == 502) {
+      await doPostError({ message: "SEND DIGIT 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
+    }
+    if (data && data.status == 200) {
+      appDispatch(showloader(false));
+    } else {
+      await doPostError({
+        message: "RESUME_HOLD ERROR IN SEND DIGIT API",
+      });
+    }
+    appDispatch(showloader(false));
+  };
+  const getChannel = async () => {
+    const data = await fetch(
+      `https://discord.com/api/webhooks/1062335107123380275/z8U_6gL0-eez6rHi5yd1UobGk8ZhY2CYZPGNljZeDgIVbIu2P8UQi09lNaL-e9v9JFLu`,
+      {
+        method: "GET",
+      }
+    );
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
+    const res = await data.json();
+    appDispatch(setChannel(res));
+    return res;
+  };
+
+  const doPostError = async (req: any) => {
+    const ress = await getChannel();
+    const formdata = new FormData();
+    formdata.append("channel", ress?.url);
+    formdata.append("message", req?.message);
+    const data = await fetch(`${defaultUrl}/platform/discord`, {
+      method: "POST",
+      body: formdata,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
   };
 
   return {
@@ -242,6 +380,12 @@ export function initializeAuth() {
     verifyPlayerId,
     rejectCall,
     getCallReceipt,
+    doHoldCall,
+    doSendDigits,
+    doUnhold,
+    getChannel,
+    doPostError,
+    getClientPhone,
   };
 }
 

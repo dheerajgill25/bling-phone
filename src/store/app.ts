@@ -2,15 +2,19 @@ import { configureStore, type Middleware } from "@reduxjs/toolkit";
 import { voiceReducer } from "./voice";
 import { userSlice } from "./user";
 import { loginAndRegisterSlice } from "./loginAndRegister";
-import { callLogSlice } from "./callLogs";
 import { profileSlice } from "./profile";
 import { toastSlice, toastSliceName } from "./toast";
 import { loaderSlice, loaderSliceName } from "./loader";
 import { appUserSlice, appUserSliceName } from "./appUser";
+import { callHistorySlice, callHistorySliceName } from "./callHistory";
 export const logActionType: Middleware = () => (next) => (action) => {
   console.log(
     action.type.match(/\/rejected$/g)
-      ? `${action.type} ${JSON.stringify(action.error || action.payload, null, 2)}`
+      ? `${action.type} ${JSON.stringify(
+          action.error || action.payload,
+          null,
+          2
+        )}`
       : action.type
   );
 
@@ -23,11 +27,11 @@ export const createStore = (...middlewares: Middleware[]) =>
       [userSlice.name]: userSlice.reducer,
       [loginAndRegisterSlice.name]: loginAndRegisterSlice.reducer,
       voice: voiceReducer,
-      [callLogSlice.name]: callLogSlice.reducer,
       [profileSlice.name]: profileSlice.reducer,
       [toastSliceName]: toastSlice.reducer,
       [loaderSliceName]: loaderSlice.reducer,
       [appUserSliceName]: appUserSlice.reducer,
+      [callHistorySliceName]: callHistorySlice.reducer,
     },
     middleware(getDefaultMiddleware) {
       return getDefaultMiddleware().concat(...middlewares);

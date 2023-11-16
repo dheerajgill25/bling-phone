@@ -15,7 +15,7 @@ import { receiveCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
 import { setCallReceipt } from "./appUser";
-
+import { setConfId } from "./voice/call/activeCall";
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 export const resetProfile = createAction("RESET_PROFILE");
 export type RejectValue = {
@@ -103,6 +103,7 @@ export const getProfile = createTypedAsyncThunk<
 
         if (callType === "missed") {
           SoundRepo.stop();
+          dispatch(setConfId(""));
         }
 
         // console.log('notification: ', notification);

@@ -11,7 +11,8 @@ import {
 import { StackNavigationProp } from "../types";
 import { callInviteMap } from "../../util/voice";
 import SoundRepo from "../../repo/SoundRepo";
-
+import { setConfId } from "../../store/voice/call/activeCall";
+import { setCallHold } from "../../store/appUser";
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
   handleAccept: () => Promise<void>;
@@ -22,13 +23,15 @@ export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
   // Get the first incoming call invite.
-  const callInviteEntity: CallInviteEntity | undefined = useSelector((state: State) => {
-    if (state.voice.call.callInvite.ids.length === 0) {
-      return undefined;
+  const callInviteEntity: CallInviteEntity | undefined = useSelector(
+    (state: State) => {
+      if (state.voice.call.callInvite.ids.length === 0) {
+        return undefined;
+      }
+      const [id] = state.voice.call.callInvite.ids;
+      return state.voice.call.callInvite.entities[id];
     }
-    const [id] = state.voice.call.callInvite.ids;
-    return state.voice.call.callInvite.entities[id];
-  });
+  );
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
     if (callInviteEntity?.id) {
@@ -44,6 +47,8 @@ export const useCallInvite = (): HookReturnValue => {
         dispatch(rejectCallInvite({ id: callInviteEntity.id }));
         call.reject();
         SoundRepo.stop();
+        dispatch(setConfId(""));
+        dispatch(setCallHold(false));
       }
     }
   }, [callInviteEntity, dispatch]);

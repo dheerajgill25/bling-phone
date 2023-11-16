@@ -5,20 +5,24 @@ import { useSelector, useDispatch } from "react-redux";
 import { getLogs } from "../../store/callLogs";
 import Busy from "../../components/Busy";
 import { Searchbar } from "react-native-paper";
-import { CallLog } from "../../util/auth";
+import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getAccessToken } from "../../store/voice/accessToken";
 import { type RecipientType } from "../../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "../types";
 const CallHistoryScreen = () => {
-  const { status, callLogs } = useSelector((state: State) => state.callLogs);
+  const callLogs = useSelector(
+    (state: State) => state.callHistory["callHistory"]
+  );
+  const user = useSelector((state: State) => state.user);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [callList, setCallList] = React.useState<CallLog[]>([]);
+  const isFocus = useIsFocused();
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
     if (query.length > 2) {
@@ -38,10 +42,10 @@ const CallHistoryScreen = () => {
       setCallList([]);
     }
   }, [callLogs]);
-
   useEffect(() => {
-    dispatch(getLogs());
-  }, []);
+    //@ts-ignore
+    auth.getCallLogs(user.userId);
+  }, [isFocus]);
 
   const style = useStyle();
   const doMakeCall = async (item: {

@@ -12,6 +12,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { showAlert } from "../components/Alert";
+import { auth } from "../util/auth";
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
@@ -29,6 +30,12 @@ export default function DrawerContent(
       setLastNameCharactor(_name[1]?.charAt(0));
     }
   }, [user?.name]);
+  const phoneNumber = useSelector(
+    (state: State) => state.callHistory.phoneNumber
+  );
+  useEffect(() => {
+    auth.getClientPhone(user?.userId);
+  }, [user]);
   const handleLogout = () => {
     showAlert({
       message: "Are you sure to logout?",
@@ -58,7 +65,9 @@ export default function DrawerContent(
           </View>
           <View style={style.detail}>
             <AppText style={style.name}>{user?.name}</AppText>
-            <AppText style={style.email}>+{profile?.phone}</AppText>
+            <AppText style={style.email}>
+              +{phoneNumber?.blingPhoneNumber}
+            </AppText>
             <AppText style={style.email}>{user?.email}</AppText>
           </View>
         </View>

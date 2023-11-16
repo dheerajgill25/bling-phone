@@ -51,18 +51,6 @@ export const getCallInviteInfo = (
   const from = callInvite.getFrom();
   const state = callInvite.getState();
   const to = callInvite.getTo();
-  console.log(
-    "these are the params coming",
-    callSid,
-    customParameters,
-    from,
-    state,
-    to
-  );
-  // const { callSid, from, to } = callInvite;
-  // const customParameters = {} as CustomParameters;
-  // const state = "pending";
-  // console.log("traspiling call invite configs", callInvite);
   return {
     callSid,
     customParameters,
