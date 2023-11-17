@@ -16,7 +16,7 @@ import {
   type CallInfo,
   type CallInviteInfo,
 } from "./";
-import { connectEvent, setActiveCallInfo } from "./activeCall";
+import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
 import { appDispatch, type AsyncStoreSlice } from "../../app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { navigateToCallInviteScreen } from "../../../util/behavior";
@@ -25,6 +25,8 @@ import { settlePromise } from "../../../util/settlePromise";
 import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
+import SoundRepo from "../../../repo/SoundRepo";
+import { setCallHold } from "../../appUser";
 
 const sliceName = "callInvite" as const;
 
@@ -210,7 +212,9 @@ export const rejectCallInvite = createTypedAsyncThunk<
       return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });
     }
 
-    const callInviteEntity = getState().voice.call.callInvite.entities[id];
+    const callInviteEntity =
+      getState().voice.call.callInvite.entities[callInvite.getCallSid()];
+
     if (typeof callInviteEntity === "undefined") {
       return rejectWithValue({ reason: "ID_NOT_FOUND_STATE" });
     }
@@ -218,6 +222,21 @@ export const rejectCallInvite = createTypedAsyncThunk<
     if (callInviteEntity.status !== "idle") {
       return rejectWithValue({ reason: "STATUS_NOT_IDLE" });
     }
+
+    if (userData.status !== "fulfilled") {
+      return rejectWithValue({
+        reason: "PROFILE_ERROR",
+        error: miniSerializeError("User Not Exist"),
+      });
+    }
+    const rejectResult = await settlePromise(callInvite.reject());
+    if (rejectResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "NATIVE_MODULE_REJECTED",
+        error: miniSerializeError(rejectResult.reason),
+      });
+    }
+
     dispatch(
       setCallInvite({
         action: "reject",
@@ -226,7 +245,6 @@ export const rejectCallInvite = createTypedAsyncThunk<
         status: "pending",
       })
     );
-    dispatch(removeCallInvite(id));
   }
 );
 

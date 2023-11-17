@@ -11,7 +11,7 @@ import { AsyncStoreSlice } from "./app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
 const sliceName = "profile" as const;
-import { receiveCallInvite } from "./voice/call/callInvite";
+import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
 import { setCallReceipt } from "./appUser";
@@ -104,9 +104,21 @@ export const getProfile = createTypedAsyncThunk<
         if (callType === "missed") {
           SoundRepo.stop();
           dispatch(setConfId(""));
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
+              }
+              return entity.info.callSid === callSid;
+            }
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
+          }
+          dispatch(removeCallInvite(callInviteEntity.id));
         }
-
-        // console.log('notification: ', notification);
         notificationReceivedEvent.complete(notification);
       }
     );
@@ -132,8 +144,22 @@ export const getProfile = createTypedAsyncThunk<
             name: "",
           })
         );
-        //PLAYING SOUND FROM HERE
         SoundRepo.stop();
+      } else {
+        const callSid = callInvite.getCallSid();
+        const callInviteEntities = getState().voice.call.callInvite.entities;
+        const callInviteEntity = Object.values(callInviteEntities).find(
+          (entity) => {
+            if (typeof entity === "undefined") {
+              return false;
+            }
+            return entity.info.callSid === callSid;
+          }
+        );
+        if (typeof callInviteEntity === "undefined") {
+          return;
+        }
+        dispatch(removeCallInvite(callInviteEntity.id));
       }
       return "Call";
     });

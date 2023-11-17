@@ -63,48 +63,9 @@ const Home: React.FC = () => {
       dispatch(getProfile());
     }
   }, [user]);
-
   useEffect(() => {
     dispatch(showloader(false));
   }, []);
-
-  // useEffect(() => {
-  //   const getDetails = async () => {
-  //     // await AsyncStorage.removeItem('oneSignalId');
-  //     const value = await AsyncStorage.getItem("oneSignalId");
-  //     if (value === null) {
-  //       // value previously stored
-  //       const deviceState = await OneSignal.getDeviceState();
-  //       const playerId: string | undefined = deviceState?.userId;
-  //       const urlWithParams: any = new URL(
-  //         "https://dashback.bling-test.xyz/phone/player"
-  //       );
-  //       urlWithParams.searchParams.append("playerId", playerId);
-  //       urlWithParams.searchParams.append("userId", "602");
-  //       fetch(urlWithParams, {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       })
-  //         .then(async (response) => {
-  //           console.log(
-  //             "Store Player id to server response: ",
-  //             response.status
-  //           );
-  //           if (response.status == 200) {
-  //             if (playerId) {
-  //               await AsyncStorage.setItem("oneSignalId", playerId);
-  //             }
-  //           }
-  //         })
-  //         .catch((err) => {
-  //           console.log("Store player Id Error: ", err);
-  //         });
-  //     }
-  //   };
-  //   getDetails();
-  // }, []);
 
   return (
     <View style={styles.container}>
@@ -115,16 +76,6 @@ const Home: React.FC = () => {
         <AppText style={styles.greetingText}>
           Welcome {user?.name ? user?.name : "User"}
         </AppText>
-        {/* <Text>Client ID:</Text> */}
-        {/* <View style={styles.client}>
-          <Text>Client ID:</Text>
-          <TouchableHighlight onPress={handleLogout}>
-            <Text style={styles.logoutText}>Log out</Text>
-          </TouchableHighlight>
-        </View>
-        {user?.status === 'fulfilled' && (
-          <Text style={styles.userText}>{user.email}</Text>
-        )} */}
       </View>
     </View>
   );

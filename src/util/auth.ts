@@ -8,6 +8,9 @@ import { showToast } from "../store/toast";
 import OneSignal from "react-native-onesignal";
 import { setCallHold, setChannel } from "../store/appUser";
 import { setCallHistory, setPhoneNumber } from "../store/callHistory";
+import SoundRepo from "../repo/SoundRepo";
+import { setConfId } from "../store/voice/call/activeCall";
+import { removeCallInvite } from "../store/voice/call/callInvite";
 
 export type loginParam = {
   username: string;
@@ -231,28 +234,34 @@ export function initializeAuth() {
       });
   };
   const rejectCall = async (clientId: string, confId: string) => {
-    const data = await fetch(`${defaultUrl}/platform/rejectCall`, {
+    console.log("data-----", clientId);
+    console.log("confId-----", confId);
+    const urlWithParams: any = new URL(
+      `${defaultUrl}/platform/twilio/rejectCall`
+    );
+    urlWithParams.searchParams.append("clientId", clientId);
+    urlWithParams.searchParams.append("confId", confId);
+    urlWithParams.searchParams.append("callType", "reject_incoming_call");
+    const data = await fetch(urlWithParams, {
       method: "POST",
-      body: JSON.stringify({
-        clientId,
-        confId,
-        callType: "reject_incoming_call",
-      }),
       headers: {
         "Content-Type": "application/json",
       },
     });
+
     if (data && data.status == 502) {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
 
-    const res = await data.json();
-    if (res && res.status !== "success") {
-      await doPostError({ message: `REJECT_CALL ${res?.status}` });
-      appDispatch(showloader(false));
+    if (data && data.status == 200) {
+      SoundRepo.stop();
+      setTimeout(() => {
+        appDispatch(removeCallInvite(confId));
+        appDispatch(setConfId(""));
+        appDispatch(setCallHold(false));
+      }, 1000);
     }
-    return res;
   };
 
   const getCallReceipt = async (phoneNumber: string, clientId: string) => {
