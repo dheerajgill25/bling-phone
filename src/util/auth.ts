@@ -96,8 +96,10 @@ export function initializeAuth() {
     if (data.status !== "success") {
       await doPostError({ message: `SIGN_IN ${data?.status}` });
       appDispatch(showloader(false));
-      return data;
+      throw new Error("Failed to Login");
     }
+    appDispatch(showloader(false));
+    return data;
   };
 
   //data handling client
