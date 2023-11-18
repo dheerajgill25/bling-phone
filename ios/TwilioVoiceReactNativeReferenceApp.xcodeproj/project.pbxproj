@@ -14,7 +14,6 @@
 		1804C5962AE13AE0004F0C3B /* effecttick.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1804C5952AE13AE0004F0C3B /* effecttick.mp3 */; };
 		1816784E2AD8242B00E32DC4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */; };
 		1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED297162215061F000B7C4FE /* JavaScriptCore.framework */; };
-		195DC14B5511899A759BA5F1 /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0EFF8279ED48901871F19A71 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */; };
 		732CE041D9DE4FD1879B14BA /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B32BA66651724CB7858FFD85 /* Poppins-Black.ttf */; };
 		778712642AD5350500493939 /* TwilioVoice.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 77FE66E22ACECFC10072F1E2 /* TwilioVoice.xcframework */; };
 		77FE66C62ACD82A20072F1E2 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 77FE66B32ACD82A10072F1E2 /* Octicons.ttf */; };
@@ -40,6 +39,7 @@
 		77FE66E12ACECAF80072F1E2 /* ringg.wav in Resources */ = {isa = PBXBuildFile; fileRef = 77FE66E02ACECAF80072F1E2 /* ringg.wav */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		82AA1F8F6D3F4315B2C8BBBE /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BBD487F164F447CB9BEA7B2D /* Poppins-Regular.ttf */; };
+		9E5D5F70C399ED4AFEB9458E /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A4C5A5614F8FA19D1912D14 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */; };
 		C25F0A4C6C0A4B89979ADCE7 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B5413DC7390B43C1B433A5C9 /* Poppins-Medium.ttf */; };
 		CCA8CD4D03E747319C674AFF /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B64297530D824C7DAD7C992F /* Poppins-SemiBold.ttf */; };
 		E22A8A512FA443C28A83F456 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EC85C26E8D1643E0B23B57DC /* Poppins-Light.ttf */; };
@@ -60,8 +60,6 @@
 		00E356EE1AD99517003FC87E /* TwilioVoiceReactNativeReferenceAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TwilioVoiceReactNativeReferenceAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* TwilioVoiceReactNativeReferenceAppTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TwilioVoiceReactNativeReferenceAppTests.m; sourceTree = "<group>"; };
-		0CECAA4DAEBFF07BAFF6A163 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig"; path = "Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig"; sourceTree = "<group>"; };
-		0EFF8279ED48901871F19A71 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TwilioVoiceReactNativeReferenceApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* TwilioVoiceReactNativeReferenceApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TwilioVoiceReactNativeReferenceApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = TwilioVoiceReactNativeReferenceApp/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = TwilioVoiceReactNativeReferenceApp/AppDelegate.mm; sourceTree = "<group>"; };
@@ -71,7 +69,9 @@
 		1804C5952AE13AE0004F0C3B /* effecttick.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = effecttick.mp3; sourceTree = "<group>"; };
 		1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "TwilioVoiceReactNativeReferenceApp/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		184286392AD85728008C72BA /* A0Auth0.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = A0Auth0.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A4C5A5614F8FA19D1912D14 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_TwilioVoiceReactNativeReferenceApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		38E6C40DE53746E58E5CB98B /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
+		41360A2E460EF6FDB9708BD2 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig"; path = "Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig"; sourceTree = "<group>"; };
 		778712622AD5348500493939 /* hermes.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermes.xcframework; path = "Pods/hermes-engine/destroot/Library/Frameworks/universal/hermes.xcframework"; sourceTree = "<group>"; };
 		77ED9D832ACC134B005830B5 /* libswiftWebKit.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libswiftWebKit.tbd; path = usr/lib/swift/libswiftWebKit.tbd; sourceTree = SDKROOT; };
 		77ED9D852ACC1830005830B5 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
@@ -103,9 +103,9 @@
 		B5413DC7390B43C1B433A5C9 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		B64297530D824C7DAD7C992F /* Poppins-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBold.ttf"; path = "../assets/fonts/Poppins-SemiBold.ttf"; sourceTree = "<group>"; };
 		BBD487F164F447CB9BEA7B2D /* Poppins-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Regular.ttf"; path = "../assets/fonts/Poppins-Regular.ttf"; sourceTree = "<group>"; };
+		D79A5696486027807BD7E26B /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig"; path = "Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig"; sourceTree = "<group>"; };
 		EC85C26E8D1643E0B23B57DC /* Poppins-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Light.ttf"; path = "../assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F7B27D8B050732AA5CB5D70F /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig"; path = "Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,7 +122,7 @@
 			files = (
 				1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */,
 				778712642AD5350500493939 /* TwilioVoice.xcframework in Frameworks */,
-				195DC14B5511899A759BA5F1 /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */,
+				9E5D5F70C399ED4AFEB9458E /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,7 +169,7 @@
 				77ED9D852ACC1830005830B5 /* XCTest.framework */,
 				77ED9D832ACC134B005830B5 /* libswiftWebKit.tbd */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				0EFF8279ED48901871F19A71 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */,
+				2A4C5A5614F8FA19D1912D14 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -232,8 +232,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				F7B27D8B050732AA5CB5D70F /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */,
-				0CECAA4DAEBFF07BAFF6A163 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */,
+				D79A5696486027807BD7E26B /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */,
+				41360A2E460EF6FDB9708BD2 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -276,14 +276,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "TwilioVoiceReactNativeReferenceApp" */;
 			buildPhases = (
-				26F88B9B8A5159BC5A9E3374 /* [CP] Check Pods Manifest.lock */,
+				B56298BD19FF286A2B174CE2 /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				CCBACEE7C933A5BD2EC1E5C2 /* [CP] Embed Pods Frameworks */,
-				892DAD3C2BF1D38D9D9E46D0 /* [CP] Copy Pods Resources */,
+				437AE9EE688C2D0C7B7EE473 /* [CP] Embed Pods Frameworks */,
+				219AD7A42C57C8999D910F4A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -395,7 +395,41 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		26F88B9B8A5159BC5A9E3374 /* [CP] Check Pods Manifest.lock */ = {
+		219AD7A42C57C8999D910F4A /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		437AE9EE688C2D0C7B7EE473 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		B56298BD19FF286A2B174CE2 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -415,40 +449,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		892DAD3C2BF1D38D9D9E46D0 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		CCBACEE7C933A5BD2EC1E5C2 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-TwilioVoiceReactNativeReferenceApp/Pods-TwilioVoiceReactNativeReferenceApp-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		FD10A7F022414F080027D42C /* Start Packager */ = {
@@ -552,12 +552,12 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F7B27D8B050732AA5CB5D70F /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */;
+			baseConfigurationReference = D79A5696486027807BD7E26B /* Pods-TwilioVoiceReactNativeReferenceApp.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = TwilioVoiceReactNativeReferenceApp/TwilioVoiceReactNativeReferenceApp.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.10;
+				CURRENT_PROJECT_VERSION = 2.3;
 				DEVELOPMENT_TEAM = G2XUHKUNX5;
 				ENABLE_BITCODE = No;
 				ENABLE_TESTING_SEARCH_PATHS = NO;
@@ -570,7 +570,7 @@
 					"@executable_path/Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift$(inherited)";
-				MARKETING_VERSION = 1.0.5;
+				MARKETING_VERSION = 2.0;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -588,12 +588,12 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0CECAA4DAEBFF07BAFF6A163 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */;
+			baseConfigurationReference = 41360A2E460EF6FDB9708BD2 /* Pods-TwilioVoiceReactNativeReferenceApp.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = TwilioVoiceReactNativeReferenceApp/TwilioVoiceReactNativeReferenceApp.entitlements;
-				CURRENT_PROJECT_VERSION = 1.0.10;
+				CURRENT_PROJECT_VERSION = 2.3;
 				DEVELOPMENT_TEAM = G2XUHKUNX5;
 				ENABLE_BITCODE = No;
 				ENABLE_TESTING_SEARCH_PATHS = NO;
@@ -606,7 +606,7 @@
 					"@executable_path/Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift$(inherited)";
-				MARKETING_VERSION = 1.0.5;
+				MARKETING_VERSION = 2.0;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",

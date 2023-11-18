@@ -11,12 +11,13 @@ import { AsyncStoreSlice } from "./app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
 const sliceName = "profile" as const;
-import { receiveCallInvite } from "./voice/call/callInvite";
+import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
 import { setCallReceipt } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
-
+import moment from "moment";
+import { showAlert } from "../components/Alert";
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 export const resetProfile = createAction("RESET_PROFILE");
 export type RejectValue = {
@@ -78,6 +79,14 @@ export const getProfile = createTypedAsyncThunk<
         let notification = notificationReceivedEvent.getNotification();
         const body = notification.body;
         const meta = notification.additionalData;
+        let rawPayload = JSON.parse(String(notification?.rawPayload));
+        let sentTime = new Date(rawPayload["google.sent_time"]);
+        const currentDate = moment(new Date());
+        let duration = moment.duration(
+          moment(currentDate).diff(moment(sentTime))
+        );
+        let seconds = duration.asSeconds();
+
         const callType = (body.split(" ")[0] || "").toLowerCase();
         const callInvite = new CallInvite(
           {
@@ -89,26 +98,41 @@ export const getProfile = createTypedAsyncThunk<
           "pending" as any
         );
         if (callType === "incoming") {
-          SoundRepo.play();
-          await dispatch(receiveCallInvite(callInvite));
-          dispatch(
-            setCallReceipt({
-              phoneNumber: String(meta?.customerNumber),
-              name: "",
-            })
-          );
-          OneSignal.removeNotification(
-            Number(notification.androidNotificationId)
-          );
-          dispatch(setConfId(meta?.confId));
+          if (Math.round(seconds) < 60) {
+            SoundRepo.play();
+            await dispatch(receiveCallInvite(callInvite));
+            dispatch(
+              setCallReceipt({
+                phoneNumber: String(meta?.customerNumber),
+                name: "",
+              })
+            );
+            OneSignal.removeNotification(
+              Number(notification.androidNotificationId)
+            );
+          } else {
+            showAlert({ message: "Call ended" });
+          }
         }
 
         if (callType === "missed") {
           SoundRepo.stop();
           dispatch(setConfId(""));
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
+              }
+              return entity.info.callSid === callSid;
+            }
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
+          }
+          dispatch(removeCallInvite(callInviteEntity.id));
         }
-
-        // console.log('notification: ', notification);
         notificationReceivedEvent.complete(notification);
       }
     );
@@ -116,6 +140,16 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationOpenedHandler((notification) => {
       const body = notification.notification.body;
       const meta = notification.notification.additionalData;
+      let rawPayload = JSON.parse(
+        String(notification?.notification.rawPayload)
+      );
+      let sentTime = new Date(rawPayload["google.sent_time"]);
+      const currentDate = moment(new Date());
+      let duration = moment.duration(
+        moment(currentDate).diff(moment(sentTime))
+      );
+      let seconds = duration.asSeconds();
+      console.log("seconds--- p - op", seconds);
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -128,16 +162,47 @@ export const getProfile = createTypedAsyncThunk<
       );
 
       if (callType === "incoming") {
-        dispatch(receiveCallInvite(callInvite));
-        dispatch(setConfId(meta?.confId));
-        dispatch(
-          setCallReceipt({
-            phoneNumber: String(meta?.customerNumber),
-            name: "",
-          })
-        );
-        //PLAYING SOUND FROM HERE
+        if (Math.round(seconds) < 60) {
+          dispatch(receiveCallInvite(callInvite));
+          dispatch(
+            setCallReceipt({
+              phoneNumber: String(meta?.customerNumber),
+              name: "",
+            })
+          );
+        } else {
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
+              }
+              return entity.info.callSid === callSid;
+            }
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
+          }
+          dispatch(removeCallInvite(callInviteEntity.id));
+          showAlert({ message: "Call ended" });
+        }
         SoundRepo.stop();
+      } else {
+        const callSid = callInvite.getCallSid();
+        const callInviteEntities = getState().voice.call.callInvite.entities;
+        const callInviteEntity = Object.values(callInviteEntities).find(
+          (entity) => {
+            if (typeof entity === "undefined") {
+              return false;
+            }
+            return entity.info.callSid === callSid;
+          }
+        );
+        if (typeof callInviteEntity === "undefined") {
+          return;
+        }
+        dispatch(removeCallInvite(callInviteEntity.id));
       }
       return "Call";
     });

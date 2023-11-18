@@ -5,6 +5,9 @@ import { settlePromise } from "../../../util/settlePromise";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { type CallInfo, getCallInfo, type RecipientType } from "./";
 import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
+import { auth } from "../../../util/auth";
+import { appDispatch } from "../../app";
+import { showloader } from "../../loader";
 
 export type MakeOutgoingCallRejectValue =
   | {
@@ -57,8 +60,16 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       if (!response.ok) {
         throw new Error(`HTTP error ${response.status}`);
       }
+      if (response && response.status !== 200) {
+        const { data } = await response.json();
+        await auth.doPostError({ message: `OUTGOING_CALL ${data?.status}` });
+        appDispatch(showloader(false));
+      }
     } catch (error) {
-      console.error("Failed to call /platform/twilio/outgoing", error);
+      await auth.doPostError({
+        message: `OUTGOING_CALL ${miniSerializeError(error)}`,
+      });
+      appDispatch(showloader(false));
       return rejectWithValue({
         reason: "API_CALL_FAILED",
         error: miniSerializeError(error),
@@ -85,6 +96,11 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     // console.log('outgoingCallResult.value', outgoingCallResult.value);
 
     if (outgoingCallResult.status === "rejected") {
+      await auth.doPostError({
+        message: `OUTGOING_CALL REJECT METHOD ${outgoingCallResult?.status}`,
+      });
+      appDispatch(showloader(false));
+
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(outgoingCallResult.reason),
@@ -95,15 +111,24 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     const callInfo = getCallInfo(outgoingCall);
     callMap.set(requestId, outgoingCall);
 
-    outgoingCall.on(TwilioCall.Event.ConnectFailure, (error) =>
-      console.error("ConnectFailure:", error)
-    );
-    outgoingCall.on(TwilioCall.Event.Reconnecting, (error) =>
-      console.error("Reconnecting:", error)
-    );
-    outgoingCall.on(TwilioCall.Event.Disconnected, (error) => {
+    outgoingCall.on(TwilioCall.Event.ConnectFailure, async (error) => {
+      await auth.doPostError({
+        message: `OUTGOING_CALL CONNECTFAILURE ${error}`,
+      });
+      console.error("ConnectFailure:", error);
+    });
+    outgoingCall.on(TwilioCall.Event.Reconnecting, async (error) => {
+      await auth.doPostError({
+        message: `OUTGOING_CALL Reconnecting ${error}`,
+      });
+      console.error("Reconnecting:", error);
+    });
+    outgoingCall.on(TwilioCall.Event.Disconnected, async (error) => {
       // The type of error here is "TwilioError | undefined".
       if (error) {
+        await auth.doPostError({
+          message: `OUTGOING_CALL Disconnected ${error}`,
+        });
         console.error("Disconnected:", error);
       }
     });

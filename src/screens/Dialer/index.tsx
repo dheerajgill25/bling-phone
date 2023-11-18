@@ -32,14 +32,6 @@ const Dialer: React.FC = () => {
       setIsDisabled(true);
       makeCall.handle();
       setTimeout(() => setIsDisabled(false), 1000);
-    } else {
-      appDispatch(
-        showToast({
-          visible: true,
-          message:
-            "Setup one time Bling phone number on our web portal. Then come back and start using the app",
-        })
-      );
     }
   };
   const doPaste = async () => {
@@ -70,7 +62,9 @@ const Dialer: React.FC = () => {
           recipientType={recipientToggle.type}
         /> */}
         <MakeCallButton
-          disabled={isDisabled || makeCall.isDisabled}
+          disabled={
+            isDisabled || makeCall.isDisabled || !(user && user?.worker)
+          }
           onPress={handleDoCall}
         />
         {backspaceButton}

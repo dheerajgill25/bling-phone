@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { getLogs } from "../../store/callLogs";
 import Busy from "../../components/Busy";
 import { Searchbar } from "react-native-paper";
-import { CallLog } from "../../util/auth";
+import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -15,10 +15,14 @@ import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/ca
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "../types";
 const CallHistoryScreen = () => {
-  const { status, callLogs } = useSelector((state: State) => state.callLogs);
+  let callLogs = useSelector(
+    (state: State) => state.callHistory["callHistory"]
+  );
+  const user = useSelector((state: State) => state.user);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [callList, setCallList] = React.useState<CallLog[]>([]);
+  const [isDisabled, setIsDisabled] = React.useState(false);
   const isFocus = useIsFocused();
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
@@ -39,9 +43,9 @@ const CallHistoryScreen = () => {
       setCallList([]);
     }
   }, [callLogs]);
-
   useEffect(() => {
-    dispatch(getLogs());
+    //@ts-ignore
+    auth.getCallLogs(user.userId);
   }, [isFocus]);
 
   const style = useStyle();
@@ -49,6 +53,7 @@ const CallHistoryScreen = () => {
     to: string;
     recipientType: RecipientType;
   }) => {
+    setIsDisabled(true);
     const { to, recipientType } = item;
     const tokenAction = await dispatch(getAccessToken());
     if (getAccessToken.rejected.match(tokenAction)) {
@@ -68,6 +73,7 @@ const CallHistoryScreen = () => {
     }
 
     navigation.navigate("Call", {});
+    setIsDisabled(false);
   };
 
   return (
@@ -86,17 +92,24 @@ const CallHistoryScreen = () => {
         data={callList || []}
         bounces={false}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() =>
               doMakeCall({ to: item?.customerNumber, recipientType: "number" })
             }
-            style={style.row}
+            style={[style.row]}
             key={item.id}
             activeOpacity={0.8}
+            disabled={isDisabled}
           >
             <View>
-              <AppText style={style.customerNumber}>
+              <AppText
+                style={{
+                  color: isDisabled ? "gray" : "black",
+                  fontSize: 15,
+                  fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+                }}
+              >
                 {String(item.customerNumber).trim()}
               </AppText>
               <AppText style={style.time}>

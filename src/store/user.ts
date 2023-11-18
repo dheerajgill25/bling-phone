@@ -114,23 +114,27 @@ export const logout = createTypedAsyncThunk<
   void,
   void,
   { rejectValue: RejectValue }
->(logoutActionTypes.prefix, async (_, { rejectWithValue, dispatch }) => {
-  await AsyncStorage.removeItem("user");
-  await AsyncStorage.removeItem("accessToken");
-  await AsyncStorage.removeItem("loggedInUser");
-  await AsyncStorage.removeItem("oneSignalId");
-  dispatch(setAppUserToken(undefined));
-  dispatch(resetProfile());
-  dispatch(resetCallLogs());
-  setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
-  const clearSessionResult = await settlePromise(auth.logout());
-  if (clearSessionResult.status === "rejected") {
-    return rejectWithValue({
-      reason: "AUTH_REJECTED",
-      error: miniSerializeError(clearSessionResult.reason),
-    });
+>(
+  logoutActionTypes.prefix,
+  async (_, { rejectWithValue, dispatch, getState }) => {
+    await AsyncStorage.removeItem("user");
+    await AsyncStorage.removeItem("accessToken");
+    await AsyncStorage.removeItem("loggedInUser");
+    await AsyncStorage.removeItem("oneSignalId");
+    dispatch(setAppUserToken(undefined));
+    dispatch(resetProfile());
+    dispatch(resetCallLogs());
+
+    setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
+    const clearSessionResult = await settlePromise(auth.logout());
+    if (clearSessionResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "AUTH_REJECTED",
+        error: miniSerializeError(clearSessionResult.reason),
+      });
+    }
   }
-});
+);
 
 /**
  * User slice configuration.

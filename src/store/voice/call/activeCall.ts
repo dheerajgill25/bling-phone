@@ -90,6 +90,9 @@ export const disconnectActiveCall = createTypedAsyncThunk<
 
   const disconnectResult = await settlePromise(call.disconnect());
   if (disconnectResult.status === "rejected") {
+    await auth.doPostError({
+      message: `REJECT_CALL ${JSON.stringify(disconnectResult.reason)}`,
+    });
     return rejectWithValue({
       reason: "NATIVE_MODULE_REJECTED",
       error: miniSerializeError(disconnectResult.reason),

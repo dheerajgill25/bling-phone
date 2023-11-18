@@ -68,3 +68,9 @@ yarn.lock
 # testing
 /coverage
 android/app/.cxx
+/bin
+/cache
+/specifications
+/gems
+/extensions
+package-lock.json

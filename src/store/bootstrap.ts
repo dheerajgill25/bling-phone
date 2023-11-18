@@ -19,6 +19,8 @@ import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
 import { setCallReceipt } from "./appUser";
+import moment from "moment";
+import { showAlert } from "../components/Alert";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -275,15 +277,17 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       });
     }
     const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
-    OneSignal.setLogLevel(6, 0);
-    let playerId: any = await AsyncStorage.getItem("oneSignalId");
+
+    let playerId = (await AsyncStorage.getItem("oneSignalId")) as
+      | string
+      | undefined;
     if (!playerId) {
       const deviceState = await OneSignal.getDeviceState();
-
+      let areNotificationsEnabled = deviceState?.hasNotificationPermission;
+      if (!areNotificationsEnabled) {
+        OneSignal.addTrigger("showPrompt", "true");
+      }
       playerId = deviceState?.userId;
-      console.log("deviceState", deviceState);
-      console.log("playerId", playerId);
       const verifyDevice = await settlePromise(
         auth.verifyPlayerId(playerId, userId)
       );
@@ -295,9 +299,43 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        const data = notification.body;
-        if (data === "incoming_call") {
-          SoundRepo.play();
+        let rawPayload = JSON.parse(String(notification?.rawPayload));
+        let sentTime = new Date(rawPayload["google.sent_time"]);
+        const currentDate = moment(new Date());
+        let duration = moment.duration(
+          moment(currentDate).diff(moment(sentTime))
+        );
+        let seconds = duration.asSeconds();
+        const body: any = notification.body;
+        const meta: any = notification.additionalData;
+        const callType = (body.split(" ")[0] || "").toLowerCase();
+        const callInvite = new CallInvite(
+          {
+            uuid: meta?.confId || "",
+            callSid: meta?.confId || "",
+            from: meta?.customerNumber || "",
+            to: phoneNumber,
+          },
+          "pending" as any
+        );
+        if (callType == "incoming") {
+          if (Math.round(seconds) < 60) {
+            await dispatch(receiveCallInvite(callInvite));
+            dispatch(
+              setCallReceipt({
+                phoneNumber: String(meta?.customerNumber),
+                name: "",
+              })
+            );
+            setTimeout(() => {
+              //@ts-ignore
+              navigationRef.current?.navigate("Incoming Call");
+            }, 100);
+          } else {
+            showAlert({ message: "Call ended" });
+          }
+        } else {
+          SoundRepo.stop();
         }
         notificationReceivedEvent.complete(notification);
       }
@@ -308,6 +346,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
+      let rawPayload = JSON.parse(String(_notification.rawPayload));
+      let sentTime = new Date(rawPayload["google.sent_time"]);
+      const currentDate = moment(new Date());
+      let duration = moment.duration(
+        moment(currentDate).diff(moment(sentTime))
+      );
+      let seconds = duration.asSeconds();
       const callInvite = new CallInvite(
         {
           uuid: meta?.confId || "",
@@ -319,18 +364,36 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       );
 
       if (callType == "incoming") {
-        await dispatch(receiveCallInvite(callInvite));
-        dispatch(
-          setCallReceipt({
-            phoneNumber: String(meta?.customerNumber),
-            name: "",
-          })
-        );
-        setTimeout(() => {
-          //@ts-ignore
-          navigationRef.current?.navigate("Incoming Call");
-          SoundRepo.stop();
-        }, 5000);
+        if (Math.round(seconds) < 60) {
+          await dispatch(receiveCallInvite(callInvite));
+          dispatch(
+            setCallReceipt({
+              phoneNumber: String(meta?.customerNumber),
+              name: "",
+            })
+          );
+          setTimeout(() => {
+            //@ts-ignore
+            navigationRef.current?.navigate("Incoming Call");
+            SoundRepo.stop();
+          }, 5000);
+        } else {
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
+              }
+              return entity.info.callSid === callSid;
+            }
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
+          }
+          dispatch(removeCallInvite(callInviteEntity.id));
+          showAlert({ message: "Call ended" });
+        }
       }
     });
   }

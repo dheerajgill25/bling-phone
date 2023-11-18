@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Dialpad from "../../components/Dialpad";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
@@ -12,13 +12,13 @@ import { callMap, voice } from "../../util/voice";
 import { useSelector } from "react-redux";
 import { State, appDispatch } from "../../store/app";
 import { StackScreenProps } from "../types";
-import { Voice } from "@twilio/voice-react-native-sdk";
 import HoldButton from "./HoldButton";
 import { auth } from "../../util/auth";
 import { getCallInfo } from "../../store/voice/call";
 import { setConfId } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
 import { setCallHold } from "../../store/appUser";
+import { AudioDevice } from "@twilio/voice-react-native-sdk";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -38,15 +38,32 @@ const ActiveCall: React.FC<Props> = ({
 
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const isHold = useSelector((state: State) => state.appUser.isHold);
+  const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
+  const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
   const currentCall = useSelector(
     (state: State) => state.voice.call.activeCall
   );
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
-  const handleEndCall = () => {
+  const handleEndCall = async () => {
+    const { audioDevices, selectedDevice: _selectedDevice } =
+      await voice.getAudioDevices();
+    const idx = 1;
+    const dev = audioDevices[idx % audioDevices.length];
+    const { type } = dev;
+    setSelectedDevice(
+      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase()
+    );
+    setAudioDeviceIdx(idx);
+    await dev.select();
+    setSelectedDevice(false);
+    setAudioDeviceIdx(0);
     hangup.handle();
     appDispatch(setConfId(""));
     appDispatch(setCallHold(false));
+    setIsMuted(false);
+    dialpad.handle(String(activeCall?.id));
+    dialpad.setIsVisible(false);
   };
   const handleMute = async () => {
     const call = callMap.get(String(activeCall?.id));
@@ -78,7 +95,26 @@ const ActiveCall: React.FC<Props> = ({
       }
     }
   };
-
+  async function fetchAudioDevices() {
+    try {
+      const { audioDevices, selectedDevice: _selectedDevice } =
+        await voice.getAudioDevices();
+      if (audioDevices.length === 0) {
+        console.error("No available audio devices.");
+        return;
+      }
+      const idx = audioDeviceIdx + 1;
+      const dev = audioDevices[idx % audioDevices.length];
+      const { type } = dev;
+      setSelectedDevice(
+        type?.toLowerCase() === AudioDevice.Type.Speaker?.toLocaleLowerCase()
+      );
+      setAudioDeviceIdx(idx);
+      await dev.select();
+    } catch (error) {
+      console.error("Error selecting audio device:", error);
+    }
+  }
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />
@@ -103,6 +139,9 @@ const ActiveCall: React.FC<Props> = ({
           hangup={hangup}
           handleHold={handleHold}
           isHold={isHold}
+          selectedDevice={selectedDevice}
+          fetchAudioDevices={fetchAudioDevices}
+          handleEndCall={handleEndCall}
         />
       )}
       <View style={styles.containerSpacer} />
@@ -140,6 +179,9 @@ const CallControlView = ({
   hangup,
   handleHold,
   isHold,
+  selectedDevice,
+  fetchAudioDevices,
+  handleEndCall,
 }: {
   isMuted: boolean;
   isHold: boolean;
@@ -147,6 +189,9 @@ const CallControlView = ({
   dialpad: { isDisabled: boolean; setIsVisible: (isVisible: boolean) => void };
   hangup: { isDisabled: boolean; handle: () => void };
   handleHold: () => void;
+  selectedDevice: any;
+  fetchAudioDevices: () => void;
+  handleEndCall: () => void;
 }) => {
   return (
     <>
@@ -156,10 +201,13 @@ const CallControlView = ({
           disabled={dialpad.isDisabled}
           onPress={() => dialpad.setIsVisible(true)}
         />
-        <SelectAudioOutputDeviceButton />
+        <SelectAudioOutputDeviceButton
+          selectedDevice={selectedDevice}
+          fetchAudioDevices={fetchAudioDevices}
+        />
         <HoldButton active={isHold} onPress={handleHold} />
       </View>
-      <EndCallButton disabled={hangup.isDisabled} onPress={hangup.handle} />
+      <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
     </>
   );
 };

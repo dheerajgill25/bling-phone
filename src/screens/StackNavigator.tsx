@@ -9,7 +9,10 @@ import { type State } from "../store/app";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";
 import SignUp from "./AuthScreen/Signup";
-import { createDrawerNavigator, DrawerContentComponentProps } from "@react-navigation/drawer";
+import {
+  createDrawerNavigator,
+  DrawerContentComponentProps,
+} from "@react-navigation/drawer";
 import DrawerContent from "./DrawerContent";
 import CallHistoryScreen from "./CallHistory";
 import NetworkInfo from "../components/NetInfo";
@@ -30,21 +33,25 @@ const DrawerContainer = () => {
         drawerActiveTintColor: "#855cf8",
         drawerInactiveTintColor: "#000",
       }}
-      drawerContent={(props: DrawerContentComponentProps) => <DrawerContent {...props} />}
-    
+      drawerContent={(props: DrawerContentComponentProps) => (
+        <DrawerContent {...props} />
+      )}
     >
       <Drawer.Screen
         name="App"
         options={{
           headerShown: true,
           drawerLabel: ({}) => <AppText style={style.logoutText}>Home</AppText>,
-          drawerIcon: () => <Icon name="home-outline" size={20} color={"white"} />,
+          drawerIcon: () => (
+            <Icon name="home-outline" size={20} color={"white"} />
+          ),
           headerTitle: "Home",
           headerTitleAlign: "center",
           headerTitleStyle: {
             fontSize: 19,
             fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
           },
+          swipeEnabled: false,
         }}
         component={TabNavigator}
       />
@@ -69,8 +76,12 @@ const DrawerContainer = () => {
         component={CallHistoryScreen}
         options={{
           headerShown: true,
-          drawerLabel: ({ color }) => <AppText style={style.logoutText}>Call history</AppText>,
-          drawerIcon: () => <MatIcon name="history" size={20} color={"white"} />,
+          drawerLabel: ({ color }) => (
+            <AppText style={style.logoutText}>Call history</AppText>
+          ),
+          drawerIcon: () => (
+            <MatIcon name="history" size={20} color={"white"} />
+          ),
           headerTitleStyle: {
             fontSize: 19,
             fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
@@ -84,14 +95,23 @@ const DrawerContainer = () => {
 };
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
-  const isUserInvalid = !user || user?.userId === undefined || user?.userId === null;
+  const isUserInvalid =
+    !user || user?.userId === undefined || user?.userId === null;
   return (
     <NetworkInfo>
       <Stack.Navigator>
         {isUserInvalid ? (
           <Stack.Group>
-            <Stack.Screen options={{ headerShown: false }} name="SignIn" component={SignIn} />
-            <Stack.Screen options={{ headerShown: false }} name="SignUp" component={SignUp} />
+            <Stack.Screen
+              options={{ headerShown: false }}
+              name="SignIn"
+              component={SignIn}
+            />
+            <Stack.Screen
+              options={{ headerShown: false }}
+              name="SignUp"
+              component={SignUp}
+            />
           </Stack.Group>
         ) : (
           <Stack.Screen

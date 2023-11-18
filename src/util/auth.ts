@@ -2,13 +2,15 @@ import { getEnvVariable } from "./env";
 import Auth0, { type SaveCredentialsParams } from "react-native-auth0";
 import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { json } from "../../jest.config";
-import { CallInvite } from "@twilio/voice-react-native-sdk";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
 import { showToast } from "../store/toast";
 import OneSignal from "react-native-onesignal";
 import { setCallHold, setChannel } from "../store/appUser";
+import { setCallHistory, setPhoneNumber } from "../store/callHistory";
+import SoundRepo from "../repo/SoundRepo";
+import { setConfId } from "../store/voice/call/activeCall";
+import { removeCallInvite } from "../store/voice/call/callInvite";
 
 export type loginParam = {
   username: string;
@@ -82,22 +84,20 @@ export function initializeAuth() {
       .join("&");
   };
   const login = async (params: loginParam) => {
-    try {
-      const authData = _paramsToString(params);
-      const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
-        method: "POST",
-      });
-      if (res && res.status == 502) {
-        throw new Error("502 Bad Gateway Error");
-      }
-      const { data } = await res.json();
-      if (data.status !== "success") {
-        appDispatch(showloader(false));
-        throw new Error("Failed to Login");
-      }
+    const authData = _paramsToString(params);
+    const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
+      method: "POST",
+    });
+    if (res && res.status == 502) {
+      await doPostError({ message: "SIGN_IN 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
+    }
+    const { data } = await res.json();
+    if (data.status !== "success") {
+      await doPostError({ message: `SIGN_IN ${data?.status}` });
       appDispatch(showloader(false));
       return data;
-    } catch (error) {}
+    }
   };
 
   //data handling client
@@ -120,6 +120,12 @@ export function initializeAuth() {
     const data = await res.json();
     return data as phoneResponseType;
   };
+  // data handling phone
+  const getClientPhone = async (userId: string) => {
+    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
+    const data = await res.json();
+    appDispatch(setPhoneNumber(data));
+  };
 
   const getCallLogs = async (userId: string) => {
     appDispatch(showloader(true));
@@ -127,15 +133,29 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
       );
-      const data = await res.json();
+      const data: CallLog[] = await res.json();
       appDispatch(showloader(false));
       if (!data) {
         appDispatch(showloader(false));
         throw new Error("Request Failed");
       }
+      if (data && data && data.length > 0) {
+        const sortedCallLogs = data.sort((a, b) => {
+          return (
+            //@ts-ignore
+            new Date(b.createdDate).getTime() -
+            //@ts-ignore
+            new Date(a.createdDate).getTime()
+          );
+        });
+        const top10CallLogs = sortedCallLogs.slice(0, 10);
+        appDispatch(setCallHistory(top10CallLogs));
+      } else {
+        appDispatch(setCallHistory([]));
+      }
       appDispatch(showloader(false));
-      return data as [CallLog];
     } catch (e) {
+      await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
       appDispatch(showloader(false));
       throw new Error("Request Failed");
     }
@@ -154,9 +174,16 @@ export function initializeAuth() {
       method: "POST",
     });
     if (payload && payload.status == 502) {
+      await doPostError({ message: `SIGN_UP 502 Bad Gateway Error` });
       throw new Error("502 Bad Gateway Error");
     }
+
     const { data } = await payload.json();
+    if (data && data.status !== "success") {
+      await doPostError({ message: `SIGN_UP ${payload?.status}` });
+      appDispatch(showloader(false));
+      throw new Error("Failed to SIGN UP");
+    }
     appDispatch(showloader(false));
     return data;
   };
@@ -199,27 +226,40 @@ export function initializeAuth() {
           }
         }
       })
-      .catch((err) => {
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
         console.log("Store player Id Error: ", err);
       });
   };
   const rejectCall = async (clientId: string, confId: string) => {
-    const data = await fetch(`${defaultUrl}/platform/rejectCall`, {
+    console.log("data-----", clientId);
+    console.log("confId-----", confId);
+    const urlWithParams: any = new URL(
+      `${defaultUrl}/platform/twilio/rejectCall`
+    );
+    urlWithParams.searchParams.append("clientId", clientId);
+    urlWithParams.searchParams.append("confId", confId);
+    urlWithParams.searchParams.append("callType", "reject_incoming_call");
+    const data = await fetch(urlWithParams, {
       method: "POST",
-      body: JSON.stringify({
-        clientId,
-        confId,
-        callType: "reject_incoming_call",
-      }),
       headers: {
         "Content-Type": "application/json",
       },
     });
+
     if (data && data.status == 502) {
+      await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
-    const res = await data.json();
-    return res;
+
+    if (data && data.status == 200) {
+      SoundRepo.stop();
+      setTimeout(() => {
+        appDispatch(removeCallInvite(confId));
+        appDispatch(setConfId(""));
+        appDispatch(setCallHold(false));
+      }, 1000);
+    }
   };
 
   const getCallReceipt = async (phoneNumber: string, clientId: string) => {
@@ -230,9 +270,14 @@ export function initializeAuth() {
       }
     );
     if (data && data.status == 502) {
+      await doPostError({ message: "CALL_RECEIPT 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
     const res = await data.json();
+    if (res && res.status !== "success") {
+      await doPostError({ message: `CALL_RECEIPT ${res?.status}` });
+      appDispatch(showloader(false));
+    }
     return res;
   };
 
@@ -244,10 +289,14 @@ export function initializeAuth() {
       },
     });
     if (data && data.status == 502) {
+      await doPostError({ message: "HOLD_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+
     if (data && data.status == 200) {
       appDispatch(setCallHold(true));
+    } else {
+      await doPostError({ message: "HOLD_CALL ERROR IN HOLD CALL" });
     }
   };
 
@@ -262,15 +311,17 @@ export function initializeAuth() {
       }
     );
     if (data && data.status == 502) {
+      await doPostError({ message: "RESUME_HOLD 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
     if (data && data.status == 200) {
       appDispatch(setCallHold(false));
+    } else {
+      await doPostError({ message: "RESUME_HOLD ERROR IN RESUME HOLD CALL" });
     }
   };
 
   const doSendDigits = async (req: any) => {
-    console.log(`${defaultUrl}/platform/twilio/send/digit?${req}`);
     const data = await fetch(
       `${defaultUrl}/platform/twilio/send/digit?${req}`,
       {
@@ -281,8 +332,17 @@ export function initializeAuth() {
       }
     );
     if (data && data.status == 502) {
+      await doPostError({ message: "SEND DIGIT 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+    if (data && data.status == 200) {
+      appDispatch(showloader(false));
+    } else {
+      await doPostError({
+        message: "RESUME_HOLD ERROR IN SEND DIGIT API",
+      });
+    }
+    appDispatch(showloader(false));
   };
   const getChannel = async () => {
     const data = await fetch(
@@ -296,17 +356,24 @@ export function initializeAuth() {
     }
     const res = await data.json();
     appDispatch(setChannel(res));
+    return res;
   };
 
   const doPostError = async (req: any) => {
+    const ress = await getChannel();
+    const formdata = new FormData();
+    formdata.append("channel", ress?.url);
+    formdata.append("message", req?.message);
     const data = await fetch(`${defaultUrl}/platform/discord`, {
       method: "POST",
-      body: req,
+      body: formdata,
+      headers: {
+        "Content-Type": "application/json",
+      },
     });
     if (data && data.status == 502) {
       throw new Error("502 Bad Gateway Error");
     }
-    const res = await data.json();
   };
 
   return {
@@ -325,6 +392,7 @@ export function initializeAuth() {
     doUnhold,
     getChannel,
     doPostError,
+    getClientPhone,
   };
 }
 

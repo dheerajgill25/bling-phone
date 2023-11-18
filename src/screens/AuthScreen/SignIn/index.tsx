@@ -86,15 +86,23 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         </AppText>
       </View> */}
       <AppButton label="Sign In" onPress={handleSignIn} />
-      <View style={styles.footerSingin}>
+      {/* <View style={styles.footerSingin}>
         <AppText style={styles.label}>Don't have a account ?</AppText>
         <AppText
           style={styles.signUp}
-          onPress={() => navigation.navigate("SignUp")}
+          onPress={() =>
+            dispatch(
+              showToast({
+                visible: true,
+                message:
+                  "Please go to our Bling Web portal to sign up. Setup one time Bling phone number on web portal. Then come back and start using the app",
+              })
+            )
+          }
         >
           Sign Up
         </AppText>
-      </View>
+      </View> */}
     </View>
   );
 };
