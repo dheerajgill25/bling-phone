@@ -262,7 +262,7 @@ PODS:
     - react-native-config/App (= 1.5.1)
   - react-native-config/App (1.5.1):
     - React-Core
-  - react-native-netinfo (9.4.1):
+  - react-native-netinfo (9.5.0):
     - React-Core
   - react-native-onesignal (4.5.2):
     - OneSignalXCFramework (= 3.12.6)
@@ -335,9 +335,9 @@ PODS:
     - React-jsi (= 0.70.9)
     - React-logger (= 0.70.9)
     - React-perflogger (= 0.70.9)
-  - RNBootSplash (5.0.4):
+  - RNBootSplash (5.1.1):
     - React-Core
-  - RNCAsyncStorage (1.19.3):
+  - RNCAsyncStorage (1.19.5):
     - React-Core
   - RNCClipboard (1.12.1):
     - React-Core
@@ -572,7 +572,7 @@ SPEC CHECKSUMS:
   React-jsinspector: d76d32327f21d4f40dcf696231fdbbca60de4711
   React-logger: 1b3522f1e05c6360e93df3607a016c39e30a7351
   react-native-config: 86038147314e2e6d10ea9972022aa171e6b1d4d8
-  react-native-netinfo: fefd4e98d75cbdd6e85fc530f7111a8afdf2b0c5
+  react-native-netinfo: 48c5f79a84fbc3ba1d28a8b0d04adeda72885fa8
   react-native-onesignal: ab800900cffeca4d9db70a05244013fc8a36ceb8
   react-native-safe-area-context: 2cd91d532de12acdb0a9cbc8d43ac72a8e4c897c
   React-perflogger: cce000b5caa4bcecbb29ee9cfdb47f26202d2599
@@ -587,8 +587,8 @@ SPEC CHECKSUMS:
   React-RCTVibration: 7fee53a28038a1b3c5c66dfd7656e29ac6d5c04d
   React-runtimeexecutor: ed23be8c1e02b73e7e2f88ac7eaab8faf6961a38
   ReactCommon: 153bd73ed963731a8e3e7f03a747b353fed7363e
-  RNBootSplash: 334668c563e44287ca39d03aa3f738a3c35a74a6
-  RNCAsyncStorage: c913ede1fa163a71cea118ed4670bbaaa4b511bb
+  RNBootSplash: b1af20a3759c440ca1ecb5dfdee2120f2ee1804b
+  RNCAsyncStorage: f2974eca860c16a3e56eea5771fda8d12e2d2057
   RNCClipboard: d77213bfa269013bf4b857b7a9ca37ee062d8ef1
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
   RNReanimated: bec7736122a268883bdede07f1bf9cf4b40158db
