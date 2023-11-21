@@ -32,6 +32,7 @@ const DrawerContainer = () => {
       screenOptions={{
         drawerActiveTintColor: "#855cf8",
         drawerInactiveTintColor: "#000",
+        swipeEnabled: false,
       }}
       drawerContent={(props: DrawerContentComponentProps) => (
         <DrawerContent {...props} />
