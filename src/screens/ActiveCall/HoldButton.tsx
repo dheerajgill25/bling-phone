@@ -15,7 +15,11 @@ const HoldButton: React.FC<Props> = ({ active, onPress, disabled }) => {
       onPress={onPress}
       testID="bluetooth_button"
     >
-      <Icon name="pause-outline" color={active ? "blue" : "black"} size={30} />
+      <Icon
+        name={active ? "play" : "pause-outline"}
+        color={active ? "blue" : "black"}
+        size={30}
+      />
     </Button>
   );
 };
