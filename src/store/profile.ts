@@ -79,7 +79,8 @@ export const getProfile = createTypedAsyncThunk<
         let notification = notificationReceivedEvent.getNotification();
         const body = notification.body;
         const meta = notification.additionalData;
-        let rawPayload = JSON.parse(String(notification?.rawPayload));
+        console.log("notificationReceivedEvent -0000", notification);
+        let rawPayload = JSON.parse(String(notification?.rawPayload) || "{}");
         let sentTime = new Date(rawPayload["google.sent_time"]);
         const currentDate = moment(new Date());
         let duration = moment.duration(
@@ -141,7 +142,7 @@ export const getProfile = createTypedAsyncThunk<
       const body = notification.notification.body;
       const meta = notification.notification.additionalData;
       let rawPayload = JSON.parse(
-        String(notification?.notification.rawPayload)
+        String(notification?.notification.rawPayload) || "{}"
       );
       let sentTime = new Date(rawPayload["google.sent_time"]);
       const currentDate = moment(new Date());
@@ -149,7 +150,6 @@ export const getProfile = createTypedAsyncThunk<
         moment(currentDate).diff(moment(sentTime))
       );
       let seconds = duration.asSeconds();
-      console.log("seconds--- p - op", seconds);
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {

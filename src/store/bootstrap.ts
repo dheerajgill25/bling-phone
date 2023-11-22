@@ -299,13 +299,18 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        let rawPayload = JSON.parse(String(notification?.rawPayload));
-        let sentTime = new Date(rawPayload["google.sent_time"]);
-        const currentDate = moment(new Date());
-        let duration = moment.duration(
-          moment(currentDate).diff(moment(sentTime))
-        );
-        let seconds = duration.asSeconds();
+        let rawPayload: any;
+        let seconds: number = 0;
+        if (notification && typeof notification?.rawPayload === "string") {
+          rawPayload = JSON.parse(String(notification?.rawPayload) || "{}");
+          let sentTime = new Date(rawPayload["google.sent_time"]);
+          const currentDate = moment(new Date());
+          let duration = moment.duration(
+            moment(currentDate).diff(moment(sentTime))
+          );
+          seconds = duration.asSeconds();
+        }
+
         const body: any = notification.body;
         const meta: any = notification.additionalData;
         const callType = (body.split(" ")[0] || "").toLowerCase();
@@ -346,7 +351,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
-      let rawPayload = JSON.parse(String(_notification.rawPayload));
+      let rawPayload = JSON.parse(String(_notification.rawPayload) || "{}");
       let sentTime = new Date(rawPayload["google.sent_time"]);
       const currentDate = moment(new Date());
       let duration = moment.duration(

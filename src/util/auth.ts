@@ -234,8 +234,6 @@ export function initializeAuth() {
       });
   };
   const rejectCall = async (clientId: string, confId: string) => {
-    console.log("data-----", clientId);
-    console.log("confId-----", confId);
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/twilio/rejectCall`
     );
@@ -324,6 +322,7 @@ export function initializeAuth() {
   };
 
   const doSendDigits = async (req: any) => {
+    appDispatch(showloader(false));
     const data = await fetch(
       `${defaultUrl}/platform/twilio/send/digit?${req}`,
       {
@@ -337,6 +336,7 @@ export function initializeAuth() {
       await doPostError({ message: "SEND DIGIT 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+    console.log("dadaadada", data);
     if (data && data.status == 200) {
       appDispatch(showloader(false));
     } else {
