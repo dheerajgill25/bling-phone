@@ -73,6 +73,7 @@ export const login = createTypedAsyncThunk<
     }
   }
   dispatch(showloader(false));
+
   return loginResult.value;
 });
 
@@ -204,6 +205,9 @@ export const userSlice = createSlice({
     });
 
     builder.addCase(login.fulfilled, (state, action) => {
+      auth.doPostError({
+        message: `SIGIN_SUCCESS With ${action.payload.email} ${action.payload.name}`,
+      });
       return {
         action: "login",
         status: "fulfilled",

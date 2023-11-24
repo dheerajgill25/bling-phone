@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
-  console.log(user);
   useEffect(() => {
     if (user.status === "fulfilled") {
       dispatch(getProfile());

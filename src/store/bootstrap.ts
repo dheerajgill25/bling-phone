@@ -299,50 +299,47 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        let rawPayload: any;
         let seconds: number = 0;
-        if (notification && typeof notification?.rawPayload === "string") {
-          rawPayload = JSON.parse(String(notification?.rawPayload) || "{}");
-          let sentTime = new Date(rawPayload["google.sent_time"]);
-          const currentDate = moment(new Date());
-          let duration = moment.duration(
-            moment(currentDate).diff(moment(sentTime))
+        if (notification && notification?.additionalData) {
+          const body: any = notification.body;
+          const meta: any = notification.additionalData;
+          const callType = (body.split(" ")[0] || "").toLowerCase();
+          const callInvite = new CallInvite(
+            {
+              uuid: meta?.confId || "",
+              callSid: meta?.confId || "",
+              from: meta?.customerNumber || "",
+              to: phoneNumber,
+            },
+            "pending" as any
           );
-          seconds = duration.asSeconds();
-        }
-
-        const body: any = notification.body;
-        const meta: any = notification.additionalData;
-        const callType = (body.split(" ")[0] || "").toLowerCase();
-        const callInvite = new CallInvite(
-          {
-            uuid: meta?.confId || "",
-            callSid: meta?.confId || "",
-            from: meta?.customerNumber || "",
-            to: phoneNumber,
-          },
-          "pending" as any
-        );
-        if (callType == "incoming") {
-          if (Math.round(seconds) < 60) {
-            await dispatch(receiveCallInvite(callInvite));
-            dispatch(
-              setCallReceipt({
-                phoneNumber: String(meta?.customerNumber),
-                name: "",
-              })
+          if (callType == "incoming") {
+            let _timeStamp: any = new Date(meta?.timestamp);
+            const currentDate = moment(new Date());
+            let duration = moment.duration(
+              moment(currentDate).diff(moment(_timeStamp))
             );
-            setTimeout(() => {
-              //@ts-ignore
-              navigationRef.current?.navigate("Incoming Call");
-            }, 100);
+            seconds = duration.asSeconds();
+            if (Math.round(seconds) < 60) {
+              await dispatch(receiveCallInvite(callInvite));
+              dispatch(
+                setCallReceipt({
+                  phoneNumber: String(meta?.customerNumber),
+                  name: "",
+                })
+              );
+              setTimeout(() => {
+                //@ts-ignore
+                navigationRef.current?.navigate("Incoming Call");
+              }, 100);
+            } else {
+              showAlert({ message: "Call ended" });
+            }
           } else {
-            showAlert({ message: "Call ended" });
+            SoundRepo.stop();
           }
-        } else {
-          SoundRepo.stop();
+          notificationReceivedEvent.complete(notification);
         }
-        notificationReceivedEvent.complete(notification);
       }
     );
 
@@ -351,13 +348,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
-      let rawPayload = JSON.parse(String(_notification.rawPayload) || "{}");
-      let sentTime = new Date(rawPayload["google.sent_time"]);
-      const currentDate = moment(new Date());
-      let duration = moment.duration(
-        moment(currentDate).diff(moment(sentTime))
-      );
-      let seconds = duration.asSeconds();
       const callInvite = new CallInvite(
         {
           uuid: meta?.confId || "",
@@ -369,6 +359,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       );
 
       if (callType == "incoming") {
+        console.log("meta?.timestamp", meta?.timestamp);
+        let _timeStamp: any = new Date(meta?.timestamp);
+        const currentDate = moment(new Date());
+        let duration = moment.duration(
+          moment(currentDate).diff(moment(_timeStamp))
+        );
+        let seconds = duration.asSeconds();
         if (Math.round(seconds) < 60) {
           await dispatch(receiveCallInvite(callInvite));
           dispatch(

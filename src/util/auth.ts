@@ -89,16 +89,17 @@ export function initializeAuth() {
       method: "POST",
     });
     if (res && res.status == 502) {
-      await doPostError({ message: "SIGN_IN 502 Bad Gateway Error" });
+      await doPostError({ message: "SIGN_IN ERROR 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
     const { data } = await res.json();
     if (data.status !== "success") {
-      await doPostError({ message: `SIGN_IN ${data?.status}` });
+      await doPostError({ message: `SIGN_IN ERROR ${data?.status}` });
       appDispatch(showloader(false));
       throw new Error("Failed to Login");
     }
     appDispatch(showloader(false));
+
     return data;
   };
 
@@ -336,7 +337,6 @@ export function initializeAuth() {
       await doPostError({ message: "SEND DIGIT 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
-    console.log("dadaadada", data);
     if (data && data.status == 200) {
       appDispatch(showloader(false));
     } else {
@@ -362,19 +362,23 @@ export function initializeAuth() {
   };
 
   const doPostError = async (req: any) => {
-    const ress = await getChannel();
-    const formdata = new FormData();
-    formdata.append("channel", ress?.url);
-    formdata.append("message", req?.message);
-    const data = await fetch(`${defaultUrl}/platform/discord`, {
-      method: "POST",
-      body: formdata,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (data && data.status == 502) {
-      throw new Error("502 Bad Gateway Error");
+    try {
+      const ress = await getChannel();
+      const formdata = new FormData();
+      formdata.append("channel", ress?.url);
+      formdata.append("message", req?.message);
+      const data = await fetch(`${defaultUrl}/platform/discord`, {
+        method: "POST",
+        body: formdata,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      if (data && data.status == 502) {
+        throw new Error("502 Bad Gateway Error");
+      }
+    } catch (error) {
+      console.log("error in post error", error);
     }
   };
 

@@ -77,16 +77,8 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        const body = notification.body;
-        const meta = notification.additionalData;
-        console.log("notificationReceivedEvent -0000", notification);
-        let rawPayload = JSON.parse(String(notification?.rawPayload) || "{}");
-        let sentTime = new Date(rawPayload["google.sent_time"]);
-        const currentDate = moment(new Date());
-        let duration = moment.duration(
-          moment(currentDate).diff(moment(sentTime))
-        );
-        let seconds = duration.asSeconds();
+        const body: any = notification.body;
+        const meta: any = notification.additionalData;
 
         const callType = (body.split(" ")[0] || "").toLowerCase();
         const callInvite = new CallInvite(
@@ -99,6 +91,13 @@ export const getProfile = createTypedAsyncThunk<
           "pending" as any
         );
         if (callType === "incoming") {
+          let _timeStamp: any = new Date(meta?.timestamp);
+          const currentDate = moment(new Date());
+          let duration = moment.duration(
+            moment(currentDate).diff(moment(_timeStamp))
+          );
+          let seconds = duration.asSeconds();
+
           if (Math.round(seconds) < 60) {
             SoundRepo.play();
             await dispatch(receiveCallInvite(callInvite));
@@ -139,17 +138,9 @@ export const getProfile = createTypedAsyncThunk<
     );
 
     OneSignal.setNotificationOpenedHandler((notification) => {
-      const body = notification.notification.body;
-      const meta = notification.notification.additionalData;
-      let rawPayload = JSON.parse(
-        String(notification?.notification.rawPayload) || "{}"
-      );
-      let sentTime = new Date(rawPayload["google.sent_time"]);
-      const currentDate = moment(new Date());
-      let duration = moment.duration(
-        moment(currentDate).diff(moment(sentTime))
-      );
-      let seconds = duration.asSeconds();
+      const body: any = notification.notification.body;
+      const meta: any = notification.notification.additionalData;
+
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -162,6 +153,13 @@ export const getProfile = createTypedAsyncThunk<
       );
 
       if (callType === "incoming") {
+        let _timeStamp: any = new Date(meta?.timestamp);
+        const currentDate = moment(new Date());
+        let duration = moment.duration(
+          moment(currentDate).diff(moment(_timeStamp))
+        );
+        let seconds = duration.asSeconds();
+        console.log("seconds", seconds);
         if (Math.round(seconds) < 60) {
           dispatch(receiveCallInvite(callInvite));
           dispatch(
