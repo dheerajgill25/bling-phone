@@ -103,7 +103,7 @@ const DrawerContainer = () => {
             <AppText style={style.logoutText}>Messages</AppText>
           ),
           drawerIcon: () => (
-            <MatIcon name="history" size={20} color={"white"} />
+            <MatIcon name="message-outline" size={20} color={"white"} />
           ),
           headerTitleStyle: {
             fontSize: 19,
@@ -137,7 +137,7 @@ const DrawerContainer = () => {
 };
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
- 
+
   const isUserInvalid =
     !user || user?.userId === undefined || user?.userId === null;
   return (

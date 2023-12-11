@@ -6,11 +6,16 @@ import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import { RecipientType } from "../store/voice/call";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../store/app";
+import { Dispatch, appDispatch } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import {
+  DrawerActions,
+  useIsFocused,
+  useNavigation,
+} from "@react-navigation/native";
 import { StackNavigationProp } from "../screens/types";
+import { navigationRef } from "../util/navigation";
 const ChatHeader = ({ route }: NativeStackHeaderProps) => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
@@ -18,6 +23,7 @@ const ChatHeader = ({ route }: NativeStackHeaderProps) => {
   const data: any = route?.params?.data;
   const phone = require("../../assets/icons/phone.png");
   const menu = require("../../assets/icons/menu.png");
+  const user = require("../../assets/icons/profile.png");
   const doMakeCall = async (item: {
     to: string;
     recipientType: RecipientType;
@@ -48,14 +54,15 @@ const ChatHeader = ({ route }: NativeStackHeaderProps) => {
     <View style={styles.container}>
       <TouchableOpacity
         onPress={() => {
-          // navigation.navigate("Drawer");
+          appDispatch(DrawerActions.toggleDrawer());
         }}
       >
         <Image source={menu} style={{ width: 30, height: 30 }} />
       </TouchableOpacity>
       <View style={styles.row}>
         <View style={styles.middle}>
-          <View style={styles.userThumbanil}></View>
+          <Image source={user} style={styles.userThumbanil} />
+
           <View style={styles.userDetails}>
             {/* <AppText style={styles.CompanyName}>to ABC Company</AppText> */}
             {data?.userId && (
@@ -87,7 +94,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
     backgroundColor: "#fff",
-    height: 100,
+    height: 70,
     borderBottomWidth: 1,
     borderBottomColor: "#ddd",
   },

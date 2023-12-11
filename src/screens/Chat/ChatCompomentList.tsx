@@ -1,11 +1,11 @@
-import React from 'react'
-import { View,StyleSheet, TouchableOpacity } from 'react-native';
-import { AppColor } from '../../theme/AppColor';
-import AppText from '../../components/UI/AppText';
-import { StackNavigationProp, StackParamList } from '../types';
-import { useNavigation } from '@react-navigation/native';
-// import second from '../../../assets/Svgs/'
-const ChatCompoment = ({ data }:any) => {
+import React from "react";
+import { View, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { AppColor } from "../../theme/AppColor";
+import AppText from "../../components/UI/AppText";
+import { StackNavigationProp, StackParamList } from "../types";
+import { useNavigation } from "@react-navigation/native";
+import Default from "../../../assets/icons/profile.png";
+const ChatCompoment = ({ data }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     hour: "numeric",
@@ -19,13 +19,12 @@ const ChatCompoment = ({ data }:any) => {
       }}
     >
       <View style={styles.row}>
-        <View style={styles.userThumbanil}></View>
+        <Image source={Default} style={styles.userThumbanil} />
+
         <View style={styles.messageBox}>
-          <AppText style={styles.numberText}>
-            {data?.userId}
-          </AppText>
+          <AppText style={styles.numberText}>{data?.userId}</AppText>
           <AppText style={styles.messageText} numberOfLines={1}>
-            {data?.messageId}
+            {data?.status == "outgoing" ? "You:" : ""} {data?.messageId}
           </AppText>
         </View>
         <View style={styles.message_details}>
@@ -39,7 +38,7 @@ const ChatCompoment = ({ data }:any) => {
   );
 };
 
-export default ChatCompoment
+export default ChatCompoment;
 const styles = StyleSheet.create({
   row: {
     display: "flex",
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderTopWidth: 1,
     borderTopColor: "#DFDFDF",
-    alignItems:'center',
+    alignItems: "center",
   },
   userThumbanil: {
     backgroundColor: AppColor.textSecondary,
@@ -70,7 +69,7 @@ const styles = StyleSheet.create({
     color: "black",
     fontSize: 18,
     fontWeight: "700",
-    marginBottom:7,
+    marginBottom: 7,
   },
   message_details: {
     flexDirection: "column",
@@ -80,18 +79,16 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontSize: 14,
-    overflow:"hidden",
-    
+    overflow: "hidden",
   },
   time: {
     fontSize: 14,
     textTransform: "uppercase",
     marginBottom: 2,
-   
   },
   round: {
     backgroundColor: AppColor.primary,
-    borderRadius: 100,
+    borderRadius: 26 / 2,
     color: "white",
     paddingHorizontal: 5,
     paddingVertical: 5,
@@ -99,5 +96,6 @@ const styles = StyleSheet.create({
     height: 26,
     textAlign: "center",
     fontSize: 10,
+    overflow: "hidden",
   },
 });

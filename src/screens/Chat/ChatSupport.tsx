@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   FlatList,
   TouchableOpacity,
+  Dimensions,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -14,7 +15,8 @@ import { auth } from "../../util/auth";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import DocumentPicker from "react-native-document-picker";
-
+import EmojiSelector from "react-native-emoji-selector";
+import { Modal } from "react-native-paper";
 const ChatSupport = ({ route }: any) => {
   let messageList = useSelector(
     (state: State) => state?.chatListSlice?.personChatList
@@ -27,6 +29,9 @@ const ChatSupport = ({ route }: any) => {
   const Send = require("../../../assets/icons/paper-plane.png");
   const Gallery = require("../../../assets/icons/paperclip.png");
   const data = route.params.data;
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [selectedImage, setSelectImage] = useState("");
   useEffect(() => {
     auth.getChatDetails(data?.clientId, data?.profileIds, data?.id);
   }, []);
@@ -105,14 +110,21 @@ const ChatSupport = ({ route }: any) => {
                         </AppText>
                       )}
                       {item?.textType === "MMS" && (
-                        <>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setSelectImage(
+                              item?.message?.split("|")[1]?.trim()
+                            );
+                            setShowImageModal(true);
+                          }}
+                        >
                           <Image
                             source={{
                               uri: item?.message.split("|")[1].trim(),
                             }}
                             style={{ width: 250, height: 250 }}
                           />
-                        </>
+                        </TouchableOpacity>
                       )}
                     </View>
 
@@ -137,13 +149,21 @@ const ChatSupport = ({ route }: any) => {
                         )}
                         {item?.textType === "MMS" && (
                           <>
-                            
-                            <Image
-                              source={{
-                                uri: item?.message.split("|")[1].trim(),
+                            <TouchableOpacity
+                              onPress={() => {
+                                setSelectImage(
+                                  item?.message?.split("|")[1]?.trim()
+                                );
+                                setShowImageModal(true);
                               }}
-                              style={{ width: 250, height: 250 }}
-                            />
+                            >
+                              <Image
+                                source={{
+                                  uri: item?.message.split("|")[1].trim(),
+                                }}
+                                style={{ width: 250, height: 250 }}
+                              />
+                            </TouchableOpacity>
                           </>
                         )}
                       </View>
@@ -169,10 +189,16 @@ const ChatSupport = ({ route }: any) => {
         />
       </SafeAreaView>
       <View style={styles.inputContainer}>
-        <TouchableOpacity onPress={pickDocument}>
-          <Image source={Gallery} style={styles.image} />
-        </TouchableOpacity>
-        <Image source={Smile} style={styles.image} />
+        <View style={styles.leftWrap}>
+          <TouchableOpacity onPress={pickDocument}>
+            <Image source={Gallery} style={styles.gallery} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setShowEmojiPicker(!showEmojiPicker)}
+          >
+            <Image source={Smile} style={styles.image} />
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.textInput}>
           <TextInput
@@ -181,6 +207,7 @@ const ChatSupport = ({ route }: any) => {
             placeholderTextColor={AppColor.textSecondary}
             onChangeText={(text: any) => {
               setText(text);
+              setShowEmojiPicker(false);
             }}
             value={text}
           />
@@ -199,10 +226,39 @@ const ChatSupport = ({ route }: any) => {
               }
             }}
           >
-            <Image source={Send} />
+            <Image style={styles.sendImage} source={Send} />
           </TouchableOpacity>
         </View>
       </View>
+      {showEmojiPicker && (
+        <EmojiSelector
+          onEmojiSelected={(emoji) => {
+            setText(emoji);
+            setShowEmojiPicker(false);
+          }}
+        />
+      )}
+      <Modal
+        visible={showImageModal}
+        onDismiss={() => setShowImageModal(false)}
+        contentContainerStyle={{
+          backgroundColor: "white",
+          padding: 20,
+          marginHorizontal: 20,
+          borderRadius: 20,
+        }}
+      >
+        <Image
+          source={{
+            uri: selectedImage,
+          }}
+          style={{
+            width: Dimensions.get("screen").width * 0.8,
+            height: Dimensions.get("screen").height * 0.7,
+            resizeMode: "cover",
+          }}
+        />
+      </Modal>
     </>
   );
 };
@@ -246,8 +302,13 @@ const styles = StyleSheet.create({
   },
 
   image: {
-    // width: 26,
-    // height: 27,
+    width: 26,
+    height: 27,
+    marginRight: 10,
+  },
+  gallery: {
+    width: 20,
+    height: 25,
     marginRight: 10,
   },
   chatTextLeftWrap: {
@@ -300,11 +361,11 @@ const styles = StyleSheet.create({
   textInput: {
     backgroundColor: "transparent",
     color: "#000",
-    borderWidth: 2,
+    borderWidth: 3,
     borderColor: "#E2E8F0",
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 30,
+    borderRadius: 20,
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -314,5 +375,16 @@ const styles = StyleSheet.create({
   textInputinner: {
     backgroundColor: "transparent",
     outline: "none",
+    borderWidth: 0,
+    borderColor: "transparent",
+  },
+  sendImage: {
+    height: 24,
+    width: 24,
+    resizeMode: "cover",
+  },
+  leftWrap: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 });
