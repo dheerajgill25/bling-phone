@@ -11,6 +11,7 @@ import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
+import { setChatList, setPersonChatList } from "../store/ChatList";
 
 export type loginParam = {
   username: string;
@@ -53,7 +54,16 @@ export type CallLog = {
   startTime: string;
   endTime: string;
 };
-
+export type ChatList = {
+  Image: string;
+  number: string;
+  callType: string;
+  recordUrl: string;
+  customerNumber: string;
+  id: string;
+  startTime: string;
+  endTime: string;
+};
 export function initializeAuth() {
   const domain = getEnvVariable("DOMAIN_NAME");
   const clientId = getEnvVariable("CLIENT_ID");
@@ -191,6 +201,58 @@ export function initializeAuth() {
     return data;
   };
 
+  const getChat = async (userId: string) => {
+    appDispatch(showloader(true));
+    const textMessage = "TEXT_MESSAGE";
+    try {
+      const res = await fetch(
+        `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`
+      );
+      const data: any = await res.json();
+      appDispatch(showloader(false));
+      if (!data) {
+        appDispatch(showloader(false));
+        throw new Error("Request Failed");
+      }
+      const keys = Object.keys(data?.data);
+      if (data && data && data?.data?.[keys[0]]?.chats.length > 0) {
+        appDispatch(setChatList(data?.data?.[keys[0]]?.chats));
+      } else {
+        appDispatch(setChatList([]));
+      }
+      appDispatch(showloader(false));
+    } catch (e) {
+      await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
+      appDispatch(showloader(false));
+      throw new Error("Request Failed");
+    }
+  };
+  const getChatDetails = async (
+    userId: string,
+    phoneNumber: string,
+    socialId: string
+  ) => {
+  
+    try {
+      const res = await fetch(
+        `${defaultUrl}/social/fb/list/chatDetails?type=text_message&phonenumber=${phoneNumber}&clientId=${userId}&socialId=${socialId}`
+      );
+      const data: any = await res.json();
+      if (!data) {
+        throw new Error("Request Failed");
+      }
+      if (data && data?.data?.data.length > 0) {
+        console.log(data?.data?.data);
+       appDispatch(setPersonChatList(data?.data?.data));
+      } else {
+        appDispatch(setPersonChatList([]));
+      }
+    } catch (e) {
+      await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
+
+      throw new Error("Request Failed");
+    }
+  };
   const logout = async () => {
     // await auth0.webAuth.clearSession({ federated: true });
     // await auth0.credentialsManager.clearCredentials();
@@ -262,7 +324,87 @@ export function initializeAuth() {
       }, 1000);
     }
   };
+  const sendMessage = async (
+    Caller: any,
+    Called: any,
+    Content: string,
+    clientId: any,
+    userName: any,
+    socialId: any
+  ) => {
+      console.log(
+        `Caller:${Caller}`,
+        `Called:${Called}`,
+        `Content:${Content}`,
+        `clientId:${clientId}`,
+        `userName:${userName}`,
+        `socialId:${socialId}...........................................`
+      );
+    try {
+      const formdata = new FormData();
+      formdata.append("Caller", Number(Caller));
+      formdata.append("Called", Number(Called));
+      formdata.append("Content", Content);
+      formdata.append("clientId", Number(clientId));
+      formdata.append("name", userName);
+      formdata.append("source", "New Message");
+      const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
+        method: "POST",
+        body: formdata,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
+      if (data) {
+        getChatDetails(clientId, Caller, socialId);
+        console.log("object");
+      }
+    } catch (error) {
+      console.log("error in post error", error);
+    }
+  };
+  const sendFile = async (
+    Caller: any,
+    Called: any,
+    file: any,
+    clientId: any,
+    userName: any,
+    socialId: any
+  ) => {
+    console.log(
+      `Caller:${Caller}`,
+      `Called:${Called}`,
+      `clientId:${clientId},socialId:${socialId}`,
+      `file:${file}`,
+      ` name:${userName}`
+    );
+    try {
+      const formdata = new FormData();
+      formdata.append("Caller", Number(Caller));
+      formdata.append("Called", Number(Called));
+      formdata.append("file", file);
+      formdata.append("clientId", Number(clientId));
+      formdata.append("name", userName);
+      const data = await fetch(
+        `${defaultUrl}/platform/twilio/send/message/mms`,
+        {
+          method: "POST",
+          body: formdata,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      console.log(data);
+      if (data && data?.status) {
+        getChatDetails(clientId, Caller, socialId);
+      
+      }
+    } catch (error) {
+      console.log("error in post error", error);
+    }
+  };
   const getCallReceipt = async (phoneNumber: string, clientId: string) => {
     const data = await fetch(
       `${defaultUrl}/crm/phone?phone=${phoneNumber}&clientId=${clientId}`,
@@ -399,6 +541,10 @@ export function initializeAuth() {
     getChannel,
     doPostError,
     getClientPhone,
+    getChat,
+    getChatDetails,
+    sendMessage,
+    sendFile,
   };
 }
 

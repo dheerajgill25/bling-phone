@@ -21,6 +21,9 @@ import MatIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
+import Chat from "./Chat";
+import ChatSupport from "./Chat/ChatSupport";
+import ChatHeader from "../components/Header";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -91,11 +94,50 @@ const DrawerContainer = () => {
           headerTitleAlign: "center",
         }}
       />
+      <Drawer.Screen
+        name="Messages"
+        component={Chat}
+        options={{
+          headerShown: true,
+          drawerLabel: ({ color }) => (
+            <AppText style={style.logoutText}>Messages</AppText>
+          ),
+          drawerIcon: () => (
+            <MatIcon name="history" size={20} color={"white"} />
+          ),
+          headerTitleStyle: {
+            fontSize: 19,
+            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+          },
+          headerTitle: "Messages",
+          headerTitleAlign: "center",
+        }}
+      />
+      {/* <Drawer.Screen
+        name="ChatSupport"
+        component={ChatSupport}
+        options={{
+          headerShown: true,
+          drawerLabel: ({ color }) => (
+            <AppText style={style.logoutText}>ChatSupport</AppText>
+          ),
+          drawerIcon: () => (
+            <MatIcon name="history" size={20} color={"white"} />
+          ),
+          headerTitleStyle: {
+            fontSize: 19,
+            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+          },
+          headerTitle: "ChatSupport",
+          headerTitleAlign: "center",
+        }}
+      /> */}
     </Drawer.Navigator>
   );
 };
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
+ 
   const isUserInvalid =
     !user || user?.userId === undefined || user?.userId === null;
   return (
@@ -115,11 +157,20 @@ const StackNavigator = () => {
             />
           </Stack.Group>
         ) : (
-          <Stack.Screen
-            name={"Drawer"}
-            component={DrawerContainer}
-            options={{ headerShown: false }}
-          />
+          <Stack.Group>
+            <Stack.Screen
+              name={"Drawer"}
+              component={DrawerContainer}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name={"ChatSupport"}
+              component={ChatSupport}
+              options={{
+                header: (props) => <ChatHeader {...props} />,
+              }}
+            />
+          </Stack.Group>
         )}
       </Stack.Navigator>
     </NetworkInfo>

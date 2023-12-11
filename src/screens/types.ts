@@ -19,12 +19,16 @@ export type StackParamList = {
   SignUp: undefined;
   Drawer: undefined;
   Welcome: {};
+  Messages: undefined;
+  ChatSupport:{data:any};
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;
   Call: { callSid?: string };
   App: undefined;
   "Call History": undefined;
+  Messages: undefined;
+  ChatSupport: { data: any };
 };
 
 export type StackScreenProps<T extends keyof StackParamList> = NativeStackScreenProps<
