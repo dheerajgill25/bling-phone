@@ -1,28 +1,18 @@
 import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View, TouchableOpacity } from "react-native";
 import { AppColor } from "../theme/AppColor";
 import AppText from "./UI/AppText";
-import { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import { TouchableOpacity } from "react-native-gesture-handler";
 import { RecipientType } from "../store/voice/call";
 import { useDispatch } from "react-redux";
-import { Dispatch, appDispatch } from "../store/app";
+import { Dispatch } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
-import {
-  DrawerActions,
-  useIsFocused,
-  useNavigation,
-} from "@react-navigation/native";
-import { StackNavigationProp } from "../screens/types";
-import { navigationRef } from "../util/navigation";
-const ChatHeader = ({ route }: NativeStackHeaderProps) => {
+import Icon from "react-native-vector-icons/Ionicons";
+import { DrawerHeaderProps } from "@react-navigation/drawer";
+const ChatHeader = ({ route, navigation }: DrawerHeaderProps) => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
-  const navigation = useNavigation<StackNavigationProp<"App">>();
   const data: any = route?.params?.data;
-  const phone = require("../../assets/icons/phone.png");
-  const menu = require("../../assets/icons/menu.png");
   const user = require("../../assets/icons/profile.png");
   const doMakeCall = async (item: {
     to: string;
@@ -54,10 +44,10 @@ const ChatHeader = ({ route }: NativeStackHeaderProps) => {
     <View style={styles.container}>
       <TouchableOpacity
         onPress={() => {
-          appDispatch(DrawerActions.toggleDrawer());
+          navigation.openDrawer();
         }}
       >
-        <Image source={menu} style={{ width: 30, height: 30 }} />
+        <Icon name="menu-sharp" size={30} color={"#4e3896"} />
       </TouchableOpacity>
       <View style={styles.row}>
         <View style={styles.middle}>
@@ -78,7 +68,7 @@ const ChatHeader = ({ route }: NativeStackHeaderProps) => {
           }}
           disabled={isDisabled}
         >
-          <Image source={phone} style={{ width: 30, height: 30 }} />
+          <Icon name="call-outline" size={30} color={"#4e3896"} />
         </TouchableOpacity>
       </View>
     </View>

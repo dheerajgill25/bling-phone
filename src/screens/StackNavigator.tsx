@@ -113,6 +113,16 @@ const DrawerContainer = () => {
           headerTitleAlign: "center",
         }}
       />
+      <Drawer.Screen
+        name={"ChatSupport"}
+        component={ChatSupport}
+        options={{
+          header: (props) => <ChatHeader {...props} />,
+          drawerItemStyle: { display: "none" },
+          drawerLabel: () => null,
+          title: undefined,
+        }}
+      />
       {/* <Drawer.Screen
         name="ChatSupport"
         component={ChatSupport}
@@ -162,13 +172,6 @@ const StackNavigator = () => {
               name={"Drawer"}
               component={DrawerContainer}
               options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name={"ChatSupport"}
-              component={ChatSupport}
-              options={{
-                header: (props) => <ChatHeader {...props} />,
-              }}
             />
           </Stack.Group>
         )}

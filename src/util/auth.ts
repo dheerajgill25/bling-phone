@@ -232,7 +232,6 @@ export function initializeAuth() {
     phoneNumber: string,
     socialId: string
   ) => {
-  
     try {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails?type=text_message&phonenumber=${phoneNumber}&clientId=${userId}&socialId=${socialId}`
@@ -242,13 +241,12 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       if (data && data?.data?.data.length > 0) {
-        console.log(data?.data?.data);
-       appDispatch(setPersonChatList(data?.data?.data));
+        appDispatch(setPersonChatList(data?.data?.data));
       } else {
         appDispatch(setPersonChatList([]));
       }
     } catch (e) {
-      await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
+      await doPostError({ message: `CHAT_LOGS ${JSON.stringify(e)}` });
 
       throw new Error("Request Failed");
     }
@@ -332,14 +330,14 @@ export function initializeAuth() {
     userName: any,
     socialId: any
   ) => {
-      console.log(
-        `Caller:${Caller}`,
-        `Called:${Called}`,
-        `Content:${Content}`,
-        `clientId:${clientId}`,
-        `userName:${userName}`,
-        `socialId:${socialId}...........................................`
-      );
+    console.log(
+      `Caller:${Caller}`,
+      `Called:${Called}`,
+      `Content:${Content}`,
+      `clientId:${clientId}`,
+      `userName:${userName}`,
+      `socialId:${socialId}...........................................`
+    );
     try {
       const formdata = new FormData();
       formdata.append("Caller", Number(Caller));
@@ -399,7 +397,6 @@ export function initializeAuth() {
       console.log(data);
       if (data && data?.status) {
         getChatDetails(clientId, Caller, socialId);
-      
       }
     } catch (error) {
       console.log("error in post error", error);

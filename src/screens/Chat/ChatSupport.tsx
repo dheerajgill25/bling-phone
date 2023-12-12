@@ -8,6 +8,8 @@ import {
   FlatList,
   TouchableOpacity,
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -17,6 +19,9 @@ import { State } from "../../store/app";
 import DocumentPicker from "react-native-document-picker";
 import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
+import Icon from "react-native-vector-icons/Ionicons";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import { useIsFocused } from "@react-navigation/native";
 const ChatSupport = ({ route }: any) => {
   let messageList = useSelector(
     (state: State) => state?.chatListSlice?.personChatList
@@ -24,17 +29,17 @@ const ChatSupport = ({ route }: any) => {
   const phoneNumber = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-  const Smile = require("../../../assets/icons/Vector.png");
   const flatListRef = useRef<FlatList>(null);
-  const Send = require("../../../assets/icons/paper-plane.png");
-  const Gallery = require("../../../assets/icons/paperclip.png");
   const data = route.params.data;
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImage, setSelectImage] = useState("");
+  const isFocus = useIsFocused();
   useEffect(() => {
     auth.getChatDetails(data?.clientId, data?.profileIds, data?.id);
-  }, []);
+    setShowImageModal(false);
+    setSelectImage("");
+  }, [isFocus]);
   useEffect(() => {
     if (flatListRef && flatListRef.current)
       flatListRef.current.scrollToEnd({ animated: true });
@@ -47,7 +52,6 @@ const ChatSupport = ({ route }: any) => {
       const result: any = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
       });
-      console.log(result[0]);
       let document = {
         uri: result[0].uri,
         type: result[0].type,
@@ -73,104 +77,69 @@ const ChatSupport = ({ route }: any) => {
   };
   return (
     <>
-      <SafeAreaView style={[styles.container]}>
-        <FlatList
-          ListHeaderComponent={
-            <View style={styles.dateWrap}>
-              <AppText style={styles.dateText}>{`${new Date(
-                data?.messageTime
-              ).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-              })}`}</AppText>
-            </View>
-          }
-          onContentSizeChange={() =>
-            messageList &&
-            messageList.length > 0 &&
-            flatListRef.current?.scrollToEnd({ animated: true })
-          }
-          onLayout={() =>
-            messageList &&
-            messageList?.length > 0 &&
-            flatListRef.current?.scrollToEnd({ animated: true })
-          }
-          ref={flatListRef}
-          data={messageList || []}
-          renderItem={({ item }) => {
-            return (
-              <>
-                {item?.status === "incoming" ? (
-                  <View style={styles.chatLeftWrap}>
-                    <View style={styles.chatTextLeftWrap}>
-                      {item?.textType === "SMS" && (
-                        <AppText style={styles.chatText}>
-                          {item?.message}
-                        </AppText>
-                      )}
-                      {item?.textType === "MMS" && (
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectImage(
-                              item?.message?.split("|")[1]?.trim()
-                            );
-                            setShowImageModal(true);
-                          }}
-                        >
-                          <Image
-                            source={{
-                              uri: item?.message.split("|")[1].trim(),
-                            }}
-                            style={{ width: 250, height: 250 }}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-
-                    <AppText style={styles.timeText}>
-                      {`Message sent ${new Date(
-                        data?.createdDate
-                      ).toLocaleString("en-US", {
-                        hour: "numeric",
-                        minute: "numeric",
-                        hour12: true,
-                      })}`}
-                    </AppText>
-                  </View>
-                ) : (
-                  <>
-                    <View style={styles.chatRightWrap}>
-                      <View style={[styles.chatTextWrap]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.select({ ios: 120, android: 500 })}
+        style={{ flex: 1 }}
+      >
+        <SafeAreaView style={[styles.container]}>
+          <FlatList
+            ListHeaderComponent={
+              <View style={styles.dateWrap}>
+                <AppText style={styles.dateText}>{`${new Date(
+                  data?.messageTime
+                ).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                })}`}</AppText>
+              </View>
+            }
+            onContentSizeChange={() =>
+              messageList &&
+              messageList.length > 0 &&
+              flatListRef.current?.scrollToEnd({ animated: true })
+            }
+            onLayout={() =>
+              messageList &&
+              messageList?.length > 0 &&
+              flatListRef.current?.scrollToEnd({ animated: true })
+            }
+            ref={flatListRef}
+            data={messageList || []}
+            renderItem={({ item }) => {
+              return (
+                <>
+                  {item?.status === "incoming" ? (
+                    <View style={styles.chatLeftWrap}>
+                      <View style={styles.chatTextLeftWrap}>
                         {item?.textType === "SMS" && (
-                          <AppText style={styles.chatRightText}>
+                          <AppText style={styles.chatText}>
                             {item?.message}
                           </AppText>
                         )}
                         {item?.textType === "MMS" && (
-                          <>
-                            <TouchableOpacity
-                              onPress={() => {
-                                setSelectImage(
-                                  item?.message?.split("|")[1]?.trim()
-                                );
-                                setShowImageModal(true);
+                          <TouchableOpacity
+                            onPress={() => {
+                              setSelectImage(
+                                item?.message?.split("|")[1]?.trim()
+                              );
+                              setShowImageModal(true);
+                            }}
+                          >
+                            <Image
+                              source={{
+                                uri: item?.message.split("|")[1].trim(),
                               }}
-                            >
-                              <Image
-                                source={{
-                                  uri: item?.message.split("|")[1].trim(),
-                                }}
-                                style={{ width: 250, height: 250 }}
-                              />
-                            </TouchableOpacity>
-                          </>
+                              style={{ width: 250, height: 250 }}
+                            />
+                          </TouchableOpacity>
                         )}
                       </View>
 
                       <AppText style={styles.timeText}>
                         {`Message sent ${new Date(
-                          item?.createdDate
+                          data?.createdDate
                         ).toLocaleString("en-US", {
                           hour: "numeric",
                           minute: "numeric",
@@ -178,58 +147,101 @@ const ChatSupport = ({ route }: any) => {
                         })}`}
                       </AppText>
                     </View>
-                  </>
-                )}
-              </>
-            );
-          }}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          removeClippedSubviews
-        />
-      </SafeAreaView>
-      <View style={styles.inputContainer}>
-        <View style={styles.leftWrap}>
-          <TouchableOpacity onPress={pickDocument}>
-            <Image source={Gallery} style={styles.gallery} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setShowEmojiPicker(!showEmojiPicker)}
-          >
-            <Image source={Smile} style={styles.image} />
-          </TouchableOpacity>
-        </View>
+                  ) : (
+                    <>
+                      <View style={styles.chatRightWrap}>
+                        <View style={[styles.chatTextWrap]}>
+                          {item?.textType === "SMS" && (
+                            <AppText style={styles.chatRightText}>
+                              {item?.message}
+                            </AppText>
+                          )}
+                          {item?.textType === "MMS" && (
+                            <>
+                              <TouchableOpacity
+                                onPress={() => {
+                                  setSelectImage(
+                                    item?.message?.split("|")[1]?.trim()
+                                  );
+                                  setShowImageModal(true);
+                                }}
+                              >
+                                <Image
+                                  source={{
+                                    uri: item?.message.split("|")[1].trim(),
+                                  }}
+                                  style={{ width: 250, height: 250 }}
+                                />
+                              </TouchableOpacity>
+                            </>
+                          )}
+                        </View>
 
-        <View style={styles.textInput}>
-          <TextInput
-            placeholder="Type a message"
-            style={styles.textInputinner}
-            placeholderTextColor={AppColor.textSecondary}
-            onChangeText={(text: any) => {
-              setText(text);
-              setShowEmojiPicker(false);
+                        <AppText style={styles.timeText}>
+                          {`Message sent ${new Date(
+                            item?.createdDate
+                          ).toLocaleString("en-US", {
+                            hour: "numeric",
+                            minute: "numeric",
+                            hour12: true,
+                          })}`}
+                        </AppText>
+                      </View>
+                    </>
+                  )}
+                </>
+              );
             }}
-            value={text}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            removeClippedSubviews
           />
-          <TouchableOpacity
-            onPress={() => {
-              if (text) {
-                auth.sendMessage(
-                  data?.profileIds,
-                  phoneNumber?.blingPhoneNumber,
-                  text,
-                  data?.clientId,
-                  userName,
-                  data?.id
-                );
-                setText("");
-              }
-            }}
-          >
-            <Image style={styles.sendImage} source={Send} />
-          </TouchableOpacity>
+        </SafeAreaView>
+        <View style={styles.inputContainer}>
+          <View style={styles.leftWrap}>
+            <TouchableOpacity onPress={pickDocument}>
+              <Icon name="attach-sharp" size={26} color={"gray"} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setShowEmojiPicker(!showEmojiPicker)}
+            >
+              <MaterialIcons name="insert-emoticon" size={26} color={"gray"} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.textInput}>
+            <TextInput
+              placeholder="Type a message"
+              style={styles.textInputinner}
+              placeholderTextColor={AppColor.textSecondary}
+              onChangeText={(text: any) => {
+                setText(text);
+                setShowEmojiPicker(false);
+              }}
+              value={text}
+            />
+            <TouchableOpacity
+              onPress={() => {
+                if (text) {
+                  auth.sendMessage(
+                    data?.profileIds,
+                    phoneNumber?.blingPhoneNumber,
+                    text,
+                    data?.clientId,
+                    userName,
+                    data?.id
+                  );
+                  setText("");
+                }
+              }}
+            >
+              <Icon name="send-outline" size={20} color={"#4e3896"} />
+              {/* <Image style={styles.sendImage} source={Send} /> */}
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
+
       {showEmojiPicker && (
         <EmojiSelector
           onEmojiSelected={(emoji) => {
@@ -253,9 +265,9 @@ const ChatSupport = ({ route }: any) => {
             uri: selectedImage,
           }}
           style={{
-            width: Dimensions.get("screen").width * 0.8,
-            height: Dimensions.get("screen").height * 0.7,
-            resizeMode: "cover",
+            width: Dimensions.get("screen").width * 0.7,
+            height: Dimensions.get("screen").height * 0.5,
+            resizeMode: "contain",
           }}
         />
       </Modal>
@@ -355,7 +367,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderTopWidth: 1,
     borderTopColor: "rgba(223, 223, 223, 0.87)",
-    paddingHorizontal: 24,
+    paddingRight: 24,
     paddingVertical: 20,
   },
   textInput: {
@@ -386,5 +398,6 @@ const styles = StyleSheet.create({
   leftWrap: {
     flexDirection: "row",
     alignItems: "center",
+    paddingHorizontal: 15,
   },
 });
