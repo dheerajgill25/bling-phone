@@ -234,14 +234,14 @@ export function initializeAuth() {
   ) => {
     try {
       const res = await fetch(
-        `${defaultUrl}/social/fb/list/chatDetails?type=text_message&phonenumber=${phoneNumber}&clientId=${userId}&socialId=${socialId}`
+        `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}`
       );
       const data: any = await res.json();
       if (!data) {
         throw new Error("Request Failed");
       }
-      if (data && data?.data?.data.length > 0) {
-        appDispatch(setPersonChatList(data?.data?.data));
+      if (data && data?.data?.data?.content?.length > 0) {
+        appDispatch(setPersonChatList(data?.data?.data?.content));
       } else {
         appDispatch(setPersonChatList([]));
       }
@@ -330,14 +330,6 @@ export function initializeAuth() {
     userName: any,
     socialId: any
   ) => {
-    console.log(
-      `Caller:${Caller}`,
-      `Called:${Called}`,
-      `Content:${Content}`,
-      `clientId:${clientId}`,
-      `userName:${userName}`,
-      `socialId:${socialId}...........................................`
-    );
     try {
       const formdata = new FormData();
       formdata.append("Caller", Number(Caller));
@@ -370,13 +362,6 @@ export function initializeAuth() {
     userName: any,
     socialId: any
   ) => {
-    console.log(
-      `Caller:${Caller}`,
-      `Called:${Called}`,
-      `clientId:${clientId},socialId:${socialId}`,
-      `file:${file}`,
-      ` name:${userName}`
-    );
     try {
       const formdata = new FormData();
       formdata.append("Caller", Number(Caller));
@@ -394,7 +379,6 @@ export function initializeAuth() {
           },
         }
       );
-      console.log(data);
       if (data && data?.status) {
         getChatDetails(clientId, Caller, socialId);
       }
@@ -485,6 +469,33 @@ export function initializeAuth() {
     }
     appDispatch(showloader(false));
   };
+  const doSeenMessage = async (id: any) => {
+    const formdata = new FormData();
+    formdata.append("socialId", id);
+    appDispatch(showloader(false));
+    console.log(`${defaultUrl}/social/fb/markseen`);
+    console.log(id);
+    const data = await fetch(`${defaultUrl}/social/fb/markseen`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: formdata,
+    });
+    console.log("dsaaaaa", data);
+    if (data && data.status == 502) {
+      await doPostError({ message: "SEEN MESSAGE 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
+    }
+    if (data && data.status == 200) {
+      appDispatch(showloader(false));
+    } else {
+      await doPostError({
+        message: "SEEN MESSAGE ERROR",
+      });
+    }
+    appDispatch(showloader(false));
+  };
   const getChannel = async () => {
     const data = await fetch(
       `https://discord.com/api/webhooks/1062335107123380275/z8U_6gL0-eez6rHi5yd1UobGk8ZhY2CYZPGNljZeDgIVbIu2P8UQi09lNaL-e9v9JFLu`,
@@ -542,6 +553,7 @@ export function initializeAuth() {
     getChatDetails,
     sendMessage,
     sendFile,
+    doSeenMessage,
   };
 }
 

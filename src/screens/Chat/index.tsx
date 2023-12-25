@@ -2,17 +2,19 @@ import React, { useEffect } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import { FlatList, SafeAreaView, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
-import { CallLog, auth } from "../../util/auth";
+import { auth } from "../../util/auth";
 import { State } from "../../store/app";
+import { useIsFocused } from "@react-navigation/native";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
+  const isFocus = useIsFocused();
   useEffect(() => {
     auth.getChat(user?.userId);
-  }, []);
+  }, [isFocus]);
 
   return (
     <>

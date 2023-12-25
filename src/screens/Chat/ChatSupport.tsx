@@ -41,6 +41,11 @@ const ChatSupport = ({ route }: any) => {
     setSelectImage("");
   }, [isFocus]);
   useEffect(() => {
+    if (data && data?.newMsgCount > 0 && !data?.seen) {
+      auth.doSeenMessage(data?.id);
+    }
+  }, [data]);
+  useEffect(() => {
     if (flatListRef && flatListRef.current)
       flatListRef.current.scrollToEnd({ animated: true });
   }, [messageList]);

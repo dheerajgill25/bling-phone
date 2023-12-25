@@ -118,6 +118,10 @@ export const logout = createTypedAsyncThunk<
 >(
   logoutActionTypes.prefix,
   async (_, { rejectWithValue, dispatch, getState }) => {
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const userData = JSON.parse(String(_user));
+    const userId = userData?.userId as string;
+    const verifyDevice = await settlePromise(auth.verifyPlayerId("", userId));
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
     await AsyncStorage.removeItem("loggedInUser");
@@ -125,7 +129,6 @@ export const logout = createTypedAsyncThunk<
     dispatch(setAppUserToken(undefined));
     dispatch(resetProfile());
     dispatch(resetCallLogs());
-
     setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);
     const clearSessionResult = await settlePromise(auth.logout());
     if (clearSessionResult.status === "rejected") {
