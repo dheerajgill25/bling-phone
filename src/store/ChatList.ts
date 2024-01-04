@@ -3,8 +3,9 @@ import { CallLog } from "../util/auth";
 
 export const sliceName = "chatListSlice" as const;
 interface PersonChatData {
-  personChatList: [];
+  personChatList: any[];
   totalRows: number;
+  currentPage: number;
 }
 interface IInitialState {
   chatListSlice: any;
@@ -16,6 +17,7 @@ const initialState: IInitialState = {
   personChatData: {
     personChatList: [],
     totalRows: 0,
+    currentPage: 0,
   },
   isChatLoader: false,
 };
@@ -27,24 +29,25 @@ const chatListSlice = createSlice({
       state.chatListSlice = action.payload;
     },
     setPersonChatList(state, action: PayloadAction<PersonChatData>) {
-      state.personChatData = {
-        personChatList: state.personChatData.personChatList
-          ? action.payload.personChatList
-          : [
-              ...state.personChatData.personChatList,
-              ...action.payload.personChatList,
-            ],
-        totalRows: action.payload.totalRows,
-      };
-     
-      
+      const { personChatList, currentPage, totalRows } = action.payload;
+      if (currentPage == 0) {
+        state.personChatData.personChatList = personChatList;
+      } else {
+        state.personChatData.personChatList = [
+          ...state.personChatData.personChatList,
+          ...personChatList,
+        ];
+      }
+      state.personChatData.currentPage = currentPage;
+      state.personChatData.totalRows = totalRows - 1;
     },
     chatloader(state, action: PayloadAction<boolean>) {
       state.isChatLoader = action.payload;
     },
   },
 });
-export const { setChatList, setPersonChatList, chatloader } = chatListSlice.actions;
+export const { setChatList, setPersonChatList, chatloader } =
+  chatListSlice.actions;
 export const chatListSliceName = chatListSlice.name;
 
 export { chatListSlice };

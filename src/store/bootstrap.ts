@@ -6,7 +6,7 @@ import {
   CallInvite,
 } from "@twilio/voice-react-native-sdk";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
-import { handleCall } from "./voice/call/activeCall";
+import { handleCall, setConfId } from "./voice/call/activeCall";
 import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
@@ -305,6 +305,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           const body: any = notification.body;
           const meta: any = notification.additionalData;
           const callType = (body.split(" ")[0] || "").toLowerCase();
+
           const callInvite = new CallInvite(
             {
               uuid: meta?.confId || "",
@@ -315,6 +316,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             "pending" as any
           );
           if (callType == "incoming") {
+            dispatch(setConfId(meta?.confId));
             let _timeStamp: any = new Date(meta?.timestamp);
             const currentDate = moment(new Date());
             let duration = moment.duration(
@@ -351,7 +353,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
-      console.log(meta, "...................meta");
       const callInvite = new CallInvite(
         {
           uuid: meta?.confId || "",
@@ -363,6 +364,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       );
 
       if (callType == "incoming") {
+        dispatch(setConfId(meta?.confId));
         let _timeStamp: any = new Date(meta?.timestamp);
         const currentDate = moment(new Date());
         let duration = moment.duration(

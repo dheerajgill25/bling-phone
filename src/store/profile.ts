@@ -18,6 +18,7 @@ import { setCallReceipt } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
+import { navigationRef } from "../util/navigation";
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 export const resetProfile = createAction("RESET_PROFILE");
 export type RejectValue = {
@@ -77,7 +78,6 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        console.log(notification,"d...................");
         const body: any = notification.body;
         const meta: any = notification.additionalData;
 
@@ -92,6 +92,7 @@ export const getProfile = createTypedAsyncThunk<
           "pending" as any
         );
         if (callType === "incoming") {
+          dispatch(setConfId(meta?.confId));
           let _timeStamp: any = new Date(meta?.timestamp);
           const currentDate = moment(new Date());
           let duration = moment.duration(
@@ -154,6 +155,7 @@ export const getProfile = createTypedAsyncThunk<
       );
 
       if (callType === "incoming") {
+        dispatch(setConfId(meta?.confId));
         let _timeStamp: any = new Date(meta?.timestamp);
         const currentDate = moment(new Date());
         let duration = moment.duration(
@@ -187,8 +189,12 @@ export const getProfile = createTypedAsyncThunk<
         }
         SoundRepo.stop();
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
-        console.log("first",".....................")
-
+        setTimeout(() => {
+          navigationRef.current?.navigate("ChatSupport", {
+            data: meta?.chat,
+          });
+          SoundRepo.stop();
+        }, 5000);
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

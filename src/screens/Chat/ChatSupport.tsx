@@ -16,14 +16,14 @@ import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
 import { auth } from "../../util/auth";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
+import { State, appDispatch } from "../../store/app";
 import DocumentPicker from "react-native-document-picker";
 import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useIsFocused } from "@react-navigation/native";
-import Busy from "../../components/Busy";
+import { setPersonChatList } from "../../store/ChatList";
 const ChatSupport = ({ route }: any) => {
   let { personChatList, totalRows } = useSelector(
     (state: State) => state?.chatListSlice?.personChatData
@@ -52,7 +52,12 @@ const ChatSupport = ({ route }: any) => {
     );
     setShowImageModal(false);
     setSelectImage("");
-  }, [isFocus, currentPage]);
+    return () => {
+      appDispatch(
+        setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 })
+      );
+    };
+  }, [isFocus]);
   useEffect(() => {
     if (data && data?.newMsgCount > 0 && !data?.seen) {
       auth.doSeenMessage(data?.id);
@@ -95,15 +100,16 @@ const ChatSupport = ({ route }: any) => {
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
-      console.log(data, "dfdg");
-      if (currentPage < totalRows) {
-        setCurrentPage(currentPage + 1);
+      let _currentPage = currentPage;
+      if (_currentPage < totalRows) {
+        _currentPage = _currentPage + 1;
         auth.getChatDetails(
           data?.clientId,
           data?.profileIds,
           data?.id,
-          currentPage
+          _currentPage
         );
+        setCurrentPage(_currentPage);
         onEndReachedCalledDuringMomentum.current = true;
       }
     }
@@ -116,7 +122,7 @@ const ChatSupport = ({ route }: any) => {
       </View>
     );
   };
-  console.log(personChatList, totalRows);
+
   return (
     <>
       <KeyboardAvoidingView
@@ -126,9 +132,10 @@ const ChatSupport = ({ route }: any) => {
       >
         <SafeAreaView style={[styles.container]}>
           <FlatList
-            // inverted
+            bounces={false}
+            inverted
             scrollEventThrottle={16}
-            onEndReachedThreshold={0}
+            onEndReachedThreshold={0.2}
             ref={flatListRef}
             onMomentumScrollBegin={() => {
               onEndReachedCalledDuringMomentum.current = false;
@@ -224,6 +231,7 @@ const ChatSupport = ({ route }: any) => {
             removeClippedSubviews
             onEndReached={onEndReachedHandler}
             ListFooterComponent={renderFooter}
+            ListFooterComponentStyle={{ marginTop: 20 }}
           />
         </SafeAreaView>
         <View style={styles.inputContainer}>

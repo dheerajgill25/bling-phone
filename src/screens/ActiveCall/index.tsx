@@ -43,6 +43,7 @@ const ActiveCall: React.FC<Props> = ({
   const currentCall = useSelector(
     (state: State) => state.voice.call.activeCall
   );
+
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
   const handleEndCall = async () => {
@@ -75,6 +76,8 @@ const ActiveCall: React.FC<Props> = ({
     const call = callMap.get(String(activeCall?.id));
     if (call) {
       const callInfo = getCallInfo(call);
+      console.log(currentCall);
+      console.log(callInfo);
       if (!isHold) {
         auth.doHoldCall(
           getQuery({

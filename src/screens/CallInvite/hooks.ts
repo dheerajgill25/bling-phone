@@ -52,7 +52,6 @@ export const useCallInvite = (): HookReturnValue => {
         auth.rejectCall(userId, callInviteEntity.id)
       );
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
-      //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
   }, [callInviteEntity, dispatch, navigation]);
