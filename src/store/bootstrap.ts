@@ -299,6 +299,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
+        console.log(notification, "b...................");
         let seconds: number = 0;
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
@@ -335,6 +336,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             } else {
               showAlert({ message: "Call ended" });
             }
+          } else if (meta && meta?.name === "TEXT_MESSAGE") {
+            notificationReceivedEvent.complete(notification);
           } else {
             SoundRepo.stop();
           }
@@ -348,6 +351,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
+      console.log(meta, "...................meta");
       const callInvite = new CallInvite(
         {
           uuid: meta?.confId || "",
@@ -359,7 +363,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       );
 
       if (callType == "incoming") {
-        console.log("meta?.timestamp", meta?.timestamp);
         let _timeStamp: any = new Date(meta?.timestamp);
         const currentDate = moment(new Date());
         let duration = moment.duration(
@@ -396,6 +399,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           dispatch(removeCallInvite(callInviteEntity.id));
           showAlert({ message: "Call ended" });
         }
+      } else if (meta && meta?.name === "TEXT_MESSAGE") {
+        setTimeout(() => {
+          navigationRef.current?.navigate("ChatSupport", {
+            data: meta?.chat,
+          });
+          SoundRepo.stop();
+        }, 5000);
       }
     });
   }

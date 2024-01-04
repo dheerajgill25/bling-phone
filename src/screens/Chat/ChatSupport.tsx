@@ -10,6 +10,7 @@ import {
   Dimensions,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -22,35 +23,46 @@ import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useIsFocused } from "@react-navigation/native";
+import Busy from "../../components/Busy";
 const ChatSupport = ({ route }: any) => {
-  let messageList = useSelector(
-    (state: State) => state?.chatListSlice?.personChatList
+  let { personChatList, totalRows } = useSelector(
+    (state: State) => state?.chatListSlice?.personChatData
+  );
+  const isChatLoader = useSelector(
+    (state: State) => state?.chatListSlice?.isChatLoader
   );
   const phoneNumber = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
+
   const flatListRef = useRef<FlatList>(null);
   const data = route.params.data;
+  const [currentPage, setCurrentPage] = useState(0);
+  const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImage, setSelectImage] = useState("");
   const isFocus = useIsFocused();
   useEffect(() => {
-    auth.getChatDetails(data?.clientId, data?.profileIds, data?.id);
+    auth.getChatDetails(
+      data?.clientId,
+      data?.profileIds,
+      data?.id,
+      currentPage
+    );
     setShowImageModal(false);
     setSelectImage("");
-  }, [isFocus]);
+  }, [isFocus, currentPage]);
   useEffect(() => {
     if (data && data?.newMsgCount > 0 && !data?.seen) {
       auth.doSeenMessage(data?.id);
     }
   }, [data]);
   useEffect(() => {
-    if (flatListRef && flatListRef.current)
-      flatListRef.current.scrollToEnd({ animated: true });
-  }, [messageList]);
+    setCurrentPage(0);
+  }, []);
   const [text, setText] = useState<any>();
-  const userName = data?.username ? data?.username : data?.userId;
+  const userName = data?.userId;
 
   const pickDocument = async () => {
     try {
@@ -69,7 +81,8 @@ const ChatSupport = ({ route }: any) => {
           document,
           data?.clientId,
           userName,
-          data?.id
+          data?.id,
+          currentPage
         );
       }
     } catch (err) {
@@ -80,6 +93,30 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
+  const onEndReachedHandler = ({}) => {
+    if (!onEndReachedCalledDuringMomentum.current) {
+      console.log(data, "dfdg");
+      if (currentPage < totalRows) {
+        setCurrentPage(currentPage + 1);
+        auth.getChatDetails(
+          data?.clientId,
+          data?.profileIds,
+          data?.id,
+          currentPage
+        );
+        onEndReachedCalledDuringMomentum.current = true;
+      }
+    }
+  };
+  const renderFooter = () => {
+    if (!isChatLoader) return null;
+    return (
+      <View style={{ paddingVertical: 10 }}>
+        <ActivityIndicator size={"small"} />
+      </View>
+    );
+  };
+  console.log(personChatList, totalRows);
   return (
     <>
       <KeyboardAvoidingView
@@ -89,29 +126,14 @@ const ChatSupport = ({ route }: any) => {
       >
         <SafeAreaView style={[styles.container]}>
           <FlatList
-            ListHeaderComponent={
-              <View style={styles.dateWrap}>
-                <AppText style={styles.dateText}>{`${new Date(
-                  data?.messageTime
-                ).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                })}`}</AppText>
-              </View>
-            }
-            onContentSizeChange={() =>
-              messageList &&
-              messageList.length > 0 &&
-              flatListRef.current?.scrollToEnd({ animated: true })
-            }
-            onLayout={() =>
-              messageList &&
-              messageList?.length > 0 &&
-              flatListRef.current?.scrollToEnd({ animated: true })
-            }
+            // inverted
+            scrollEventThrottle={16}
+            onEndReachedThreshold={0}
             ref={flatListRef}
-            data={messageList || []}
+            onMomentumScrollBegin={() => {
+              onEndReachedCalledDuringMomentum.current = false;
+            }}
+            data={personChatList}
             renderItem={({ item }) => {
               return (
                 <>
@@ -197,9 +219,11 @@ const ChatSupport = ({ route }: any) => {
                 </>
               );
             }}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => index.toString()}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews
+            onEndReached={onEndReachedHandler}
+            ListFooterComponent={renderFooter}
           />
         </SafeAreaView>
         <View style={styles.inputContainer}>
@@ -234,7 +258,8 @@ const ChatSupport = ({ route }: any) => {
                     text,
                     data?.clientId,
                     userName,
-                    data?.id
+                    data?.id,
+                    currentPage
                   );
                   setText("");
                 }
@@ -381,7 +406,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: "#E2E8F0",
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: Platform.OS == "ios" ? 8 : 0,
     borderRadius: 20,
     display: "flex",
     flexDirection: "row",
@@ -394,6 +419,7 @@ const styles = StyleSheet.create({
     outline: "none",
     borderWidth: 0,
     borderColor: "transparent",
+    flex: 1,
   },
   sendImage: {
     height: 24,

@@ -77,6 +77,7 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
+        console.log(notification,"d...................");
         const body: any = notification.body;
         const meta: any = notification.additionalData;
 
@@ -159,7 +160,6 @@ export const getProfile = createTypedAsyncThunk<
           moment(currentDate).diff(moment(_timeStamp))
         );
         let seconds = duration.asSeconds();
-        console.log("seconds", seconds);
         if (Math.round(seconds) < 60) {
           dispatch(receiveCallInvite(callInvite));
           dispatch(
@@ -186,6 +186,9 @@ export const getProfile = createTypedAsyncThunk<
           showAlert({ message: "Call ended" });
         }
         SoundRepo.stop();
+      } else if (meta && meta?.name === "TEXT_MESSAGE") {
+        console.log("first",".....................")
+
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

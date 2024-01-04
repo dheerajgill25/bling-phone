@@ -6,6 +6,7 @@ import { StackNavigationProp, StackParamList } from "../types";
 import { useNavigation } from "@react-navigation/native";
 import Default from "../../../assets/icons/profile.png";
 const ChatCompoment = ({ data }: any) => {
+ 
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     hour: "numeric",

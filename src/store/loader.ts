@@ -4,9 +4,11 @@ export const sliceName = "loader" as const;
 
 interface IInitialState {
   isLoading: boolean;
+ 
 }
 const initialState: IInitialState = {
   isLoading: false,
+ 
 };
 const loaderSlice = createSlice({
   name: sliceName,
@@ -15,6 +17,7 @@ const loaderSlice = createSlice({
     showloader(state, action: PayloadAction<boolean>) {
       state.isLoading = action.payload;
     },
+  
   },
 });
 export const { showloader } = loaderSlice.actions;

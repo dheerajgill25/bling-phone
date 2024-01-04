@@ -11,7 +11,7 @@ import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
-import { setChatList, setPersonChatList } from "../store/ChatList";
+import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
 
 export type loginParam = {
   username: string;
@@ -230,22 +230,35 @@ export function initializeAuth() {
   const getChatDetails = async (
     userId: string,
     phoneNumber: string,
-    socialId: string
+    socialId: string,
+    page:number
   ) => {
     try {
+      appDispatch(chatloader(true));
       const res = await fetch(
-        `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}`
+        `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
+      console.log(`${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page${page}`,)
       const data: any = await res.json();
       if (!data) {
         throw new Error("Request Failed");
+       
       }
       if (data && data?.data?.data?.content?.length > 0) {
-        appDispatch(setPersonChatList(data?.data?.data?.content));
+         appDispatch(chatloader(false));
+        console.log(data?.data?.data, "chat data ");
+        appDispatch(setPersonChatList({
+          personChatList:data?.data?.data?.content,
+          totalRows:data?.data?.data?.totalPages
+        }));
       } else {
-        appDispatch(setPersonChatList([]));
+        appDispatch(
+          setPersonChatList({ personChatList: [], totalRows:0 })
+        );
+         appDispatch(chatloader(false));
       }
     } catch (e) {
+       appDispatch(chatloader(false));
       await doPostError({ message: `CHAT_LOGS ${JSON.stringify(e)}` });
 
       throw new Error("Request Failed");
@@ -328,7 +341,7 @@ export function initializeAuth() {
     Content: string,
     clientId: any,
     userName: any,
-    socialId: any
+    socialId: any,page:number
   ) => {
     try {
       const formdata = new FormData();
@@ -347,8 +360,8 @@ export function initializeAuth() {
       });
 
       if (data) {
-        getChatDetails(clientId, Caller, socialId);
-        console.log("object");
+        getChatDetails(clientId, Caller, socialId, page);
+        console.log("object","..........");
       }
     } catch (error) {
       console.log("error in post error", error);
@@ -360,7 +373,8 @@ export function initializeAuth() {
     file: any,
     clientId: any,
     userName: any,
-    socialId: any
+    socialId: any,
+    page:number
   ) => {
     try {
       const formdata = new FormData();
@@ -380,7 +394,7 @@ export function initializeAuth() {
         }
       );
       if (data && data?.status) {
-        getChatDetails(clientId, Caller, socialId);
+        getChatDetails(clientId, Caller, socialId, page);
       }
     } catch (error) {
       console.log("error in post error", error);
@@ -412,6 +426,7 @@ export function initializeAuth() {
         "Content-Type": "application/json",
       },
     });
+    console.log(data,"data.....................")
     if (data && data.status == 502) {
       await doPostError({ message: "HOLD_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
@@ -446,6 +461,7 @@ export function initializeAuth() {
   };
 
   const doSendDigits = async (req: any) => {
+    console.log(req,"req")
     appDispatch(showloader(false));
     const data = await fetch(
       `${defaultUrl}/platform/twilio/send/digit?${req}`,
@@ -470,24 +486,24 @@ export function initializeAuth() {
     appDispatch(showloader(false));
   };
   const doSeenMessage = async (id: any) => {
-    const formdata = new FormData();
-    formdata.append("socialId", id);
+     const formdata = new FormData();
+     formdata.append("socialId", id);
+     formdata.append("seen", "true");
     appDispatch(showloader(false));
-    console.log(`${defaultUrl}/social/fb/markseen`);
-    console.log(id);
     const data = await fetch(`${defaultUrl}/social/fb/markseen`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "multipart/form-data",
       },
       body: formdata,
     });
-    console.log("dsaaaaa", data);
     if (data && data.status == 502) {
       await doPostError({ message: "SEEN MESSAGE 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+     console.log("seen");
     if (data && data.status == 200) {
+      console.log("seen")
       appDispatch(showloader(false));
     } else {
       await doPostError({
