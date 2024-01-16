@@ -26,7 +26,10 @@ const chatListSlice = createSlice({
   initialState,
   reducers: {
     setChatList(state, action: PayloadAction<any>) {
-      state.chatListSlice = action.payload;
+      const _data = action.payload?.sort((a: any, b: any) =>
+        (new Date(a.date) as any) - (new Date(b.date) as any)
+      );
+      state.chatListSlice = _data;
     },
     setPersonChatList(state, action: PayloadAction<PersonChatData>) {
       const { personChatList, currentPage, totalRows } = action.payload;

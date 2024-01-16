@@ -8,8 +8,8 @@ import { Dispatch } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
 import Icon from "react-native-vector-icons/Ionicons";
-import { DrawerHeaderProps } from "@react-navigation/drawer";
-const ChatHeader = ({ route, navigation }: DrawerHeaderProps) => {
+import { NativeStackHeaderProps } from "@react-navigation/native-stack";
+const ChatHeader = ({ route, navigation }: NativeStackHeaderProps) => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
   const data: any = route?.params?.data;
@@ -18,7 +18,6 @@ const ChatHeader = ({ route, navigation }: DrawerHeaderProps) => {
     to: string;
     recipientType: RecipientType;
   }) => {
-    setIsDisabled(true);
     const { to, recipientType } = item;
     const tokenAction = await dispatch(getAccessToken());
     if (getAccessToken.rejected.match(tokenAction)) {
@@ -44,19 +43,20 @@ const ChatHeader = ({ route, navigation }: DrawerHeaderProps) => {
     <View style={styles.container}>
       <TouchableOpacity
         onPress={() => {
-          navigation.openDrawer();
+          navigation.goBack();
         }}
       >
-        <Icon name="menu-sharp" size={30} color={"#4e3896"} />
+        <Icon name="arrow-back" size={30} color={"#4e3896"} />
       </TouchableOpacity>
       <View style={styles.row}>
         <View style={styles.middle}>
           <Image source={user} style={styles.userThumbanil} />
 
           <View style={styles.userDetails}>
-            {/* <AppText style={styles.CompanyName}>to ABC Company</AppText> */}
-            {data?.userId && (
-              <AppText style={styles.userName}>{data?.userId}</AppText>
+            {data?.username ? (
+              <AppText style={styles.userName}>{data?.username}</AppText>
+            ) : (
+              <AppText style={styles.userName}>~ unsaved contact ~</AppText>
             )}
 
             <AppText style={styles.number}>{data.profileIds}</AppText>
@@ -65,6 +65,7 @@ const ChatHeader = ({ route, navigation }: DrawerHeaderProps) => {
         <TouchableOpacity
           onPress={() => {
             doMakeCall({ to: data.profileIds, recipientType: "number" });
+            setIsDisabled(true);
           }}
           disabled={isDisabled}
         >
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     color: "#000",
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: "700",
   },
   number: {

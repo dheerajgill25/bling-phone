@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -24,6 +25,8 @@ import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useIsFocused } from "@react-navigation/native";
 import { setPersonChatList } from "../../store/ChatList";
+import * as ImagePicker from "react-native-image-picker";
+import RNFetchBlob from "rn-fetch-blob";
 const ChatSupport = ({ route }: any) => {
   let { personChatList, totalRows } = useSelector(
     (state: State) => state?.chatListSlice?.personChatData
@@ -41,7 +44,11 @@ const ChatSupport = ({ route }: any) => {
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
+  const [showFileModal, setShowFileModal] = useState(false);
   const [selectedImage, setSelectImage] = useState("");
+  const [chooseType, setChooseType] = useState(false);
+  const [file, setFile] = useState<any>(null);
+
   const isFocus = useIsFocused();
   useEffect(() => {
     auth.getChatDetails(
@@ -66,11 +73,12 @@ const ChatSupport = ({ route }: any) => {
   useEffect(() => {
     setCurrentPage(0);
   }, []);
-  const [text, setText] = useState<any>();
+  const [text, setText] = useState<any>("");
   const userName = data?.userId;
 
   const pickDocument = async () => {
     try {
+      setChooseType(false);
       const result: any = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
       });
@@ -79,16 +87,9 @@ const ChatSupport = ({ route }: any) => {
         type: result[0].type,
         name: result[0].name,
       };
-      if (result[0]) {
-        auth.sendFile(
-          data?.profileIds,
-          phoneNumber?.blingPhoneNumber,
-          document,
-          data?.clientId,
-          userName,
-          data?.id,
-          currentPage
-        );
+      if (document) {
+        setFile(document);
+        setShowFileModal(true);
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -97,6 +98,37 @@ const ChatSupport = ({ route }: any) => {
         throw err;
       }
     }
+  };
+  const pickImage = async () => {
+    setChooseType(false);
+    const result = await ImagePicker.launchImageLibrary({
+      mediaType: "photo",
+      includeBase64: false,
+    });
+    if (result && result.assets && result.assets.length > 0) {
+      let document = {
+        uri: result.assets[0].uri,
+        type: result.assets[0].type,
+        name: result.assets[0].fileName,
+      };
+      if (document) {
+        setFile(document);
+        setShowFileModal(true);
+      }
+    }
+  };
+  const sendFile = () => {
+    auth.sendFile(
+      data?.profileIds,
+      phoneNumber?.blingPhoneNumber,
+      file,
+      data?.clientId,
+      userName,
+      data?.id,
+      currentPage
+    );
+    setFile(null);
+    setShowFileModal(false);
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
@@ -114,6 +146,44 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
+
+  function getFileExtension(filename: string): string | null {
+    const lastDotIndex = filename.lastIndexOf(".");
+    if (lastDotIndex === -1) {
+      return null; // No extension found
+    }
+
+    const extension = filename.slice(lastDotIndex + 1);
+    return extension.toLowerCase();
+  }
+  function isPDF(filename: string): boolean {
+    const extension = getFileExtension(filename);
+    return extension === "pdf";
+  }
+
+  const downloadFile = async (url: string, fileName: string) => {
+    try {
+      const dirs = RNFetchBlob.fs.dirs;
+      const path = Platform.OS === "ios" ? dirs.DocumentDir : dirs.DownloadDir;
+      const filePath = `${path}/${fileName}`;
+
+      const response = await RNFetchBlob.config({
+        fileCache: true,
+        addAndroidDownloads: {
+          useDownloadManager: true,
+          notification: true,
+          path: filePath,
+          description: "Downloading file",
+        },
+      }).fetch("GET", url);
+      setShowImageModal(false);
+      setSelectImage("");
+      console.log("File downloaded to:", filePath);
+    } catch (error) {
+      console.error("Error downloading file:", error);
+    }
+  };
+
   const renderFooter = () => {
     if (!isChatLoader) return null;
     return (
@@ -132,8 +202,8 @@ const ChatSupport = ({ route }: any) => {
       >
         <SafeAreaView style={[styles.container]}>
           <FlatList
+            inverted={false}
             bounces={false}
-            inverted
             scrollEventThrottle={16}
             onEndReachedThreshold={0.2}
             ref={flatListRef}
@@ -153,21 +223,23 @@ const ChatSupport = ({ route }: any) => {
                           </AppText>
                         )}
                         {item?.textType === "MMS" && (
-                          <TouchableOpacity
-                            onPress={() => {
-                              setSelectImage(
-                                item?.message?.split("|")[1]?.trim()
-                              );
-                              setShowImageModal(true);
-                            }}
-                          >
-                            <Image
-                              source={{
-                                uri: item?.message.split("|")[1].trim(),
+                          <React.Fragment>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setSelectImage(
+                                  item?.message?.split("|")[1]?.trim()
+                                );
+                                setShowImageModal(true);
                               }}
-                              style={{ width: 250, height: 250 }}
-                            />
-                          </TouchableOpacity>
+                            >
+                              <AppText style={styles.view}>
+                                View{" "}
+                                {!isPDF(item?.message?.split("|")[1]?.trim())
+                                  ? "Image"
+                                  : "Document"}
+                              </AppText>
+                            </TouchableOpacity>
+                          </React.Fragment>
                         )}
                       </View>
 
@@ -175,6 +247,8 @@ const ChatSupport = ({ route }: any) => {
                         {`Message sent ${new Date(
                           data?.createdDate
                         ).toLocaleString("en-US", {
+                          day: "numeric",
+                          month: "short",
                           hour: "numeric",
                           minute: "numeric",
                           hour12: true,
@@ -197,15 +271,18 @@ const ChatSupport = ({ route }: any) => {
                                   setSelectImage(
                                     item?.message?.split("|")[1]?.trim()
                                   );
-                                  setShowImageModal(true);
+                                  Linking.openURL(
+                                    item?.message?.split("|")[1]?.trim()
+                                  );
+                                  // setShowImageModal(true);
                                 }}
                               >
-                                <Image
-                                  source={{
-                                    uri: item?.message.split("|")[1].trim(),
-                                  }}
-                                  style={{ width: 250, height: 250 }}
-                                />
+                                <AppText style={styles.view}>
+                                  View{" "}
+                                  {!isPDF(item?.message?.split("|")[1]?.trim())
+                                    ? "Image"
+                                    : "Document"}
+                                </AppText>
                               </TouchableOpacity>
                             </>
                           )}
@@ -215,6 +292,8 @@ const ChatSupport = ({ route }: any) => {
                           {`Message sent ${new Date(
                             item?.createdDate
                           ).toLocaleString("en-US", {
+                            day: "numeric",
+                            month: "short",
                             hour: "numeric",
                             minute: "numeric",
                             hour12: true,
@@ -234,9 +313,22 @@ const ChatSupport = ({ route }: any) => {
             ListFooterComponentStyle={{ marginTop: 20 }}
           />
         </SafeAreaView>
+        {chooseType && (
+          <View style={styles.absoluteBox}>
+            <TouchableOpacity onPress={pickDocument} style={styles.button}>
+              <AppText style={styles.buttonText}>Document</AppText>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={pickImage} style={styles.button}>
+              <AppText style={styles.buttonText}>Gallery</AppText>
+            </TouchableOpacity>
+          </View>
+        )}
         <View style={styles.inputContainer}>
           <View style={styles.leftWrap}>
-            <TouchableOpacity onPress={pickDocument}>
+            <TouchableOpacity
+              style={{ position: "relative" }}
+              onPress={() => setChooseType(!chooseType)}
+            >
               <Icon name="attach-sharp" size={26} color={"gray"} />
             </TouchableOpacity>
             <TouchableOpacity
@@ -253,7 +345,6 @@ const ChatSupport = ({ route }: any) => {
               placeholderTextColor={AppColor.textSecondary}
               onChangeText={(text: any) => {
                 setText(text);
-                setShowEmojiPicker(false);
               }}
               value={text}
             />
@@ -278,19 +369,58 @@ const ChatSupport = ({ route }: any) => {
             </TouchableOpacity>
           </View>
         </View>
+        {showEmojiPicker && (
+          <EmojiSelector
+            onEmojiSelected={(emoji) =>
+              setText((prev: string | any[]) => prev.concat(emoji))
+            }
+            showSearchBar={false}
+            shouldInclude={(e) => true}
+          />
+        )}
       </KeyboardAvoidingView>
 
-      {showEmojiPicker && (
-        <EmojiSelector
-          onEmojiSelected={(emoji) => {
-            setText(emoji);
-            setShowEmojiPicker(false);
-          }}
-        />
-      )}
       <Modal
         visible={showImageModal}
         onDismiss={() => setShowImageModal(false)}
+        contentContainerStyle={{
+          backgroundColor: "white",
+          padding: 20,
+          marginHorizontal: 10,
+          borderRadius: 20,
+          position: "relative",
+        }}
+      >
+        <Image
+          source={{
+            uri: selectedImage,
+          }}
+          style={{
+            width: "100%",
+            height: Dimensions.get("screen").height * 0.76,
+            resizeMode: "cover",
+            position: "relative",
+          }}
+        />
+        <View style={styles.downloadWrap}>
+          <TouchableOpacity
+            onPress={() =>
+              downloadFile(
+                selectedImage,
+                `${new Date().getMilliseconds()}.${
+                  isPDF(selectedImage) ? "pdf" : "png"
+                }`
+              )
+            }
+            style={styles.downloadButton}
+          >
+            <Icon name="download" size={35} color={"#4e3896"} />
+          </TouchableOpacity>
+        </View>
+      </Modal>
+      <Modal
+        visible={showFileModal}
+        onDismiss={() => setShowFileModal(false)}
         contentContainerStyle={{
           backgroundColor: "white",
           padding: 20,
@@ -300,14 +430,17 @@ const ChatSupport = ({ route }: any) => {
       >
         <Image
           source={{
-            uri: selectedImage,
+            uri: file?.uri,
           }}
           style={{
-            width: Dimensions.get("screen").width * 0.7,
+            width: "100%",
             height: Dimensions.get("screen").height * 0.5,
-            resizeMode: "contain",
+            resizeMode: "cover",
           }}
         />
+        <TouchableOpacity onPress={sendFile} style={styles.sendButton}>
+          <Icon name="send-outline" size={25} color={"#4e3896"} />
+        </TouchableOpacity>
       </Modal>
     </>
   );
@@ -421,6 +554,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     flex: 1,
+    position: "relative",
+    overflow: "hidden",
   },
   textInputinner: {
     backgroundColor: "transparent",
@@ -438,5 +573,63 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
+  },
+  absoluteBox: {
+    position: "absolute",
+    bottom: 60,
+    left: 20,
+    backgroundColor: "#4e3896",
+    zIndex: 999999,
+    elevation: 11,
+    padding: 10,
+    width: 240,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  button: {
+    padding: 10,
+    marginHorizontal: 5,
+  },
+  buttonText: {
+    color: "white",
+  },
+  sendButton: {
+    marginTop: 20,
+    alignSelf: "center",
+    backgroundColor: "#4e389630",
+    padding: 10,
+    elevation: 5,
+    borderRadius: 50,
+  },
+  downloadWrap: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  downloadButton: {
+    backgroundColor: "white",
+    height: 60,
+    width: 60,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+  },
+  view: {
+    color: "#fff",
+    textDecorationLine: "underline",
   },
 });

@@ -6,7 +6,6 @@ import { StackNavigationProp, StackParamList } from "../types";
 import { useNavigation } from "@react-navigation/native";
 import Default from "../../../assets/icons/profile.png";
 const ChatCompoment = ({ data }: any) => {
- 
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     hour: "numeric",
@@ -23,7 +22,9 @@ const ChatCompoment = ({ data }: any) => {
         <Image source={Default} style={styles.userThumbanil} />
 
         <View style={styles.messageBox}>
-          <AppText style={styles.numberText}>{data?.userId}</AppText>
+          <AppText style={styles.numberText}>
+            {data?.userId ? data?.userId : "~ unsaved contact ~"}
+          </AppText>
           <AppText style={styles.messageText} numberOfLines={1}>
             {data?.status == "outgoing" ? "You:" : ""} {data?.messageId}
           </AppText>

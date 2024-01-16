@@ -27,14 +27,14 @@ import { showAlert } from "../components/Alert";
  */
 export type BootstrapUserRejectValue =
   | {
-      reason: "CHECK_LOGIN_STATUS_REJECTED";
-    }
+    reason: "CHECK_LOGIN_STATUS_REJECTED";
+  }
   | {
-      reason: "GET_ACCESS_TOKEN_REJECTED";
-    }
+    reason: "GET_ACCESS_TOKEN_REJECTED";
+  }
   | {
-      reason: "REGISTER_REJECTED";
-    };
+    reason: "REGISTER_REJECTED";
+  };
 export type BootstrapUserFulfillValue = "NOT_LOGGED_IN" | "LOGGED_IN";
 export const bootstrapUserActionTypes =
   generateThunkActionTypes("bootstrap/user");
@@ -299,7 +299,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        console.log(notification, "b...................");
+
         let seconds: number = 0;
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
@@ -339,6 +339,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               showAlert({ message: "Call ended" });
             }
           } else if (meta && meta?.name === "TEXT_MESSAGE") {
+            auth.getChat(user?.userId);
+            auth.getChatDetails(
+              meta?.chat?.clientId,
+              meta?.chat?.profileIds,
+              meta?.chat?.id,
+              0
+            );
             notificationReceivedEvent.complete(notification);
           } else {
             SoundRepo.stop();
@@ -403,6 +410,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         }
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
         setTimeout(() => {
+          auth.getChat(user?.userId);
           navigationRef.current?.navigate("ChatSupport", {
             data: meta?.chat,
           });

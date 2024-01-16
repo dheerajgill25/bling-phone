@@ -99,12 +99,12 @@ export function initializeAuth() {
       method: "POST",
     });
     if (res && res.status == 502) {
-      await doPostError({ message: "SIGN_IN ERROR 502 Bad Gateway Error" });
+      await doPostError({ message: "SIGN_IN ERROR 502 Bad Gateway Error " });
       throw new Error("502 Bad Gateway Error");
     }
     const { data } = await res.json();
     if (data.status !== "success") {
-      await doPostError({ message: `SIGN_IN ERROR ${data?.status}` });
+      await doPostError({ message: `SIGN_IN ERROR ${data?.status} / ${params.username}` });
       appDispatch(showloader(false));
       throw new Error("Failed to Login");
     }
@@ -215,6 +215,7 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       const keys = Object.keys(data?.data);
+      console.log('keys', keys)
       if (data && data && data?.data?.[keys[0]]?.chats.length > 0) {
         appDispatch(setChatList(data?.data?.[keys[0]]?.chats));
       } else {
@@ -243,10 +244,14 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       if (data && data?.data?.data?.content?.length > 0) {
+        const sortedContent = data?.data?.data?.content?.sort((a: any, b: any) =>
+          (new Date(a.date) as any) - (new Date(b.date) as any)
+        );
+
         appDispatch(chatloader(false));
         appDispatch(
           setPersonChatList({
-            personChatList: data?.data?.data?.content,
+            personChatList: sortedContent,
             totalRows: data?.data?.data?.totalPages,
             currentPage: data?.data?.data?.number,
           })
@@ -264,10 +269,10 @@ export function initializeAuth() {
     } catch (e) {
       appDispatch(chatloader(false));
       await doPostError({ message: `CHAT_LOGS ${JSON.stringify(e)}` });
-
       throw new Error("Request Failed");
     }
   };
+
   const logout = async () => {
     // await auth0.webAuth.clearSession({ federated: true });
     // await auth0.credentialsManager.clearCredentials();
@@ -381,12 +386,14 @@ export function initializeAuth() {
     page: number
   ) => {
     try {
+
       const formdata = new FormData();
       formdata.append("Caller", String(Caller));
       formdata.append("Called", String(Called));
       formdata.append("file", file);
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
+      console.log("formdata", formdata)
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {

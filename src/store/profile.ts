@@ -135,6 +135,15 @@ export const getProfile = createTypedAsyncThunk<
           }
           dispatch(removeCallInvite(callInviteEntity.id));
         }
+        if (meta && meta?.name === "TEXT_MESSAGE") {
+          auth.getChat(user?.userId);
+          setTimeout(() => {
+            navigationRef.current?.navigate("ChatSupport", {
+              data: meta?.chat,
+            });
+            SoundRepo.stop();
+          }, 5000);
+        }
         notificationReceivedEvent.complete(notification);
       }
     );
@@ -189,6 +198,7 @@ export const getProfile = createTypedAsyncThunk<
         }
         SoundRepo.stop();
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
+        auth.getChat(user?.userId);
         setTimeout(() => {
           navigationRef.current?.navigate("ChatSupport", {
             data: meta?.chat,
