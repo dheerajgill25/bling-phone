@@ -202,7 +202,7 @@ const ChatSupport = ({ route }: any) => {
       >
         <SafeAreaView style={[styles.container]}>
           <FlatList
-            inverted={false}
+            inverted={true}
             bounces={false}
             scrollEventThrottle={16}
             onEndReachedThreshold={0.2}

@@ -1,6 +1,6 @@
 require_relative '../node_modules/react-native/scripts/react_native_pods'
 require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
-
+require_relative '../node_modules/react-native-permissions/scripts/setup'
 platform :ios, '12.4'
 install! 'cocoapods', :deterministic_uuids => false
 
@@ -25,7 +25,10 @@ target 'TwilioVoiceReactNativeReferenceApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
   pod 'TwilioVoice', '~> 6.5.2'
-
+  setup_permissions([
+  'PhotoLibrary',
+  'PhotoLibraryAddOnly',
+])
   post_install do |installer|
     react_native_post_install(
       installer,

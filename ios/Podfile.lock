@@ -349,6 +349,8 @@ PODS:
     - React-Core
   - RNGestureHandler (2.9.0):
     - React-Core
+  - RNPermissions (4.0.4):
+    - React-Core
   - RNReanimated (2.17.0):
     - DoubleConversion
     - FBLazyVector
@@ -441,6 +443,7 @@ DEPENDENCIES:
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
+  - RNPermissions (from `../node_modules/react-native-permissions`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSound (from `../node_modules/react-native-sound`)
@@ -550,6 +553,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
+  RNPermissions:
+    :path: "../node_modules/react-native-permissions"
   RNReanimated:
     :path: "../node_modules/react-native-reanimated"
   RNScreens:
@@ -614,6 +619,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 618d03a5f52fbccb3d7010076bc54712844c18ef
   RNCClipboard: 60fed4b71560d7bfe40e9d35dea9762b024da86d
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
+  RNPermissions: 1731b0e75ec70c37c510fcb18eff180faee0c53b
   RNReanimated: bec7736122a268883bdede07f1bf9cf4b40158db
   RNScreens: fa9b582d85ae5d62c91c66003b5278458fed7aaa
   RNSound: 6c156f925295bdc83e8e422e7d8b38d33bc71852
@@ -623,6 +629,6 @@ SPEC CHECKSUMS:
   TwilioVoice: e83f262f928c86a50a7ba978b26239f43af48126
   Yoga: dc109b79db907f0f589fc423e991b09ec42d2295
 
-PODFILE CHECKSUM: 5b6436368aca3c67eff9f2b93c3304578b5ee919
+PODFILE CHECKSUM: 6dde4210f01513d29d85f450848e9dfa1e748204
 
 COCOAPODS: 1.14.3
