@@ -28,6 +28,7 @@ const Chat = () => {
       setRefreshing(false);
     }, 1000);
   };
+
   return (
     <>
       <SafeAreaView style={styles.container}>

@@ -94,12 +94,16 @@ export function initializeAuth() {
       .join("&");
   };
   const login = async (params: loginParam) => {
-    const authData = _paramsToString(params);
+    const _parms = {
+      username: params.username,
+      password: encodeURIComponent(params.password)
+    }
+    const authData = _paramsToString(_parms);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });
     if (res && res.status == 502) {
-      await doPostError({ message: "SIGN_IN ERROR 502 Bad Gateway Error " });
+      await doPostError({ message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}` });
       throw new Error("502 Bad Gateway Error");
     }
     const { data } = await res.json();
@@ -244,10 +248,7 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       if (data && data?.data?.data?.content?.length > 0) {
-        const sortedContent = data?.data?.data?.content?.sort((a: any, b: any) =>
-          (new Date(a.date) as any) - (new Date(b.date) as any)
-        );
-
+        const sortedContent = data?.data?.data?.content
         appDispatch(chatloader(false));
         appDispatch(
           setPersonChatList({
@@ -393,7 +394,6 @@ export function initializeAuth() {
       formdata.append("file", file);
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
-      console.log("formdata", formdata)
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {
