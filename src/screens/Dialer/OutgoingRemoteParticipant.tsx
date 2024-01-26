@@ -21,8 +21,13 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   onPaste,
 }) => {
   const formattedNumber = React.useMemo(() => {
-    return outgoingNumber.length > 0 ? `+${outgoingNumber}` : "";
+    return outgoingNumber.length > 0
+      ? outgoingNumber.charAt(0) === "+"
+        ? outgoingNumber
+        : `+1${outgoingNumber}`
+      : "";
   }, [outgoingNumber]);
+
   return (
     <TouchableOpacity onLongPress={onPaste} style={styles.container}>
       {recipientType === "client" ? (

@@ -1,9 +1,16 @@
 import React from "react";
-import { TouchableOpacity, Text, ViewStyle, TextStyle, StyleSheet } from "react-native";
+import {
+  TouchableOpacity,
+  Text,
+  ViewStyle,
+  TextStyle,
+  StyleSheet,
+  TouchableOpacityProps,
+} from "react-native";
 import AppText from "./AppText";
 import { AppColor } from "../../theme/AppColor";
 
-interface AppButtonProps {
+interface AppButtonProps extends TouchableOpacityProps {
   label: string;
   onPress?: () => void;
   variant?: "fill" | "outline";
@@ -17,12 +24,14 @@ const AppButton: React.FC<AppButtonProps> = ({
   variant = "fill",
   buttonStyle,
   textStyle,
+  ...props
 }) => {
   const buttonColor = variant === "fill" ? AppColor.primary : "transparent";
   const textColor = variant === "fill" ? "white" : AppColor.primary;
 
   return (
     <TouchableOpacity
+      {...props}
       style={[styles.button, { backgroundColor: buttonColor }, buttonStyle]}
       onPress={() => (onPress ? onPress() : null)}
     >

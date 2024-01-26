@@ -12,6 +12,7 @@ import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
 import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
+import { navigationRef } from "./navigation";
 
 export type loginParam = {
   username: string;
@@ -352,7 +353,8 @@ export function initializeAuth() {
     clientId: any,
     userName: any,
     socialId: any,
-    page: number
+    page: number,
+    initialPage?: boolean
   ) => {
     try {
       const formdata = new FormData();
@@ -369,8 +371,12 @@ export function initializeAuth() {
           "Content-Type": "multipart/form-data",
         },
       });
-
-      if (data) {
+      const res = await data.json();
+      if (initialPage && res) {
+        navigationRef.navigate("ChatSupport", { data: res });
+        getChatDetails(clientId, Caller, socialId, page);
+      }
+      if (res) {
         getChatDetails(clientId, Caller, socialId, page);
       }
     } catch (error) {
@@ -534,6 +540,20 @@ export function initializeAuth() {
     appDispatch(setChannel(res));
     return res;
   };
+  const getCrmContacts = async (clientId: string, search: string) => {
+    const params = _paramsToString({ clientId, search })
+    const data = await fetch(
+      `${defaultUrl}/crm/searchname?${params}`,
+      {
+        method: "GET",
+      }
+    );
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
+    const res = await data.json();
+    return res?.data?.search;
+  };
 
   const doPostError = async (req: any) => {
     try {
@@ -578,6 +598,7 @@ export function initializeAuth() {
     sendMessage,
     sendFile,
     doSeenMessage,
+    getCrmContacts
   };
 }
 

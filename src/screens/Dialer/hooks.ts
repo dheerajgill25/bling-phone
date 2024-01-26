@@ -163,6 +163,7 @@ const useDialer = () => {
   const [outgoingNumber, setOutgoingNumber] = React.useState<string>("");
 
   const recipientToggle = useToggleRecipientType(isDialerDisabled);
+
   const dialpad = useDialpad(
     recipientToggle.type,
     outgoingNumber,
