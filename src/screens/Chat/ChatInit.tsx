@@ -47,6 +47,7 @@ const ChatInit = ({
       }
     }, 1000);
     setQuery(text);
+    setPhoneNumber(text);
   };
   const handleSelectSuggestion = (item: any) => {
     setPhoneNumber(item);
