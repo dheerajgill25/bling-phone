@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Image, StyleSheet } from "react-native";
 import Button from "../../components/Button";
-import { voice } from "../../util/voice";
-import { AudioDevice } from "@twilio/voice-react-native-sdk";
 
 const SelectAudioDeviceSource = require("../../../assets/icons/speaker.png");
 const ActiveSelectAudioDeviceSource = require("../../../assets/icons/speaker-active.png");

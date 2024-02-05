@@ -4,7 +4,6 @@ import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
 import { StackNavigationProp, StackParamList } from "../types";
 import { useNavigation } from "@react-navigation/native";
-import Default from "../../../assets/icons/profile.png";
 const ChatCompoment = ({ data }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
@@ -19,7 +18,10 @@ const ChatCompoment = ({ data }: any) => {
       }}
     >
       <View style={styles.row}>
-        <Image source={Default} style={styles.userThumbanil} />
+        <Image
+          source={require("../../../assets/icons/profile.png")}
+          style={styles.userThumbanil}
+        />
 
         <View style={styles.messageBox}>
           <AppText style={styles.numberText}>
@@ -82,6 +84,7 @@ const styles = StyleSheet.create({
   messageText: {
     fontSize: 14,
     overflow: "hidden",
+    color: "black",
   },
   time: {
     fontSize: 14,

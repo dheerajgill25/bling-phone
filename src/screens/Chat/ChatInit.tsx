@@ -36,6 +36,7 @@ const ChatInit = ({
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
+      //@ts-ignore
       const filteredData = await auth.getCrmContacts(user?.userId, text);
       const resultArray = Object.keys(filteredData).map((element) => {
         return element.trim() != ""
@@ -62,6 +63,7 @@ const ChatInit = ({
       phoneNumber,
       phoneBling?.blingPhoneNumber,
       message,
+      //@ts-ignore
       user?.userId,
       "",
       "",
@@ -101,6 +103,7 @@ const ChatInit = ({
             onChangeText={handleInputChange}
             placeholder="Search..."
             autoFocus={!message}
+            textColor="black"
           />
           {suggestions.length > 0 && !inputFocus && (
             <FlatList
@@ -130,6 +133,7 @@ const ChatInit = ({
               onBlur={() => setInputFocus(false)}
               dense
               mode="outlined"
+              textColor="black"
             />
           </View>
 
@@ -159,6 +163,7 @@ const styles = StyleSheet.create({
     minHeight: Platform.OS == "ios" ? 120 : 50,
     overflow: "hidden",
     height: 230,
+    backgroundColor: "white",
   },
 
   searchInput: {
@@ -166,10 +171,12 @@ const styles = StyleSheet.create({
     borderColor: "gray",
     borderWidth: 1,
     paddingHorizontal: 10,
+    backgroundColor: "white",
   },
 
   suggestionItem: {
     padding: 10,
+    color: AppColor.textPrimary,
   },
   messageContainer: {
     marginVertical: 10,

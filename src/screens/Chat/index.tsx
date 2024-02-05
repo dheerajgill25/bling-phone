@@ -23,10 +23,12 @@ const Chat = () => {
   const isFocus = useIsFocused();
   const [showModal, setShowModal] = useState(false);
   useEffect(() => {
+    //@ts-ignore
     auth.getChat(user?.userId);
   }, [isFocus]);
   const onRefresh = () => {
     setRefreshing(true);
+    //@ts-ignore
     auth.getChat(user?.userId);
     setTimeout(() => {
       setRefreshing(false);

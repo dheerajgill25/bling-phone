@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Dialpad from "../../components/Dialpad";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
@@ -46,18 +46,19 @@ const ActiveCall: React.FC<Props> = ({
 
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
+  useEffect(() => {
+    setSelectedDevice(false);
+  }, []);
   const handleEndCall = async () => {
     const { audioDevices, selectedDevice: _selectedDevice } =
       await voice.getAudioDevices();
     const idx = 1;
     const dev = audioDevices[idx % audioDevices.length];
-    const { type } = dev;
+    const { type = AudioDevice.Type.Earpiece } = dev;
     setSelectedDevice(
-      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase()
+      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLowerCase()
     );
-    setAudioDeviceIdx(idx);
     await dev.select();
-    setSelectedDevice(false);
     setAudioDeviceIdx(0);
     hangup.handle();
     appDispatch(setConfId(""));
@@ -76,8 +77,6 @@ const ActiveCall: React.FC<Props> = ({
     const call = callMap.get(String(activeCall?.id));
     if (call) {
       const callInfo = getCallInfo(call);
-      console.log(currentCall);
-      console.log(callInfo);
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
