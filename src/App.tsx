@@ -52,7 +52,7 @@ const App = () => {
   useEffect(() => {
     let timeout = setTimeout(() => {
       defaultStore.dispatch(showloader(false));
-    }, 2000);
+    }, 4000);
     return () => {
       clearTimeout(timeout);
     };

@@ -4,6 +4,8 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
+  Dimensions,
+  Platform,
 } from "react-native";
 import React, { useState } from "react";
 import { Modal, TextInput } from "react-native-paper";
@@ -13,7 +15,8 @@ import { State } from "../../store/app";
 import AppText from "../../components/UI/AppText";
 import AppButton from "../../components/UI/AppButton";
 import { AppColor } from "../../theme/AppColor";
-
+import Icon from "react-native-vector-icons/Ionicons";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 const ChatInit = ({
   isVisble,
   onClose,
@@ -29,7 +32,7 @@ const ChatInit = ({
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-
+  const [inputFocus, setInputFocus] = useState(false);
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
@@ -73,32 +76,47 @@ const ChatInit = ({
       onDismiss={onClose}
       contentContainerStyle={{
         backgroundColor: "white",
-        padding: 20,
         marginHorizontal: 10,
         borderRadius: 20,
         position: "relative",
+
+        justifyContent: "flex-start",
       }}
     >
       <View style={styles.container}>
-        <TextInput
-          style={styles.input}
-          value={query}
-          onChangeText={handleInputChange}
-          placeholder="Search..."
-          autoFocus={!message}
-        />
-        {suggestions.length > 0 && !message && (
-          <FlatList
-            data={suggestions}
-            keyExtractor={(item) => item}
-            renderItem={({ item }) => (
-              <TouchableOpacity onPress={() => handleSelectSuggestion(item)}>
-                <AppText style={styles.suggestionItem}>{item}</AppText>
-              </TouchableOpacity>
-            )}
+        <View style={styles.closeWrap}>
+          <AppText style={styles.heading}>Compose a new message</AppText>
+          <TouchableOpacity onPress={() => onClose()}>
+            <Icon
+              name="close-circle-outline"
+              size={23}
+              color={AppColor.primary}
+            />
+          </TouchableOpacity>
+        </View>
+        <View style={{ padding: 20 }}>
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={handleInputChange}
+            placeholder="Search..."
+            autoFocus={!message}
           />
-        )}
-        {phoneNumber && (
+          {suggestions.length > 0 && !inputFocus && (
+            <FlatList
+              data={suggestions}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity onPress={() => handleSelectSuggestion(item)}>
+                  <AppText style={styles.suggestionItem}>{item}</AppText>
+                </TouchableOpacity>
+              )}
+              style={{
+                flexGrow: 0,
+                minHeight: 200,
+              }}
+            />
+          )}
           <View style={styles.messageContainer}>
             <TextInput
               style={[styles.input]}
@@ -106,18 +124,24 @@ const ChatInit = ({
               onChangeText={setMessage}
               placeholder="Message..."
               numberOfLines={4}
-              multiline
+              multiline={true}
+              editable={!!phoneNumber}
+              onFocus={() => setInputFocus(true)}
+              onBlur={() => setInputFocus(false)}
+              dense
+              mode="outlined"
             />
           </View>
-        )}
-        <AppButton
-          onPress={handleSend}
-          disabled={!message}
-          buttonStyle={{
-            backgroundColor: !message ? "gray" : AppColor.primary,
-          }}
-          label="Send"
-        />
+
+          <AppButton
+            onPress={handleSend}
+            disabled={!message}
+            buttonStyle={{
+              backgroundColor: !message ? "gray" : AppColor.primary,
+            }}
+            label="Send"
+          />
+        </View>
       </View>
     </Modal>
   );
@@ -126,8 +150,18 @@ const ChatInit = ({
 const styles = StyleSheet.create({
   container: {
     marginTop: 10,
+    overflow: "hidden",
+    height: Dimensions.get("screen").height / 2,
   },
   input: {
+    borderColor: "gray",
+    borderWidth: 0,
+    minHeight: Platform.OS == "ios" ? 120 : 50,
+    overflow: "hidden",
+    height: 230,
+  },
+
+  searchInput: {
     height: 40,
     borderColor: "gray",
     borderWidth: 1,
@@ -139,6 +173,20 @@ const styles = StyleSheet.create({
   },
   messageContainer: {
     marginVertical: 10,
+  },
+  closeWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
+    paddingHorizontal: 20,
+  },
+  heading: {
+    fontSize: 16,
+    color: AppColor.primary,
+    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
   },
 });
 
