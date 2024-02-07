@@ -6,9 +6,10 @@ import {
   TouchableOpacity,
   Dimensions,
   Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import React, { useState } from "react";
-import { Modal, TextInput } from "react-native-paper";
+import { Modal, TextInput, Dialog } from "react-native-paper";
 import { auth } from "../../util/auth";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
@@ -17,6 +18,7 @@ import AppButton from "../../components/UI/AppButton";
 import { AppColor } from "../../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { useKeyboard } from "../../hooks/useKeyboard";
 const ChatInit = ({
   isVisble,
   onClose,
@@ -29,6 +31,7 @@ const ChatInit = ({
   const [suggestions, setSuggestions] = useState<any>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [message, setMessage] = useState("");
+  const { keyboardShown, keyboardHeight } = useKeyboard();
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
@@ -43,7 +46,7 @@ const ChatInit = ({
           ? `${element}(${filteredData[element]})`
           : filteredData[element];
       });
-      if (resultArray) {
+      if (resultArray?.length > 0) {
         const _suggestion = resultArray.join(",").split(",");
         setSuggestions(_suggestion);
       } else {
@@ -59,95 +62,94 @@ const ChatInit = ({
     setSuggestions([]);
   };
   const handleSend = () => {
-    auth.sendMessage(
-      phoneNumber,
-      phoneBling?.blingPhoneNumber,
-      message,
-      //@ts-ignore
-      user?.userId,
-      "",
-      "",
-      1,
-      true
-    );
-    onClose();
+    if (phoneNumber && message) {
+      auth.sendMessage(
+        phoneNumber,
+        phoneBling?.blingPhoneNumber,
+        message,
+        //@ts-ignore
+        user?.userId,
+        "",
+        "",
+        1,
+        true
+      );
+      onClose();
+    }
   };
+  console.log("keyboardShown", keyboardShown);
   return (
-    <Modal
-      visible={isVisble}
-      onDismiss={onClose}
-      contentContainerStyle={{
-        backgroundColor: "white",
-        marginHorizontal: 10,
-        borderRadius: 20,
-        position: "relative",
-
-        justifyContent: "flex-start",
-      }}
-    >
-      <View style={styles.container}>
-        <View style={styles.closeWrap}>
-          <AppText style={styles.heading}>Compose a new message</AppText>
-          <TouchableOpacity onPress={() => onClose()}>
-            <Icon
-              name="close-circle-outline"
-              size={23}
-              color={AppColor.primary}
-            />
-          </TouchableOpacity>
-        </View>
-        <View style={{ padding: 20 }}>
-          <TextInput
-            style={styles.searchInput}
-            value={query}
-            onChangeText={handleInputChange}
-            placeholder="Search..."
-            autoFocus={!message}
-            textColor="black"
-          />
-          {suggestions.length > 0 && !inputFocus && (
-            <FlatList
-              data={suggestions}
-              keyExtractor={(item) => item}
-              renderItem={({ item }) => (
-                <TouchableOpacity onPress={() => handleSelectSuggestion(item)}>
-                  <AppText style={styles.suggestionItem}>{item}</AppText>
-                </TouchableOpacity>
-              )}
-              style={{
-                flexGrow: 0,
-                minHeight: 200,
-              }}
-            />
-          )}
-          <View style={styles.messageContainer}>
+    <Dialog visible={isVisble} onDismiss={onClose}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        keyboardVerticalOffset={!keyboardShown ? 400 : 0}
+      >
+        <View style={styles.container}>
+          <View style={styles.closeWrap}>
+            <AppText style={styles.heading}>Compose a new message</AppText>
+            <TouchableOpacity onPress={() => onClose()}>
+              <Icon
+                name="close-circle-outline"
+                size={23}
+                color={AppColor.primary}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={{ padding: 20 }}>
             <TextInput
-              style={[styles.input]}
-              value={message}
-              onChangeText={setMessage}
-              placeholder="Message..."
-              numberOfLines={4}
-              multiline={true}
-              editable={!!phoneNumber}
-              onFocus={() => setInputFocus(true)}
-              onBlur={() => setInputFocus(false)}
-              dense
-              mode="outlined"
+              style={styles.searchInput}
+              value={query}
+              onChangeText={handleInputChange}
+              placeholder="Search..."
+              autoFocus={!message}
               textColor="black"
             />
-          </View>
+            {suggestions.length > 0 && !inputFocus && (
+              <FlatList
+                data={suggestions}
+                keyExtractor={(item) => item}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    onPress={() => handleSelectSuggestion(item)}
+                  >
+                    <AppText style={styles.suggestionItem}>{item}</AppText>
+                  </TouchableOpacity>
+                )}
+                style={{
+                  flexGrow: 0,
+                  minHeight: 200,
+                }}
+              />
+            )}
+            <View style={styles.messageContainer}>
+              <TextInput
+                style={[styles.input]}
+                value={message}
+                onChangeText={setMessage}
+                placeholder="Message..."
+                numberOfLines={4}
+                multiline={true}
+                editable={!!phoneNumber}
+                onFocus={() => setInputFocus(true)}
+                onBlur={() => setInputFocus(false)}
+                dense
+                mode="outlined"
+                textColor="black"
+              />
+            </View>
 
-          <AppButton
-            onPress={handleSend}
-            disabled={!message}
-            buttonStyle={{
-              backgroundColor: !message ? "gray" : AppColor.primary,
-            }}
-            label="Send"
-          />
+            <AppButton
+              onPress={handleSend}
+              disabled={!message}
+              buttonStyle={{
+                backgroundColor: !message ? "gray" : AppColor.primary,
+              }}
+              label="Send"
+            />
+          </View>
         </View>
-      </View>
-    </Modal>
+      </KeyboardAvoidingView>
+    </Dialog>
   );
 };
 

@@ -53,8 +53,8 @@ const ChatHeader = ({ route, navigation }: NativeStackHeaderProps) => {
           <Image source={user} style={styles.userThumbanil} />
 
           <View style={styles.userDetails}>
-            {data?.username ? (
-              <AppText style={styles.userName}>{data?.username}</AppText>
+            {data?.userId ? (
+              <AppText style={styles.userName}>{data?.userId}</AppText>
             ) : (
               <AppText style={styles.userName}>~ unsaved contact ~</AppText>
             )}

@@ -48,7 +48,7 @@ const ChatSupport = ({ route }: any) => {
   const [selectedImage, setSelectImage] = useState("");
   const [chooseType, setChooseType] = useState(false);
   const [file, setFile] = useState<any>(null);
-
+  const [imageLoading, setImageLoading] = useState(true);
   const isFocus = useIsFocused();
   useEffect(() => {
     auth.getChatDetails(
@@ -163,6 +163,7 @@ const ChatSupport = ({ route }: any) => {
 
   const downloadFile = async (url: string, fileName: string) => {
     try {
+      setImageLoading(true);
       const dirs = RNFetchBlob.fs.dirs;
       const path = Platform.OS === "ios" ? dirs.DocumentDir : dirs.DownloadDir;
       const filePath = `${path}/${fileName}`;
@@ -180,6 +181,7 @@ const ChatSupport = ({ route }: any) => {
       setSelectImage("");
       console.log("File downloaded to:", filePath);
     } catch (error) {
+      setImageLoading(true);
       console.error("Error downloading file:", error);
     }
   };
@@ -226,13 +228,14 @@ const ChatSupport = ({ route }: any) => {
                           <React.Fragment>
                             <TouchableOpacity
                               onPress={() => {
+                                setImageLoading(true);
                                 setSelectImage(
                                   item?.message?.split("|")[1]?.trim()
                                 );
                                 setShowImageModal(true);
                               }}
                             >
-                              <AppText style={styles.view}>
+                              <AppText style={styles.imageView}>
                                 View{" "}
                                 {!isPDF(item?.message?.split("|")[1]?.trim())
                                   ? "Image"
@@ -382,7 +385,10 @@ const ChatSupport = ({ route }: any) => {
 
       <Modal
         visible={showImageModal}
-        onDismiss={() => setShowImageModal(false)}
+        onDismiss={() => {
+          setShowImageModal(false);
+          setImageLoading(true);
+        }}
         contentContainerStyle={{
           backgroundColor: "white",
           padding: 20,
@@ -391,6 +397,25 @@ const ChatSupport = ({ route }: any) => {
           position: "relative",
         }}
       >
+        <TouchableOpacity
+          style={{
+            position: "absolute",
+            right: 10,
+            zIndex: 999,
+            top: 0,
+            paddingVertical: 10,
+          }}
+          onPress={() => {
+            setShowImageModal(false);
+            setImageLoading(true);
+          }}
+        >
+          <Icon
+            name="close-circle-outline"
+            size={23}
+            color={AppColor.primary}
+          />
+        </TouchableOpacity>
         <Image
           source={{
             uri: selectedImage,
@@ -401,22 +426,33 @@ const ChatSupport = ({ route }: any) => {
             resizeMode: "cover",
             position: "relative",
           }}
+          onLoadEnd={() => {
+            setImageLoading(false);
+          }}
         />
-        <View style={styles.downloadWrap}>
-          <TouchableOpacity
-            onPress={() =>
-              downloadFile(
-                selectedImage,
-                `${new Date().getMilliseconds()}.${
-                  isPDF(selectedImage) ? "pdf" : "png"
-                }`
-              )
-            }
-            style={styles.downloadButton}
-          >
-            <Icon name="download" size={35} color={"#4e3896"} />
-          </TouchableOpacity>
-        </View>
+        {imageLoading && (
+          <View style={styles.imageLoading}>
+            <ActivityIndicator animating={imageLoading} color="#4e3896" />
+          </View>
+        )}
+
+        {!imageLoading && (
+          <View style={styles.downloadWrap}>
+            <TouchableOpacity
+              onPress={() =>
+                downloadFile(
+                  selectedImage,
+                  `${new Date().getMilliseconds()}.${
+                    isPDF(selectedImage) ? "pdf" : "png"
+                  }`
+                )
+              }
+              style={styles.downloadButton}
+            >
+              <Icon name="download" size={35} color={"#4e3896"} />
+            </TouchableOpacity>
+          </View>
+        )}
       </Modal>
       <Modal
         visible={showFileModal}
@@ -428,6 +464,22 @@ const ChatSupport = ({ route }: any) => {
           borderRadius: 20,
         }}
       >
+        <TouchableOpacity
+          style={{
+            position: "absolute",
+            right: 10,
+            zIndex: 999,
+            top: 0,
+            paddingVertical: 10,
+          }}
+          onPress={() => setShowFileModal(false)}
+        >
+          <Icon
+            name="close-circle-outline"
+            size={23}
+            color={AppColor.primary}
+          />
+        </TouchableOpacity>
         <Image
           source={{
             uri: file?.uri,
@@ -436,6 +488,7 @@ const ChatSupport = ({ route }: any) => {
             width: "100%",
             height: Dimensions.get("screen").height * 0.5,
             resizeMode: "cover",
+            marginTop: 20,
           }}
         />
         <TouchableOpacity onPress={sendFile} style={styles.sendButton}>
@@ -631,5 +684,19 @@ const styles = StyleSheet.create({
   view: {
     color: "#fff",
     textDecorationLine: "underline",
+  },
+  imageView: {
+    color: "#000",
+    textDecorationLine: "underline",
+  },
+  imageLoading: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    opacity: 0.7,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

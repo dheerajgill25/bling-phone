@@ -21,6 +21,7 @@ import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
 import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
+import { voice } from "./util/voice";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
@@ -57,7 +58,11 @@ const App = () => {
       clearTimeout(timeout);
     };
   }, []);
-
+  useEffect(() => {
+    if (voice && Platform.OS == "ios") {
+      voice.initializePushRegistry();
+    }
+  }, [voice]);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

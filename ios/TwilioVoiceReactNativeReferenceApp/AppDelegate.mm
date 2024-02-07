@@ -17,7 +17,6 @@
 #import <ReactCommon/RCTTurboModuleManager.h>
 
 #import <react/config/ReactNativeConfig.h>
-
 #import <React/RCTLinkingManager.h>
 #import "RNBootSplash.h"
 - (BOOL)application:(UIApplication *)app openURL:(NSURL *)url
