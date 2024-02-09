@@ -57,15 +57,13 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
+  const isLoading = useSelector((state: State) => state.loader.isLoading);
   useEffect(() => {
-    if (user.status === "fulfilled") {
-      dispatch(getProfile());
-    }
-  }, [user]);
+    if (isLoading) dispatch(showloader(false));
+  }, [dispatch, isLoading]);
   useEffect(() => {
-    dispatch(showloader(false));
+    dispatch(getProfile());
   }, []);
-
   return (
     <View style={styles.container}>
       <View style={styles.logoContainer}>

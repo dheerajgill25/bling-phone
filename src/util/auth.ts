@@ -13,7 +13,7 @@ import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
 import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
 import { navigationRef } from "./navigation";
-
+import { logout as Signout } from "../store/user";
 export type loginParam = {
   username: string;
   password: string;
@@ -121,15 +121,30 @@ export function initializeAuth() {
   //data handling client
   const getProfile = async (userId: string) => {
     appDispatch(showloader(true));
-    const res = await fetch(`${defaultUrl}/client/${userId}`);
-    const { data } = await res.json();
-    appDispatch(showloader(false));
-    return {
-      phone: data.client.phoneNumber,
-      playerId: data.client.playerId,
-      clientId: data.client.id,
-      image: data.image,
-    } as getProfileResType;
+    try {
+      const user_data = await AsyncStorage.getItem('loggedInUser')
+      const _user = JSON.parse(String(user_data))
+      let _userId = userId
+      if (!_userId) {
+        _userId = _user?.userId
+      }
+      await doPostError({ message: `PROFILE CHECK CLIENT_ID ${_userId}` });
+      const res = await fetch(`${defaultUrl}/client/${_userId}`);
+      const { data } = await res.json();
+      appDispatch(showloader(false));
+      return {
+        phone: data.client.phoneNumber,
+        playerId: data.client.playerId,
+        clientId: data.client.id,
+        image: data.image,
+      } as getProfileResType;
+    } catch (error) {
+      appDispatch(showloader(false));
+      await doPostError({ message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}` });
+      console.log('s', error);
+      appDispatch(Signout())
+    }
+
   };
 
   // data handling phone
@@ -220,7 +235,6 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       const keys = Object.keys(data?.data);
-      console.log('keys', keys)
       if (data && data && data?.data?.[keys[0]]?.chats.length > 0) {
         appDispatch(setChatList(data?.data?.[keys[0]]?.chats));
       } else {

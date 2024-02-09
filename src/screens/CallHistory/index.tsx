@@ -2,8 +2,6 @@ import React, { useEffect } from "react";
 import { View, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { State, Dispatch } from "../../store/app";
 import { useSelector, useDispatch } from "react-redux";
-import { getLogs } from "../../store/callLogs";
-import Busy from "../../components/Busy";
 import { Searchbar } from "react-native-paper";
 import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";

@@ -7,12 +7,11 @@ import { showloader } from "../store/loader";
 export type Props = { delayMs?: number };
 const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
   const isLoading = useSelector((state: State) => state.loader.isLoading);
-
   useEffect(() => {
     if (isLoading) {
       const timeout = setTimeout(() => {
         appDispatch(showloader(false));
-      }, delayMs);
+      }, delayMs || 4000);
 
       return () => {
         clearTimeout(timeout);
@@ -21,16 +20,18 @@ const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
   }, [isLoading, appDispatch, delayMs]);
 
   return (
-    <Modal transparent={true} animationType="fade" visible={isLoading}>
-      <View style={styles.modalContainer}>
-        <View style={styles.modalContent}>
-          <Image
-            source={require("../../assets/icons/doodle2.gif")}
-            style={styles.logo}
-          />
+    isLoading && (
+      <Modal transparent={true} animationType="fade" visible={isLoading}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Image
+              source={require("../../assets/icons/doodle2.gif")}
+              style={styles.logo}
+            />
+          </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
+    )
   );
 };
 

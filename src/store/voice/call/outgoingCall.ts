@@ -11,15 +11,15 @@ import { showloader } from "../../loader";
 
 export type MakeOutgoingCallRejectValue =
   | {
-      reason: "TOKEN_UNFULFILLED";
-    }
+    reason: "TOKEN_UNFULFILLED";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    }
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  }
   | {
-      reason: "PROFILE_NOT_SETUP";
-    };
+    reason: "PROFILE_NOT_SETUP";
+  };
 export const makeOutgoingCallActionTypes =
   generateThunkActionTypes("call/makeOutgoing");
 export const makeOutgoingCall = createTypedAsyncThunk<
@@ -59,11 +59,13 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       );
       if (!response.ok) {
         throw new Error(`HTTP error ${response.status}`);
+
       }
       if (response && response.status !== 200) {
         const { data } = await response.json();
         await auth.doPostError({ message: `OUTGOING_CALL ${data?.status}` });
         appDispatch(showloader(false));
+        return
       }
     } catch (error) {
       await auth.doPostError({
