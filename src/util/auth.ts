@@ -506,7 +506,7 @@ export function initializeAuth() {
     formdata.append("socialId", id);
     formdata.append("seen", "true");
     appDispatch(showloader(false));
-    const data = await fetch(`${defaultUrl}/social/fb/markseen`, {
+    const data = await fetch(`${defaultUrl}/social/fb/newcount`, {
       method: "POST",
       headers: {
         "Content-Type": "multipart/form-data",
