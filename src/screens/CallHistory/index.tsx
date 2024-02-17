@@ -12,6 +12,8 @@ import { type RecipientType } from "../../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "../types";
+import moment from "moment";
+import { getMobileNo } from "../../util/behavior";
 const CallHistoryScreen = () => {
   let callLogs = useSelector(
     (state: State) => state.callHistory["callHistory"]
@@ -73,7 +75,6 @@ const CallHistoryScreen = () => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
-
   return (
     <View style={style.container}>
       <Searchbar
@@ -108,31 +109,27 @@ const CallHistoryScreen = () => {
                   fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
                 }}
               >
-                {String(item.customerNumber).trim()}
+                {item.customerNumber.startsWith("1")
+                  ? getMobileNo(item.customerNumber)
+                  : String(item.customerNumber).trim()}
               </AppText>
               <AppText style={style.time}>
-                {new Date(item.startTime).toLocaleString("en-US", {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                  hour: "numeric",
-                  minute: "numeric",
-                  hour12: true,
-                })}
+                {moment(item.startTime).format("D MMM YYYY")}
               </AppText>
             </View>
             <AppText
               style={{
                 ...style.callType,
                 color:
-                  item.callType == "Missed Call"
+                  item.callType == "Missed Call" ||
+                  item.callType == "reject_incoming_call"
                     ? "red"
                     : item.callType == "outgoing_call"
                     ? "green"
                     : "black",
               }}
             >
-              {item.callType}
+              {item.callType?.split("_")?.[0]}
             </AppText>
           </TouchableOpacity>
         )}

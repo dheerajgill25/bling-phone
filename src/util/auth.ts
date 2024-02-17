@@ -300,6 +300,8 @@ export function initializeAuth() {
     playerId: string | undefined,
     userId: string
   ) => {
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
     if (!playerId) {
       OneSignal.getDeviceState().then((device) => {
         if (device && !device.hasNotificationPermission) {
@@ -309,9 +311,15 @@ export function initializeAuth() {
         playerId = device?.userId;
       });
     }
+    if (!userId) {
+      userId = _userData?.userId;
+    }
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
+    console.log(playerId);
+    console.log(userId);
+
     urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);
     fetch(urlWithParams, {

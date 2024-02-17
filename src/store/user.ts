@@ -71,6 +71,7 @@ export const login = createTypedAsyncThunk<
       );
       AsyncStorage.setItem("oneSignalId", playerId || "");
     }
+
   }
   dispatch(showloader(false));
 

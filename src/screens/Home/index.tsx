@@ -6,6 +6,7 @@ import { getProfile } from "../../store/profile";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { showloader } from "../../store/loader";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({

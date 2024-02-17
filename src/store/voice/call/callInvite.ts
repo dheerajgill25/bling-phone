@@ -27,6 +27,7 @@ import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
 import SoundRepo from "../../../repo/SoundRepo";
 import { setCallHold } from "../../appUser";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const sliceName = "callInvite" as const;
 
@@ -64,18 +65,18 @@ export const receiveCallInvite = createTypedAsyncThunk<
  */
 export type AcceptCallInviteRejectValue =
   | {
-      reason: "ID_NOT_FOUND_MAP";
-    }
+    reason: "ID_NOT_FOUND_MAP";
+  }
   | {
-      reason: "ID_NOT_FOUND_STATE";
-    }
+    reason: "ID_NOT_FOUND_STATE";
+  }
   | {
-      reason: "STATUS_NOT_IDLE";
-    }
+    reason: "STATUS_NOT_IDLE";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const acceptActionTypes = generateThunkActionTypes(
   `${sliceName}/accept`
 );
@@ -109,7 +110,8 @@ export const acceptCallInvite = createTypedAsyncThunk<
         status: "pending",
       })
     );
-
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
     //const acceptResult = await settlePromise(callInvite.accept());
     //console.log("this is the accept result", acceptResult, callInvite);
     // const acceptResult = voice.connect(callInvite);
@@ -120,12 +122,11 @@ export const acceptCallInvite = createTypedAsyncThunk<
           uuId: callInvite.getCallSid(),
           clientId: userData.userId,
           name: userData.name,
-          operatorId: userData.userId,
+          operatorId: _userData?.agentId,
           // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
           From: `+${callInvite.getFrom()}`,
           accept: "true",
           callNotFromCampaign: "true",
-          Web: "false",
         },
       })
     );
@@ -183,18 +184,18 @@ export const acceptCallInvite = createTypedAsyncThunk<
  */
 export type RejectCallInviteRejectValue =
   | {
-      reason: "ID_NOT_FOUND_MAP";
-    }
+    reason: "ID_NOT_FOUND_MAP";
+  }
   | {
-      reason: "ID_NOT_FOUND_STATE";
-    }
+    reason: "ID_NOT_FOUND_STATE";
+  }
   | {
-      reason: "STATUS_NOT_IDLE";
-    }
+    reason: "STATUS_NOT_IDLE";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const rejectActionTypes = generateThunkActionTypes(
   `${sliceName}/reject`
 );
@@ -301,7 +302,7 @@ export const callInviteSlice = createSlice({
             status: action.meta.requestStatus,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(acceptCallInvite.rejected, (state, action) => {
@@ -315,7 +316,7 @@ export const callInviteSlice = createSlice({
             ...(action.payload || { error: action.error }),
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     /**
@@ -331,7 +332,7 @@ export const callInviteSlice = createSlice({
             status: action.meta.requestStatus,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(rejectCallInvite.rejected, (state, action) => {
@@ -345,7 +346,7 @@ export const callInviteSlice = createSlice({
             ...(action.payload || { error: action.error }),
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
   },
 });

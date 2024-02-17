@@ -12,6 +12,8 @@ import {
   Platform,
   ActivityIndicator,
   Linking,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -212,7 +214,11 @@ const ChatSupport = ({ route }: any) => {
             onMomentumScrollBegin={() => {
               onEndReachedCalledDuringMomentum.current = false;
             }}
+            keyboardShouldPersistTaps="handled"
             data={personChatList}
+            onTouchStart={() => {
+              setChooseType(false);
+            }}
             renderItem={({ item }) => {
               return (
                 <>
@@ -235,27 +241,37 @@ const ChatSupport = ({ route }: any) => {
                                 setShowImageModal(true);
                               }}
                             >
-                              <AppText style={styles.imageView}>
-                                View{" "}
-                                {!isPDF(item?.message?.split("|")[1]?.trim())
-                                  ? "Image"
-                                  : "Document"}
-                              </AppText>
+                              {!isPDF(item?.message?.split("|")[1]?.trim()) ? (
+                                <Image
+                                  source={{
+                                    uri: item?.message?.split("|")[1]?.trim(),
+                                  }}
+                                  style={{ height: 100, width: 100 }}
+                                />
+                              ) : (
+                                <AppText style={styles.view}>
+                                  View{" "}
+                                  {!isPDF(item?.message?.split("|")[1]?.trim())
+                                    ? "Image"
+                                    : "Document"}
+                                </AppText>
+                              )}
                             </TouchableOpacity>
                           </React.Fragment>
                         )}
                       </View>
 
                       <AppText style={styles.timeText}>
-                        {`Message sent ${new Date(
-                          data?.createdDate
-                        ).toLocaleString("en-US", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "numeric",
-                          minute: "numeric",
-                          hour12: true,
-                        })}`}
+                        {`${new Date(data?.createdDate).toLocaleString(
+                          "en-US",
+                          {
+                            day: "numeric",
+                            month: "short",
+                            hour: "numeric",
+                            minute: "numeric",
+                            hour12: true,
+                          }
+                        )}`}
                       </AppText>
                     </View>
                   ) : (
@@ -271,36 +287,56 @@ const ChatSupport = ({ route }: any) => {
                             <>
                               <TouchableOpacity
                                 onPress={() => {
+                                  if (
+                                    isPDF(item?.message?.split("|")[1]?.trim())
+                                  )
+                                    Linking.openURL(
+                                      item?.message?.split("|")[1]?.trim()
+                                    );
+                                  setImageLoading(true);
                                   setSelectImage(
                                     item?.message?.split("|")[1]?.trim()
                                   );
-                                  Linking.openURL(
-                                    item?.message?.split("|")[1]?.trim()
-                                  );
+                                  setShowImageModal(true);
+
                                   // setShowImageModal(true);
                                 }}
                               >
-                                <AppText style={styles.view}>
-                                  View{" "}
-                                  {!isPDF(item?.message?.split("|")[1]?.trim())
-                                    ? "Image"
-                                    : "Document"}
-                                </AppText>
+                                {!isPDF(
+                                  item?.message?.split("|")[1]?.trim()
+                                ) ? (
+                                  <Image
+                                    source={{
+                                      uri: item?.message?.split("|")[1]?.trim(),
+                                    }}
+                                    style={{ height: 100, width: 100 }}
+                                  />
+                                ) : (
+                                  <AppText style={styles.view}>
+                                    View{" "}
+                                    {!isPDF(
+                                      item?.message?.split("|")[1]?.trim()
+                                    )
+                                      ? "Image"
+                                      : "Document"}
+                                  </AppText>
+                                )}
                               </TouchableOpacity>
                             </>
                           )}
                         </View>
 
                         <AppText style={styles.timeText}>
-                          {`Message sent ${new Date(
-                            item?.createdDate
-                          ).toLocaleString("en-US", {
-                            day: "numeric",
-                            month: "short",
-                            hour: "numeric",
-                            minute: "numeric",
-                            hour12: true,
-                          })}`}
+                          {`${new Date(item?.createdDate).toLocaleString(
+                            "en-US",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              hour: "numeric",
+                              minute: "numeric",
+                              hour12: true,
+                            }
+                          )}`}
                         </AppText>
                       </View>
                     </>
@@ -326,52 +362,70 @@ const ChatSupport = ({ route }: any) => {
             </TouchableOpacity>
           </View>
         )}
-        <View style={styles.inputContainer}>
-          <View style={styles.leftWrap}>
-            <TouchableOpacity
-              style={{ position: "relative" }}
-              onPress={() => setChooseType(!chooseType)}
-            >
-              <Icon name="attach-sharp" size={26} color={"gray"} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setShowEmojiPicker(!showEmojiPicker)}
-            >
-              <MaterialIcons name="insert-emoticon" size={26} color={"gray"} />
-            </TouchableOpacity>
-          </View>
+        <TouchableWithoutFeedback onPress={() => setChooseType(false)}>
+          <View style={styles.inputContainer}>
+            <View style={styles.leftWrap}>
+              <TouchableOpacity
+                style={{ position: "relative" }}
+                onPress={() => {
+                  setShowEmojiPicker(false);
+                  setChooseType(!chooseType);
+                  Keyboard.dismiss();
+                }}
+              >
+                <Icon name="attach-sharp" size={26} color={"gray"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setShowEmojiPicker(!showEmojiPicker);
+                  setChooseType(false);
+                  Keyboard.dismiss();
+                }}
+              >
+                <MaterialIcons
+                  name="insert-emoticon"
+                  size={26}
+                  color={"gray"}
+                />
+              </TouchableOpacity>
+            </View>
 
-          <View style={styles.textInput}>
-            <TextInput
-              placeholder="Type a message"
-              style={styles.textInputinner}
-              placeholderTextColor={AppColor.textSecondary}
-              onChangeText={(text: any) => {
-                setText(text);
-              }}
-              value={text}
-            />
-            <TouchableOpacity
-              onPress={() => {
-                if (text) {
-                  auth.sendMessage(
-                    data?.profileIds,
-                    phoneNumber?.blingPhoneNumber,
-                    text,
-                    data?.clientId,
-                    userName,
-                    data?.id,
-                    currentPage
-                  );
-                  setText("");
-                }
-              }}
-            >
-              <Icon name="send-outline" size={20} color={"#4e3896"} />
-              {/* <Image style={styles.sendImage} source={Send} /> */}
-            </TouchableOpacity>
+            <View style={styles.textInput}>
+              <TextInput
+                placeholder="Type a message"
+                style={styles.textInputinner}
+                placeholderTextColor={AppColor.textSecondary}
+                onChangeText={(text: any) => {
+                  setText(text);
+                }}
+                value={text}
+                onFocus={() => {
+                  setShowEmojiPicker(false);
+                  setChooseType(false);
+                }}
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  if (text) {
+                    auth.sendMessage(
+                      data?.profileIds,
+                      phoneNumber?.blingPhoneNumber,
+                      text,
+                      data?.clientId,
+                      userName,
+                      data?.id,
+                      currentPage
+                    );
+                    setText("");
+                  }
+                }}
+              >
+                <Icon name="send-outline" size={20} color={"#4e3896"} />
+                {/* <Image style={styles.sendImage} source={Send} /> */}
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </TouchableWithoutFeedback>
         {showEmojiPicker && (
           <EmojiSelector
             onEmojiSelected={(emoji) =>
@@ -382,7 +436,6 @@ const ChatSupport = ({ route }: any) => {
           />
         )}
       </KeyboardAvoidingView>
-
       <Modal
         visible={showImageModal}
         onDismiss={() => {

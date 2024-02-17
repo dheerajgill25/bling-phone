@@ -11,6 +11,8 @@ const ChatCompoment = ({ data }: any) => {
     minute: "numeric",
     hour12: true,
   });
+
+  console.log(data);
   return (
     <TouchableOpacity
       onPress={() => {

@@ -11,6 +11,8 @@ import { showToast } from "../../store/toast";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
+import Button from "../../components/Button";
+import Fontisto from "react-native-vector-icons/Fontisto";
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
@@ -50,6 +52,11 @@ const Dialer: React.FC = () => {
           onLongPress={() => Clipboard.setString(outgoing.number.value)}
           onPaste={doPaste}
         />
+        <View style={styles.pasteButton}>
+          <Button onPress={doPaste} size={20}>
+            <Fontisto name="paste" size={20} color={AppColor.primary} />
+          </Button>
+        </View>
       </View>
       <Dialpad
         disabled={dialpad.input.isDisabled}
@@ -88,6 +95,7 @@ const styles = StyleSheet.create({
   remoteParticipant: {
     alignSelf: "stretch",
     padding: 16,
+    position: "relative",
   },
   buttons: {
     display: "flex",
@@ -96,6 +104,11 @@ const styles = StyleSheet.create({
   },
   emptyButton: {
     width: 96,
+  },
+  pasteButton: {
+    position: "absolute",
+    right: 20,
+    top: 35,
   },
 });
 

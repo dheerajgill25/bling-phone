@@ -13,6 +13,7 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { showAlert } from "../components/Alert";
 import { auth } from "../util/auth";
+import { getVersion } from "react-native-device-info";
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
@@ -83,6 +84,7 @@ export default function DrawerContent(
           <Icon name="logout" size={20} color={"white"} />
           <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
+        <AppText style={style.versionText}>{`Version ${getVersion()}`}</AppText>
       </View>
     </View>
   );
@@ -161,6 +163,14 @@ function useStyle() {
     rowVerticalCenter: {
       flexDirection: "row",
       alignItems: "center",
+    },
+    versionText: {
+      fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+      color: "gray",
+      letterSpacing: 0.6,
+      textAlign: "center",
+      fontSize: 13,
+      marginTop: 10,
     },
   });
 }
