@@ -72,12 +72,12 @@ export const disconnectActionType = generateThunkActionTypes(
 );
 export type DisconnectRejectValue =
   | {
-      reason: "CALL_ID_NOT_FOUND";
-    }
+    reason: "CALL_ID_NOT_FOUND";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const disconnectActiveCall = createTypedAsyncThunk<
   void,
   { id: string },
@@ -87,7 +87,11 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   if (typeof call === "undefined") {
     return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
   }
-
+  const currentCall = call.getFrom()
+  const response = await settlePromise(
+    auth.endCall(id, String(currentCall))
+  );
+  console.log('ressss', response)
   const disconnectResult = await settlePromise(call.disconnect());
   if (disconnectResult.status === "rejected") {
     await auth.doPostError({
@@ -111,12 +115,12 @@ export const disconnectActiveCall = createTypedAsyncThunk<
 export const muteActionType = generateThunkActionTypes(`${sliceName}/mute`);
 export type MuteRejectValue =
   | {
-      reason: "CALL_ID_NOT_FOUND";
-    }
+    reason: "CALL_ID_NOT_FOUND";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const muteActiveCall = createTypedAsyncThunk<
   void,
   { id: string; shouldMute: boolean },
@@ -147,12 +151,12 @@ export const muteActiveCall = createTypedAsyncThunk<
 export const holdActionType = generateThunkActionTypes(`${sliceName}/hold`);
 export type HoldRejectValue =
   | {
-      reason: "CALL_ID_NOT_FOUND";
-    }
+    reason: "CALL_ID_NOT_FOUND";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const holdActiveCall = createTypedAsyncThunk<
   void,
   { id: string; shouldHold: boolean },
@@ -185,12 +189,12 @@ export const sendDigitsActionType = generateThunkActionTypes(
 );
 export type SendDigitsRejectValue =
   | {
-      reason: "CALL_ID_NOT_FOUND";
-    }
+    reason: "CALL_ID_NOT_FOUND";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 export const sendDigitsActiveCall = createTypedAsyncThunk<
   void,
   { id: string; digits: string },
@@ -247,7 +251,7 @@ export const activeCallSlice = createSlice({
         .with({ status: "fulfilled" }, (call) => {
           call.info = action.payload.info;
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     },
     setConfId(state, action: PayloadAction<string>) {
       //@ts-ignore
@@ -271,7 +275,7 @@ export const activeCallSlice = createSlice({
             initialConnectTimestamp: action.payload.timestamp,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     },
   },
   extraReducers(builder) {
@@ -297,7 +301,7 @@ export const activeCallSlice = createSlice({
             initialConnectTimestamp: undefined,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     /**
@@ -316,7 +320,7 @@ export const activeCallSlice = createSlice({
             to: arg.to,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(makeOutgoingCall.fulfilled, (state, action) => {
@@ -343,7 +347,7 @@ export const activeCallSlice = createSlice({
             });
           }
         )
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(makeOutgoingCall.rejected, (state, action) => {
@@ -362,7 +366,7 @@ export const activeCallSlice = createSlice({
             });
           }
         )
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     /**
@@ -385,7 +389,7 @@ export const activeCallSlice = createSlice({
             status: requestStatus,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(acceptCallInvite.fulfilled, (state, action) => {
@@ -407,7 +411,7 @@ export const activeCallSlice = createSlice({
             status: requestStatus,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     builder.addCase(acceptCallInvite.rejected, (state, action) => {
@@ -421,7 +425,7 @@ export const activeCallSlice = createSlice({
             status: requestStatus,
           });
         })
-        .otherwise(() => {});
+        .otherwise(() => { });
     });
 
     /**
@@ -440,7 +444,7 @@ export const activeCallSlice = createSlice({
           .with({ action: { [sliceKey]: { status: "idle" } } }, (call) => {
             call.action[sliceKey] = { status: "pending" };
           })
-          .otherwise(() => {});
+          .otherwise(() => { });
       });
 
       builder.addCase(thunk.fulfilled, (state, action) => {
@@ -448,7 +452,7 @@ export const activeCallSlice = createSlice({
           .with({ action: { [sliceKey]: { status: "pending" } } }, (call) => {
             call.action[sliceKey].status = "fulfilled";
           })
-          .otherwise(() => {});
+          .otherwise(() => { });
       });
 
       builder.addCase(thunk.rejected, (state, action) => {
@@ -456,7 +460,7 @@ export const activeCallSlice = createSlice({
           .with({ action: { [sliceKey]: { status: "pending" } } }, (call) => {
             call.action[sliceKey].status = "rejected";
           })
-          .otherwise(() => {});
+          .otherwise(() => { });
       });
     });
   },

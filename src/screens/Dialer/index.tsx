@@ -6,13 +6,14 @@ import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
 import { useSelector } from "react-redux";
-import { State, appDispatch } from "../../store/app";
-import { showToast } from "../../store/toast";
+import { State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
 import Button from "../../components/Button";
-import Fontisto from "react-native-vector-icons/Fontisto";
+import { showAlert } from "../../components/Alert";
+import AppText from "../../components/UI/AppText";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
@@ -38,7 +39,9 @@ const Dialer: React.FC = () => {
   };
   const doPaste = async () => {
     const text = await Clipboard.getString();
-    outgoing.number.setValue(text);
+    const _text = /^\d+$/.test(text);
+    if (_text) outgoing.number.setValue(text);
+    else showAlert({ message: "Please paste valid number" });
   };
   return (
     <View style={styles.container} testID="dialer">
@@ -53,8 +56,9 @@ const Dialer: React.FC = () => {
           onPaste={doPaste}
         />
         <View style={styles.pasteButton}>
-          <Button onPress={doPaste} size={20}>
-            <Fontisto name="paste" size={20} color={AppColor.primary} />
+          <Button onPress={doPaste} size={40}>
+            <AppText style={styles.pasteText}>Paste</AppText>
+            {/* <Fontisto name="paste" size={20} color={AppColor.primary} /> */}
           </Button>
         </View>
       </View>
@@ -109,6 +113,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 20,
     top: 35,
+  },
+  pasteText: {
+    color: AppColor.primary,
+    fontSize: 12,
+    textTransform: "uppercase",
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
   },
 });
 

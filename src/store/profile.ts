@@ -137,12 +137,12 @@ export const getProfile = createTypedAsyncThunk<
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
           auth.getChat(user?.userId);
-          setTimeout(() => {
-            navigationRef.current?.navigate("ChatSupport", {
-              data: meta?.chat,
-            });
-            SoundRepo.stop();
-          }, 5000);
+          auth.getChatDetails(
+            meta?.chat?.clientId,
+            meta?.chat?.profileIds,
+            meta?.chat?.id,
+            0
+          );
         }
         notificationReceivedEvent.complete(notification);
       }

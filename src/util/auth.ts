@@ -181,7 +181,7 @@ export function initializeAuth() {
             new Date(a.createdDate).getTime()
           );
         });
-        const top10CallLogs = sortedCallLogs.slice(0, 10);
+        const top10CallLogs = sortedCallLogs.slice(0, 30);
         appDispatch(setCallHistory(top10CallLogs));
       } else {
         appDispatch(setCallHistory([]));
@@ -344,9 +344,13 @@ export function initializeAuth() {
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/twilio/rejectCall`
     );
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
     urlWithParams.searchParams.append("clientId", clientId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
+    urlWithParams.searchParams.append("operatorId", _userData?.agentId);
+
     const data = await fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -366,6 +370,30 @@ export function initializeAuth() {
         appDispatch(setConfId(""));
         appDispatch(setCallHold(false));
       }, 1000);
+    }
+  };
+  const endCall = async (confId: string, Caller: string) => {
+    const urlWithParams: any = new URL(
+      `${defaultUrl}/platform/endcall/update`
+    );
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
+    urlWithParams.searchParams.append("clientId", _userData?.userId);
+    urlWithParams.searchParams.append("confId", confId);
+    urlWithParams.searchParams.append("Caller", Caller);
+    urlWithParams.searchParams.append("operatorId", _userData?.agentId);
+    urlWithParams.searchParams.append("operatorName", _userData?.name);
+    console.log(urlWithParams)
+    const data = await fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (data && data.status == 502) {
+      await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
+      throw new Error("502 Bad Gateway Error");
     }
   };
   const sendMessage = async (
@@ -416,17 +444,18 @@ export function initializeAuth() {
   ) => {
     try {
 
-      const formdata = new FormData();
-      formdata.append("Caller", String(Caller));
-      formdata.append("Called", String(Called));
-      formdata.append("file", file);
-      formdata.append("clientId", String(clientId));
-      formdata.append("name", userName);
+      const _formdata = new FormData();
+      _formdata.append("Caller", String(Caller));
+      _formdata.append("Called", String(Called));
+      _formdata.append("file", file);
+      _formdata.append("clientId", String(clientId));
+      // formdata.append("name", userName);
+
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {
           method: "POST",
-          body: formdata,
+          body: _formdata,
           headers: {
             "Content-Type": "multipart/form-data",
           },
@@ -620,7 +649,8 @@ export function initializeAuth() {
     sendMessage,
     sendFile,
     doSeenMessage,
-    getCrmContacts
+    getCrmContacts,
+    endCall
   };
 }
 

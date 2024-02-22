@@ -49,11 +49,17 @@ const CallHistoryScreen = () => {
   }, [isFocus]);
 
   const style = useStyle();
+  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
+    if (!isDisabled) {
+      setIsDisabled(true);
+      doMakeCall({ to: item?.to, recipientType: "number" });
+    }
+  };
+
   const doMakeCall = async (item: {
     to: string;
     recipientType: RecipientType;
   }) => {
-    setIsDisabled(true);
     const { to, recipientType } = item;
     const tokenAction = await dispatch(getAccessToken());
     if (getAccessToken.rejected.match(tokenAction)) {
@@ -93,9 +99,12 @@ const CallHistoryScreen = () => {
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <TouchableOpacity
-            onPress={() =>
-              doMakeCall({ to: item?.customerNumber, recipientType: "number" })
-            }
+            onPress={() => {
+              handlePress({
+                to: item?.customerNumber,
+                recipientType: "number",
+              });
+            }}
             style={[style.row]}
             key={item.id}
             activeOpacity={0.8}
@@ -129,7 +138,11 @@ const CallHistoryScreen = () => {
                     : "black",
               }}
             >
-              {item.callType?.split("_")?.[0]}
+              {item.callType == "Missed Call"
+                ? "Missed"
+                : item.callType == "incoming_call"
+                ? "Received"
+                : item.callType?.split("_")?.[0]}
             </AppText>
           </TouchableOpacity>
         )}

@@ -7,12 +7,13 @@ import { useNavigation } from "@react-navigation/native";
 const ChatCompoment = ({ data }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
+    day: "numeric",
+    month: "short",
     hour: "numeric",
     minute: "numeric",
     hour12: true,
   });
 
-  console.log(data);
   return (
     <TouchableOpacity
       onPress={() => {
@@ -80,8 +81,8 @@ const styles = StyleSheet.create({
   message_details: {
     flexDirection: "column",
     alignItems: "flex-end",
-    maxWidth: 75,
-    Width: 75,
+    maxWidth: 130,
+    Width: 130,
   },
   messageText: {
     fontSize: 14,
@@ -89,8 +90,8 @@ const styles = StyleSheet.create({
     color: "black",
   },
   time: {
-    fontSize: 14,
-    textTransform: "uppercase",
+    fontSize: 12,
+    textTransform: "capitalize",
     marginBottom: 2,
   },
   round: {

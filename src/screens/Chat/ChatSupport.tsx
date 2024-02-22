@@ -262,7 +262,7 @@ const ChatSupport = ({ route }: any) => {
                       </View>
 
                       <AppText style={styles.timeText}>
-                        {`${new Date(data?.createdDate).toLocaleString(
+                        {`${new Date(item?.createdDate).toLocaleString(
                           "en-US",
                           {
                             day: "numeric",

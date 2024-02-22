@@ -63,7 +63,6 @@ const App = () => {
       voice.initializePushRegistry();
     }
   }, [voice]);
-
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

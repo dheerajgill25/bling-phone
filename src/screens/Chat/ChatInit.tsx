@@ -19,6 +19,7 @@ import { AppColor } from "../../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { useKeyboard } from "../../hooks/useKeyboard";
+import { showAlert } from "../../components/Alert";
 const ChatInit = ({
   isVisble,
   onClose,
@@ -62,7 +63,7 @@ const ChatInit = ({
     setSuggestions([]);
   };
   const handleSend = () => {
-    if (phoneNumber && message) {
+    if (phoneNumber && phoneNumber.length >= 10 && message) {
       auth.sendMessage(
         phoneNumber,
         phoneBling?.blingPhoneNumber,
@@ -75,6 +76,8 @@ const ChatInit = ({
         true
       );
       onClose();
+    } else {
+      showAlert({ message: "Please enter valid number" });
     }
   };
   console.log("keyboardShown", keyboardShown);

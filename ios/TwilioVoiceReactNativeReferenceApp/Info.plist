@@ -63,6 +63,8 @@
 		<string>INStartAudioCallIntent</string>
 		<string>INStartCallIntent</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Poppins-Black.ttf</string>
