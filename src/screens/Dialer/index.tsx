@@ -39,10 +39,16 @@ const Dialer: React.FC = () => {
   };
   const doPaste = async () => {
     const text = await Clipboard.getString();
-    const _text = /^\d+$/.test(text);
-    if (_text) outgoing.number.setValue(text);
-    else showAlert({ message: "Please paste valid number" });
+    const containsAlphabets = /[a-zA-Z]/.test(text);
+
+    if (containsAlphabets) {
+      showAlert({ message: "Invalid input. Please enter a valid number." });
+    } else {
+      const cleanedText = text.replace(/\s/g, "").replace(/[()\-]/g, "");
+      outgoing.number.setValue(cleanedText);
+    }
   };
+
   return (
     <View style={styles.container} testID="dialer">
       <View style={styles.spacer} />

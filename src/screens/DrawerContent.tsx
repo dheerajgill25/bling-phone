@@ -13,6 +13,7 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { showAlert } from "../components/Alert";
 import { auth } from "../util/auth";
+import VersionCheck from "react-native-version-check";
 import { getVersion } from "react-native-device-info";
 export default function DrawerContent(
   props: DrawerContentComponentProps
@@ -84,7 +85,7 @@ export default function DrawerContent(
           <Icon name="logout" size={20} color={"white"} />
           <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
-        <AppText style={style.versionText}>{`Version ${getVersion()}`}</AppText>
+        <AppText style={style.versionText}>{`Version 1.5`}</AppText>
       </View>
     </View>
   );
