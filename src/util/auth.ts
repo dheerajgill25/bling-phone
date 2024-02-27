@@ -14,6 +14,7 @@ import { removeCallInvite } from "../store/voice/call/callInvite";
 import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
 import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
+import { showAlert } from "../components/Alert";
 export type loginParam = {
   username: string;
   password: string;
@@ -308,7 +309,11 @@ export function initializeAuth() {
           OneSignal.addTrigger("showPrompt", "true");
           return;
         }
-        playerId = device?.userId;
+        if (device?.userId) {
+          playerId = device?.userId;
+        } else {
+          showAlert({ message: "Please restart your app" })
+        }
       });
     }
     if (!userId) {
@@ -317,8 +322,6 @@ export function initializeAuth() {
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
-    console.log(playerId);
-    console.log(userId);
 
     urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);

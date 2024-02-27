@@ -120,13 +120,14 @@ export const acceptCallInvite = createTypedAsyncThunk<
         params: {
           To: `+${callInvite.getTo()}`,
           uuId: callInvite.getCallSid(),
-          clientId: userData.userId,
+          ClientId: userData.userId,
           name: userData.name,
           operatorId: _userData?.agentId,
           // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
           From: `+${callInvite.getFrom()}`,
           accept: "true",
           callNotFromCampaign: "true",
+          operatorName: _userData?.name
         },
       })
     );
