@@ -220,14 +220,10 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
         error: miniSerializeError(profileResult.reason),
       });
     }
-    const clientId = profileResult.value.clientId;
     if (typeof call === "undefined") {
       return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
     }
-
-    await settlePromise(
-      auth.doSendDigits(getQuery({ conferenceId: id, digit: digits, clientId }))
-    );
+    call.sendDigits(String(digits))
   }
 );
 

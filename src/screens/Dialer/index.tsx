@@ -62,7 +62,7 @@ const Dialer: React.FC = () => {
           onPaste={doPaste}
         />
         <View style={styles.pasteButton}>
-          <Button onPress={doPaste} size={40}>
+          <Button onPress={doPaste} size={60}>
             <AppText style={styles.pasteText}>Paste</AppText>
             {/* <Fontisto name="paste" size={20} color={AppColor.primary} /> */}
           </Button>

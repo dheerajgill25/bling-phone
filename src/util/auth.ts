@@ -298,50 +298,44 @@ export function initializeAuth() {
 
   //Verifies oneSignal device player-id and userId with backend
   const verifyPlayerId = async (
-    playerId: string | undefined,
-    userId: string
+    playerId?: string | undefined,
+    userId?: string
   ) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
-    if (!playerId) {
-      OneSignal.getDeviceState().then((device) => {
-        if (device && !device.hasNotificationPermission) {
-          OneSignal.addTrigger("showPrompt", "true");
-          return;
-        }
-        if (device?.userId) {
-          playerId = device?.userId;
-        } else {
-          showAlert({ message: "Please restart your app" })
-        }
-      });
-    }
     if (!userId) {
       userId = _userData?.userId;
     }
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
-
-    urlWithParams.searchParams.append("playerId", playerId);
     urlWithParams.searchParams.append("userId", userId);
-    fetch(urlWithParams, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then(async (response) => {
-        if (response.status == 200) {
-          if (playerId) {
-            await AsyncStorage.setItem("oneSignalId", playerId);
-          }
-        }
-      })
-      .catch(async (err) => {
-        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-        console.log("Store player Id Error: ", err);
-      });
+    OneSignal.getDeviceState().then((device) => {
+      if (device && !device.hasNotificationPermission) {
+        OneSignal.addTrigger("showPrompt", "true");
+      }
+      if (device?.userId) {
+        urlWithParams.searchParams.append("playerId", device?.userId);
+        fetch(urlWithParams, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then(async (response) => {
+            if (response.status == 200) {
+              await AsyncStorage.setItem("oneSignalId", device?.userId);
+            }
+          })
+          .catch(async (err) => {
+            await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
+            console.log("Store player Id Error: ", err);
+          });
+      } else {
+        showAlert({ message: "Please restart your app" })
+      }
+    });
+
   };
   const rejectCall = async (clientId: string, confId: string) => {
     const urlWithParams: any = new URL(

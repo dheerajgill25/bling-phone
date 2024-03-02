@@ -7,6 +7,8 @@ import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { showloader } from "../../store/loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { auth } from "../../util/auth";
+import OneSignal from "react-native-onesignal";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({
@@ -63,6 +65,12 @@ const Home: React.FC = () => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
   useEffect(() => {
+    OneSignal.getDeviceState().then((device) => {
+      if (device && !device.hasNotificationPermission) {
+        OneSignal.addTrigger("showPrompt", "true");
+      }
+      auth.verifyPlayerId();
+    });
     dispatch(getProfile());
   }, []);
   return (
