@@ -85,7 +85,7 @@ export default function DrawerContent(
           <Icon name="logout" size={20} color={"white"} />
           <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
-        <AppText style={style.versionText}>{`Version 1.0.7`}</AppText>
+        <AppText style={style.versionText}>{`Version 1.0.8`}</AppText>
       </View>
     </View>
   );
