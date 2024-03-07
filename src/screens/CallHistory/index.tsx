@@ -36,17 +36,23 @@ const CallHistoryScreen = () => {
     }
   };
   const dispatch = useDispatch<Dispatch>();
+  // useEffect(() => {
+  //   if (callLogs && callLogs?.length > 0) {
+  //     setCallList([...callLogs]);
+  //   } else {
+  //     setCallList([]);
+  //   }
+  // }, [callLogs]);
   useEffect(() => {
-    if (callLogs && callLogs?.length > 0) {
-      setCallList([...callLogs]);
-    } else {
-      setCallList([]);
+    if (user.status == "fulfilled" && user && user.userId) {
+      auth
+        .getCallLogs(user.userId)
+        .then((data) => {
+          if (data) setCallList(data);
+        })
+        .catch((error) => console.log(error));
     }
-  }, [callLogs]);
-  useEffect(() => {
-    //@ts-ignore
-    auth.getCallLogs(user.userId);
-  }, [isFocus]);
+  }, [isFocus, user]);
 
   const style = useStyle();
   const handlePress = (item: { to: string; recipientType: RecipientType }) => {
@@ -81,6 +87,7 @@ const CallHistoryScreen = () => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
+
   return (
     <View style={style.container}>
       <Searchbar
@@ -100,6 +107,7 @@ const CallHistoryScreen = () => {
         renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => {
+              setIsDisabled(true);
               handlePress({
                 to: item?.customerNumber,
                 recipientType: "number",
@@ -123,7 +131,7 @@ const CallHistoryScreen = () => {
                   : String(item.customerNumber).trim()}
               </AppText>
               <AppText style={style.time}>
-                {moment(item.startTime).format("D MMM YYYY")}
+                {moment(item.startTime).format("lll")}
               </AppText>
             </View>
             <AppText

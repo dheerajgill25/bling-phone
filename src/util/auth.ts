@@ -168,7 +168,7 @@ export function initializeAuth() {
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
       );
       const data: CallLog[] = await res.json();
-      appDispatch(showloader(false));
+
       if (!data) {
         appDispatch(showloader(false));
         throw new Error("Request Failed");
@@ -182,8 +182,9 @@ export function initializeAuth() {
             new Date(a.createdDate).getTime()
           );
         });
-        const top10CallLogs = sortedCallLogs.slice(0, 30);
+        const top10CallLogs = sortedCallLogs.slice(0, 40);
         appDispatch(setCallHistory(top10CallLogs));
+        return top10CallLogs
       } else {
         appDispatch(setCallHistory([]));
       }
@@ -347,7 +348,6 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
-
     const data = await fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -359,7 +359,6 @@ export function initializeAuth() {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
-
     if (data && data.status == 200) {
       SoundRepo.stop();
       setTimeout(() => {
@@ -418,6 +417,7 @@ export function initializeAuth() {
           "Content-Type": "multipart/form-data",
         },
       });
+
       const res = await data.json();
       if (initialPage && res) {
         navigationRef.navigate("ChatSupport", { data: res });
@@ -425,8 +425,11 @@ export function initializeAuth() {
       }
       if (res) {
         getChatDetails(clientId, Caller, socialId, page);
+      } else {
+        showAlert({ message: res?.message || "Something went wrong" })
       }
-    } catch (error) {
+    } catch (error: any) {
+      showAlert({ message: error?.response?.message || "Something went wrong" })
       console.log("error in post error", error);
     }
   };
@@ -446,7 +449,7 @@ export function initializeAuth() {
       _formdata.append("Called", String(Called));
       _formdata.append("file", file);
       _formdata.append("clientId", String(clientId));
-      // formdata.append("name", userName);
+      _formdata.append("name", "userName");
 
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
@@ -458,10 +461,13 @@ export function initializeAuth() {
           },
         }
       );
+      const _res = await data.json()
+      console.log('data', _res)
       if (data && data?.status) {
         getChatDetails(clientId, Caller, socialId, page);
       }
     } catch (error) {
+      console.log(JSON.stringify(error))
       console.log("error in post error", error);
     }
   };

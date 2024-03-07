@@ -80,13 +80,9 @@ const ChatInit = ({
       showAlert({ message: "Please enter valid number" });
     }
   };
-  console.log("keyboardShown", keyboardShown);
   return (
     <Dialog visible={isVisble} onDismiss={onClose}>
-      <KeyboardAvoidingView
-        behavior="padding"
-        keyboardVerticalOffset={!keyboardShown ? 400 : 0}
-      >
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-300}>
         <View style={styles.container}>
           <View style={styles.closeWrap}>
             <AppText style={styles.heading}>Compose a new message</AppText>
@@ -122,6 +118,7 @@ const ChatInit = ({
                   flexGrow: 0,
                   minHeight: 200,
                 }}
+                keyboardShouldPersistTaps="always"
               />
             )}
             <View style={styles.messageContainer}>
@@ -160,7 +157,7 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 10,
     overflow: "hidden",
-    height: Dimensions.get("screen").height / 2,
+    height: Dimensions.get("window").height / 1.8,
   },
   input: {
     borderColor: "gray",

@@ -52,7 +52,7 @@ const ActiveCall: React.FC<Props> = ({
   const handleEndCall = async () => {
     const { audioDevices, selectedDevice: _selectedDevice } =
       await voice.getAudioDevices();
-    const idx = 1;
+    const idx = 0;
     const dev = audioDevices[idx % audioDevices.length];
     const { type = AudioDevice.Type.Earpiece } = dev;
     setSelectedDevice(

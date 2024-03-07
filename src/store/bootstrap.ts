@@ -340,12 +340,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             }
           } else if (meta && meta?.name === "TEXT_MESSAGE") {
             auth.getChat(user?.userId);
-            auth.getChatDetails(
-              meta?.chat?.clientId,
-              meta?.chat?.profileIds,
-              meta?.chat?.id,
-              0
-            );
+
             notificationReceivedEvent.complete(notification);
           } else {
             SoundRepo.stop();

@@ -18,7 +18,6 @@ const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
       };
     }
   }, [isLoading, appDispatch, delayMs]);
-
   return (
     isLoading && (
       <Modal transparent={true} animationType="fade" visible={isLoading}>

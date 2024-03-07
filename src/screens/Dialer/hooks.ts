@@ -1,4 +1,4 @@
-import { Call as TwilioCall } from "@twilio/voice-react-native-sdk";
+import { AudioDevice, Call as TwilioCall } from "@twilio/voice-react-native-sdk";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { match } from "ts-pattern";
@@ -9,6 +9,7 @@ import { getAccessToken } from "../../store/voice/accessToken";
 import { type StackNavigationProp } from "../types";
 import { useActiveCall } from "../../hooks/activeCall";
 import { showToast } from "../../store/toast";
+import { voice } from "../../util/voice";
 
 /**
  * Hook for the dialpad.
@@ -120,6 +121,17 @@ const useMakeOutgoingCall = (
         console.error(callAction.payload || callAction.error);
         return;
       }
+      const { audioDevices, selectedDevice: _selectedDevice } =
+        await voice.getAudioDevices();
+      if (audioDevices.length === 0) {
+        console.error("No available audio devices.");
+        return;
+      }
+      const idx = 0;
+      const dev = audioDevices[idx % audioDevices.length];
+      const { type } = dev;
+      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase()
+      await dev.select();
       setOutgoingNumber("");
       navigation.navigate("Call", {});
     } else {

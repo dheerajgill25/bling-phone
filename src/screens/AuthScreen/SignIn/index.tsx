@@ -1,6 +1,12 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import { View, StyleSheet, Image } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Image,
+  KeyboardAvoidingView,
+  ScrollView,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
@@ -46,63 +52,51 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
   };
   return (
     <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Image source={BlingLogo} style={styles.logo} resizeMode="contain" />
-      </View>
-      <AppText style={styles.heading}>Welcome Back</AppText>
-      <AppTextInput
-        label="Email Address"
-        leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
-        placeholder="user@email.com"
-        placeholderTextColor={AppColor.textSecondary}
-        keyboardType="email-address"
-        onChangeText={setUsername}
-        value={username}
-      />
-      <AppTextInput
-        label="Password"
-        leftIcon={
-          <Icon name="lock-closed-outline" size={20} color={AppColor.primary} />
-        }
-        rightIcon={
-          <Icon
-            name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
-            size={20}
-            color={AppColor.primary}
-            onPress={() => setIsSecureEntry(!isSecureEntry)}
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0}>
+        <ScrollView>
+          <View style={styles.logoContainer}>
+            <Image
+              source={BlingLogo}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+          <AppText style={styles.heading}>Welcome Back</AppText>
+          <AppTextInput
+            label="Email Address"
+            leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
+            placeholder="user@email.com"
+            placeholderTextColor={AppColor.textSecondary}
+            keyboardType="email-address"
+            onChangeText={setUsername}
+            value={username}
           />
-        }
-        placeholder="Password"
-        placeholderTextColor={AppColor.textSecondary}
-        secureTextEntry={!isSecureEntry}
-        onChangeText={setPassword}
-        value={password}
-      />
-      {/* 
-      <View style={styles.rowContainer}>
-        <AppCheckbox label="Remember me" checked={isChecked} onChange={handleCheckboxChange} />
-        <AppText style={styles.forgetText} onPress={() => {}}>
-          Forgot Password?
-        </AppText>
-      </View> */}
-      <AppButton label="Sign In" onPress={handleSignIn} />
-      {/* <View style={styles.footerSingin}>
-        <AppText style={styles.label}>Don't have a account ?</AppText>
-        <AppText
-          style={styles.signUp}
-          onPress={() =>
-            dispatch(
-              showToast({
-                visible: true,
-                message:
-                  "Please go to our Bling Web portal to sign up. Setup one time Bling phone number on web portal. Then come back and start using the app",
-              })
-            )
-          }
-        >
-          Sign Up
-        </AppText>
-      </View> */}
+          <AppTextInput
+            label="Password"
+            leftIcon={
+              <Icon
+                name="lock-closed-outline"
+                size={20}
+                color={AppColor.primary}
+              />
+            }
+            rightIcon={
+              <Icon
+                name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
+                size={20}
+                color={AppColor.primary}
+                onPress={() => setIsSecureEntry(!isSecureEntry)}
+              />
+            }
+            placeholder="Password"
+            placeholderTextColor={AppColor.textSecondary}
+            secureTextEntry={!isSecureEntry}
+            onChangeText={setPassword}
+            value={password}
+          />
+          <AppButton label="Sign In" onPress={handleSignIn} />
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 };

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     top: 35,
   },
   pasteText: {
-    color: AppColor.primary,
+    color: AppColor.textSecondary,
     fontSize: 12,
     textTransform: "uppercase",
     fontFamily: AppFontFamily.JOSEFIN_BOLD,
