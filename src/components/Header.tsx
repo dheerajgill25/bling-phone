@@ -55,6 +55,8 @@ const ChatHeader = ({ route, navigation }: NativeStackHeaderProps) => {
           <View style={styles.userDetails}>
             {data?.userId ? (
               <AppText style={styles.userName}>{data?.userId}</AppText>
+            ) : data?.profileIds ? (
+              <AppText style={styles.userName}>{data?.profileIds}</AppText>
             ) : (
               <AppText style={styles.userName}>~ unsaved contact ~</AppText>
             )}

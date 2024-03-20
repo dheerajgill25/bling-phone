@@ -49,7 +49,7 @@ export const useCallInvite = (): HookReturnValue => {
       //@ts-ignore
       const userId = user.userId as string;
       const response = await settlePromise(
-        auth.rejectCall(userId, callInviteEntity.id)
+        auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
       navigationRef.current?.navigate("Drawer", { screen: "App" });

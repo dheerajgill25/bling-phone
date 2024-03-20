@@ -5,4 +5,5 @@ export const AppColor = {
   textSecondary: "#848484",
   white: "white",
   borderColor: "#eae7fc",
+  red: '#d80000'
 };

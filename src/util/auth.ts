@@ -15,6 +15,7 @@ import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
 import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
 import { showAlert } from "../components/Alert";
+import { capitalizeWords } from "./behavior";
 export type loginParam = {
   username: string;
   password: string;
@@ -350,11 +351,8 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
     const data = await fetch(urlWithParams, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
 
+    });
     if (data && data.status == 502) {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
@@ -400,7 +398,8 @@ export function initializeAuth() {
     userName: any,
     socialId: any,
     page: number,
-    initialPage?: boolean
+    initialPage?: boolean,
+    callback?: (success: boolean) => void
   ) => {
     try {
       const formdata = new FormData();
@@ -417,19 +416,24 @@ export function initializeAuth() {
           "Content-Type": "multipart/form-data",
         },
       });
-
       const res = await data.json();
+      if (data && data.status == 400 && res && res.messageId) {
+        if (callback) callback(false)
+        showAlert({ message: capitalizeWords(res?.messageId) || "Something went wrong" });
+        return
+      }
       if (initialPage && res) {
+        if (callback) callback(true)
         navigationRef.navigate("ChatSupport", { data: res });
         getChatDetails(clientId, Caller, socialId, page);
       }
       if (res) {
+        if (callback) callback(true)
         getChatDetails(clientId, Caller, socialId, page);
-      } else {
-        showAlert({ message: res?.message || "Something went wrong" })
       }
     } catch (error: any) {
-      showAlert({ message: error?.response?.message || "Something went wrong" })
+      console.log('errror', error)
+      showAlert({ message: capitalizeWords(error?.response?.message) || "Something went wrong" })
       console.log("error in post error", error);
     }
   };

@@ -27,9 +27,14 @@ const ChatCompoment = ({ data }: any) => {
         />
 
         <View style={styles.messageBox}>
-          <AppText style={styles.numberText}>
-            {data?.userId ? data?.userId : "~ unsaved contact ~"}
-          </AppText>
+          {data?.userId ? (
+            <AppText style={styles.numberText}>{data?.userId}</AppText>
+          ) : data?.profileIds ? (
+            <AppText style={styles.numberText}>{data?.profileIds}</AppText>
+          ) : (
+            <AppText style={styles.numberText}>~ unsaved contact ~</AppText>
+          )}
+
           <AppText style={styles.messageText} numberOfLines={1}>
             {data?.status == "outgoing" ? "You:" : ""} {data?.messageId}
           </AppText>

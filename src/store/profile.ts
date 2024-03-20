@@ -14,7 +14,7 @@ const sliceName = "profile" as const;
 import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallReceipt } from "./appUser";
+import { setCallHold, setCallReceipt } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
@@ -78,6 +78,7 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
+        console.log('notification', notification);
         const body: any = notification.body;
         const meta: any = notification.additionalData;
 
@@ -137,12 +138,6 @@ export const getProfile = createTypedAsyncThunk<
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
           auth.getChat(user?.userId);
-          auth.getChatDetails(
-            meta?.chat?.clientId,
-            meta?.chat?.profileIds,
-            meta?.chat?.id,
-            0
-          );
         }
         notificationReceivedEvent.complete(notification);
       }
@@ -198,12 +193,58 @@ export const getProfile = createTypedAsyncThunk<
         }
         SoundRepo.stop();
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
-        auth.getChat(user?.userId);
+        auth.getChat(user?.userId as string);
         setTimeout(() => {
           navigationRef.current?.navigate("ChatSupport", {
             data: meta?.chat,
           });
           SoundRepo.stop();
+        }, 5000);
+      } else if (meta && meta?.type === "pullback") {
+        setTimeout(() => {
+          if (user.status !== undefined) {
+            const callSid = callInvite.getCallSid();
+            const callInviteEntities = getState().voice.call.callInvite.entities;
+            const callInviteEntity = Object.values(callInviteEntities).find(
+              (entity) => {
+                if (typeof entity === "undefined") {
+                  return false;
+                }
+                return entity.info.callSid === callSid;
+              }
+            );
+            if (typeof callInviteEntity === "undefined") {
+              return;
+            }
+            dispatch(setConfId(""));
+            dispatch(setCallHold(false));
+            dispatch(removeCallInvite(callInviteEntity.id));
+            showAlert({ message: "Call ended" });
+            SoundRepo.stop();
+          }
+        }, 5000);
+      } else if (meta && meta?.name === "queue") {
+        showAlert({ message: "Call in-progress", buttons: [{ onPress: () => console.log('s'), title: 'Cancel' }, { title: 'Accept', onPress: () => { } }] })
+      } else if (meta && meta?.type === "pullback") {
+        setTimeout(() => {
+          if (user.status !== undefined) {
+            const callSid = callInvite.getCallSid();
+            const callInviteEntities = getState().voice.call.callInvite.entities;
+            const callInviteEntity = Object.values(callInviteEntities).find(
+              (entity) => {
+                if (typeof entity === "undefined") {
+                  return false;
+                }
+                return entity.info.callSid === callSid;
+              }
+            );
+            if (typeof callInviteEntity === "undefined") {
+              return;
+            }
+            dispatch(removeCallInvite(callInviteEntity.id));
+            showAlert({ message: "Call ended" });
+            SoundRepo.stop();
+          }
         }, 5000);
       } else {
         const callSid = callInvite.getCallSid();

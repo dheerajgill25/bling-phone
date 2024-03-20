@@ -22,6 +22,7 @@ import "react-native-gesture-handler";
 import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
+import RNCallKeep from "react-native-callkeep";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
@@ -61,6 +62,19 @@ const App = () => {
   useEffect(() => {
     if (voice && Platform.OS == "ios") {
       voice.initializePushRegistry();
+      voice.setCallKitConfiguration({
+        callKitMaximumCallGroups: 1,
+        callKitIconTemplateImageData: "",
+        callKitRingtoneSound: "ringg.wav",
+        callKitSupportedHandleTypes: [0, 1],
+        callKitIncludesCallsInRecents: false,
+        callKitMaximumCallsPerCallGroup: 0,
+      });
+      RNCallKeep.getCalls()
+        .then((data) => {
+          console.log("data====", data);
+        })
+        .catch((error) => console.error("errr", error));
     }
   }, [voice]);
   return (

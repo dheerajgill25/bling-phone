@@ -14,6 +14,10 @@ import android.view.WindowManager;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.zoontek.rnbootsplash.RNBootSplash;
+import com.twiliovoicereactnative.VoiceActivityProxy;
+import android.os.Build;
+import android.widget.Toast;
+import android.content.Intent;
 public class MainActivity extends ReactActivity {
   private static final String TAG = "MainActivity";
   private static final int MIC_PERMISSION_REQUEST_CODE = 1;
@@ -57,11 +61,45 @@ public class MainActivity extends ReactActivity {
   protected void onCreate(Bundle savedInstanceState) {
     RNBootSplash.init(this, R.style.BootTheme); 
     super.onCreate(savedInstanceState);
+    activityProxy.onCreate(savedInstanceState);
     if (!checkPermissionForMicrophone()) {
       requestPermissionForMicrophone();
     }
   }
 
+  @Override
+  public void onDestroy() {
+    activityProxy.onDestroy();
+    super.onDestroy();
+  }
+
+  @Override
+  public void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    activityProxy.onNewIntent(intent);
+  }
+   private final VoiceActivityProxy activityProxy = new VoiceActivityProxy(
+          this,
+          permission -> {
+            if (Manifest.permission.RECORD_AUDIO.equals(permission)) {
+              Toast.makeText(
+                      MainActivity.this,
+                      "Microphone permissions needed. Please allow in your application settings.",
+                      Toast.LENGTH_LONG).show();
+            } else if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) &&
+                    Manifest.permission.BLUETOOTH_CONNECT.equals(permission)) {
+              Toast.makeText(
+                      MainActivity.this,
+                      "Bluetooth permissions needed. Please allow in your application settings.",
+                      Toast.LENGTH_LONG).show();
+            } else if ((Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2) &&
+                    Manifest.permission.POST_NOTIFICATIONS.equals(permission)) {
+              Toast.makeText(
+                      MainActivity.this,
+                      "Notification permissions needed. Please allow in your application settings.",
+                      Toast.LENGTH_LONG).show();
+            }
+          });
   public static class MainActivityDelegate extends ReactActivityDelegate {
     public MainActivityDelegate(ReactActivity activity, String mainComponentName) {
       super(activity, mainComponentName);

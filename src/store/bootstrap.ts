@@ -18,7 +18,7 @@ import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallReceipt } from "./appUser";
+import { setCallHold, setCallReceipt } from "./appUser";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
 /**
@@ -110,7 +110,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
     const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
       await dispatch(receiveCallInvite(callInvite));
     };
-    voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
+    voice.on(Voice.Event.CallInvite, handlePendingCallInvite)
 
     /**
      * Handle the settling of a pending call invite.
@@ -265,7 +265,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       });
     }
     const clientId = profileResult.value.clientId;
-    const profileImage = profileResult.value.image;
     //@ts-ignore
     const phoneNumberResult = await settlePromise(
       auth.getPhone(clientId, userId)
@@ -299,7 +298,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-
         let seconds: number = 0;
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
@@ -342,6 +340,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             auth.getChat(user?.userId);
 
             notificationReceivedEvent.complete(notification);
+          } else if (meta && meta?.name === "queue") {
+            showAlert({ message: "Call in-progress", buttons: [{ onPress: () => console.log('s'), title: 'Cancel' }, { title: 'Accept', onPress: () => { } }] })
           } else {
             SoundRepo.stop();
           }
@@ -405,11 +405,36 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         }
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
         setTimeout(() => {
-          auth.getChat(user?.userId);
-          navigationRef.current?.navigate("ChatSupport", {
-            data: meta?.chat,
-          });
-          SoundRepo.stop();
+          if (user.status !== undefined) {
+            auth.getChat(user?.userId as string);
+            navigationRef.current?.navigate("ChatSupport", {
+              data: meta?.chat,
+            });
+            SoundRepo.stop();
+          }
+        }, 5000);
+      } else if (meta && meta?.name === "queue") {
+        showAlert({ message: "Call in-progress", buttons: [{ onPress: () => console.log('s'), title: 'Cancel' }, { title: 'Accept', onPress: () => { } }] })
+      } else if (meta && meta?.type === "pullback") {
+        setTimeout(() => {
+          if (user.status !== undefined) {
+            const callSid = callInvite.getCallSid();
+            const callInviteEntities = getState().voice.call.callInvite.entities;
+            const callInviteEntity = Object.values(callInviteEntities).find(
+              (entity) => {
+                if (typeof entity === "undefined") {
+                  return false;
+                }
+                return entity.info.callSid === callSid;
+              }
+            );
+            if (typeof callInviteEntity === "undefined") {
+              return;
+            }
+            dispatch(removeCallInvite(callInviteEntity.id));
+            showAlert({ message: "Call ended" });
+            SoundRepo.stop();
+          }
         }, 5000);
       }
     });

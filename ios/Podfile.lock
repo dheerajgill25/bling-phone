@@ -262,9 +262,9 @@ PODS:
     - react-native-config/App (= 1.5.1)
   - react-native-config/App (1.5.1):
     - React-Core
-  - react-native-document-picker (9.1.0):
+  - react-native-document-picker (9.1.1):
     - React-Core
-  - react-native-image-picker (7.1.0):
+  - react-native-image-picker (7.1.1):
     - React-Core
   - react-native-netinfo (9.5.0):
     - React-Core
@@ -343,17 +343,19 @@ PODS:
     - React-perflogger (= 0.70.9)
   - rn-fetch-blob (0.12.0):
     - React-Core
-  - RNBootSplash (5.3.0):
+  - RNBootSplash (5.4.1):
     - React-Core
-  - RNCAsyncStorage (1.21.0):
+  - RNCallKeep (4.3.12):
+    - React
+  - RNCAsyncStorage (1.22.3):
     - React-Core
   - RNCClipboard (1.13.2):
     - React-Core
-  - RNDeviceInfo (10.12.0):
+  - RNDeviceInfo (10.13.1):
     - React-Core
   - RNGestureHandler (2.9.0):
     - React-Core
-  - RNPermissions (4.1.1):
+  - RNPermissions (4.1.4):
     - React-Core
   - RNReanimated (2.17.0):
     - DoubleConversion
@@ -393,10 +395,10 @@ PODS:
   - RNSVG (14.1.0):
     - React-Core
   - SimpleKeychain (1.0.1)
-  - twilio-voice-react-native (1.0.0-rc8):
+  - twilio-voice-react-native (1.0.0-beta.4):
     - React-Core
-    - TwilioVoice (= 6.5.2)
-  - TwilioVoice (6.5.2)
+    - TwilioVoice (= 6.9.2)
+  - TwilioVoice (6.9.2)
   - Yoga (1.14.0)
 
 DEPENDENCIES:
@@ -445,6 +447,7 @@ DEPENDENCIES:
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
   - rn-fetch-blob (from `../node_modules/rn-fetch-blob`)
   - RNBootSplash (from `../node_modules/react-native-bootsplash`)
+  - RNCallKeep (from `../node_modules/react-native-callkeep`)
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
@@ -455,7 +458,7 @@ DEPENDENCIES:
   - RNSound (from `../node_modules/react-native-sound`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - "twilio-voice-react-native (from `../node_modules/@twilio/voice-react-native-sdk`)"
-  - TwilioVoice (~> 6.5.2)
+  - TwilioVoice (~> 6.9.2)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
@@ -555,6 +558,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/rn-fetch-blob"
   RNBootSplash:
     :path: "../node_modules/react-native-bootsplash"
+  RNCallKeep:
+    :path: "../node_modules/react-native-callkeep"
   RNCAsyncStorage:
     :path: "../node_modules/@react-native-async-storage/async-storage"
   RNCClipboard:
@@ -607,8 +612,8 @@ SPEC CHECKSUMS:
   React-jsinspector: d76d32327f21d4f40dcf696231fdbbca60de4711
   React-logger: 1b3522f1e05c6360e93df3607a016c39e30a7351
   react-native-config: 86038147314e2e6d10ea9972022aa171e6b1d4d8
-  react-native-document-picker: b4f4a23b73f864ce17965b284c0757648993805b
-  react-native-image-picker: a82b781c14f1f5c16953290bee2039db43822517
+  react-native-document-picker: 3599b238843369026201d2ef466df53f77ae0452
+  react-native-image-picker: 1ced7e130ca01231b64a34822c44410dcb057dbb
   react-native-netinfo: 48c5f79a84fbc3ba1d28a8b0d04adeda72885fa8
   react-native-onesignal: ab800900cffeca4d9db70a05244013fc8a36ceb8
   react-native-safe-area-context: b97eb6f9e3b7f437806c2ce5983f479f8eb5de4b
@@ -626,21 +631,22 @@ SPEC CHECKSUMS:
   React-runtimeexecutor: ed23be8c1e02b73e7e2f88ac7eaab8faf6961a38
   ReactCommon: 153bd73ed963731a8e3e7f03a747b353fed7363e
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
-  RNBootSplash: 73c2a97d761db234125638c24ad6da6d781d049d
-  RNCAsyncStorage: 618d03a5f52fbccb3d7010076bc54712844c18ef
+  RNBootSplash: eff8239c4f795ce42a0604873aef3733aac0dedd
+  RNCallKeep: aa9b1f9286f8f60d7b7d41ee5de47de564356aac
+  RNCAsyncStorage: 10591b9e0a91eaffee14e69b3721009759235125
   RNCClipboard: 60fed4b71560d7bfe40e9d35dea9762b024da86d
-  RNDeviceInfo: db5c64a060e66e5db3102d041ebe3ef307a85120
+  RNDeviceInfo: 4f9c7cfd6b9db1b05eb919620a001cf35b536423
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
-  RNPermissions: 7ac4e4b0767b14fb5e44df5d3c5220c8330f077f
+  RNPermissions: a689a033996d5e17fffbf5470c33e651ddece49e
   RNReanimated: bec7736122a268883bdede07f1bf9cf4b40158db
   RNScreens: fa9b582d85ae5d62c91c66003b5278458fed7aaa
   RNSound: 6c156f925295bdc83e8e422e7d8b38d33bc71852
   RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
   SimpleKeychain: 130211269f88f038d7dc5254cf0b1b9ce978c398
-  twilio-voice-react-native: 0082c13a6d71e2b621bce7c784cfa95d197603a3
-  TwilioVoice: e83f262f928c86a50a7ba978b26239f43af48126
+  twilio-voice-react-native: 4f4fa544672fbcb4b594a5bf237801a19df2472b
+  TwilioVoice: e129d0d9533152e61b7d450db92ccc2159f08161
   Yoga: dc109b79db907f0f589fc423e991b09ec42d2295
 
-PODFILE CHECKSUM: 6dde4210f01513d29d85f450848e9dfa1e748204
+PODFILE CHECKSUM: 5e73caa19e500e070f7baa297d158aace6937930
 
-COCOAPODS: 1.14.3
+COCOAPODS: 1.15.2

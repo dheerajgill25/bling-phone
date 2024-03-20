@@ -1,12 +1,11 @@
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
   Dimensions,
   Platform,
-  KeyboardAvoidingView,
+  Keyboard,
 } from "react-native";
 import React, { useState } from "react";
 import { Modal, TextInput, Dialog } from "react-native-paper";
@@ -20,6 +19,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { showAlert } from "../../components/Alert";
+import { useHeaderHeight } from "@react-navigation/elements";
 const ChatInit = ({
   isVisble,
   onClose,
@@ -32,7 +32,8 @@ const ChatInit = ({
   const [suggestions, setSuggestions] = useState<any>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [message, setMessage] = useState("");
-  const { keyboardShown, keyboardHeight } = useKeyboard();
+  const [bottom, setBottom] = React.useState(0);
+  const { keyboardHeight, keyboardShown } = useKeyboard();
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
@@ -73,82 +74,121 @@ const ChatInit = ({
         "",
         "",
         1,
-        true
+        true,
+        (success) => {
+          if (success) {
+            onClose();
+          }
+        }
       );
-      onClose();
     } else {
       showAlert({ message: "Please enter valid number" });
     }
   };
+
+  React.useEffect(() => {
+    function onKeyboardChange(e: any) {
+      if (e.endCoordinates?.screenY <= e.startCoordinates?.screenY)
+        setBottom(e?.endCoordinates?.height / 2);
+      else setBottom(0);
+    }
+
+    if (Platform.OS === "ios") {
+      const subscription = Keyboard.addListener(
+        "keyboardWillChangeFrame",
+        onKeyboardChange
+      );
+      return () => subscription.remove();
+    }
+
+    const subscriptions = [
+      Keyboard.addListener("keyboardDidHide", onKeyboardChange),
+      Keyboard.addListener("keyboardDidShow", onKeyboardChange),
+    ];
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
+  const height = useHeaderHeight();
+  const _keyboardHeight = bottom > 0 ? bottom : keyboardHeight / 2;
   return (
-    <Dialog visible={isVisble} onDismiss={onClose}>
-      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-300}>
-        <View style={styles.container}>
-          <View style={styles.closeWrap}>
-            <AppText style={styles.heading}>Compose a new message</AppText>
-            <TouchableOpacity onPress={() => onClose()}>
-              <Icon
-                name="close-circle-outline"
-                size={23}
-                color={AppColor.primary}
-              />
-            </TouchableOpacity>
-          </View>
-          <View style={{ padding: 20 }}>
+    <Dialog
+      style={{ bottom: Platform.OS == "ios" ? _keyboardHeight - height : 0 }}
+      visible={isVisble}
+      onDismiss={onClose}
+    >
+      <View style={styles.container}>
+        <View style={styles.closeWrap}>
+          <AppText style={styles.heading}>Compose a new message</AppText>
+          <TouchableOpacity onPress={() => onClose()}>
+            <Icon
+              name="close-circle-outline"
+              size={23}
+              color={AppColor.primary}
+            />
+          </TouchableOpacity>
+        </View>
+        <View style={{ padding: 20 }}>
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={handleInputChange}
+            placeholder="Search..."
+            autoFocus={!message}
+            textColor="black"
+          />
+          {suggestions.length > 0 && !inputFocus && (
+            <FlatList
+              data={suggestions}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity onPress={() => handleSelectSuggestion(item)}>
+                  <AppText style={styles.suggestionItem}>{item}</AppText>
+                </TouchableOpacity>
+              )}
+              style={{
+                flexGrow: 0,
+                minHeight: 200,
+              }}
+              keyboardShouldPersistTaps="always"
+            />
+          )}
+          <View style={styles.messageContainer}>
             <TextInput
-              style={styles.searchInput}
-              value={query}
-              onChangeText={handleInputChange}
-              placeholder="Search..."
-              autoFocus={!message}
+              style={[styles.input]}
+              value={message}
+              onChangeText={setMessage}
+              placeholder="Message..."
+              numberOfLines={4}
+              multiline={true}
+              editable={!!phoneNumber}
+              onFocus={() => setInputFocus(true)}
+              onBlur={() => setInputFocus(false)}
+              dense
+              mode="outlined"
               textColor="black"
             />
-            {suggestions.length > 0 && !inputFocus && (
-              <FlatList
-                data={suggestions}
-                keyExtractor={(item) => item}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    onPress={() => handleSelectSuggestion(item)}
-                  >
-                    <AppText style={styles.suggestionItem}>{item}</AppText>
-                  </TouchableOpacity>
-                )}
-                style={{
-                  flexGrow: 0,
-                  minHeight: 200,
-                }}
-                keyboardShouldPersistTaps="always"
-              />
-            )}
-            <View style={styles.messageContainer}>
-              <TextInput
-                style={[styles.input]}
-                value={message}
-                onChangeText={setMessage}
-                placeholder="Message..."
-                numberOfLines={4}
-                multiline={true}
-                editable={!!phoneNumber}
-                onFocus={() => setInputFocus(true)}
-                onBlur={() => setInputFocus(false)}
-                dense
-                mode="outlined"
-                textColor="black"
-              />
-            </View>
-
+          </View>
+          <View style={styles.buttonContainer}>
+            <AppButton
+              onPress={onClose}
+              buttonStyle={{
+                backgroundColor: AppColor.red,
+                flex: 1,
+                marginRight: 15,
+              }}
+              label="Close"
+            />
             <AppButton
               onPress={handleSend}
               disabled={!message}
               buttonStyle={{
                 backgroundColor: !message ? "gray" : AppColor.primary,
+                flex: 1,
               }}
               label="Send"
             />
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Dialog>
   );
 };
@@ -196,6 +236,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: AppColor.primary,
     fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+  },
+  buttonContainer: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 });
 

@@ -91,7 +91,6 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   const response = await settlePromise(
     auth.endCall(id, String(currentCall))
   );
-  console.log('ressss', response)
   const disconnectResult = await settlePromise(call.disconnect());
   if (disconnectResult.status === "rejected") {
     await auth.doPostError({
