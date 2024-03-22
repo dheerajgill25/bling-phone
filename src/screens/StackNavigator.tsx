@@ -24,6 +24,8 @@ import { AppColor } from "../theme/AppColor";
 import Chat from "./Chat";
 import ChatSupport from "./Chat/ChatSupport";
 import ChatHeader from "../components/Header";
+import CallDetails from "./CallHistory/CallDetails";
+import CallDetailHeader from "../components/CallDetailHeader";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -169,6 +171,15 @@ const StackNavigator = () => {
               options={{
                 header: (props) => <ChatHeader {...props} />,
                 title: undefined,
+              }}
+            />
+            <Stack.Screen
+              name={"CallDetails"}
+              component={CallDetails}
+              options={{
+                title: undefined,
+                headerBackTitleVisible: false,
+                header: (props) => <CallDetailHeader {...props} />,
               }}
             />
           </Stack.Group>

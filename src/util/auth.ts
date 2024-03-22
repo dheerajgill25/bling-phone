@@ -633,7 +633,34 @@ export function initializeAuth() {
       console.log("error in post error", error);
     }
   };
+  const getCrmPhoneDetails = async (clientId: string, phone: string, dataType: string) => {
+    const params = _paramsToString({ clientId, phone, dataType })
+    const data = await fetch(
+      `${defaultUrl}/crm/phone?${params}`,
+      {
+        method: "GET",
+      }
+    );
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
+    const res = await data.json();
+    return res?.data;
+  }
+  const getRecording = async (clientId: string, confId: string) => {
 
+    const data = await fetch(
+      `${defaultUrl}/platform/user/recordurl/${confId}/${clientId}`,
+      {
+        method: "GET",
+      }
+    );
+    if (data && data.status == 502) {
+      throw new Error("502 Bad Gateway Error");
+    }
+    const res = await data.json();
+    return res?.recordUrl;
+  }
   return {
     checkLoginStatus,
     login,
@@ -657,7 +684,9 @@ export function initializeAuth() {
     sendFile,
     doSeenMessage,
     getCrmContacts,
-    endCall
+    endCall,
+    getCrmPhoneDetails,
+    getRecording
   };
 }
 

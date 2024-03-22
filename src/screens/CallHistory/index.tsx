@@ -1,19 +1,18 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { State, Dispatch } from "../../store/app";
 import { useSelector, useDispatch } from "react-redux";
-import { Searchbar } from "react-native-paper";
+import { Button, Searchbar } from "react-native-paper";
 import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-import { getAccessToken } from "../../store/voice/accessToken";
-import { type RecipientType } from "../../store/voice/call";
-import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "../types";
 import moment from "moment";
 import { getMobileNo } from "../../util/behavior";
+import ContactsScreen from "../../components/ContactsScreen";
 const CallHistoryScreen = () => {
   let callLogs = useSelector(
     (state: State) => state.callHistory["callHistory"]
@@ -22,7 +21,7 @@ const CallHistoryScreen = () => {
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const [searchQuery, setSearchQuery] = React.useState("");
   const [callList, setCallList] = React.useState<CallLog[]>([]);
-  const [isDisabled, setIsDisabled] = React.useState(false);
+  const [buttonType, setButtonType] = useState("history");
   const isFocus = useIsFocused();
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
@@ -35,7 +34,7 @@ const CallHistoryScreen = () => {
       setCallList([...callLogs]);
     }
   };
-  const dispatch = useDispatch<Dispatch>();
+
   // useEffect(() => {
   //   if (callLogs && callLogs?.length > 0) {
   //     setCallList([...callLogs]);
@@ -44,6 +43,7 @@ const CallHistoryScreen = () => {
   //   }
   // }, [callLogs]);
   useEffect(() => {
+    setButtonType("history");
     if (user.status == "fulfilled" && user && user.userId) {
       auth
         .getCallLogs(user.userId)
@@ -55,106 +55,101 @@ const CallHistoryScreen = () => {
   }, [isFocus, user]);
 
   const style = useStyle();
-  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
-    if (!isDisabled) {
-      setIsDisabled(true);
-      doMakeCall({ to: item?.to, recipientType: "number" });
-    }
-  };
-
-  const doMakeCall = async (item: {
-    to: string;
-    recipientType: RecipientType;
-  }) => {
-    const { to, recipientType } = item;
-    const tokenAction = await dispatch(getAccessToken());
-    if (getAccessToken.rejected.match(tokenAction)) {
-      console.error(tokenAction.payload || tokenAction.error);
-      return;
-    }
-
-    const callAction = await dispatch(
-      makeOutgoingCallAction({
-        recipientType,
-        to,
-      })
-    );
-    if (makeOutgoingCallAction.rejected.match(callAction)) {
-      console.error(callAction.payload || callAction.error);
-      return;
-    }
-
-    navigation.navigate("Call", {});
-    setIsDisabled(false);
-  };
 
   return (
     <View style={style.container}>
-      <Searchbar
-        showDivider
-        placeholder="Search"
-        onChangeText={onChangeSearch}
-        value={searchQuery}
-        style={style.textInput}
-        placeholderTextColor={"#ddd"}
-        elevation={1}
-        inputStyle={{ color: "black" }}
-      />
-      <FlatList
-        data={callList || []}
-        bounces={false}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => {
-              setIsDisabled(true);
-              handlePress({
-                to: item?.customerNumber,
-                recipientType: "number",
-              });
-            }}
-            style={[style.row]}
-            key={item.id}
-            activeOpacity={0.8}
-            disabled={isDisabled}
+      <React.Fragment>
+        <View style={style.buttonContainer}>
+          <Button
+            onPress={() => setButtonType("history")}
+            style={style.historyButton}
+            mode={buttonType == "history" ? "contained" : "outlined"}
+            icon={"history"}
           >
-            <View>
-              <AppText
-                style={{
-                  color: isDisabled ? "gray" : "black",
-                  fontSize: 15,
-                  fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+            Calls
+          </Button>
+          <Button
+            onPress={() => setButtonType("contacts")}
+            style={style.contactsButton}
+            mode={buttonType == "contacts" ? "contained" : "outlined"}
+            icon={"contacts"}
+          >
+            Contacts
+          </Button>
+        </View>
+      </React.Fragment>
+      {buttonType == "history" ? (
+        <React.Fragment>
+          <Searchbar
+            showDivider
+            placeholder="Search"
+            onChangeText={onChangeSearch}
+            value={searchQuery}
+            style={style.textInput}
+            placeholderTextColor={"#ddd"}
+            elevation={1}
+            inputStyle={{ color: "black", lineHeight: 0 }}
+          />
+          <FlatList
+            data={callList || []}
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  navigation.navigate("CallDetails", { data: item });
+                  // setIsDisabled(true);
+                  // handlePress({
+                  //   to: item?.customerNumber,
+                  //   recipientType: "number",
+                  // });
                 }}
+                style={[style.row]}
+                key={item.id}
+                activeOpacity={0.8}
               >
-                {item.customerNumber.startsWith("1")
-                  ? getMobileNo(item.customerNumber)
-                  : String(item.customerNumber).trim()}
-              </AppText>
-              <AppText style={style.time}>
-                {moment(item.startTime).format("lll")}
-              </AppText>
-            </View>
-            <AppText
-              style={{
-                ...style.callType,
-                color:
-                  item.callType == "Missed Call" ||
-                  item.callType == "reject_incoming_call"
-                    ? "red"
-                    : item.callType == "outgoing_call"
-                    ? "green"
-                    : "black",
-              }}
-            >
-              {item.callType == "Missed Call"
-                ? "Missed"
-                : item.callType == "incoming_call"
-                ? "Received"
-                : item.callType?.split("_")?.[0]}
-            </AppText>
-          </TouchableOpacity>
-        )}
-      />
+                <View>
+                  <AppText
+                    style={{
+                      fontSize: 15,
+                      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+                    }}
+                  >
+                    {item.customerNumber.startsWith("1")
+                      ? getMobileNo(item.customerNumber)
+                      : String(item.customerNumber).trim()}
+                  </AppText>
+                  <AppText style={style.time}>
+                    {moment(item.startTime).format("lll")}
+                  </AppText>
+                </View>
+                <AppText
+                  style={{
+                    ...style.callType,
+                    color:
+                      item.callType == "Missed Call" ||
+                      item.callType == "reject_incoming_call"
+                        ? "red"
+                        : item.callType == "outgoing_call"
+                        ? "green"
+                        : "black",
+                  }}
+                >
+                  {item.callType == "Missed Call"
+                    ? "Missed"
+                    : item.callType == "incoming_call"
+                    ? "Received"
+                    : item.callType?.split("_")?.[0]}
+                </AppText>
+              </TouchableOpacity>
+            )}
+          />
+        </React.Fragment>
+      ) : (
+        <React.Fragment>
+          <ContactsScreen />
+        </React.Fragment>
+      )}
     </View>
   );
 };
@@ -166,7 +161,7 @@ function useStyle() {
     container: {
       flex: 1,
       paddingHorizontal: 20,
-      paddingTop: 30,
+      paddingTop: 10,
       backgroundColor: AppColor.white,
     },
     textInput: {
@@ -175,6 +170,8 @@ function useStyle() {
       borderColor: "blue",
       borderRadius: 10,
       marginBottom: 20,
+      height: 55,
+      lineHeight: 0,
     },
     row: {
       flexDirection: "row",
@@ -199,6 +196,18 @@ function useStyle() {
       fontSize: 13,
       color: "black",
       marginTop: 5,
+    },
+    buttonContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 10,
+    },
+    historyButton: {
+      flex: 1,
+      marginRight: 20,
+    },
+    contactsButton: {
+      flex: 1,
     },
   });
 }

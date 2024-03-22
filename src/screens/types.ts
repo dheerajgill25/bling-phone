@@ -20,7 +20,8 @@ export type StackParamList = {
   Drawer: undefined;
   Welcome: {};
   Messages: undefined;
-  ChatSupport:{data:any};
+  ChatSupport: { data: any };
+  CallDetails: { data: any }
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;

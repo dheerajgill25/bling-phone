@@ -340,8 +340,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             auth.getChat(user?.userId);
 
             notificationReceivedEvent.complete(notification);
-          } else if (meta && meta?.name === "queue") {
-            showAlert({ message: "Call in-progress", buttons: [{ onPress: () => console.log('s'), title: 'Cancel' }, { title: 'Accept', onPress: () => { } }] })
+          } else if (meta && meta?.type === "queue") {
+            showAlert({ message: "Call in-progress" })
           } else {
             SoundRepo.stop();
           }
@@ -413,8 +413,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             SoundRepo.stop();
           }
         }, 5000);
-      } else if (meta && meta?.name === "queue") {
-        showAlert({ message: "Call in-progress", buttons: [{ onPress: () => console.log('s'), title: 'Cancel' }, { title: 'Accept', onPress: () => { } }] })
+      } else if (meta && meta?.type === "queue") {
+        showAlert({ message: "Call in-progress", })
       } else if (meta && meta?.type === "pullback") {
         setTimeout(() => {
           if (user.status !== undefined) {

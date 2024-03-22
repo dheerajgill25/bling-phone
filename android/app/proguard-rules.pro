@@ -14,3 +14,5 @@
 -dontwarn tvo.webrtc.**
 -keep class com.twilio.voice.** { *; }
 -keepattributes InnerClasses
+-keep class com.rt2zz.reactnativecontacts.** {*;}
+-keepclassmembers class com.rt2zz.reactnativecontacts.** {*;}
