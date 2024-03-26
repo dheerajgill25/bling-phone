@@ -156,6 +156,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
     call.on(TwilioCall.Event.ConnectFailure, (error) =>
       console.error("ConnectFailure:", error)
     );
+    call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
     call.on(TwilioCall.Event.Reconnecting, (error) =>
       console.error("Reconnecting:", error)
     );

@@ -1,33 +1,45 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Slider } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import Sound from "react-native-sound";
 import { AppColor } from "../theme/AppColor";
+import { showAlert } from "./Alert";
+import Slider from "@react-native-community/slider";
 
 interface PlayerProps {
   initialTrack: string;
   recordingUrl: string;
+  sound: Sound | null;
+  setSound: any;
 }
 
-const Player: React.FC<PlayerProps> = ({ initialTrack, recordingUrl }) => {
+const Player: React.FC<PlayerProps> = ({
+  initialTrack,
+  recordingUrl,
+  sound,
+  setSound,
+}) => {
   const [track, setTrack] = useState(initialTrack);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [totalTime, setTotalTime] = useState(0);
-  const [sound, setSound] = useState<Sound | null>(null);
 
   const togglePlay = async () => {
     if (sound) {
       if (isPlaying) {
         await sound.pause();
       } else {
-        await sound.play((success) => {
-          if (success) {
-            console.log("Sound played successfully");
-          } else {
-            console.log("Failed to play the sound");
-          }
-        });
+        if (recordingUrl) {
+          await sound.play((success) => {
+            if (success) {
+              console.log("Sound played successfully");
+            } else {
+              console.log("Failed to play the sound");
+            }
+          });
+        } else {
+          showAlert({ message: "This Recording is not available" });
+        }
       }
       setIsPlaying(!isPlaying);
     }
@@ -36,8 +48,13 @@ const Player: React.FC<PlayerProps> = ({ initialTrack, recordingUrl }) => {
     setCurrentTime(value);
   };
   useEffect(() => {
-    loadSound();
+    if (recordingUrl) loadSound();
   }, [recordingUrl]);
+  useEffect(() => {
+    return () => {
+      if (isPlaying) sound?.stop();
+    };
+  }, []);
   const loadSound = () => {
     if (sound) {
       sound.release();
@@ -57,33 +74,50 @@ const Player: React.FC<PlayerProps> = ({ initialTrack, recordingUrl }) => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      if (isPlaying) {
-        if (sound) sound.getCurrentTime((seconds) => setCurrentTime(seconds));
+      if (sound && isPlaying) {
+        sound.getCurrentTime((seconds) => {
+          onSliderValueChange(seconds);
+          setCurrentTime(seconds);
+        });
       }
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPlaying]);
+  }, [sound, isPlaying]);
+  const PlayerSlider = useMemo(() => {
+    return (
+      <Slider
+        style={styles.slider}
+        maximumValue={Number(sound?.getDuration() || 0)}
+        value={currentTime}
+        onValueChange={onSliderValueChange}
+        disabled={!isPlaying}
+        step={currentTime}
+      />
+    );
+  }, [currentTime]);
   return (
     <View style={styles.container}>
-      <Text style={styles.trackTitle}>{track}</Text>
-      <View style={styles.rowContainer}>
-        <View style={styles.controlsContainer}>
-          <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
-            <Icon name={!isPlaying ? "play-outline" : "pause"} color="white" />
-          </TouchableOpacity>
-        </View>
-        <Slider
-          style={styles.slider}
-          minimumValue={0}
-          maximumValue={totalTime}
-          value={currentTime}
-          onValueChange={onSliderValueChange}
-          disabled={!isPlaying}
-        />
-        <View style={styles.controlsContainer}>
-          <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
-        </View>
-      </View>
+      {recordingUrl ? (
+        <React.Fragment>
+          <Text style={styles.trackTitle}>{track}</Text>
+          <View style={styles.rowContainer}>
+            <View style={styles.controlsContainer}>
+              <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
+                <Icon
+                  name={!isPlaying ? "play-outline" : "pause"}
+                  color="white"
+                />
+              </TouchableOpacity>
+            </View>
+            {PlayerSlider}
+            <View style={styles.controlsContainer}>
+              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+            </View>
+          </View>
+        </React.Fragment>
+      ) : (
+        <Text style={styles.trackTitle}>Recording is not available</Text>
+      )}
     </View>
   );
 };

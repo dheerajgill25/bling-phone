@@ -19,16 +19,18 @@ import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
 const ContactItem = ({ contact, onPress }: any) => {
   return (
-    <TouchableOpacity
-      style={styles.rowContainer}
-      onPress={() => onPress(contact)}
-    >
-      <View style={styles.contactItem}>
-        <Text>{`${contact.familyName} ${contact.givenName}`}</Text>
-        <Text>{`${contact.phoneNumbers[0].number}`}</Text>
-      </View>
-      <Icon source={"phone"} size={20} color={AppColor.primary} />
-    </TouchableOpacity>
+    contact?.phoneNumbers[0]?.number && (
+      <TouchableOpacity
+        style={styles.rowContainer}
+        onPress={() => onPress(contact)}
+      >
+        <View style={styles.contactItem}>
+          <Text>{`${contact?.givenName?.trim()} ${contact?.familyName?.trim()}`}</Text>
+          <Text>{`${contact?.phoneNumbers[0]?.number}`}</Text>
+        </View>
+        <Icon source={"phone"} size={20} color={AppColor.primary} />
+      </TouchableOpacity>
+    )
   );
 };
 
@@ -91,11 +93,12 @@ const ContactsScreen = () => {
       showAlert({ message: "Please update your contact with country code" });
     }
   };
-
   return (
     <View style={styles.container}>
       <FlatList
-        data={contacts}
+        data={contacts?.sort((a: any, b: any) =>
+          a?.givenName?.localeCompare(b?.givenName)
+        )}
         renderItem={({ item }) => (
           <ContactItem
             contact={item}

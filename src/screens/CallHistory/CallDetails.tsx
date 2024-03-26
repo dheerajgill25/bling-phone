@@ -15,6 +15,7 @@ import { Dispatch } from "../../store/app";
 import { type RecipientType } from "../../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { StackNavigationProp } from "../types";
+import Sound from "react-native-sound";
 const CallDetails = ({ route }: any) => {
   const style = useStyle();
   const params = route?.params?.data;
@@ -25,10 +26,15 @@ const CallDetails = ({ route }: any) => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const isFocus = useIsFocused();
+
+  const [sound, setSound] = useState<Sound | null>(null);
   useEffect(() => {
     getCrmDetails();
     getRecording();
-  }, [isFocus]);
+    return () => {
+      sound?.stop();
+    };
+  }, [isFocus, sound]);
   const getCrmDetails = useCallback(async () => {
     const _crmDetails = await auth.getCrmPhoneDetails(
       params?.clientId,
@@ -90,7 +96,12 @@ const CallDetails = ({ route }: any) => {
   return (
     <View style={style.container}>
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-        <Player initialTrack="Recording" recordingUrl={recordingUrl} />
+        <Player
+          sound={sound}
+          setSound={setSound}
+          initialTrack="Recording"
+          recordingUrl={recordingUrl}
+        />
         <List.Accordion title="Basic Information">
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <AppTextInput

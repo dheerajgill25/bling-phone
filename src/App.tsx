@@ -63,18 +63,13 @@ const App = () => {
     if (voice && Platform.OS == "ios") {
       voice.initializePushRegistry();
       voice.setCallKitConfiguration({
-        callKitMaximumCallGroups: 1,
+        callKitMaximumCallGroups: 2,
         callKitIconTemplateImageData: "",
         callKitRingtoneSound: "ringg.wav",
-        callKitSupportedHandleTypes: [0, 1],
-        callKitIncludesCallsInRecents: false,
+        callKitSupportedHandleTypes: [1],
+        callKitIncludesCallsInRecents: true,
         callKitMaximumCallsPerCallGroup: 0,
       });
-      RNCallKeep.getCalls()
-        .then((data) => {
-          console.log("data====", data);
-        })
-        .catch((error) => console.error("errr", error));
     }
   }, [voice]);
   return (
