@@ -9,6 +9,10 @@ import { showloader } from "../../store/loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth } from "../../util/auth";
 import OneSignal from "react-native-onesignal";
+import moment from "moment";
+import { showAlert } from "../../components/Alert";
+import { logout } from "../../store/user";
+import QueueDialog from "../../components/QueueDialog";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({
@@ -60,7 +64,9 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
+  const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
+  const queueDialog = useSelector((state: State) => state.appUser.queueDialog);
   useEffect(() => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
@@ -73,6 +79,16 @@ const Home: React.FC = () => {
     });
     dispatch(getProfile());
   }, []);
+  useEffect(() => {
+    if (planEndDate && moment(planEndDate).isSame(moment(), "day")) {
+      showAlert({
+        message:
+          "Your trial has ended, please login to your account from Bling’s browser application and upgrade to Bling Gold.",
+        buttons: [{ title: "Logout", onPress: () => dispatch(logout()) }],
+      });
+    }
+  }, [planEndDate]);
+
   return (
     <View style={styles.container}>
       <View style={styles.logoContainer}>
@@ -83,6 +99,7 @@ const Home: React.FC = () => {
           Welcome {user?.name ? user?.name : "User"}
         </AppText>
       </View>
+      {queueDialog && <QueueDialog />}
     </View>
   );
 };

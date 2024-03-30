@@ -6,7 +6,7 @@ import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
 import { showToast } from "../store/toast";
 import OneSignal from "react-native-onesignal";
-import { setCallHold, setChannel } from "../store/appUser";
+import { setCallHold, setChannel, setPlanEndDate } from "../store/appUser";
 import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
@@ -45,6 +45,7 @@ export type getProfileResType = {
   playerId: string;
   clientId: string;
   image: string;
+  planEndDate: Date;
 };
 
 export type CallLog = {
@@ -133,12 +134,14 @@ export function initializeAuth() {
       await doPostError({ message: `PROFILE CHECK CLIENT_ID ${_userId}` });
       const res = await fetch(`${defaultUrl}/client/${_userId}`);
       const { data } = await res.json();
+      appDispatch(setPlanEndDate(data?.client?.planEndDate));
       appDispatch(showloader(false));
       return {
         phone: data.client.phoneNumber,
         playerId: data.client.playerId,
         clientId: data.client.id,
         image: data.image,
+        planEndDate: data.client.planEndDate,
       } as getProfileResType;
     } catch (error) {
       appDispatch(showloader(false));

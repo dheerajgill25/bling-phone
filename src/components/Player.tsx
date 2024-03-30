@@ -111,7 +111,10 @@ const Player: React.FC<PlayerProps> = ({
             </View>
             {PlayerSlider}
             <View style={styles.controlsContainer}>
-              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+              <Text style={styles.timeText}>
+                -
+                {formatTime(Number(sound?.getDuration()) - Number(currentTime))}
+              </Text>
             </View>
           </View>
         </React.Fragment>
@@ -139,6 +142,7 @@ const styles = StyleSheet.create({
   },
   trackTitle: {
     fontSize: 20,
+    color: "black",
   },
   slider: {
     flex: 1,
@@ -165,6 +169,7 @@ const styles = StyleSheet.create({
   rowContainer: {
     flexDirection: "row",
     alignItems: "center",
+    marginBottom: 30,
   },
 });
 

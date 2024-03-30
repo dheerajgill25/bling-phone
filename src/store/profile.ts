@@ -14,11 +14,12 @@ const sliceName = "profile" as const;
 import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallHold, setCallReceipt } from "./appUser";
+import { setCallHold, setCallReceipt, setQueueDialog } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
 import { navigationRef } from "../util/navigation";
+import { showToast } from "./toast";
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
 export const resetProfile = createAction("RESET_PROFILE");
 export type RejectValue = {
@@ -140,7 +141,27 @@ export const getProfile = createTypedAsyncThunk<
           auth.getChat(user?.userId);
         }
         if (meta && meta?.type === "queue") {
-          showAlert({ message: "Call in-progress", })
+          dispatch(setQueueDialog(true))
+        }
+        if (meta && meta?.type === "pullback") {
+          if (user.status !== undefined) {
+            const callSid = callInvite.getCallSid();
+            const callInviteEntities = getState().voice.call.callInvite.entities;
+            const callInviteEntity = Object.values(callInviteEntities).find(
+              (entity) => {
+                if (typeof entity === "undefined") {
+                  return false;
+                }
+                return entity.info.callSid === callSid;
+              }
+            );
+            if (typeof callInviteEntity === "undefined") {
+              return;
+            }
+            dispatch(removeCallInvite(callInviteEntity.id));
+            SoundRepo.stop();
+            showToast({ message: "The call has been picked up from Panel", visible: true })
+          }
         }
         notificationReceivedEvent.complete(notification);
       }
@@ -149,7 +170,7 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationOpenedHandler((notification) => {
       const body: any = notification.notification.body;
       const meta: any = notification.notification.additionalData;
-
+      console.log('notificationopen-prolfile', notification);
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -222,33 +243,31 @@ export const getProfile = createTypedAsyncThunk<
             dispatch(setConfId(""));
             dispatch(setCallHold(false));
             dispatch(removeCallInvite(callInviteEntity.id));
-            showAlert({ message: "Call ended" });
+            showToast({ message: "The call has been picked up from Panel", visible: true })
             SoundRepo.stop();
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        showAlert({ message: "Call in-progress", })
+        dispatch(setQueueDialog(true))
       } else if (meta && meta?.type === "pullback") {
-        setTimeout(() => {
-          if (user.status !== undefined) {
-            const callSid = callInvite.getCallSid();
-            const callInviteEntities = getState().voice.call.callInvite.entities;
-            const callInviteEntity = Object.values(callInviteEntities).find(
-              (entity) => {
-                if (typeof entity === "undefined") {
-                  return false;
-                }
-                return entity.info.callSid === callSid;
+        if (user.status !== undefined) {
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
               }
-            );
-            if (typeof callInviteEntity === "undefined") {
-              return;
+              return entity.info.callSid === callSid;
             }
-            dispatch(removeCallInvite(callInviteEntity.id));
-            showAlert({ message: "Call ended" });
-            SoundRepo.stop();
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
           }
-        }, 5000);
+          dispatch(removeCallInvite(callInviteEntity.id));
+          showAlert({ message: "Call ended" });
+          SoundRepo.stop();
+        }
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

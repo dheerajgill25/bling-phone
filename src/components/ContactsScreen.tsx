@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
+  PermissionsAndroid,
 } from "react-native";
 import Contacts from "react-native-contacts";
 import { Icon } from "react-native-paper";
@@ -25,8 +26,12 @@ const ContactItem = ({ contact, onPress }: any) => {
         onPress={() => onPress(contact)}
       >
         <View style={styles.contactItem}>
-          <Text>{`${contact?.givenName?.trim()} ${contact?.familyName?.trim()}`}</Text>
-          <Text>{`${contact?.phoneNumbers[0]?.number}`}</Text>
+          <Text
+            style={{ color: "black" }}
+          >{`${contact?.givenName?.trim()} ${contact?.familyName?.trim()}`}</Text>
+          <Text
+            style={{ color: "black" }}
+          >{`${contact?.phoneNumbers[0]?.number}`}</Text>
         </View>
         <Icon source={"phone"} size={20} color={AppColor.primary} />
       </TouchableOpacity>
@@ -45,7 +50,23 @@ const ContactsScreen = () => {
       doMakeCall({ to: item?.to, recipientType: "number" });
     }
   };
-
+  useEffect(() => {
+    requestReadContactsPermission();
+  }, []);
+  async function requestReadContactsPermission() {
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_CONTACTS
+      );
+      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+        console.log("You can read contacts");
+      } else {
+        console.log("read contacts permission denied");
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+  }
   const doMakeCall = async (item: {
     to: string;
     recipientType: RecipientType;
@@ -93,12 +114,14 @@ const ContactsScreen = () => {
       showAlert({ message: "Please update your contact with country code" });
     }
   };
+  let allContacts = contacts?.sort(
+    (a: { givenName: any }, b: { givenName: any }) =>
+      (a?.givenName || "").localeCompare(b?.givenName || "")
+  );
   return (
     <View style={styles.container}>
       <FlatList
-        data={contacts?.sort((a: any, b: any) =>
-          a?.givenName?.localeCompare(b?.givenName)
-        )}
+        data={allContacts}
         renderItem={({ item }) => (
           <ContactItem
             contact={item}

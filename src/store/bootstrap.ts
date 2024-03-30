@@ -18,9 +18,10 @@ import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallHold, setCallReceipt } from "./appUser";
+import { setCallReceipt, setQueueDialog } from "./appUser";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
+import { showToast } from "./toast";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -55,6 +56,7 @@ export const bootstrapUser = createTypedAsyncThunk<
         name: _user?.name,
         worker: _user?.worker,
         userId: _user?.userId,
+
       })
     );
   // const _storedToken = JSON.parse(String(accessToken));
@@ -298,6 +300,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
+        console.log("notification.actionButtonsbdfsfsfsfsfsbbb", notification.additionalData)
         let seconds: number = 0;
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
@@ -341,8 +344,28 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
             notificationReceivedEvent.complete(notification);
           } else if (meta && meta?.type === "queue") {
-            showAlert({ message: "Call in-progress" })
-          } else {
+            dispatch(setQueueDialog(true))
+          } else if (meta && meta?.type === "pullback") {
+            if (user.status !== undefined) {
+              const callSid = callInvite.getCallSid();
+              const callInviteEntities = getState().voice.call.callInvite.entities;
+              const callInviteEntity = Object.values(callInviteEntities).find(
+                (entity) => {
+                  if (typeof entity === "undefined") {
+                    return false;
+                  }
+                  return entity.info.callSid === callSid;
+                }
+              );
+              if (typeof callInviteEntity === "undefined") {
+                return;
+              }
+              dispatch(removeCallInvite(callInviteEntity.id));
+              SoundRepo.stop();
+              showToast({ message: "The call has been picked up from Panel", visible: true })
+            }
+          }
+          else {
             SoundRepo.stop();
           }
           notificationReceivedEvent.complete(notification);
@@ -354,6 +377,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const _notification = notification.notification;
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
+      console.log("notification.actionButtonsbbbb", meta)
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -414,28 +438,26 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        showAlert({ message: "Call in-progress", })
+        dispatch(setQueueDialog(true))
       } else if (meta && meta?.type === "pullback") {
-        setTimeout(() => {
-          if (user.status !== undefined) {
-            const callSid = callInvite.getCallSid();
-            const callInviteEntities = getState().voice.call.callInvite.entities;
-            const callInviteEntity = Object.values(callInviteEntities).find(
-              (entity) => {
-                if (typeof entity === "undefined") {
-                  return false;
-                }
-                return entity.info.callSid === callSid;
+        if (user.status !== undefined) {
+          const callSid = callInvite.getCallSid();
+          const callInviteEntities = getState().voice.call.callInvite.entities;
+          const callInviteEntity = Object.values(callInviteEntities).find(
+            (entity) => {
+              if (typeof entity === "undefined") {
+                return false;
               }
-            );
-            if (typeof callInviteEntity === "undefined") {
-              return;
+              return entity.info.callSid === callSid;
             }
-            dispatch(removeCallInvite(callInviteEntity.id));
-            showAlert({ message: "Call ended" });
-            SoundRepo.stop();
+          );
+          if (typeof callInviteEntity === "undefined") {
+            return;
           }
-        }, 5000);
+          dispatch(removeCallInvite(callInviteEntity.id));
+          SoundRepo.stop();
+          showToast({ message: "The call has been picked up from Panel", visible: true })
+        }
       }
     });
   }

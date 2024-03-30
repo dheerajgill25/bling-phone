@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { useSelector } from "react-redux";
-import { type State } from "../../store/app";
+import { appDispatch, type State } from "../../store/app";
 import { useTypedDispatch } from "../../store/common";
 import {
   acceptCallInvite,
@@ -12,7 +12,7 @@ import { StackNavigationProp } from "../types";
 import { callInviteMap } from "../../util/voice";
 import SoundRepo from "../../repo/SoundRepo";
 import { setConfId } from "../../store/voice/call/activeCall";
-import { setCallHold } from "../../store/appUser";
+import { setCallHold, setQueueDialog } from "../../store/appUser";
 import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
@@ -25,6 +25,7 @@ type HookReturnValue = {
 export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
+  const queueDialog = useSelector((state: State) => state.appUser.queueDialog)
   const user = useSelector((state: State) => state.user);
   // Get the first incoming call invite.
   const callInviteEntity: CallInviteEntity | undefined = useSelector(
@@ -38,6 +39,7 @@ export const useCallInvite = (): HookReturnValue => {
   );
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
+    appDispatch(setQueueDialog(false))
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       navigation.navigate("Call", {});
@@ -48,6 +50,7 @@ export const useCallInvite = (): HookReturnValue => {
     if (callInviteEntity?.id) {
       //@ts-ignore
       const userId = user.userId as string;
+      appDispatch(setQueueDialog(false))
       const response = await settlePromise(
         auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
@@ -55,14 +58,18 @@ export const useCallInvite = (): HookReturnValue => {
       navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
   }, [callInviteEntity, dispatch, navigation]);
+  console.log(queueDialog);
 
   React.useEffect(() => {
     if (typeof callInviteEntity !== "undefined") {
       return;
     }
-
-    navigation.goBack();
-  }, [callInviteEntity, navigation]);
+    if (!queueDialog) {
+      navigation.goBack();
+    } else {
+      appDispatch(setQueueDialog(false))
+    }
+  }, [callInviteEntity, navigation, queueDialog]);
 
   return {
     callInviteEntity,

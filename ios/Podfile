@@ -24,7 +24,7 @@ target 'TwilioVoiceReactNativeReferenceApp' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-  pod 'TwilioVoice', '~> 6.9.2'
+  pod 'TwilioVoice', '~> 6.10.1'
   setup_permissions([
   'PhotoLibrary',
   'PhotoLibraryAddOnly',

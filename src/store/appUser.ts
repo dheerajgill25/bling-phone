@@ -15,12 +15,16 @@ interface IInitialState {
   callReceipt: ICallReceipt;
   isHold: boolean;
   channel: any;
+  planEndDate: Date | any
+  queueDialog: boolean
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
   callReceipt: {} as ICallReceipt,
   isHold: false,
   channel: null,
+  planEndDate: "",
+  queueDialog: false
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -38,9 +42,15 @@ const appUserSlice = createSlice({
     setChannel(state, action: PayloadAction<any>) {
       state.channel = action.payload;
     },
+    setPlanEndDate(state, action: PayloadAction<any>) {
+      state.planEndDate = action.payload;
+    },
+    setQueueDialog(state, action: PayloadAction<boolean>) {
+      state.queueDialog = action.payload;
+    },
   },
 });
-export const { setAppUserToken, setCallReceipt, setCallHold, setChannel } =
+export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 

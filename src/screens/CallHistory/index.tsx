@@ -113,6 +113,7 @@ const CallHistoryScreen = () => {
                     style={{
                       fontSize: 15,
                       fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+                      color: "black",
                     }}
                   >
                     {item.customerNumber.startsWith("1")

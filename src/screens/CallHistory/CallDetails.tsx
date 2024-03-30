@@ -302,6 +302,7 @@ const CallDetails = ({ route }: any) => {
           icon={"phone"}
           style={style.buttonCall}
           mode="contained"
+          textColor="white"
         >
           <AppText>Call</AppText>
         </Button>
@@ -342,6 +343,7 @@ function useStyle() {
       justifyContent: "center",
       flex: 1,
       backgroundColor: AppColor.primary,
+      marginBottom: 20,
     },
     buttonEdit: {
       flexDirection: "row",

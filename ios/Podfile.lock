@@ -399,10 +399,10 @@ PODS:
   - RNSVG (14.1.0):
     - React-Core
   - SimpleKeychain (1.0.1)
-  - twilio-voice-react-native (1.0.0-beta.4):
+  - twilio-voice-react-native (1.0.0):
     - React-Core
-    - TwilioVoice (= 6.9.2)
-  - TwilioVoice (6.9.2)
+    - TwilioVoice (= 6.10.1)
+  - TwilioVoice (6.10.1)
   - Yoga (1.14.0)
 
 DEPENDENCIES:
@@ -464,7 +464,7 @@ DEPENDENCIES:
   - RNSound (from `../node_modules/react-native-sound`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - "twilio-voice-react-native (from `../node_modules/@twilio/voice-react-native-sdk`)"
-  - TwilioVoice (~> 6.9.2)
+  - TwilioVoice (~> 6.10.1)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
@@ -655,10 +655,10 @@ SPEC CHECKSUMS:
   RNSound: 6c156f925295bdc83e8e422e7d8b38d33bc71852
   RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
   SimpleKeychain: 130211269f88f038d7dc5254cf0b1b9ce978c398
-  twilio-voice-react-native: 4f4fa544672fbcb4b594a5bf237801a19df2472b
-  TwilioVoice: e129d0d9533152e61b7d450db92ccc2159f08161
+  twilio-voice-react-native: 87e54b48997a22a2ba63ef9b8b84201a704cc9b9
+  TwilioVoice: bb38fa0f7cdffbf31f1f7653b0901ca1467278c2
   Yoga: dc109b79db907f0f589fc423e991b09ec42d2295
 
-PODFILE CHECKSUM: 1734a406e18ed8c58ed70c715c9924fdf65a87d9
+PODFILE CHECKSUM: 9968a4f94d48defdd099e89e115a01a22cd61233
 
 COCOAPODS: 1.15.2
