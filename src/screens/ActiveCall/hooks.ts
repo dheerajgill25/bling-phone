@@ -24,6 +24,7 @@ import {
 } from "../../hooks/activeCall";
 import { useAudioDevices } from "../../hooks/audioDevices";
 import { callMap } from "../../util/voice";
+import { setDigits } from "../../store/appUser";
 
 /**
  * Hook for dialpad handlers and state.
@@ -42,11 +43,13 @@ const useDialpad = (
       match<typeof activeCall, [(s: string) => void, boolean]>(activeCall)
         .with({ info: { state: "connected" } }, (c) => [
           (dialpadInput: string) => {
+            console.log('dialpadInput', dialpadInput)
+            dispatch(setDigits(dialpadInput))
             dispatch(sendDigitsActiveCall({ id: c.id, digits: dialpadInput }));
           },
           false,
         ])
-        .otherwise(() => [() => {}, true]),
+        .otherwise(() => [() => { }, true]),
     [dispatch, activeCall]
   );
 
@@ -76,7 +79,7 @@ const useMute = (
             isMuted,
           ];
         })
-        .otherwise(() => [() => {}, true, false]),
+        .otherwise(() => [() => { }, true, false]),
     [dispatch, activeCall]
   );
 
@@ -102,7 +105,7 @@ export const useHangup = (
           },
           false,
         ])
-        .otherwise(() => [() => {}, true]),
+        .otherwise(() => [() => { }, true]),
     [dispatch, activeCall]
   );
 
@@ -148,7 +151,7 @@ const matchOnAudioDevices = (
         false,
       ]
     )
-    .otherwise(() => [() => {}, true, false]);
+    .otherwise(() => [() => { }, true, false]);
 };
 
 /**
@@ -174,7 +177,7 @@ const useSelectAudioOutputDevice = (
           ([_, au]) =>
             matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
-        .otherwise(() => [() => {}, false, false]),
+        .otherwise(() => [() => { }, false, false]),
     [dispatch, audioDevices, activeCall]
   );
 

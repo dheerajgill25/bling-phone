@@ -21,6 +21,7 @@ import { acceptCallInvite } from "./callInvite";
 import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { getQuery } from "../../../util/query";
+import { setDigits } from "../../appUser";
 
 const sliceName = "activeCall" as const;
 
@@ -201,7 +202,7 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
   { rejectValue: SendDigitsRejectValue }
 >(
   sendDigitsActionType.prefix,
-  async ({ id, digits }, { rejectWithValue, getState }) => {
+  async ({ id, digits }, { rejectWithValue, getState, dispatch }) => {
     const user = getState().user;
     const call = callMap.get(id);
     if (user.status !== "fulfilled") {
@@ -223,6 +224,7 @@ export const sendDigitsActiveCall = createTypedAsyncThunk<
     if (typeof call === "undefined") {
       return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
     }
+
     call.sendDigits(String(digits))
   }
 );

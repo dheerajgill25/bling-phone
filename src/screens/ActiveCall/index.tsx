@@ -19,6 +19,7 @@ import { setConfId } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
 import { setCallHold } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
+import AppText from "../../components/UI/AppText";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -43,7 +44,7 @@ const ActiveCall: React.FC<Props> = ({
   const currentCall = useSelector(
     (state: State) => state.voice.call.activeCall
   );
-
+  const digits = useSelector((state: State) => state.appUser.digits);
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
   useEffect(() => {
@@ -117,6 +118,7 @@ const ActiveCall: React.FC<Props> = ({
       console.error("Error selecting audio device:", error);
     }
   }
+  console.log("digits", digits);
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />
@@ -127,12 +129,15 @@ const ActiveCall: React.FC<Props> = ({
         />
       </View>
       {dialpad.isVisible ? (
-        <DialpadView
-          //@ts-ignore
-          dialpad={dialpad}
-          hangup={hangup}
-          handleEndCall={handleEndCall}
-        />
+        <React.Fragment>
+          <AppText style={styles.digits}>{digits}</AppText>
+          <DialpadView
+            //@ts-ignore
+            dialpad={dialpad}
+            hangup={hangup}
+            handleEndCall={handleEndCall}
+          />
+        </React.Fragment>
       ) : (
         <CallControlView
           isMuted={isMuted}
@@ -235,6 +240,12 @@ const styles = StyleSheet.create({
   },
   buttonSpacer: {
     width: 96,
+  },
+  digits: {
+    fontSize: 14,
+    textAlign: "center",
+    marginVertical: 10,
+    color: "black",
   },
 });
 

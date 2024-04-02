@@ -70,12 +70,7 @@ const Home: React.FC = () => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
   useEffect(() => {
-    OneSignal.getDeviceState().then((device) => {
-      if (device && !device.hasNotificationPermission) {
-        OneSignal.addTrigger("showPrompt", "true");
-      }
-      auth.verifyPlayerId();
-    });
+    auth.verifyPlayerId();
     dispatch(getProfile());
   }, []);
   useEffect(() => {

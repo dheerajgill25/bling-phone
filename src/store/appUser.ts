@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { boolean } from "ts-pattern/dist/patterns";
+import { _, boolean } from "ts-pattern/dist/patterns";
 
 export const sliceName = "appUser" as const;
 export interface ICallReceipt {
@@ -16,7 +16,8 @@ interface IInitialState {
   isHold: boolean;
   channel: any;
   planEndDate: Date | any
-  queueDialog: boolean
+  queueDialog: boolean;
+  digits: string
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -24,7 +25,8 @@ const initialState: IInitialState = {
   isHold: false,
   channel: null,
   planEndDate: "",
-  queueDialog: false
+  queueDialog: false,
+  digits: ""
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -48,9 +50,13 @@ const appUserSlice = createSlice({
     setQueueDialog(state, action: PayloadAction<boolean>) {
       state.queueDialog = action.payload;
     },
+    setDigits(state, action: PayloadAction<string>) {
+      let _digits = state.digits.concat(action.payload);
+      state.digits = _digits;
+    },
   },
 });
-export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog } =
+export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog, setDigits } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 

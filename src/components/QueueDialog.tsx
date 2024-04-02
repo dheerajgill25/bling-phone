@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet, Image, Dimensions } from "react-native";
 import React from "react";
 import { Dialog } from "react-native-paper";
 import { useSelector } from "react-redux";
@@ -7,33 +7,39 @@ import { useCallInvite } from "../screens/CallInvite/hooks";
 import RemoteParticipant from "./Call/RemoteParticipant";
 import MakeCallButton from "../components/Call/MakeCallButton";
 import EndCallButton from "../components/Call/EndCallButton";
+import AppText from "./UI/AppText";
 const TwilioLogo = require("../../assets/icons/bling_logo.png");
 const QueueDialog = () => {
   const queueDialog = useSelector((state: State) => state.appUser.queueDialog);
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
-  console.log("queueDialodvdfg", queueDialog);
-
   return (
-    <Dialog visible={queueDialog}>
-      <View style={{ maxHeight: 300 }}>
-        <View style={styles.container} testID="call_invite">
+    callInviteEntity && (
+      <Dialog style={styles.modal} visible={queueDialog}>
+        <View>
           <Image style={styles.logo} source={TwilioLogo} resizeMode="contain" />
           <RemoteParticipant
             title={"+" + callInviteEntity?.info?.from}
             subtitle="Incoming Call"
           />
-          <View />
+          <AppText style={styles.text}>
+            Do you want Accept? if you Accept active call will be disconnect
+          </AppText>
           <View style={styles.buttonContainer}>
             <MakeCallButton onPress={handleAccept} />
             <EndCallButton onPress={handleReject} />
           </View>
         </View>
-      </View>
-    </Dialog>
+      </Dialog>
+    )
   );
 };
 
 const styles = StyleSheet.create({
+  modal: {
+    overflow: "hidden",
+    height: Dimensions.get("window").height / 2.2,
+    backgroundColor: "#fff",
+  },
   buttonContainer: {
     display: "flex",
     flexDirection: "row",
@@ -49,6 +55,14 @@ const styles = StyleSheet.create({
   },
   logo: {
     maxWidth: "40%",
+    alignSelf: "center",
+  },
+  text: {
+    textAlign: "center",
+    color: "black",
+    fontSize: 12,
+    marginHorizontal: 20,
+    marginVertical: 20,
   },
 });
 export default QueueDialog;

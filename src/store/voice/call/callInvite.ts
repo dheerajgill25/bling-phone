@@ -16,7 +16,7 @@ import {
   type CallInfo,
   type CallInviteInfo,
 } from "./";
-import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
+import { connectEvent, setActiveCallInfo } from "./activeCall";
 import { appDispatch, type AsyncStoreSlice } from "../../app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { navigateToCallInviteScreen } from "../../../util/behavior";
@@ -25,9 +25,8 @@ import { settlePromise } from "../../../util/settlePromise";
 import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
-import SoundRepo from "../../../repo/SoundRepo";
-import { setCallHold } from "../../appUser";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setQueueDialog } from "../../appUser";
 
 const sliceName = "callInvite" as const;
 
@@ -60,6 +59,25 @@ export const receiveCallInvite = createTypedAsyncThunk<
   return requestId;
 });
 
+export const receiveQueueActionTypes = generateThunkActionTypes(
+  `${sliceName}/receive`
+);
+export const receiveQueueCallInvite = createTypedAsyncThunk<
+  string,
+  TwilioCallInvite
+>(receiveQueueActionTypes.prefix, async (callInvite, { dispatch, requestId }) => {
+  callInviteMap.set(requestId, callInvite);
+  dispatch(
+    setCallInvite({
+      id: requestId,
+      info: getCallInviteInfo(callInvite),
+      status: "idle",
+    })
+  );
+  dispatch(setQueueDialog(true))
+  return requestId;
+});
+
 /**
  * Accept call invite action.
  */
@@ -87,7 +105,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
 >(
   acceptActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
-    console.log('id', id)
     const callInvite = callInviteMap.get(id);
     if (typeof callInvite === "undefined") {
       return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });
@@ -113,9 +130,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
-    //const acceptResult = await settlePromise(callInvite.accept());
-    //console.log("this is the accept result", acceptResult, callInvite);
-    // const acceptResult = voice.connect(callInvite);
     const acceptResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -124,7 +138,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
           ClientId: userData.userId,
           name: userData.name,
           operatorId: _userData?.agentId,
-          // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
           From: `+${callInvite.getFrom()}`,
           accept: "true",
           callNotFromCampaign: "true",

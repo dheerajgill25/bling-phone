@@ -11,7 +11,7 @@ import { AsyncStoreSlice } from "./app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
 const sliceName = "profile" as const;
-import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
 import { setCallHold, setCallReceipt, setQueueDialog } from "./appUser";
@@ -79,7 +79,6 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        console.log('notification', notification);
         const body: any = notification.body;
         const meta: any = notification.additionalData;
 
@@ -138,31 +137,11 @@ export const getProfile = createTypedAsyncThunk<
           dispatch(removeCallInvite(callInviteEntity.id));
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
-          auth.getChat(user?.userId);
+          auth.getChat(user?.userId as string);
         }
         if (meta && meta?.type === "queue") {
-          showAlert({
-            message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
-            buttons: [
-              {
-                title: 'Accept',
-                onPress: async () => {
-                  dispatch(
-                    setCallReceipt({
-                      phoneNumber: String(meta?.customerNumber),
-                      name: "",
-                    })
-                  );
-                  dispatch(setConfId(meta?.confId));
-                  await dispatch(receiveCallInvite(callInvite));
-                }
-              },
-              {
-                title: 'Dismiss',
-                onPress: () => console.log('check')
-              },
-            ]
-          })
+          dispatch(setConfId(meta?.confId));
+          dispatch(receiveQueueCallInvite(callInvite))
         }
         if (meta && meta?.type === "pullback") {
           if (user.status !== undefined) {
@@ -268,28 +247,8 @@ export const getProfile = createTypedAsyncThunk<
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        showAlert({
-          message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
-          buttons: [
-            {
-              title: 'Accept',
-              onPress: async () => {
-                dispatch(
-                  setCallReceipt({
-                    phoneNumber: String(meta?.customerNumber),
-                    name: "",
-                  })
-                );
-                dispatch(setConfId(meta?.confId));
-                await dispatch(receiveCallInvite(callInvite));
-              }
-            },
-            {
-              title: 'Dismiss',
-              onPress: () => console.log('check')
-            },
-          ]
-        })
+        dispatch(setConfId(meta?.confId));
+        dispatch(receiveQueueCallInvite(callInvite))
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

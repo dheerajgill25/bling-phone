@@ -46,6 +46,7 @@ export const useCallInvite = (): HookReturnValue => {
     hangup.handle()
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
+      dispatch(setQueueDialog(false))
       navigation.navigate("Call", {});
     }
   }, [callInviteEntity, dispatch, navigation]);
@@ -57,6 +58,7 @@ export const useCallInvite = (): HookReturnValue => {
       const response = await settlePromise(
         auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
+      dispatch(setQueueDialog(false))
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
       //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });

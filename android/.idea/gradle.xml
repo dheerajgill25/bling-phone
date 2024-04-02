@@ -28,7 +28,6 @@
             <option value="$PROJECT_DIR$/../node_modules/@twilio/voice-react-native-sdk/android" />
             <option value="$PROJECT_DIR$/../node_modules/react-native-auth0/android" />
             <option value="$PROJECT_DIR$/../node_modules/react-native-bootsplash/android" />
-            <option value="$PROJECT_DIR$/../node_modules/react-native-callkeep/android" />
             <option value="$PROJECT_DIR$/../node_modules/react-native-config/android" />
             <option value="$PROJECT_DIR$/../node_modules/react-native-contacts/android" />
             <option value="$PROJECT_DIR$/../node_modules/react-native-device-info/android" />

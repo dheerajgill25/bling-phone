@@ -7,7 +7,7 @@ import {
 } from "@twilio/voice-react-native-sdk";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { handleCall, setConfId } from "./voice/call/activeCall";
-import { acceptCallInvite, receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { acceptCallInvite, receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
@@ -327,30 +327,9 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
             notificationReceivedEvent.complete(notification);
           } else if (meta && meta?.type === "queue") {
-            showAlert({
-              message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
-              buttons: [
-                {
-                  title: 'Accept',
-                  style: "destructive",
-                  onPress: async () => {
-                    dispatch(
-                      setCallReceipt({
-                        phoneNumber: String(meta?.customerNumber),
-                        name: "",
-                      })
-                    );
-                    dispatch(setConfId(meta?.confId));
-                    await dispatch(receiveCallInvite(callInvite));
-                  }
-                },
-                {
-                  title: 'Dismiss',
-                  onPress: () => console.log('check'),
-                  style: "cancel"
-                },
-              ]
-            })
+            dispatch(setConfId(meta?.confId));
+            dispatch(receiveQueueCallInvite(callInvite))
+
           } else if (meta && meta?.type === "pullback") {
             if (user.status !== undefined) {
               const callSid = callInvite.getCallSid();
@@ -383,7 +362,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const _notification = notification.notification;
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
-      console.log("notification.actionButtonsbbbb", meta)
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -444,28 +422,9 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        showAlert({
-          message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
-          buttons: [
-            {
-              title: 'Accept',
-              onPress: async () => {
-                dispatch(
-                  setCallReceipt({
-                    phoneNumber: String(meta?.customerNumber),
-                    name: "",
-                  })
-                );
-                dispatch(setConfId(meta?.confId));
-                await dispatch(receiveCallInvite(callInvite));
-              }
-            },
-            {
-              title: 'Dismiss',
-              onPress: () => console.log('check')
-            },
-          ]
-        })
+        dispatch(setConfId(meta?.confId));
+        dispatch(receiveQueueCallInvite(callInvite))
+
       } else if (meta && meta?.type === "pullback") {
         if (user.status !== undefined) {
           const callSid = callInvite.getCallSid();
