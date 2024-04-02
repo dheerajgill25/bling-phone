@@ -34,5 +34,6 @@ const styles = StyleSheet.create({
   },
   crmDetail: {
     flex: 1,
+    color: "black",
   },
 });

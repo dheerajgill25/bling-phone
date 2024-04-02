@@ -230,6 +230,7 @@ export function initializeAuth() {
   const getChat = async (userId: string) => {
     appDispatch(showloader(true));
     const textMessage = "TEXT_MESSAGE";
+    console.log(`${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`)
     try {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`

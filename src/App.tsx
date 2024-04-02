@@ -22,7 +22,6 @@ import "react-native-gesture-handler";
 import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
-import QueueDialog from "./components/QueueDialog";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");

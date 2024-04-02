@@ -7,15 +7,11 @@ import { useCallInvite } from "../screens/CallInvite/hooks";
 import RemoteParticipant from "./Call/RemoteParticipant";
 import MakeCallButton from "../components/Call/MakeCallButton";
 import EndCallButton from "../components/Call/EndCallButton";
-import { setQueueDialog } from "../store/appUser";
 const TwilioLogo = require("../../assets/icons/bling_logo.png");
 const QueueDialog = () => {
   const queueDialog = useSelector((state: State) => state.appUser.queueDialog);
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
-  if (!callInviteEntity) {
-    appDispatch(setQueueDialog(false));
-  }
-  console.log("queueDialog", queueDialog);
+  console.log("queueDialodvdfg", queueDialog);
 
   return (
     <Dialog visible={queueDialog}>

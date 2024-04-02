@@ -141,7 +141,28 @@ export const getProfile = createTypedAsyncThunk<
           auth.getChat(user?.userId);
         }
         if (meta && meta?.type === "queue") {
-          dispatch(setQueueDialog(true))
+          showAlert({
+            message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
+            buttons: [
+              {
+                title: 'Accept',
+                onPress: async () => {
+                  dispatch(
+                    setCallReceipt({
+                      phoneNumber: String(meta?.customerNumber),
+                      name: "",
+                    })
+                  );
+                  dispatch(setConfId(meta?.confId));
+                  await dispatch(receiveCallInvite(callInvite));
+                }
+              },
+              {
+                title: 'Dismiss',
+                onPress: () => console.log('check')
+              },
+            ]
+          })
         }
         if (meta && meta?.type === "pullback") {
           if (user.status !== undefined) {
@@ -158,9 +179,9 @@ export const getProfile = createTypedAsyncThunk<
             if (typeof callInviteEntity === "undefined") {
               return;
             }
+            dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             dispatch(removeCallInvite(callInviteEntity.id));
             SoundRepo.stop();
-            showToast({ message: "The call has been picked up from Panel", visible: true })
           }
         }
         notificationReceivedEvent.complete(notification);
@@ -170,7 +191,6 @@ export const getProfile = createTypedAsyncThunk<
     OneSignal.setNotificationOpenedHandler((notification) => {
       const body: any = notification.notification.body;
       const meta: any = notification.notification.additionalData;
-      console.log('notificationopen-prolfile', notification);
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -243,31 +263,33 @@ export const getProfile = createTypedAsyncThunk<
             dispatch(setConfId(""));
             dispatch(setCallHold(false));
             dispatch(removeCallInvite(callInviteEntity.id));
-            showToast({ message: "The call has been picked up from Panel", visible: true })
+            dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             SoundRepo.stop();
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        dispatch(setQueueDialog(true))
-      } else if (meta && meta?.type === "pullback") {
-        if (user.status !== undefined) {
-          const callSid = callInvite.getCallSid();
-          const callInviteEntities = getState().voice.call.callInvite.entities;
-          const callInviteEntity = Object.values(callInviteEntities).find(
-            (entity) => {
-              if (typeof entity === "undefined") {
-                return false;
+        showAlert({
+          message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
+          buttons: [
+            {
+              title: 'Accept',
+              onPress: async () => {
+                dispatch(
+                  setCallReceipt({
+                    phoneNumber: String(meta?.customerNumber),
+                    name: "",
+                  })
+                );
+                dispatch(setConfId(meta?.confId));
+                await dispatch(receiveCallInvite(callInvite));
               }
-              return entity.info.callSid === callSid;
-            }
-          );
-          if (typeof callInviteEntity === "undefined") {
-            return;
-          }
-          dispatch(removeCallInvite(callInviteEntity.id));
-          showAlert({ message: "Call ended" });
-          SoundRepo.stop();
-        }
+            },
+            {
+              title: 'Dismiss',
+              onPress: () => console.log('check')
+            },
+          ]
+        })
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

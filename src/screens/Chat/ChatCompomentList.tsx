@@ -1,9 +1,15 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity, Image } from "react-native";
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ImageBackground,
+} from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
 import { StackNavigationProp, StackParamList } from "../types";
 import { useNavigation } from "@react-navigation/native";
+import Icon from "react-native-vector-icons/Ionicons";
 const ChatCompoment = ({ data }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
@@ -21,11 +27,20 @@ const ChatCompoment = ({ data }: any) => {
       }}
     >
       <View style={styles.row}>
-        <Image
+        <ImageBackground
           source={require("../../../assets/icons/profile.png")}
           style={styles.userThumbanil}
-        />
-
+          imageStyle={{ borderRadius: 100 }}
+        >
+          {data && data.username == "WEB CHAT" && (
+            <Icon
+              name="chatbubbles-outline"
+              color={AppColor.primary}
+              style={styles.bubbleIcon}
+              size={20}
+            />
+          )}
+        </ImageBackground>
         <View style={styles.messageBox}>
           {data?.userId ? (
             <AppText style={styles.numberText}>{data?.userId}</AppText>
@@ -70,6 +85,7 @@ const styles = StyleSheet.create({
     height: 70,
     maxWidth: 70,
     width: 70,
+    position: "relative",
   },
   messageBox: {
     flexDirection: "column",
@@ -110,5 +126,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 10,
     overflow: "hidden",
+  },
+  bubbleIcon: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
   },
 });

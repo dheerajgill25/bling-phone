@@ -66,7 +66,6 @@ const Home: React.FC = () => {
   const user = useSelector((state: State) => state.user);
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
-  const queueDialog = useSelector((state: State) => state.appUser.queueDialog);
   useEffect(() => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
@@ -99,7 +98,6 @@ const Home: React.FC = () => {
           Welcome {user?.name ? user?.name : "User"}
         </AppText>
       </View>
-      {queueDialog && <QueueDialog />}
     </View>
   );
 };

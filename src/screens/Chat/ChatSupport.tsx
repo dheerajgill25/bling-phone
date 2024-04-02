@@ -205,6 +205,7 @@ const ChatSupport = ({ route }: any) => {
         style={{ flex: 1 }}
       >
         <SafeAreaView style={[styles.container]}>
+          <React.Fragment></React.Fragment>
           <FlatList
             inverted={true}
             bounces={false}
@@ -219,14 +220,32 @@ const ChatSupport = ({ route }: any) => {
             onTouchStart={() => {
               setChooseType(false);
             }}
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               return (
                 <>
+                  {data && data.username == "WEB CHAT" && index < 1 && (
+                    <AppText style={styles.text}>
+                      New web chat request to know more about the company
+                    </AppText>
+                  )}
                   {item?.status === "incoming" ? (
                     <View style={styles.chatLeftWrap}>
-                      <View style={styles.chatTextLeftWrap}>
+                      <View
+                        style={[
+                          styles.chatTextLeftWrap,
+                          data && data.username == "WEB CHAT" && styles.blueBg,
+                        ]}
+                      >
                         {item?.textType === "SMS" && (
-                          <AppText style={styles.chatText}>
+                          <AppText
+                            //@ts-ignore
+                            style={[
+                              styles.chatText,
+                              data &&
+                                data.username == "WEB CHAT" &&
+                                styles.whiteColor,
+                            ]}
+                          >
                             {item?.message}
                           </AppText>
                         )}
@@ -751,5 +770,24 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     justifyContent: "center",
     alignItems: "center",
+  },
+  blueBg: {
+    backgroundColor: "#4122a0",
+  },
+  whiteColor: {
+    color: "#fff",
+    opacity: 1,
+  },
+  text: {
+    color: "black",
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 8,
+    textAlign: "center",
+    fontSize: 12,
+    lineHeight: 16,
+    paddingVertical: 6,
+    marginBottom: 8,
+    width: "100%",
   },
 });

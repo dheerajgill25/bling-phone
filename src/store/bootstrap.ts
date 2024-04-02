@@ -7,7 +7,7 @@ import {
 } from "@twilio/voice-react-native-sdk";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { handleCall, setConfId } from "./voice/call/activeCall";
-import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { acceptCallInvite, receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
@@ -22,6 +22,7 @@ import { setCallReceipt, setQueueDialog } from "./appUser";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
 import { showToast } from "./toast";
+import { useCallInvite } from "../screens/CallInvite/hooks";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -45,7 +46,6 @@ export const bootstrapUser = createTypedAsyncThunk<
   { rejectValue: BootstrapUserRejectValue }
 >(bootstrapUserActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
   dispatch(showloader(true));
-  const accessToken = await AsyncStorage.getItem("accessToken");
   const user = await AsyncStorage.getItem("loggedInUser");
   const _user: UserStoreData = JSON.parse(String(user));
   if (_user)
@@ -59,32 +59,13 @@ export const bootstrapUser = createTypedAsyncThunk<
 
       })
     );
-  // const _storedToken = JSON.parse(String(accessToken));
-  // if (!_storedToken?.value) {
-  //   dispatch(showloader(false));
-  //   return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
-  // }
-  // dispatch(setAppUserToken(_storedToken?.value));
-  // const param = JSON.parse(storedParam || "") as {
-  //   username: string;
-  //   password: string;
-  // };
-  // const checkLoginStatusResult = await dispatch(loginAndRegister(param));
 
-  // if (loginAndRegister.rejected.match(checkLoginStatusResult)) {
-  //   return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
-  // }
   if (_user?.userId) {
     const getAccessTokenResult = await dispatch(getAccessToken());
     if (getAccessToken.rejected.match(getAccessTokenResult)) {
       return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
     }
   }
-
-  // const registerResult = await dispatch(register());
-  // if (register.rejected.match(registerResult)) {
-  //   return rejectWithValue({ reason: "REGISTER_REJECTED" });
-  // }
   dispatch(showloader(false));
   return "LOGGED_IN";
 });
@@ -247,11 +228,13 @@ export const bootstrapNavigation = createTypedAsyncThunk(
 export const bootstarapOneSignalType = generateThunkActionTypes(
   "bootstrap/oneSignal"
 );
+
 export const bootstrapOneSignal = createTypedAsyncThunk(
   bootstarapOneSignalType.prefix,
   async (_, { getState, dispatch, rejectWithValue }) => {
     const user = getState().user;
     const profile = getState().profile;
+
     if (user.status !== "fulfilled") {
       return rejectWithValue({
         reason: "PROFILE_ERROR",
@@ -340,11 +323,34 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               showAlert({ message: "Call ended" });
             }
           } else if (meta && meta?.name === "TEXT_MESSAGE") {
-            auth.getChat(user?.userId);
+            auth.getChat(user?.userId as string);
 
             notificationReceivedEvent.complete(notification);
           } else if (meta && meta?.type === "queue") {
-            dispatch(setQueueDialog(true))
+            showAlert({
+              message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
+              buttons: [
+                {
+                  title: 'Accept',
+                  style: "destructive",
+                  onPress: async () => {
+                    dispatch(
+                      setCallReceipt({
+                        phoneNumber: String(meta?.customerNumber),
+                        name: "",
+                      })
+                    );
+                    dispatch(setConfId(meta?.confId));
+                    await dispatch(receiveCallInvite(callInvite));
+                  }
+                },
+                {
+                  title: 'Dismiss',
+                  onPress: () => console.log('check'),
+                  style: "cancel"
+                },
+              ]
+            })
           } else if (meta && meta?.type === "pullback") {
             if (user.status !== undefined) {
               const callSid = callInvite.getCallSid();
@@ -362,7 +368,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               }
               dispatch(removeCallInvite(callInviteEntity.id));
               SoundRepo.stop();
-              showToast({ message: "The call has been picked up from Panel", visible: true })
+              dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             }
           }
           else {
@@ -438,7 +444,28 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
-        dispatch(setQueueDialog(true))
+        showAlert({
+          message: 'Call in progess Do you want Accept? if you Accept active call will be disconnect',
+          buttons: [
+            {
+              title: 'Accept',
+              onPress: async () => {
+                dispatch(
+                  setCallReceipt({
+                    phoneNumber: String(meta?.customerNumber),
+                    name: "",
+                  })
+                );
+                dispatch(setConfId(meta?.confId));
+                await dispatch(receiveCallInvite(callInvite));
+              }
+            },
+            {
+              title: 'Dismiss',
+              onPress: () => console.log('check')
+            },
+          ]
+        })
       } else if (meta && meta?.type === "pullback") {
         if (user.status !== undefined) {
           const callSid = callInvite.getCallSid();
@@ -456,7 +483,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           }
           dispatch(removeCallInvite(callInviteEntity.id));
           SoundRepo.stop();
-          showToast({ message: "The call has been picked up from Panel", visible: true })
+          dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
         }
       }
     });

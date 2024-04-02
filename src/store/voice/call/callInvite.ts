@@ -87,6 +87,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
 >(
   acceptActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
+    console.log('id', id)
     const callInvite = callInviteMap.get(id);
     if (typeof callInvite === "undefined") {
       return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });

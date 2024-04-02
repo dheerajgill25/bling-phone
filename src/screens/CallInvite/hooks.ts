@@ -16,6 +16,7 @@ import { setCallHold, setQueueDialog } from "../../store/appUser";
 import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
+import useActiveCallScreen from "../ActiveCall/hooks";
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
   handleAccept: () => Promise<void>;
@@ -25,8 +26,11 @@ type HookReturnValue = {
 export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
-  const queueDialog = useSelector((state: State) => state.appUser.queueDialog)
   const user = useSelector((state: State) => state.user);
+  const {
+    button: { hangup },
+  } = useActiveCallScreen();
+
   // Get the first incoming call invite.
   const callInviteEntity: CallInviteEntity | undefined = useSelector(
     (state: State) => {
@@ -39,7 +43,7 @@ export const useCallInvite = (): HookReturnValue => {
   );
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
-    appDispatch(setQueueDialog(false))
+    hangup.handle()
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       navigation.navigate("Call", {});
@@ -50,26 +54,20 @@ export const useCallInvite = (): HookReturnValue => {
     if (callInviteEntity?.id) {
       //@ts-ignore
       const userId = user.userId as string;
-      appDispatch(setQueueDialog(false))
       const response = await settlePromise(
         auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
+      //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
   }, [callInviteEntity, dispatch, navigation]);
-  console.log(queueDialog);
-
   React.useEffect(() => {
     if (typeof callInviteEntity !== "undefined") {
       return;
     }
-    if (!queueDialog) {
-      navigation.goBack();
-    } else {
-      appDispatch(setQueueDialog(false))
-    }
-  }, [callInviteEntity, navigation, queueDialog]);
+    navigation.goBack();
+  }, [callInviteEntity, navigation]);
 
   return {
     callInviteEntity,

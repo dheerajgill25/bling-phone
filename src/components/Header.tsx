@@ -1,5 +1,11 @@
 import React from "react";
-import { Image, StyleSheet, View, TouchableOpacity } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  View,
+  TouchableOpacity,
+  ImageBackground,
+} from "react-native";
 import { AppColor } from "../theme/AppColor";
 import AppText from "./UI/AppText";
 import { RecipientType } from "../store/voice/call";
@@ -50,8 +56,20 @@ const ChatHeader = ({ route, navigation }: NativeStackHeaderProps) => {
       </TouchableOpacity>
       <View style={styles.row}>
         <View style={styles.middle}>
-          <Image source={user} style={styles.userThumbanil} />
-
+          <ImageBackground
+            imageStyle={{ borderRadius: 100 }}
+            source={user}
+            style={styles.userThumbanil}
+          >
+            {data && data.username == "WEB CHAT" && (
+              <Icon
+                name="chatbubbles-outline"
+                color={AppColor.primary}
+                style={styles.bubbleIcon}
+                size={20}
+              />
+            )}
+          </ImageBackground>
           <View style={styles.userDetails}>
             {data?.userId ? (
               <AppText style={styles.userName}>{data?.userId}</AppText>
@@ -105,6 +123,7 @@ const styles = StyleSheet.create({
     height: 70,
     maxWidth: 70,
     width: 70,
+    position: "relative",
   },
   middle: {
     display: "flex",
@@ -129,5 +148,10 @@ const styles = StyleSheet.create({
   },
   userDetails: {
     paddingLeft: 15,
+  },
+  bubbleIcon: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
   },
 });
