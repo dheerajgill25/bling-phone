@@ -237,17 +237,17 @@ const ChatSupport = ({ route }: any) => {
                         ]}
                       >
                         {item?.textType === "SMS" && (
-                          <AppText
-                            //@ts-ignore
-                            style={[
-                              styles.chatText,
-                              data &&
-                                data.username == "WEB CHAT" &&
-                                styles.whiteColor,
-                            ]}
-                          >
-                            {item?.message}
-                          </AppText>
+                          <React.Fragment>
+                            {data.username == "WEB CHAT" ? (
+                              <AppText style={styles.whiteColor}>
+                                {item?.message}
+                              </AppText>
+                            ) : (
+                              <AppText style={styles.chatText}>
+                                {item?.message}
+                              </AppText>
+                            )}
+                          </React.Fragment>
                         )}
                         {item?.textType === "MMS" && (
                           <React.Fragment>
@@ -775,8 +775,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#4122a0",
   },
   whiteColor: {
+    fontSize: 15,
+    fontWeight: "400",
+    lineHeight: 26,
     color: "#fff",
-    opacity: 1,
   },
   text: {
     color: "black",

@@ -101,7 +101,7 @@ apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
  * Upload all the APKs to the Play Store and people will download
  * the correct one based on the CPU architecture of their device.
  */
-def enableSeparateBuildPerCPUArchitecture = true
+def enableSeparateBuildPerCPUArchitecture = false
 
 /**
  * Run Proguard to shrink the Java bytecode in release builds.
@@ -150,8 +150,8 @@ android {
         applicationId "com.bling.cloud"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1793412005
-        versionName "1.0.10"
+        versionCode 1793412010
+        versionName "1.0.11"
         buildConfigField "boolean", "IS_NEW_ARCHITECTURE_ENABLED", isNewArchitectureEnabled().toString()
         manifestPlaceholders = [auth0Domain: project.env.get("DOMAIN_NAME"), auth0Scheme: "${applicationId}"]
         testBuildType System.getProperty('testBuildType', 'debug')

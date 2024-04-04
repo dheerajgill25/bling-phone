@@ -59,7 +59,7 @@ const ContactsScreen = () => {
         PermissionsAndroid.PERMISSIONS.READ_CONTACTS
       );
       if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log("You can read contacts");
+        fetchContacts();
       } else {
         console.log("read contacts permission denied");
       }
@@ -92,10 +92,6 @@ const ContactsScreen = () => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
-
-  useEffect(() => {
-    fetchContacts();
-  }, []);
 
   const fetchContacts = () => {
     Contacts.getAll().then((_contacts) => {
