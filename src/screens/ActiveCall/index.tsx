@@ -17,7 +17,7 @@ import { auth } from "../../util/auth";
 import { getCallInfo } from "../../store/voice/call";
 import { setConfId } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
-import { setCallHold } from "../../store/appUser";
+import { setCallHold, setDigits } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
 
@@ -64,6 +64,7 @@ const ActiveCall: React.FC<Props> = ({
     hangup.handle();
     appDispatch(setConfId(""));
     appDispatch(setCallHold(false));
+    appDispatch(setDigits(""));
     setIsMuted(false);
     dialpad.handle(String(activeCall?.id));
     dialpad.setIsVisible(false);
