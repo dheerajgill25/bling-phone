@@ -283,7 +283,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     OneSignal.setNotificationWillShowInForegroundHandler(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
-        console.log("notification.actionButtonsbdfsfsfsfsfsbbb", notification.additionalData)
         let seconds: number = 0;
         if (notification && notification?.additionalData) {
           const body: any = notification.body;

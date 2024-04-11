@@ -23,6 +23,7 @@ import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
 import QueueDialog from "./components/QueueDialog";
+import VoipPushNotification from "react-native-voip-push-notification";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
@@ -72,6 +73,63 @@ const App = () => {
       });
     }
   }, [voice]);
+
+  useEffect(() => {
+    const onVoipPushNotificationRegistered = (token: string) => {
+      console.log("token", token);
+    };
+
+    const onVoipPushNotificationReceived = (notification: any) => {
+      console.log("notification", notification);
+      VoipPushNotification.onVoipNotificationCompleted(notification.uuid);
+    };
+
+    const onDidLoadWithEvents = (events: any[]) => {
+      if (!events || !Array.isArray(events) || events.length < 1) {
+        return;
+      }
+      for (let voipPushEvent of events) {
+        let { name, data } = voipPushEvent;
+        if (
+          name ===
+          VoipPushNotification.RNVoipPushRemoteNotificationsRegisteredEvent
+        ) {
+          onVoipPushNotificationRegistered(data);
+        } else if (
+          name ===
+          VoipPushNotification.RNVoipPushRemoteNotificationReceivedEvent
+        ) {
+          onVoipPushNotificationReceived(data);
+        }
+      }
+    };
+
+    // Step 1: subscribe `register` event
+    VoipPushNotification.addEventListener(
+      "register",
+      onVoipPushNotificationRegistered
+    );
+    VoipPushNotification.addEventListener(
+      "notification",
+      onVoipPushNotificationReceived
+    );
+
+    VoipPushNotification.addEventListener(
+      "didLoadWithEvents",
+      onDidLoadWithEvents
+    );
+
+    // Step 4: register
+    VoipPushNotification.registerVoipToken(); // --- register token
+
+    // Cleanup
+    return () => {
+      VoipPushNotification.removeEventListener("didLoadWithEvents");
+      VoipPushNotification.removeEventListener("register");
+      VoipPushNotification.removeEventListener("notification");
+    };
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>
