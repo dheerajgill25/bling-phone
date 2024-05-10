@@ -14,7 +14,12 @@ import {
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
-import { Platform, SafeAreaView } from "react-native";
+import {
+  AppState,
+  PermissionsAndroid,
+  Platform,
+  SafeAreaView,
+} from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { showloader } from "./store/loader";
@@ -24,6 +29,7 @@ import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
 import QueueDialog from "./components/QueueDialog";
 import VoipPushNotification from "react-native-voip-push-notification";
+import RNCallKeep from "react-native-callkeep";
 const App = () => {
   React.useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
@@ -75,60 +81,70 @@ const App = () => {
   }, [voice]);
 
   useEffect(() => {
-    const onVoipPushNotificationRegistered = (token: string) => {
-      console.log("token", token);
-    };
-
-    const onVoipPushNotificationReceived = (notification: any) => {
-      console.log("notification", notification);
-      VoipPushNotification.onVoipNotificationCompleted(notification.uuid);
-    };
-
-    const onDidLoadWithEvents = (events: any[]) => {
-      if (!events || !Array.isArray(events) || events.length < 1) {
-        return;
-      }
-      for (let voipPushEvent of events) {
-        let { name, data } = voipPushEvent;
-        if (
-          name ===
-          VoipPushNotification.RNVoipPushRemoteNotificationsRegisteredEvent
-        ) {
-          onVoipPushNotificationRegistered(data);
-        } else if (
-          name ===
-          VoipPushNotification.RNVoipPushRemoteNotificationReceivedEvent
-        ) {
-          onVoipPushNotificationReceived(data);
-        }
-      }
-    };
-
-    // Step 1: subscribe `register` event
-    VoipPushNotification.addEventListener(
-      "register",
-      onVoipPushNotificationRegistered
-    );
-    VoipPushNotification.addEventListener(
-      "notification",
-      onVoipPushNotificationReceived
-    );
-
-    VoipPushNotification.addEventListener(
-      "didLoadWithEvents",
-      onDidLoadWithEvents
-    );
-
-    // Step 4: register
-    VoipPushNotification.registerVoipToken(); // --- register token
-
-    // Cleanup
+    setupCallKeep();
+    // Event listeners for call state changes
+    RNCallKeep.addEventListener("didReceiveStartCallAction", handleStartCall);
+    RNCallKeep.addEventListener("answerCall", handleAnswerCall);
+    RNCallKeep.addEventListener("endCall", handleEndCall);
+    RNCallKeep.addEventListener("didDisplayIncomingCall", handleIncomingCall);
+    RNCallKeep.addEventListener("checkReachability", (c) => {
+      console.log("c", c);
+    });
+    const unsub = AppState.addEventListener("change", handleAppStateChange);
     return () => {
-      VoipPushNotification.removeEventListener("didLoadWithEvents");
-      VoipPushNotification.removeEventListener("register");
-      VoipPushNotification.removeEventListener("notification");
+      unsub.remove();
     };
   }, []);
+
+  const setupCallKeep = () => {
+    try {
+      RNCallKeep.setup({
+        ios: {
+          appName: "TwilioVoiceReactNativeReferenceApp",
+          ringtoneSound: "ringg.wav",
+        },
+        android: {
+          alertTitle: "Permissions required",
+          alertDescription:
+            "This application needs to access your phone accounts",
+          cancelButton: "Cancel",
+          okButton: "ok",
+          imageName: "phone_account_icon",
+          additionalPermissions: [PermissionsAndroid.PERMISSIONS.example],
+          // Required to get audio in background when using Android 11
+          foregroundService: {
+            channelId: "com.bling.cloud",
+            channelName: "Foreground service for my app",
+            notificationTitle: "My app is running on background",
+            notificationIcon: "Path to the resource icon of the notification",
+          },
+        },
+      });
+      RNCallKeep.setAvailable(true);
+    } catch (error) {
+      console.log("ccccccc", error);
+    }
+  };
+  const handleAppStateChange = (nextAppState: any) => {
+    console.log("nextAppState", nextAppState);
+    // Handle app state changes (e.g., background, foreground)
+  };
+
+  const handleStartCall = ({ handle }: any) => {
+    console.log("Starting outgoing call to: ", handle);
+  };
+
+  const handleAnswerCall = ({ callUUID }: any) => {
+    console.log("Answering incoming call with UUID: ", callUUID);
+  };
+
+  const handleEndCall = ({ callUUID }: any) => {
+    console.log("Ending call with UUID: ", callUUID);
+  };
+
+  const handleIncomingCall = ({ handle, callUUID }: any) => {
+    console.log("Incoming call from: ", handle);
+  };
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>

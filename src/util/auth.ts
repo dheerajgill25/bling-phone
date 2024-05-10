@@ -152,6 +152,30 @@ export function initializeAuth() {
 
   };
 
+  //data handling client
+  const registerIosToken = async (token: string) => {
+    appDispatch(showloader(true));
+    try {
+      const user_data = await AsyncStorage.getItem('loggedInUser')
+      const _user = JSON.parse(String(user_data))
+      let _userId = _user?.userId
+      const respose = await fetch(`www.bling-center.com/phone/iosToken?userId=${_userId}&token=${token}`, {
+        method: "POST",
+        body: "{}",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log('respose', respose)
+      const res = await respose.json();
+      console.log(res)
+    } catch (error: any) {
+      appDispatch(showloader(false));
+      console.log('s', error.message);
+    }
+
+  };
+
   // data handling phone
   const getPhone = async (userId: string) => {
     const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
@@ -690,7 +714,8 @@ export function initializeAuth() {
     getCrmContacts,
     endCall,
     getCrmPhoneDetails,
-    getRecording
+    getRecording,
+    registerIosToken
   };
 }
 

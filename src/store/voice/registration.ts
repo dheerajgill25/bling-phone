@@ -11,15 +11,15 @@ import { voice } from "../../util/voice";
 
 export type RegisterRejectValue =
   | {
-      reason: "ACCESS_TOKEN_NOT_FULFILLED";
-    }
+    reason: "ACCESS_TOKEN_NOT_FULFILLED";
+  }
   | {
-      reason: "NO_ACCESS_TOKEN";
-    }
+    reason: "NO_ACCESS_TOKEN";
+  }
   | {
-      reason: "NATIVE_MODULE_REJECTED";
-      error: SerializedError;
-    };
+    reason: "NATIVE_MODULE_REJECTED";
+    error: SerializedError;
+  };
 
 export const register = createTypedAsyncThunk<
   void,
@@ -28,6 +28,7 @@ export const register = createTypedAsyncThunk<
     rejectValue: RegisterRejectValue;
   }
 >("registration/register", async (_, { getState, rejectWithValue }) => {
+  await voice.initializePushRegistry();
   const { accessToken } = getState().voice;
   console.log("Access Token on register ====", accessToken);
 

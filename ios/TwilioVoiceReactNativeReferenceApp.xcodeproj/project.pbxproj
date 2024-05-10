@@ -14,6 +14,7 @@
 		1804C5962AE13AE0004F0C3B /* effecttick.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1804C5952AE13AE0004F0C3B /* effecttick.mp3 */; };
 		1816784E2AD8242B00E32DC4 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */; };
 		1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED297162215061F000B7C4FE /* JavaScriptCore.framework */; };
+		18E771E72BD2277600C8F587 /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 18E771E62BD2277600C8F587 /* CallKit.framework */; };
 		61C82D19D41A8F9077687CF1 /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A7389CC35C3E5F21B7837F48 /* Pods_TwilioVoiceReactNativeReferenceApp.framework */; };
 		732CE041D9DE4FD1879B14BA /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B32BA66651724CB7858FFD85 /* Poppins-Black.ttf */; };
 		778712642AD5350500493939 /* TwilioVoice.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 77FE66E22ACECFC10072F1E2 /* TwilioVoice.xcframework */; };
@@ -69,6 +70,7 @@
 		1804C5952AE13AE0004F0C3B /* effecttick.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = effecttick.mp3; sourceTree = "<group>"; };
 		1816784D2AD8242B00E32DC4 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "TwilioVoiceReactNativeReferenceApp/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		184286392AD85728008C72BA /* A0Auth0.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = A0Auth0.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		18E771E62BD2277600C8F587 /* CallKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CallKit.framework; path = System/Library/Frameworks/CallKit.framework; sourceTree = SDKROOT; };
 		38E6C40DE53746E58E5CB98B /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		778712622AD5348500493939 /* hermes.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermes.xcframework; path = "Pods/hermes-engine/destroot/Library/Frameworks/universal/hermes.xcframework"; sourceTree = "<group>"; };
 		77ED9D832ACC134B005830B5 /* libswiftWebKit.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libswiftWebKit.tbd; path = usr/lib/swift/libswiftWebKit.tbd; sourceTree = SDKROOT; };
@@ -121,6 +123,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */,
+				18E771E72BD2277600C8F587 /* CallKit.framework in Frameworks */,
 				778712642AD5350500493939 /* TwilioVoice.xcframework in Frameworks */,
 				61C82D19D41A8F9077687CF1 /* Pods_TwilioVoiceReactNativeReferenceApp.framework in Frameworks */,
 			);
@@ -163,6 +166,7 @@
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				18E771E62BD2277600C8F587 /* CallKit.framework */,
 				184286392AD85728008C72BA /* A0Auth0.framework */,
 				778712622AD5348500493939 /* hermes.xcframework */,
 				77FE66E22ACECFC10072F1E2 /* TwilioVoice.xcframework */,
