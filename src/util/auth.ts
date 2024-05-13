@@ -159,6 +159,7 @@ export function initializeAuth() {
       const user_data = await AsyncStorage.getItem('loggedInUser')
       const _user = JSON.parse(String(user_data))
       let _userId = _user?.userId
+      console.log(`www.bling-center.com/phone/iosToken?userId=${_userId}&token=${token}`)
       const respose = await fetch(`www.bling-center.com/phone/iosToken?userId=${_userId}&token=${token}`, {
         method: "POST",
         body: "{}",

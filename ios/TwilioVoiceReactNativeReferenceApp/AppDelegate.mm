@@ -65,7 +65,7 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
   rootViewController.view = rootView;
   self.window.rootViewController = rootViewController;
   [self.window makeKeyAndVisible];
-  [RNVoipPushNotificationManager voipRegistration];
+ [RNVoipPushNotificationManager voipRegistration];
   return YES;
 }
 
