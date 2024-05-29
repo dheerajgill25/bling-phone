@@ -14,6 +14,7 @@ export type StackParamList = {
   App: undefined;
   "Sign In": undefined;
   "Incoming Call": undefined;
+  "Forgot": undefined;
   Auth: undefined;
   SignIn: undefined;
   SignUp: undefined;

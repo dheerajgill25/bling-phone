@@ -102,7 +102,14 @@ const CallDetails = ({ route }: any) => {
           initialTrack="Recording"
           recordingUrl={recordingUrl}
         />
-        <List.Accordion title="Basic Information">
+        <List.Accordion
+          theme={{
+            colors: { background: "white", primary: "#000" },
+            dark: false,
+          }}
+          style={{ backgroundColor: "white", marginBottom: 0 }}
+          title={<AppText style={{ color: "#000" }}>Basic Information</AppText>}
+        >
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <AppTextInput
               label="Name"
@@ -162,7 +169,15 @@ const CallDetails = ({ route }: any) => {
             />
           </ScrollView>
         </List.Accordion>
-        <List.Accordion title="Address Information">
+        <List.Accordion
+          theme={{
+            colors: { background: "white", primary: "#000" },
+            dark: false,
+          }}
+          title={
+            <AppText style={{ color: "#000" }}>Address Information</AppText>
+          }
+        >
           <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <AppTextInput
               label="Street"
@@ -201,7 +216,15 @@ const CallDetails = ({ route }: any) => {
             />
           </ScrollView>
         </List.Accordion>
-        <List.Accordion title="Additional Details">
+        <List.Accordion
+          theme={{
+            colors: { background: "white", primary: "#000" },
+            dark: false,
+          }}
+          title={
+            <AppText style={{ color: "#000" }}>Additional Details</AppText>
+          }
+        >
           <AppText style={style.nofields}>No Fields Found</AppText>
           {/* <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
             <AppTextInput

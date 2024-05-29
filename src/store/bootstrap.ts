@@ -284,6 +284,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
         let seconds: number = 0;
+        console.log('notification.additionalData ---boot', notification)
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
           const meta: any = notification.additionalData;
@@ -329,6 +330,23 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             dispatch(setConfId(meta?.confId));
             dispatch(receiveQueueCallInvite(callInvite))
 
+          } else if (notification && notification.body.includes("Missed Call")) {
+            const callSid = callInvite.getCallSid();
+            const callInviteEntities = getState().voice.call.callInvite.entities;
+            const callInviteEntity = Object.values(callInviteEntities).find(
+              (entity) => {
+                if (typeof entity === "undefined") {
+                  return false;
+                }
+                return entity.info.callSid === callSid;
+              }
+            );
+            if (typeof callInviteEntity === "undefined") {
+              return;
+            }
+            dispatch(removeCallInvite(callInviteEntity.id));
+            SoundRepo.stop();
+
           } else if (meta && meta?.type === "pullback") {
             if (user.status !== undefined) {
               const callSid = callInvite.getCallSid();
@@ -361,6 +379,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       const _notification = notification.notification;
       const body: any = _notification.body;
       const meta: any = _notification.additionalData;
+
       const callType = (body.split(" ")[0] || "").toLowerCase();
       const callInvite = new CallInvite(
         {
@@ -423,6 +442,23 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       } else if (meta && meta?.type === "queue") {
         dispatch(setConfId(meta?.confId));
         dispatch(receiveQueueCallInvite(callInvite))
+
+      } else if (notification && notification.notification.body.includes("Missed Call")) {
+        const callSid = callInvite.getCallSid();
+        const callInviteEntities = getState().voice.call.callInvite.entities;
+        const callInviteEntity = Object.values(callInviteEntities).find(
+          (entity) => {
+            if (typeof entity === "undefined") {
+              return false;
+            }
+            return entity.info.callSid === callSid;
+          }
+        );
+        if (typeof callInviteEntity === "undefined") {
+          return;
+        }
+        dispatch(removeCallInvite(callInviteEntity.id));
+        SoundRepo.stop();
 
       } else if (meta && meta?.type === "pullback") {
         if (user.status !== undefined) {

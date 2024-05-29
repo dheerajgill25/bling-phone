@@ -688,6 +688,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: "transparent",
     flex: 1,
+    color: "black",
   },
   sendImage: {
     height: 24,

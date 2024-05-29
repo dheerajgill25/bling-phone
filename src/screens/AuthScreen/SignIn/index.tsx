@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Platform,
+  TouchableOpacity,
 } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
@@ -95,6 +96,12 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
             onChangeText={setPassword}
             value={password}
           />
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Forgot")}
+            style={{ alignSelf: "flex-end", marginBottom: 10 }}
+          >
+            <AppText style={styles.forgetText}>Forgot Password</AppText>
+          </TouchableOpacity>
           <AppButton label="Sign In" onPress={handleSignIn} />
         </KeyboardAvoidingView>
       </ScrollView>
@@ -102,7 +109,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
   );
 };
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",

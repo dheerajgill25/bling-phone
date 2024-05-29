@@ -33,6 +33,7 @@ export const getProfile = createTypedAsyncThunk<
   { rejectValue: RejectValue }
 >(
   profileActionTypes.prefix,
+  //@ts-ignore
   async (_, { getState, dispatch, rejectWithValue }) => {
     const user = getState().user;
     if (user.status !== "fulfilled") {
@@ -49,10 +50,13 @@ export const getProfile = createTypedAsyncThunk<
         error: miniSerializeError(profileResult.reason),
       });
     }
+    //@ts-ignore
     const clientId = profileResult.value.clientId;
+    //@ts-ignore
     const profileImage = profileResult.value.image;
 
     const phoneNumberResult = await settlePromise(
+      //@ts-ignore
       auth.getPhone(clientId, userId)
     );
     if (phoneNumberResult.status === "rejected") {
@@ -81,7 +85,6 @@ export const getProfile = createTypedAsyncThunk<
         let notification = notificationReceivedEvent.getNotification();
         const body: any = notification.body;
         const meta: any = notification.additionalData;
-
         const callType = (body.split(" ")[0] || "").toLowerCase();
         const callInvite = new CallInvite(
           {
@@ -180,7 +183,24 @@ export const getProfile = createTypedAsyncThunk<
         },
         "pending" as any
       );
-
+      if (callType === "missed") {
+        SoundRepo.stop();
+        dispatch(setConfId(""));
+        const callSid = callInvite.getCallSid();
+        const callInviteEntities = getState().voice.call.callInvite.entities;
+        const callInviteEntity = Object.values(callInviteEntities).find(
+          (entity) => {
+            if (typeof entity === "undefined") {
+              return false;
+            }
+            return entity.info.callSid === callSid;
+          }
+        );
+        if (typeof callInviteEntity === "undefined") {
+          return;
+        }
+        dispatch(removeCallInvite(callInviteEntity.id));
+      }
       if (callType === "incoming") {
         dispatch(setConfId(meta?.confId));
         let _timeStamp: any = new Date(meta?.timestamp);

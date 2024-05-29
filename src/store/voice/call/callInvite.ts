@@ -16,7 +16,7 @@ import {
   type CallInfo,
   type CallInviteInfo,
 } from "./";
-import { connectEvent, setActiveCallInfo } from "./activeCall";
+import { connectEvent, sendDigitsActiveCall, setActiveCallInfo } from "./activeCall";
 import { appDispatch, type AsyncStoreSlice } from "../../app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { navigateToCallInviteScreen } from "../../../util/behavior";
@@ -26,7 +26,7 @@ import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setQueueDialog } from "../../appUser";
+import { setDigits, setQueueDialog } from "../../appUser";
 
 const sliceName = "callInvite" as const;
 
@@ -145,6 +145,8 @@ export const acceptCallInvite = createTypedAsyncThunk<
         },
       })
     );
+    appDispatch(setDigits(""));
+    appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     if (acceptResult.status === "rejected") {
       if (acceptResult && acceptResult.status == "rejected") {
         await auth.doPostError({
@@ -253,7 +255,8 @@ export const rejectCallInvite = createTypedAsyncThunk<
         error: miniSerializeError(rejectResult.reason),
       });
     }
-
+    appDispatch(setDigits(""));
+    appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     dispatch(
       setCallInvite({
         action: "reject",

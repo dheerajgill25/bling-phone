@@ -111,7 +111,10 @@ const ChatInit = ({
   const _keyboardHeight = bottom > 0 ? bottom : keyboardHeight / 2;
   return (
     <Dialog
-      style={{ bottom: Platform.OS == "ios" ? _keyboardHeight - height : 0 }}
+      style={{
+        bottom: Platform.OS == "ios" ? _keyboardHeight - height : 0,
+        backgroundColor: "#fff",
+      }}
       visible={isVisble}
       onDismiss={onClose}
     >

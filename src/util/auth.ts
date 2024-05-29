@@ -151,31 +151,29 @@ export function initializeAuth() {
     }
 
   };
-
-  //data handling client
   const registerIosToken = async (token: string) => {
     appDispatch(showloader(true));
     try {
-      const user_data = await AsyncStorage.getItem('loggedInUser')
-      const _user = JSON.parse(String(user_data))
-      let _userId = _user?.userId
-      console.log(`www.bling-center.com/phone/iosToken?userId=${_userId}&token=${token}`)
-      const respose = await fetch(`www.bling-center.com/phone/iosToken?userId=${_userId}&token=${token}`, {
+      const user_data = await AsyncStorage.getItem('loggedInUser');
+      const _user = JSON.parse(String(user_data));
+      let _userId = _user?.userId;
+      const url = `${defaultUrl}/phone/iosToken?userId=${_userId}&iosToken=${token}`;
+      const response = await fetch(url, {
         method: "POST",
-        body: "{}",
-        headers: {
-          "Content-Type": "application/json",
-        },
+
       });
-      console.log('respose', respose)
-      const res = await respose.json();
-      console.log(res)
+      console.log(response);
+      const data = await response.json()
+      console.log('data', data)
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
     } catch (error: any) {
       appDispatch(showloader(false));
-      console.log('s', error.message);
+      console.error('Error:', error.message);
     }
-
   };
+
 
   // data handling phone
   const getPhone = async (userId: string) => {
@@ -341,12 +339,14 @@ export function initializeAuth() {
       "https://www.bling-center.com/phone/player"
     );
     urlWithParams.searchParams.append("userId", userId);
+
     OneSignal.getDeviceState().then((device) => {
       if (device && !device.hasNotificationPermission) {
         OneSignal.addTrigger("showPrompt", "true");
       }
       if (device?.userId) {
         urlWithParams.searchParams.append("playerId", device?.userId);
+        console.log('urlWithParams', urlWithParams)
         fetch(urlWithParams, {
           method: "POST",
           headers: {

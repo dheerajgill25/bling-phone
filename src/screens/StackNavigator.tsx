@@ -26,6 +26,7 @@ import ChatSupport from "./Chat/ChatSupport";
 import ChatHeader from "../components/Header";
 import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
+import Forgot from "./AuthScreen/Forgot";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -156,6 +157,11 @@ const StackNavigator = () => {
               options={{ headerShown: false }}
               name="SignUp"
               component={SignUp}
+            />
+            <Stack.Screen
+              options={{ headerShown: false }}
+              name="Forgot"
+              component={Forgot}
             />
           </Stack.Group>
         ) : (

@@ -15,7 +15,10 @@ import { StackScreenProps } from "../types";
 import HoldButton from "./HoldButton";
 import { auth } from "../../util/auth";
 import { getCallInfo } from "../../store/voice/call";
-import { setConfId } from "../../store/voice/call/activeCall";
+import {
+  sendDigitsActiveCall,
+  setConfId,
+} from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
 import { setCallHold, setDigits } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
@@ -65,6 +68,7 @@ const ActiveCall: React.FC<Props> = ({
     appDispatch(setConfId(""));
     appDispatch(setCallHold(false));
     appDispatch(setDigits(""));
+    appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     setIsMuted(false);
     dialpad.handle(String(activeCall?.id));
     dialpad.setIsVisible(false);
@@ -119,7 +123,6 @@ const ActiveCall: React.FC<Props> = ({
       console.error("Error selecting audio device:", error);
     }
   }
-  console.log("digits", digits);
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />

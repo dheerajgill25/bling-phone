@@ -20,8 +20,6 @@ import { makeOutgoingCall } from "./outgoingCall";
 import { acceptCallInvite } from "./callInvite";
 import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
-import { getQuery } from "../../../util/query";
-import { setDigits } from "../../appUser";
 
 const sliceName = "activeCall" as const;
 

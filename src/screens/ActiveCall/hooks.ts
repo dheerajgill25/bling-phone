@@ -23,7 +23,6 @@ import {
   useActiveCallDuration,
 } from "../../hooks/activeCall";
 import { useAudioDevices } from "../../hooks/audioDevices";
-import { callMap } from "../../util/voice";
 import { setDigits } from "../../store/appUser";
 
 /**
@@ -43,7 +42,6 @@ const useDialpad = (
       match<typeof activeCall, [(s: string) => void, boolean]>(activeCall)
         .with({ info: { state: "connected" } }, (c) => [
           (dialpadInput: string) => {
-            console.log('dialpadInput', dialpadInput)
             dispatch(setDigits(dialpadInput))
             dispatch(sendDigitsActiveCall({ id: c.id, digits: dialpadInput }));
           },

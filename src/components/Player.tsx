@@ -113,7 +113,9 @@ const Player: React.FC<PlayerProps> = ({
             <View style={styles.controlsContainer}>
               <Text style={styles.timeText}>
                 -
-                {formatTime(Number(sound?.getDuration()) - Number(currentTime))}
+                {formatTime(
+                  Number(sound?.getDuration() || 0) - Number(currentTime || 0)
+                )}
               </Text>
             </View>
           </View>
@@ -165,6 +167,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 16,
+    color: "black",
   },
   rowContainer: {
     flexDirection: "row",
