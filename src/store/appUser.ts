@@ -17,6 +17,7 @@ interface IInitialState {
   channel: any;
   planEndDate: Date | any
   queueDialog: boolean;
+  callDisconnect: boolean;
   digits: string
 }
 const initialState: IInitialState = {
@@ -26,6 +27,7 @@ const initialState: IInitialState = {
   channel: null,
   planEndDate: "",
   queueDialog: false,
+  callDisconnect: false,
   digits: ""
 };
 const appUserSlice = createSlice({
@@ -50,13 +52,16 @@ const appUserSlice = createSlice({
     setQueueDialog(state, action: PayloadAction<boolean>) {
       state.queueDialog = action.payload;
     },
+    setCallDisConnect(state, action: PayloadAction<boolean>) {
+      state.callDisconnect = action.payload;
+    },
     setDigits(state, action: PayloadAction<string>) {
       let _digits = state.digits.concat(action.payload);
       state.digits = _digits;
     },
   },
 });
-export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog, setDigits } =
+export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog, setDigits, setCallDisConnect } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 

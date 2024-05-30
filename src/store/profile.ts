@@ -14,7 +14,7 @@ const sliceName = "profile" as const;
 import { receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallHold, setCallReceipt, setQueueDialog } from "./appUser";
+import { setCallDisConnect, setCallHold, setCallReceipt, setQueueDialog } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
@@ -166,6 +166,11 @@ export const getProfile = createTypedAsyncThunk<
             SoundRepo.stop();
           }
         }
+        if (callType?.includes("Person")) {
+          dispatch(setCallDisConnect(true))
+          SoundRepo.stop();
+
+        }
         notificationReceivedEvent.complete(notification);
       }
     );
@@ -269,6 +274,10 @@ export const getProfile = createTypedAsyncThunk<
       } else if (meta && meta?.type === "queue") {
         dispatch(setConfId(meta?.confId));
         dispatch(receiveQueueCallInvite(callInvite))
+      } else if (callType?.includes("Person")) {
+        dispatch(setCallDisConnect(true))
+        SoundRepo.stop();
+
       } else {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;

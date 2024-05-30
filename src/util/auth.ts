@@ -250,10 +250,30 @@ export function initializeAuth() {
     return data;
   };
 
+  const forgotPassword = async (email: string) => {
+    appDispatch(showloader(true));
+    const payload = await fetch(`${defaultUrl}/platform/forgotpassword`, {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+    if (payload && payload.status == 502) {
+      await doPostError({ message: `SIGN_UP 502 Bad Gateway Error` });
+      throw new Error("502 Bad Gateway Error");
+    }
+
+    const { data } = await payload.json();
+    if (data && data.status !== "success") {
+      await doPostError({ message: `FORGOT ${payload?.status}` });
+      appDispatch(showloader(false));
+      throw new Error("Failed to FORGOT");
+    }
+    appDispatch(showloader(false));
+    return data;
+  };
+
   const getChat = async (userId: string) => {
     appDispatch(showloader(true));
     const textMessage = "TEXT_MESSAGE";
-    console.log(`${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`)
     try {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`
@@ -716,7 +736,8 @@ export function initializeAuth() {
     endCall,
     getCrmPhoneDetails,
     getRecording,
-    registerIosToken
+    registerIosToken,
+    forgotPassword
   };
 }
 

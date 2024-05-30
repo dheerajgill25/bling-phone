@@ -20,7 +20,7 @@ import {
   setConfId,
 } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
-import { setCallHold, setDigits } from "../../store/appUser";
+import { setCallDisConnect, setCallHold, setDigits } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
 
@@ -48,6 +48,9 @@ const ActiveCall: React.FC<Props> = ({
     (state: State) => state.voice.call.activeCall
   );
   const digits = useSelector((state: State) => state.appUser.digits);
+  const callDisconnect = useSelector(
+    (state: State) => state.appUser.callDisconnect
+  );
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
   useEffect(() => {
@@ -72,7 +75,13 @@ const ActiveCall: React.FC<Props> = ({
     setIsMuted(false);
     dialpad.handle(String(activeCall?.id));
     dialpad.setIsVisible(false);
+    appDispatch(setCallDisConnect(false));
   };
+  useEffect(() => {
+    if (callDisconnect) {
+      handleEndCall();
+    }
+  }, [callDisconnect]);
   const handleMute = async () => {
     const call = callMap.get(String(activeCall?.id));
     const _isMute = await call?.mute(!isMuted);

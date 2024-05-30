@@ -355,7 +355,7 @@ PODS:
     - React-Core
   - RNCClipboard (1.14.1):
     - React-Core
-  - RNDeviceInfo (10.13.2):
+  - RNDeviceInfo (10.14.0):
     - React-Core
   - RNGestureHandler (2.9.0):
     - React-Core
@@ -388,7 +388,7 @@ PODS:
     - React-RCTText
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (3.31.1):
+  - RNScreens (3.29.0):
     - React-Core
     - React-RCTImage
   - RNSound (0.11.2):
@@ -396,7 +396,7 @@ PODS:
     - RNSound/Core (= 0.11.2)
   - RNSound/Core (0.11.2):
     - React-Core
-  - RNSVG (14.1.0):
+  - RNSVG (14.2.0):
     - React-Core
   - RNVoipPushNotification (3.3.2):
     - React-Core
@@ -652,13 +652,13 @@ SPEC CHECKSUMS:
   RNCallKeep: 2015ba5eb74666407e3613fd54c65bd227624a0a
   RNCAsyncStorage: 826b603ae9c0f88b5ac4e956801f755109fa4d5c
   RNCClipboard: 0a720adef5ec193aa0e3de24c3977222c7e52a37
-  RNDeviceInfo: 42aadf1282ffa0a88dc38a504a7be145eb010dfa
+  RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
   RNPermissions: 35fa0f411f1e6319a61c3885453d1b93db5ad73e
   RNReanimated: bec7736122a268883bdede07f1bf9cf4b40158db
-  RNScreens: b940b46ae5987e138c4fadb6b264d09177932b4d
+  RNScreens: fa9b582d85ae5d62c91c66003b5278458fed7aaa
   RNSound: 6c156f925295bdc83e8e422e7d8b38d33bc71852
-  RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
+  RNSVG: 963a95f1f5d512a13d11ffd50d351c87fb5c6890
   RNVoipPushNotification: 543e18f83089134a35e7f1d2eba4c8b1f7776b08
   SimpleKeychain: 130211269f88f038d7dc5254cf0b1b9ce978c398
   twilio-voice-react-native: 87e54b48997a22a2ba63ef9b8b84201a704cc9b9

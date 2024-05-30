@@ -18,7 +18,7 @@ import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallReceipt, setQueueDialog } from "./appUser";
+import { setCallDisConnect, setCallReceipt, setQueueDialog } from "./appUser";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
 import { showToast } from "./toast";
@@ -366,6 +366,10 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               SoundRepo.stop();
               dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             }
+          } else if (callType?.includes("Person")) {
+            dispatch(setCallDisConnect(true))
+            SoundRepo.stop();
+
           }
           else {
             SoundRepo.stop();
@@ -479,6 +483,10 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           SoundRepo.stop();
           dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
         }
+      } else if (callType?.includes("Person")) {
+        dispatch(setCallDisConnect(true))
+        SoundRepo.stop();
+
       }
     });
   }

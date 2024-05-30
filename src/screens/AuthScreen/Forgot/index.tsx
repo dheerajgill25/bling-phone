@@ -16,11 +16,17 @@ import AppTextInput from "../../../components/UI/AppTextInput";
 import { AppColor } from "../../../theme/AppColor";
 import AppButton from "../../../components/UI/AppButton";
 import Icon from "react-native-vector-icons/Ionicons";
+import { auth } from "../../../util/auth";
 const BlingLogo = require("../../../../assets/icons/logo.png");
 type forgotProp = NativeStackScreenProps<StackParamList, "Forgot">;
 const Forgot = ({ navigation }: forgotProp) => {
   const [username, setUsername] = React.useState("");
   const height = useHeaderHeight();
+  const handleSubmit = () => {
+    if (!!username) {
+      auth.forgotPassword(username);
+    }
+  };
   return (
     <View style={styles.container}>
       <ScrollView
@@ -50,7 +56,11 @@ const Forgot = ({ navigation }: forgotProp) => {
             value={username}
           />
 
-          <AppButton label="Submit" onPress={() => {}} />
+          <AppButton
+            label="Submit"
+            disabled={!username}
+            onPress={handleSubmit}
+          />
         </KeyboardAvoidingView>
       </ScrollView>
     </View>
