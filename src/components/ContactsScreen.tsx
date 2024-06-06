@@ -6,8 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   PermissionsAndroid,
+  Platform,
 } from "react-native";
-import Contacts from "react-native-contacts";
+import Contacts, { requestPermission } from "react-native-contacts";
 import { Icon } from "react-native-paper";
 import { AppColor } from "../theme/AppColor";
 import { getAccessToken } from "../store/voice/accessToken";
@@ -55,13 +56,22 @@ const ContactsScreen = () => {
   }, []);
   async function requestReadContactsPermission() {
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_CONTACTS
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        fetchContacts();
+      if (Platform.OS == "android") {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          fetchContacts();
+        } else {
+          console.log("read contacts permission denied");
+        }
       } else {
-        console.log("read contacts permission denied");
+        const _status = await Contacts.checkPermission();
+        if (_status == "denied" || _status == "undefined") {
+          Contacts.requestPermission();
+        } else {
+          fetchContacts();
+        }
       }
     } catch (err) {
       console.warn(err);

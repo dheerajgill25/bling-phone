@@ -58,8 +58,13 @@ const ChatInit = ({
     setQuery(text);
     setPhoneNumber(text);
   };
+  const extractNumber = (input: string): string | null => {
+    const match = input.match(/\((\d+)\)/);
+    return match ? match[1] : null;
+  };
   const handleSelectSuggestion = (item: any) => {
-    setPhoneNumber(item);
+    const extractedNumber = extractNumber(item);
+    setPhoneNumber(String(extractedNumber));
     setQuery(item);
     setSuggestions([]);
   };

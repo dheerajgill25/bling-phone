@@ -252,23 +252,16 @@ export function initializeAuth() {
 
   const forgotPassword = async (email: string) => {
     appDispatch(showloader(true));
-    const payload = await fetch(`${defaultUrl}/platform/forgotpassword`, {
+    const payload = await fetch(`${defaultUrl}/platform/forgotpassword?email=${email}`, {
       method: "POST",
-      body: JSON.stringify({ email })
     });
     if (payload && payload.status == 502) {
       await doPostError({ message: `SIGN_UP 502 Bad Gateway Error` });
       throw new Error("502 Bad Gateway Error");
     }
-
-    const { data } = await payload.json();
-    if (data && data.status !== "success") {
-      await doPostError({ message: `FORGOT ${payload?.status}` });
-      appDispatch(showloader(false));
-      throw new Error("Failed to FORGOT");
-    }
+    appDispatch(showToast({ message: 'Please check your email', visible: true }));
     appDispatch(showloader(false));
-    return data;
+    navigationRef.current?.goBack()
   };
 
   const getChat = async (userId: string) => {

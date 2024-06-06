@@ -91,6 +91,8 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
      * Handle an incoming, pending, call invite.
      */
     const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
+      // const from = callInvite.getFrom();
+      // callInvite.updateCallerHandle(from)
       await dispatch(receiveCallInvite(callInvite));
     };
     voice.on(Voice.Event.CallInvite, handlePendingCallInvite)
@@ -284,7 +286,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
         let seconds: number = 0;
-        console.log('notification.additionalData ---boot', notification)
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
           const meta: any = notification.additionalData;
@@ -330,7 +331,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             dispatch(setConfId(meta?.confId));
             dispatch(receiveQueueCallInvite(callInvite))
 
-          } else if (notification && notification.body.includes("Missed Call")) {
+          } else if (notification && notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
             const callSid = callInvite.getCallSid();
             const callInviteEntities = getState().voice.call.callInvite.entities;
             const callInviteEntity = Object.values(callInviteEntities).find(
@@ -447,7 +448,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         dispatch(setConfId(meta?.confId));
         dispatch(receiveQueueCallInvite(callInvite))
 
-      } else if (notification && notification.notification.body.includes("Missed Call")) {
+      } else if (notification && notification?.notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
         const callSid = callInvite.getCallSid();
         const callInviteEntities = getState().voice.call.callInvite.entities;
         const callInviteEntity = Object.values(callInviteEntities).find(
@@ -461,6 +462,11 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         if (typeof callInviteEntity === "undefined") {
           return;
         }
+        setTimeout(() => {
+          //@ts-ignore
+          navigationRef.current?.navigate("Call History");
+          SoundRepo.stop();
+        }, 5000);
         dispatch(removeCallInvite(callInviteEntity.id));
         SoundRepo.stop();
 

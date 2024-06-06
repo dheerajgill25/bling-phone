@@ -204,6 +204,11 @@ export const getProfile = createTypedAsyncThunk<
         if (typeof callInviteEntity === "undefined") {
           return;
         }
+        setTimeout(() => {
+          //@ts-ignore
+          navigationRef.current?.navigate("Call History");
+          SoundRepo.stop();
+        }, 5000);
         dispatch(removeCallInvite(callInviteEntity.id));
       }
       if (callType === "incoming") {

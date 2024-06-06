@@ -52,21 +52,19 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSContactsUsageDescription</key>
+	<string>Bling phone want to access your contacts</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Bling phone want to use location</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Bling phone want to use microphone</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app requires access to the photo library.</string>
-	<key>NSContactsUsageDescription</key>
-  	<string>This app requires access of contacts for internal calling</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>INStartAudioCallIntent</string>
 		<string>INStartCallIntent</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Poppins-Black.ttf</string>
@@ -111,6 +109,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 </dict>
