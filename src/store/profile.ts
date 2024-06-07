@@ -123,21 +123,7 @@ export const getProfile = createTypedAsyncThunk<
 
         if (callType === "missed") {
           SoundRepo.stop();
-          dispatch(setConfId(""));
-          const callSid = callInvite.getCallSid();
-          const callInviteEntities = getState().voice.call.callInvite.entities;
-          const callInviteEntity = Object.values(callInviteEntities).find(
-            (entity) => {
-              if (typeof entity === "undefined") {
-                return false;
-              }
-              return entity.info.callSid === callSid;
-            }
-          );
-          if (typeof callInviteEntity === "undefined") {
-            return;
-          }
-          dispatch(removeCallInvite(callInviteEntity.id));
+          navigationRef.current?.goBack()
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
           auth.getChat(user?.userId as string);
@@ -189,27 +175,13 @@ export const getProfile = createTypedAsyncThunk<
         "pending" as any
       );
       if (callType === "missed") {
-        SoundRepo.stop();
+        console.log('calll', callType)
         dispatch(setConfId(""));
-        const callSid = callInvite.getCallSid();
-        const callInviteEntities = getState().voice.call.callInvite.entities;
-        const callInviteEntity = Object.values(callInviteEntities).find(
-          (entity) => {
-            if (typeof entity === "undefined") {
-              return false;
-            }
-            return entity.info.callSid === callSid;
-          }
-        );
-        if (typeof callInviteEntity === "undefined") {
-          return;
-        }
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Call History");
           SoundRepo.stop();
         }, 5000);
-        dispatch(removeCallInvite(callInviteEntity.id));
       }
       if (callType === "incoming") {
         dispatch(setConfId(meta?.confId));

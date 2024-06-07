@@ -332,20 +332,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             dispatch(receiveQueueCallInvite(callInvite))
 
           } else if (notification && notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
-            const callSid = callInvite.getCallSid();
-            const callInviteEntities = getState().voice.call.callInvite.entities;
-            const callInviteEntity = Object.values(callInviteEntities).find(
-              (entity) => {
-                if (typeof entity === "undefined") {
-                  return false;
-                }
-                return entity.info.callSid === callSid;
-              }
-            );
-            if (typeof callInviteEntity === "undefined") {
-              return;
-            }
-            dispatch(removeCallInvite(callInviteEntity.id));
+            navigationRef.current?.goBack()
             SoundRepo.stop();
 
           } else if (meta && meta?.type === "pullback") {
@@ -370,7 +357,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           } else if (callType?.includes("Person")) {
             dispatch(setCallDisConnect(true))
             SoundRepo.stop();
-
+            navigationRef.current?.goBack()
           }
           else {
             SoundRepo.stop();
@@ -449,25 +436,12 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         dispatch(receiveQueueCallInvite(callInvite))
 
       } else if (notification && notification?.notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
-        const callSid = callInvite.getCallSid();
-        const callInviteEntities = getState().voice.call.callInvite.entities;
-        const callInviteEntity = Object.values(callInviteEntities).find(
-          (entity) => {
-            if (typeof entity === "undefined") {
-              return false;
-            }
-            return entity.info.callSid === callSid;
-          }
-        );
-        if (typeof callInviteEntity === "undefined") {
-          return;
-        }
+        console.log('notification?.notification?.body', notification?.notification?.body)
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Call History");
           SoundRepo.stop();
-        }, 5000);
-        dispatch(removeCallInvite(callInviteEntity.id));
+        }, 3000);
         SoundRepo.stop();
 
       } else if (meta && meta?.type === "pullback") {

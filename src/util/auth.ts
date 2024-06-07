@@ -359,7 +359,6 @@ export function initializeAuth() {
       }
       if (device?.userId) {
         urlWithParams.searchParams.append("playerId", device?.userId);
-        console.log('urlWithParams', urlWithParams)
         fetch(urlWithParams, {
           method: "POST",
           headers: {
@@ -419,7 +418,6 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("Caller", Caller);
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
     urlWithParams.searchParams.append("operatorName", _userData?.name);
-    console.log(urlWithParams)
     const data = await fetch(urlWithParams, {
       method: "POST",
       headers: {
