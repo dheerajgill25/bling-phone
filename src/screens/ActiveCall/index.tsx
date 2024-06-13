@@ -20,7 +20,13 @@ import {
   setConfId,
 } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
-import { setCallDisConnect, setCallHold, setDigits } from "../../store/appUser";
+import {
+  setCallDisConnect,
+  setCallHold,
+  setDigits,
+  setHasAccept,
+  setRemoveMultipleCallInvity,
+} from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
 
@@ -41,6 +47,10 @@ const ActiveCall: React.FC<Props> = ({
   } = useActiveCallScreen(callSid);
 
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
+  const incomingCount = useSelector(
+    (state: State) => state.appUser.incomingCount
+  );
+  const hasAccept = useSelector((state: State) => state.appUser.hasAccept);
   const isHold = useSelector((state: State) => state.appUser.isHold);
   const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
   const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
@@ -56,6 +66,11 @@ const ActiveCall: React.FC<Props> = ({
   useEffect(() => {
     setSelectedDevice(false);
   }, []);
+  useEffect(() => {
+    if (hasAccept && incomingCount == 1) {
+      appDispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
+    }
+  }, [incomingCount, hasAccept]);
   const handleEndCall = async () => {
     const { audioDevices, selectedDevice: _selectedDevice } =
       await voice.getAudioDevices();
@@ -76,6 +91,7 @@ const ActiveCall: React.FC<Props> = ({
     dialpad.handle(String(activeCall?.id));
     dialpad.setIsVisible(false);
     appDispatch(setCallDisConnect(false));
+    appDispatch(setHasAccept(false));
   };
   useEffect(() => {
     if (callDisconnect) {
@@ -95,8 +111,11 @@ const ActiveCall: React.FC<Props> = ({
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
+            //@ts-ignore
             customer: profile?.phone,
+            //@ts-ignore
             clientId: profile?.clientId,
+            //@ts-ignore
             confId: currentCall?.confId,
             callSid: callInfo?.sid,
           })
@@ -104,8 +123,11 @@ const ActiveCall: React.FC<Props> = ({
       } else {
         auth.doUnhold(
           getQuery({
+            //@ts-ignore
             customer: profile?.phone,
+            //@ts-ignore
             clientId: profile?.clientId,
+            //@ts-ignore
             confId: currentCall?.confId,
           })
         );

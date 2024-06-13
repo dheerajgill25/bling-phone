@@ -7,14 +7,14 @@ import {
 } from "@reduxjs/toolkit";
 import { settlePromise } from "../util/settlePromise";
 import { auth } from "../util/auth";
-import { AsyncStoreSlice } from "./app";
+import { AsyncStoreSlice, defaultStore } from "./app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
 const sliceName = "profile" as const;
 import { receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallDisConnect, setCallHold, setCallReceipt, setQueueDialog } from "./appUser";
+import { setCallDisConnect, setCallHold, setCallReceipt, setDescreseIncomingCount, setHasAccept, setIncomingCount, setMultipleCallInvity, setQueueDialog } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
@@ -97,33 +97,49 @@ export const getProfile = createTypedAsyncThunk<
         );
         if (callType === "incoming") {
           dispatch(setConfId(meta?.confId));
-          let _timeStamp: any = new Date(meta?.timestamp);
-          const currentDate = moment(new Date());
-          let duration = moment.duration(
-            moment(currentDate).diff(moment(_timeStamp))
-          );
-          let seconds = duration.asSeconds();
+          dispatch(setIncomingCount(1));
+          setTimeout(async () => {
+            const { hasAccept, incomingCount } = defaultStore.getState().appUser
+            let _timeStamp: any = new Date(meta?.timestamp);
+            const currentDate = moment(new Date());
+            let duration = moment.duration(
+              moment(currentDate).diff(moment(_timeStamp))
+            );
+            let seconds = duration.asSeconds();
 
-          if (Math.round(seconds) < 60) {
-            SoundRepo.play();
-            await dispatch(receiveCallInvite(callInvite));
-            dispatch(
-              setCallReceipt({
-                phoneNumber: String(meta?.customerNumber),
-                name: "",
-              })
-            );
-            OneSignal.removeNotification(
-              Number(notification.androidNotificationId)
-            );
-          } else {
-            showAlert({ message: "Call ended" });
-          }
+            if (Math.round(seconds) < 60) {
+              SoundRepo.play();
+              await dispatch(receiveCallInvite(callInvite));
+              let _callIn = meta;
+              _callIn.phoneNumber = phoneNumber
+              dispatch(setMultipleCallInvity(_callIn as any));
+              dispatch(
+                setCallReceipt({
+                  phoneNumber: String(meta?.customerNumber),
+                  name: "",
+                })
+              );
+              setTimeout(() => {
+                if (!hasAccept && incomingCount > 1) {
+                  navigationRef.current?.navigate("Multiple Incoming Call");
+                } else {
+                  navigationRef.current?.navigate("Incoming Call");
+                }
+              }, 500)
+
+              OneSignal.removeNotification(
+                Number(notification.androidNotificationId)
+              );
+            } else {
+              showAlert({ message: "Call ended" });
+            }
+          }, 200);
         }
 
         if (callType === "missed") {
+          dispatch(setDescreseIncomingCount(1));
           SoundRepo.stop();
-          navigationRef.current?.goBack()
+          dispatch(setHasAccept(false));
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
           auth.getChat(user?.userId as string);

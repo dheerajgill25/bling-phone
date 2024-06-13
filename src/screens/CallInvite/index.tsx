@@ -4,13 +4,23 @@ import RemoteParticipant from "../../components/Call/RemoteParticipant";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import EndCallButton from "../../components/Call/EndCallButton";
 import { useCallInvite } from "./hooks";
+import { useSelector } from "react-redux";
+import { State } from "../../store/app";
+import { navigationRef } from "../../util/navigation";
 
 const TwilioLogo = require("../../../assets/icons/bling_logo.png");
 
 const CallInvite: React.FC = () => {
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
+  const { incomingCount, hasAccept } = useSelector(
+    (state: State) => state.appUser
+  );
   if (!callInviteEntity) {
     return null;
+  }
+  if (callInviteEntity && incomingCount > 1 && !hasAccept) {
+    navigationRef.current?.navigate("Multiple Incoming Call");
+    return;
   }
   return (
     <View style={styles.container} testID="call_invite">

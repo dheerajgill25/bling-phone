@@ -1,10 +1,10 @@
-import React from 'react';
-import { Image, StyleSheet, View, Text } from 'react-native';
-import Button, { type Props as ButtonProps } from '../../components/Button';
+import React from "react";
+import { Image, StyleSheet, View, Text } from "react-native";
+import Button, { type Props as ButtonProps } from "../../components/Button";
 
-const MakeOutgoingCallSource = require('../../../assets/icons/make-call.png');
+const MakeOutgoingCallSource = require("../../../assets/icons/make-call.png");
 
-export type Props = Pick<ButtonProps, 'disabled' | 'onPress'>;
+export type Props = Pick<ButtonProps, "disabled" | "onPress">;
 
 const MakeOutgoingCallButton: React.FC<Props> = ({ disabled, onPress }) => (
   <Button
@@ -12,7 +12,8 @@ const MakeOutgoingCallButton: React.FC<Props> = ({ disabled, onPress }) => (
     disabled={disabled}
     size={96}
     onPress={onPress}
-    testID="call_button">
+    testID="call_button"
+  >
     <Image
       source={MakeOutgoingCallSource}
       resizeMode="contain"
@@ -23,7 +24,7 @@ const MakeOutgoingCallButton: React.FC<Props> = ({ disabled, onPress }) => (
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: '75%',
+    maxHeight: "75%",
   },
 });
 

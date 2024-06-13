@@ -1,18 +1,15 @@
 import React, { useEffect } from "react";
-import { StyleSheet, Text, View, Image } from "react-native";
+import { StyleSheet, View, Image } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../store/app";
 import { getProfile } from "../../store/profile";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { showloader } from "../../store/loader";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth } from "../../util/auth";
-import OneSignal from "react-native-onesignal";
 import moment from "moment";
 import { showAlert } from "../../components/Alert";
 import { logout } from "../../store/user";
-import QueueDialog from "../../components/QueueDialog";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({

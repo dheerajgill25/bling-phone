@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, Image, Dimensions } from "react-native";
 import React from "react";
 import { Dialog } from "react-native-paper";
 import { useSelector } from "react-redux";
-import { State, appDispatch } from "../store/app";
+import { State } from "../store/app";
 import { useCallInvite } from "../screens/CallInvite/hooks";
 import RemoteParticipant from "./Call/RemoteParticipant";
 import MakeCallButton from "../components/Call/MakeCallButton";

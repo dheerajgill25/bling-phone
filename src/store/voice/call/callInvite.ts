@@ -78,6 +78,25 @@ export const receiveQueueCallInvite = createTypedAsyncThunk<
   return requestId;
 });
 
+export const receiveMultipleCallActionTypes = generateThunkActionTypes(
+  `${sliceName}/receive`
+);
+export const receiveMultipleCallInvite = createTypedAsyncThunk<
+  string,
+  TwilioCallInvite
+>(receiveMultipleCallActionTypes.prefix, async (callInvite, { dispatch, requestId }) => {
+  console.log('requestId', requestId)
+  callInviteMap.set(requestId, callInvite);
+  dispatch(
+    setCallInvite({
+      id: requestId,
+      info: getCallInviteInfo(callInvite),
+      status: "idle",
+    })
+  );
+  return requestId;
+});
+
 /**
  * Accept call invite action.
  */
@@ -105,6 +124,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
 >(
   acceptActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
+    console.log(`Accepting call invite with id: ${id}`);
     const callInvite = callInviteMap.get(id);
     if (typeof callInvite === "undefined") {
       return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });

@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { useSelector } from "react-redux";
-import { appDispatch, type State } from "../../store/app";
+import { type State } from "../../store/app";
 import { useTypedDispatch } from "../../store/common";
 import {
   acceptCallInvite,
@@ -9,10 +9,8 @@ import {
   rejectCallInvite,
 } from "../../store/voice/call/callInvite";
 import { StackNavigationProp } from "../types";
-import { callInviteMap } from "../../util/voice";
 import SoundRepo from "../../repo/SoundRepo";
-import { setConfId } from "../../store/voice/call/activeCall";
-import { setCallHold, setQueueDialog } from "../../store/appUser";
+import { setDescreseIncomingCount, setHasAccept, setQueueDialog, setRemoveMultipleCallInvity } from "../../store/appUser";
 import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
@@ -31,7 +29,6 @@ export const useCallInvite = (): HookReturnValue => {
     button: { hangup },
   } = useActiveCallScreen();
 
-  // Get the first incoming call invite.
   const callInviteEntity: CallInviteEntity | undefined = useSelector(
     (state: State) => {
       if (state.voice.call.callInvite.ids.length === 0) {
@@ -47,6 +44,9 @@ export const useCallInvite = (): HookReturnValue => {
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       dispatch(setQueueDialog(false))
+      dispatch(setHasAccept(true))
+      dispatch(setDescreseIncomingCount(1))
+      dispatch(setRemoveMultipleCallInvity(callInviteEntity?.id))
       navigation.navigate("Call", {});
     }
   }, [callInviteEntity, dispatch, navigation]);
@@ -58,6 +58,8 @@ export const useCallInvite = (): HookReturnValue => {
       const response = await settlePromise(
         auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
+      dispatch(setRemoveMultipleCallInvity(callInviteEntity?.id))
+      dispatch(setHasAccept(false))
       dispatch(setQueueDialog(false))
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
       //@ts-ignore

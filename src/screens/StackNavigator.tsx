@@ -27,6 +27,7 @@ import ChatHeader from "../components/Header";
 import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
+import MultipleCallInvite from "./MultipleCallInvite";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -186,6 +187,13 @@ const StackNavigator = () => {
                 title: undefined,
                 headerBackTitleVisible: false,
                 header: (props) => <CallDetailHeader {...props} />,
+              }}
+            />
+            <Stack.Screen
+              name={"Multiple Incoming Call"}
+              component={MultipleCallInvite}
+              options={{
+                headerShown: false,
               }}
             />
           </Stack.Group>

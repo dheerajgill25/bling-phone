@@ -7,7 +7,7 @@ import {
 } from "@twilio/voice-react-native-sdk";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { handleCall, setConfId } from "./voice/call/activeCall";
-import { acceptCallInvite, receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { receiveCallInvite, receiveMultipleCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { getNavigate, navigationRef } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
@@ -18,11 +18,11 @@ import { login, UserStoreData } from "./user";
 import { showloader } from "./loader";
 import { getAccessToken } from "./voice/accessToken";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallDisConnect, setCallReceipt, setQueueDialog } from "./appUser";
+import { setCallDisConnect, setCallReceipt, setDescreseIncomingCount, setHasAccept, setIncomingCount, setMultipleCallInvity, setRemoveMultipleCallInvity } from "./appUser";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
 import { showToast } from "./toast";
-import { useCallInvite } from "../screens/CallInvite/hooks";
+import { defaultStore } from "./app";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -120,6 +120,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
     };
 
     voice.on(
+      //@ts-ignore
       Voice.Event.CallInviteAccepted,
       (callInvite: TwilioCallInvite, call: TwilioCall) => {
         // dispatch the new call
@@ -134,13 +135,14 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
         navigate("Call", { callSid });
       }
     );
-
+    //@ts-ignore
     voice.on(Voice.Event.CallInviteRejected, (callInvite: TwilioCallInvite) => {
       callInvite.reject();
       handleSettledCallInvite(callInvite);
     });
 
     voice.on(
+      //@ts-ignore
       Voice.Event.CancelledCallInvite,
       (callInvite: TwilioCallInvite) => {
         callInvite.reject();
@@ -235,8 +237,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
   bootstarapOneSignalType.prefix,
   async (_, { getState, dispatch, rejectWithValue }) => {
     const user = getState().user;
-    const profile = getState().profile;
-
     if (user.status !== "fulfilled") {
       return rejectWithValue({
         reason: "PROFILE_ERROR",
@@ -251,9 +251,11 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         error: miniSerializeError(profileResult.reason),
       });
     }
+    //@ts-ignore
     const clientId = profileResult.value.clientId;
     //@ts-ignore
     const phoneNumberResult = await settlePromise(
+      //@ts-ignore
       auth.getPhone(clientId, userId)
     );
     if (phoneNumberResult.status === "rejected") {
@@ -290,7 +292,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           const body: any = notification.body;
           const meta: any = notification.additionalData;
           const callType = (body.split(" ")[0] || "").toLowerCase();
-
           const callInvite = new CallInvite(
             {
               uuid: meta?.confId || "",
@@ -302,40 +303,89 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           );
           if (callType == "incoming") {
             dispatch(setConfId(meta?.confId));
-            let _timeStamp: any = new Date(meta?.timestamp);
-            const currentDate = moment(new Date());
-            let duration = moment.duration(
-              moment(currentDate).diff(moment(_timeStamp))
-            );
-            seconds = duration.asSeconds();
-            if (Math.round(seconds) < 60) {
-              await dispatch(receiveCallInvite(callInvite));
-              dispatch(
-                setCallReceipt({
-                  phoneNumber: String(meta?.customerNumber),
-                  name: "",
-                })
+            dispatch(setIncomingCount(1));
+
+            // Use a timeout to ensure state has updated before reading it
+            setTimeout(async () => {
+              const { hasAccept, incomingCount } = defaultStore.getState().appUser;
+              let _timeStamp: any = new Date(meta?.timestamp);
+              const currentDate = moment(new Date());
+              let duration = moment.duration(
+                moment(currentDate).diff(moment(_timeStamp))
               );
-              setTimeout(() => {
-                //@ts-ignore
-                navigationRef.current?.navigate("Incoming Call");
-              }, 100);
-            } else {
-              showAlert({ message: "Call ended" });
-            }
+              seconds = duration.asSeconds();
+
+              if (Math.round(seconds) < 60) {
+                await dispatch(receiveCallInvite(callInvite));
+                console.log(callInvite.getCallSid())
+                let _callIn = meta;
+                _callIn.phoneNumber = phoneNumber
+                dispatch(setMultipleCallInvity(_callIn as any));
+                dispatch(
+                  setCallReceipt({
+                    phoneNumber: String(meta?.customerNumber),
+                    name: "",
+                  })
+                );
+                setTimeout(() => {
+                  if (!hasAccept && incomingCount > 1) {
+                    const callSid = callInvite.getCallSid();
+
+                    const callInviteEntities = getState().voice.call.callInvite.entities;
+                    const callInviteEntity = Object.values(callInviteEntities).find(
+                      (entity) => {
+                        if (typeof entity === "undefined") {
+                          return false;
+                        }
+                        return entity.info.callSid === callSid;
+                      }
+                    );
+                    if (typeof callInviteEntity === "undefined") {
+                      return;
+                    }
+                    dispatch(removeCallInvite(callInviteEntity.id));
+                    dispatch(receiveMultipleCallInvite(callInvite));
+                    navigationRef.current?.navigate("Multiple Incoming Call");
+                  } else {
+                    navigationRef.current?.navigate("Incoming Call");
+                  }
+                }, 500);
+              } else {
+                showAlert({ message: "Call ended" });
+              }
+            }, 200);
           } else if (meta && meta?.name === "TEXT_MESSAGE") {
+            // Handle TEXT_MESSAGE case
+            const { chat } = meta;
+            const { data }: any = navigationRef.getCurrentRoute()?.params;
             auth.getChat(user?.userId as string);
+            if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+              auth.getChatDetails(
+                chat?.clientId,
+                chat?.profileIds,
+                chat?.id,
+                0
+              );
+            }
 
             notificationReceivedEvent.complete(notification);
           } else if (meta && meta?.type === "queue") {
             dispatch(setConfId(meta?.confId));
-            dispatch(receiveQueueCallInvite(callInvite))
-
+            dispatch(receiveQueueCallInvite(callInvite));
           } else if (notification && notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
-            navigationRef.current?.goBack()
+            const { incomingCount } = defaultStore.getState().appUser;
+            dispatch(setDescreseIncomingCount(1));
+            dispatch(setHasAccept(false));
+            setTimeout(() => {
+              if (incomingCount == 1) {
+                navigationRef.current?.navigate("App")
+              } else {
+                dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
+              }
+            }, 500)
             SoundRepo.stop();
-
           } else if (meta && meta?.type === "pullback") {
+            // Handle pullback case
             if (user.status !== undefined) {
               const callSid = callInvite.getCallSid();
               const callInviteEntities = getState().voice.call.callInvite.entities;
@@ -352,14 +402,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               }
               dispatch(removeCallInvite(callInviteEntity.id));
               SoundRepo.stop();
-              dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
+              dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }));
             }
           } else if (callType?.includes("Person")) {
-            dispatch(setCallDisConnect(true))
+            dispatch(setCallDisConnect(true));
             SoundRepo.stop();
-            navigationRef.current?.goBack()
-          }
-          else {
+            navigationRef.current?.goBack();
+          } else {
             SoundRepo.stop();
           }
           notificationReceivedEvent.complete(notification);
@@ -436,7 +485,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         dispatch(receiveQueueCallInvite(callInvite))
 
       } else if (notification && notification?.notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
-        console.log('notification?.notification?.body', notification?.notification?.body)
         setTimeout(() => {
           //@ts-ignore
           navigationRef.current?.navigate("Call History");

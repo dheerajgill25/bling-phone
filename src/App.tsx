@@ -14,7 +14,7 @@ import {
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
-import { Platform, SafeAreaView } from "react-native";
+import { PermissionsAndroid, Platform, SafeAreaView } from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { showloader } from "./store/loader";
@@ -23,8 +23,11 @@ import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
 import QueueDialog from "./components/QueueDialog";
+// import VoipPushNotification from "react-native-voip-push-notification";
+// import RNCallKeep from "react-native-callkeep";
+
 const App = () => {
-  React.useEffect(() => {
+  useEffect(() => {
     OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
     let eventEmitter: any;
     if (Platform.OS == "android") {
@@ -51,6 +54,7 @@ const App = () => {
       eventEmitter?.removeAllListeners("NotificationEvent");
     };
   }, []);
+
   useEffect(() => {
     let timeout = setTimeout(() => {
       defaultStore.dispatch(showloader(false));
@@ -59,6 +63,7 @@ const App = () => {
       clearTimeout(timeout);
     };
   }, []);
+
   useEffect(() => {
     if (voice && Platform.OS == "ios") {
       voice.initializePushRegistry();
@@ -72,6 +77,53 @@ const App = () => {
       });
     }
   }, [voice]);
+
+  // useEffect(() => {
+  //   VoipPushNotification.addEventListener("register", (token) => {
+  //     console.log("VoIP Push Token: ", token);
+  //   });
+
+  //   VoipPushNotification.addEventListener(
+  //     "notification",
+  //     (notification: any) => {
+  //       console.log(notification);
+  //       // RNCallKeep.displayIncomingCall(
+  //       //   "UUID",
+  //       //   "Caller Name",
+  //       //   "Caller Name",
+  //       //   "generic",
+  //       //   true
+  //       // );
+  //     }
+  //   );
+
+  //   VoipPushNotification.registerVoipToken();
+
+  //   const options = {
+  //     ios: {
+  //       appName: "Bling Phone",
+  //       supportsVideo: false,
+  //       maximumCallGroups: "1",
+  //       maximumCallsPerCallGroup: "1",
+  //     },
+  //     android: {
+  //       alertTitle: "Permissions required",
+  //       alertDescription:
+  //         "This application needs to access your phone accounts",
+  //       cancelButton: "Cancel",
+  //       okButton: "ok",
+  //       imageName: "phone_account_icon",
+  //       additionalPermissions: [
+  //         PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
+  //       ],
+  //     },
+  //   };
+
+  //   RNCallKeep.setup(options).then((accepted: any) => {
+  //     console.log("accepted", accepted);
+  //   });
+  //   RNCallKeep.setAvailable(true);
+  // }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>

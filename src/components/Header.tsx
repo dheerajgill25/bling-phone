@@ -18,6 +18,7 @@ import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 const ChatHeader = ({ route, navigation }: NativeStackHeaderProps) => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
+  //@ts-ignore
   const data: any = route?.params?.data;
   const user = require("../../assets/icons/profile.png");
   const doMakeCall = async (item: {

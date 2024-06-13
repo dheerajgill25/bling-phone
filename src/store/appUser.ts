@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { _, boolean } from "ts-pattern/dist/patterns";
+import { _ } from "ts-pattern/dist/patterns";
 
 export const sliceName = "appUser" as const;
 export interface ICallReceipt {
@@ -18,7 +18,10 @@ interface IInitialState {
   planEndDate: Date | any
   queueDialog: boolean;
   callDisconnect: boolean;
-  digits: string
+  digits: string;
+  hasAccept: boolean;
+  incomingCount: number;
+  callInvites: any[]
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -28,7 +31,11 @@ const initialState: IInitialState = {
   planEndDate: "",
   queueDialog: false,
   callDisconnect: false,
-  digits: ""
+  digits: "",
+  hasAccept: false,
+  incomingCount: 0,
+  callInvites: []
+
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -59,9 +66,42 @@ const appUserSlice = createSlice({
       let _digits = state.digits.concat(action.payload);
       state.digits = _digits;
     },
+    setHasAccept(state, action: PayloadAction<boolean>) {
+      state.hasAccept = action.payload
+    },
+    setIncomingCount(state, action: PayloadAction<number>) {
+      let _count = state.incomingCount + action.payload;
+      state.incomingCount = _count
+    },
+    setDescreseIncomingCount(state, action: PayloadAction<number>) {
+      let _count = state.incomingCount - action.payload;
+      state.incomingCount = _count
+    },
+    setMultipleCallInvity(state, action: PayloadAction<any[]>) {
+      let _calls = state.callInvites.concat(action.payload);
+      state.callInvites = Array.from(new Set(_calls));
+    },
+    setRemoveMultipleCallInvity(state, action: PayloadAction<string>) {
+      let _calls = state.callInvites.filter((element) => element.customerNumber !== action.payload);
+      state.callInvites = _calls;
+    }
   },
 });
-export const { setAppUserToken, setCallReceipt, setCallHold, setChannel, setPlanEndDate, setQueueDialog, setDigits, setCallDisConnect } =
+export const {
+  setAppUserToken,
+  setCallReceipt,
+  setCallHold,
+  setChannel,
+  setPlanEndDate,
+  setQueueDialog,
+  setDigits,
+  setCallDisConnect,
+  setHasAccept,
+  setIncomingCount,
+  setDescreseIncomingCount,
+  setMultipleCallInvity,
+  setRemoveMultipleCallInvity
+} =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 
