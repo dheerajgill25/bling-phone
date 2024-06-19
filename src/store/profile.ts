@@ -11,10 +11,10 @@ import { AsyncStoreSlice, defaultStore } from "./app";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OneSignal from "react-native-onesignal";
 const sliceName = "profile" as const;
-import { receiveCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
+import { receiveCallInvite, receiveMultipleCallInvite, receiveQueueCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { CallInvite } from "@twilio/voice-react-native-sdk";
 import SoundRepo from "../repo/SoundRepo";
-import { setCallDisConnect, setCallHold, setCallReceipt, setDescreseIncomingCount, setHasAccept, setIncomingCount, setMultipleCallInvity, setQueueDialog } from "./appUser";
+import { setCallDisConnect, setCallHold, setCallReceipt, setDescreseIncomingCount, setHasAccept, setIncomingCount, setMultipleCallInvity, setQueueDialog, setRemoveMultipleCallInvity } from "./appUser";
 import { setConfId } from "./voice/call/activeCall";
 import moment from "moment";
 import { showAlert } from "../components/Alert";
@@ -96,10 +96,12 @@ export const getProfile = createTypedAsyncThunk<
           "pending" as any
         );
         if (callType === "incoming") {
+
           dispatch(setConfId(meta?.confId));
           dispatch(setIncomingCount(1));
           setTimeout(async () => {
             const { hasAccept, incomingCount } = defaultStore.getState().appUser
+
             let _timeStamp: any = new Date(meta?.timestamp);
             const currentDate = moment(new Date());
             let duration = moment.duration(
@@ -137,16 +139,49 @@ export const getProfile = createTypedAsyncThunk<
         }
 
         if (callType === "missed") {
+          const { incomingCount } = defaultStore.getState().appUser;
           dispatch(setDescreseIncomingCount(1));
-          SoundRepo.stop();
           dispatch(setHasAccept(false));
+          setTimeout(() => {
+            if (incomingCount == 1) {
+              navigationRef.current?.navigate("App")
+            } else {
+              dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
+            }
+          }, 500)
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
+          const { chat } = meta;
+          const { data }: any = navigationRef.getCurrentRoute()?.params;
+          if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+            auth.getChatDetails(
+              chat?.clientId,
+              chat?.profileIds,
+              chat?.id,
+              0
+            );
+          }
           auth.getChat(user?.userId as string);
         }
         if (meta && meta?.type === "queue") {
+
+          dispatch(receiveQueueCallInvite(callInvite));
           dispatch(setConfId(meta?.confId));
-          dispatch(receiveQueueCallInvite(callInvite))
+          dispatch(setIncomingCount(1));
+          let _callIn = meta;
+          _callIn.phoneNumber = phoneNumber
+          dispatch(setMultipleCallInvity(_callIn as any));
+          setTimeout(async () => {
+            const { hasAccept, incomingCount } = defaultStore.getState().appUser
+            setTimeout(() => {
+              if (hasAccept && incomingCount >= 1) {
+                navigationRef.current?.navigate("Multiple Incoming Call");
+              } else {
+                navigationRef.current?.navigate("Incoming Call");
+              }
+            }, 500)
+
+          }, 500)
         }
         if (meta && meta?.type === "pullback") {
           if (user.status !== undefined) {
@@ -168,7 +203,7 @@ export const getProfile = createTypedAsyncThunk<
             SoundRepo.stop();
           }
         }
-        if (callType?.includes("Person")) {
+        if (callType?.includes("person")) {
           dispatch(setCallDisConnect(true))
           SoundRepo.stop();
 
@@ -181,6 +216,7 @@ export const getProfile = createTypedAsyncThunk<
       const body: any = notification.notification.body;
       const meta: any = notification.notification.additionalData;
       const callType = (body.split(" ")[0] || "").toLowerCase();
+      let seconds: number = 0;
       const callInvite = new CallInvite(
         {
           uuid: meta?.confId || "",
@@ -201,38 +237,57 @@ export const getProfile = createTypedAsyncThunk<
       }
       if (callType === "incoming") {
         dispatch(setConfId(meta?.confId));
-        let _timeStamp: any = new Date(meta?.timestamp);
-        const currentDate = moment(new Date());
-        let duration = moment.duration(
-          moment(currentDate).diff(moment(_timeStamp))
-        );
-        let seconds = duration.asSeconds();
-        if (Math.round(seconds) < 60) {
-          dispatch(receiveCallInvite(callInvite));
-          dispatch(
-            setCallReceipt({
-              phoneNumber: String(meta?.customerNumber),
-              name: "",
-            })
+        dispatch(setIncomingCount(1));
+
+        // Use a timeout to ensure state has updated before reading it
+        setTimeout(async () => {
+          const { hasAccept, incomingCount } = defaultStore.getState().appUser;
+          let _timeStamp: any = new Date(meta?.timestamp);
+          const currentDate = moment(new Date());
+          let duration = moment.duration(
+            moment(currentDate).diff(moment(_timeStamp))
           );
-        } else {
-          const callSid = callInvite.getCallSid();
-          const callInviteEntities = getState().voice.call.callInvite.entities;
-          const callInviteEntity = Object.values(callInviteEntities).find(
-            (entity) => {
-              if (typeof entity === "undefined") {
-                return false;
+          seconds = duration.asSeconds();
+
+          if (Math.round(seconds) < 60) {
+            await dispatch(receiveCallInvite(callInvite));
+            console.log(callInvite.getCallSid())
+            let _callIn = meta;
+            _callIn.phoneNumber = phoneNumber
+            dispatch(setMultipleCallInvity(_callIn as any));
+            dispatch(
+              setCallReceipt({
+                phoneNumber: String(meta?.customerNumber),
+                name: "",
+              })
+            );
+            setTimeout(() => {
+              if (!hasAccept && incomingCount > 1) {
+                const callSid = callInvite.getCallSid();
+
+                const callInviteEntities = getState().voice.call.callInvite.entities;
+                const callInviteEntity = Object.values(callInviteEntities).find(
+                  (entity) => {
+                    if (typeof entity === "undefined") {
+                      return false;
+                    }
+                    return entity.info.callSid === callSid;
+                  }
+                );
+                if (typeof callInviteEntity === "undefined") {
+                  return;
+                }
+                dispatch(removeCallInvite(callInviteEntity.id));
+                dispatch(receiveMultipleCallInvite(callInvite));
+                navigationRef.current?.navigate("Multiple Incoming Call");
+              } else {
+                navigationRef.current?.navigate("Incoming Call");
               }
-              return entity.info.callSid === callSid;
-            }
-          );
-          if (typeof callInviteEntity === "undefined") {
-            return;
+            }, 500);
+          } else {
+            showAlert({ message: "Call ended" });
           }
-          dispatch(removeCallInvite(callInviteEntity.id));
-          showAlert({ message: "Call ended" });
-        }
-        SoundRepo.stop();
+        }, 200);
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
         auth.getChat(user?.userId as string);
         setTimeout(() => {
@@ -265,9 +320,25 @@ export const getProfile = createTypedAsyncThunk<
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
+        dispatch(receiveQueueCallInvite(callInvite));
         dispatch(setConfId(meta?.confId));
-        dispatch(receiveQueueCallInvite(callInvite))
-      } else if (callType?.includes("Person")) {
+        dispatch(setIncomingCount(1));
+        let _callIn = meta;
+        _callIn.phoneNumber = phoneNumber
+        dispatch(setMultipleCallInvity(_callIn as any));
+        setTimeout(async () => {
+          const { hasAccept, incomingCount } = defaultStore.getState().appUser
+          console.log('incomingCount', incomingCount)
+          setTimeout(() => {
+            if (hasAccept && incomingCount >= 1) {
+              navigationRef.current?.navigate("Multiple Incoming Call");
+            } else {
+              navigationRef.current?.navigate("Incoming Call");
+            }
+          }, 500)
+
+        }, 4000)
+      } else if (callType?.includes("person")) {
         dispatch(setCallDisConnect(true))
         SoundRepo.stop();
 

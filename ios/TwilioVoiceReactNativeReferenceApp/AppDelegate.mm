@@ -18,7 +18,7 @@
   RCTBridge *bridge = [[RCTBridge alloc] initWithDelegate:self launchOptions:launchOptions];
 
   NSDictionary *initProps = [self prepareInitialProps];
-  UIView *rootView = RCTAppSetupDefaultRootView(bridge, @"YourAppName", initProps);
+  UIView *rootView = RCTAppSetupDefaultRootView(bridge, @"TwilioVoiceReactNativeReferenceApp", initProps);
 
   if (@available(iOS 13.0, *)) {
     rootView.backgroundColor = [UIColor systemBackgroundColor];
@@ -38,18 +38,15 @@
 }
 
 - (void)applicationDidEnterBackground:(UIApplication *)application {
-  // Stop CallKeep in background
-  [RNCallKeep applicationWillEnterForeground];
+  // Custom logic for entering background
 }
 
 - (void)applicationWillEnterForeground:(UIApplication *)application {
-  // Restart CallKeep when app is back in foreground
-  [RNCallKeep applicationWillEnterForeground];
+  // Custom logic for entering foreground
 }
 
 - (void)applicationWillTerminate:(UIApplication *)application {
-  // Stop CallKeep when app is terminated
-  [RNCallKeep applicationWillEnterForeground];
+  // Custom logic for application termination
 }
 
 - (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(PKPushType)type {

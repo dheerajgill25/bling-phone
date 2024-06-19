@@ -317,7 +317,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
               if (Math.round(seconds) < 60) {
                 await dispatch(receiveCallInvite(callInvite));
-                console.log(callInvite.getCallSid())
                 let _callIn = meta;
                 _callIn.phoneNumber = phoneNumber
                 dispatch(setMultipleCallInvity(_callIn as any));
@@ -370,13 +369,32 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
             notificationReceivedEvent.complete(notification);
           } else if (meta && meta?.type === "queue") {
-            dispatch(setConfId(meta?.confId));
             dispatch(receiveQueueCallInvite(callInvite));
+            dispatch(setConfId(meta?.confId));
+            dispatch(setIncomingCount(1));
+            let _callIn = meta;
+            _callIn.phoneNumber = phoneNumber
+            dispatch(setMultipleCallInvity(_callIn as any));
+            setTimeout(async () => {
+              const { hasAccept, incomingCount } = defaultStore.getState().appUser
+              console.log('incomingCount', incomingCount)
+              setTimeout(() => {
+                if (hasAccept && incomingCount >= 1) {
+                  navigationRef.current?.navigate("Multiple Incoming Call");
+                } else {
+                  navigationRef.current?.navigate("Incoming Call");
+                }
+              }, 500)
+
+            }, 500)
+
+
           } else if (notification && notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
             const { incomingCount } = defaultStore.getState().appUser;
             dispatch(setDescreseIncomingCount(1));
             dispatch(setHasAccept(false));
             setTimeout(() => {
+              console.log(incomingCount)
               if (incomingCount == 1) {
                 navigationRef.current?.navigate("App")
               } else {
@@ -404,10 +422,9 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               SoundRepo.stop();
               dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }));
             }
-          } else if (callType?.includes("Person")) {
+          } else if (callType?.includes("person")) {
             dispatch(setCallDisConnect(true));
             SoundRepo.stop();
-            navigationRef.current?.goBack();
           } else {
             SoundRepo.stop();
           }
@@ -483,6 +500,24 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       } else if (meta && meta?.type === "queue") {
         dispatch(setConfId(meta?.confId));
         dispatch(receiveQueueCallInvite(callInvite))
+        dispatch(setConfId(meta?.confId));
+        dispatch(setIncomingCount(1));
+        let _callIn = meta;
+        _callIn.phoneNumber = phoneNumber
+        dispatch(setMultipleCallInvity(_callIn as any));
+        setTimeout(async () => {
+          const { hasAccept, incomingCount } = defaultStore.getState().appUser
+          console.log('incomingCount', incomingCount)
+          setTimeout(() => {
+            if (hasAccept && incomingCount >= 1) {
+              navigationRef.current?.navigate("Multiple Incoming Call");
+            } else {
+              navigationRef.current?.navigate("Incoming Call");
+            }
+          }, 500)
+
+        }, 3000)
+
 
       } else if (notification && notification?.notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
         setTimeout(() => {
@@ -511,7 +546,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           SoundRepo.stop();
           dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
         }
-      } else if (callType?.includes("Person")) {
+      } else if (callType?.includes("person")) {
         dispatch(setCallDisConnect(true))
         SoundRepo.stop();
 

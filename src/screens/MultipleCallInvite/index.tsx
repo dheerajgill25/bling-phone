@@ -1,19 +1,15 @@
-import { View, Text, StyleSheet, Image } from "react-native";
-import React, { useEffect, useState } from "react";
+import { View, StyleSheet, Image } from "react-native";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { State, defaultStore } from "../../store/app";
 import { FlatList } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome";
 import { AppColor } from "../../theme/AppColor";
 import Button from "../../components/Button";
-import { CallInvite } from "@twilio/voice-react-native-sdk";
 import {
   CallInviteEntity,
   acceptCallInvite,
-  receiveCallInvite,
-  receiveMultipleCallInvite,
   rejectCallInvite,
-  removeCallInvite,
 } from "../../store/voice/call/callInvite";
 import SoundRepo from "../../repo/SoundRepo";
 import useActiveCallScreen from "../ActiveCall/hooks";
@@ -27,18 +23,21 @@ import {
 import { navigationRef } from "../../util/navigation";
 import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
-import { callInviteMap } from "../../util/voice";
+import AppText from "../../components/UI/AppText";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 const MakeOutgoingCallSource = require("../../../assets/icons/make-call.png");
 const HangupSource = require("../../../assets/icons/end-call.png");
 interface UserItemProps {
   phoneNumber: string;
   onAccept?: () => void;
   onReject?: () => void;
+  type?: string;
 }
 const UserItem: React.FC<UserItemProps> = ({
   phoneNumber,
   onAccept,
   onReject,
+  type,
 }) => {
   return (
     <View style={styles.userContainer}>
@@ -49,7 +48,10 @@ const UserItem: React.FC<UserItemProps> = ({
         style={styles.userIcon}
       />
       <View style={styles.textContainer}>
-        <Text style={styles.phoneNumber}>{phoneNumber}</Text>
+        <AppText style={styles.phoneNumber}>{phoneNumber}</AppText>
+        <AppText style={styles.text}>
+          Do you want Accept? if you Accept active call will be disconnect
+        </AppText>
       </View>
       <View style={styles.buttonsContainer}>
         <Button
@@ -88,10 +90,21 @@ const MultipleCallInvite = () => {
   const {
     button: { hangup },
   } = useActiveCallScreen();
-
+  useEffect(() => {
+    if (callInvites && callInvites.length == 0) {
+      navigationRef.current?.navigate("App");
+    }
+  }, [callInvites]);
   const handleAccept = async (item: any) => {
+    if (item.type === "queue") {
+      hangup.handle();
+      setTimeout(() => getCurrentCall(item), 500);
+    } else {
+      setTimeout(() => getCurrentCall(item), 500);
+    }
+  };
+  const getCurrentCall = (item: any) => {
     const callSid = item?.confId;
-
     const callInviteEntities =
       defaultStore.getState().voice.call.callInvite.entities;
     const callInviteEntity = Object.values(callInviteEntities).find(
@@ -108,7 +121,6 @@ const MultipleCallInvite = () => {
 
     handleAcceptCall(item?.customerNumber, callInviteEntity);
   };
-
   const handleAcceptCall = React.useCallback(
     async (
       phoneNumber: string,
@@ -134,29 +146,8 @@ const MultipleCallInvite = () => {
     },
     [dispatch]
   );
-  const handleRejectCall = React.useCallback(
-    async (
-      phoneNumber: string,
-      callInviteEntity: CallInviteEntity | undefined
-    ) => {
-      if (callInviteEntity?.id) {
-        //@ts-ignore
-        const userId = user.userId as string;
-        const response = await settlePromise(
-          auth.rejectCall(userId, callInviteEntity.info.callSid)
-        );
-        dispatch(setRemoveMultipleCallInvity(phoneNumber));
-        dispatch(setHasAccept(false));
-        dispatch(setQueueDialog(false));
-        //@ts-ignore
-        dispatch(rejectCallInvite({ id: callInviteEntity.id }));
-      }
-    },
-    [dispatch]
-  );
   const handleReject = (item: any) => {
     const callSid = item?.confId;
-
     const callInviteEntities =
       defaultStore.getState().voice.call.callInvite.entities;
     const callInviteEntity = Object.values(callInviteEntities).find(
@@ -170,10 +161,30 @@ const MultipleCallInvite = () => {
     if (typeof callInviteEntity === "undefined") {
       return;
     }
-    console.log("callInviteEntity", callInviteEntity);
-
     handleRejectCall(item?.customerNumber, callInviteEntity);
   };
+  const handleRejectCall = React.useCallback(
+    async (
+      phoneNumber: string,
+      callInviteEntity: CallInviteEntity | undefined
+    ) => {
+      if (callInviteEntity?.id) {
+        const _user = await AsyncStorage.getItem("loggedInUser");
+        const _userData = JSON.parse(String(_user));
+        const userId = _userData.userId as string;
+        const response = await settlePromise(
+          auth.rejectCall(userId, callInviteEntity.info.callSid)
+        );
+        dispatch(setRemoveMultipleCallInvity(phoneNumber));
+        dispatch(setHasAccept(false));
+        dispatch(setQueueDialog(false));
+        //@ts-ignore
+        dispatch(rejectCallInvite({ id: callInviteEntity.id }));
+      }
+    },
+    [dispatch]
+  );
+
   return (
     <View style={styles.container} testID="multiple_call_invite">
       <FlatList
@@ -181,6 +192,7 @@ const MultipleCallInvite = () => {
         renderItem={({ item, index }) => (
           <UserItem
             phoneNumber={item?.customerNumber}
+            type={item?.type}
             onAccept={() => {
               handleAccept(item);
             }}
@@ -209,6 +221,7 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     height: "100%",
     paddingHorizontal: 15,
+    backgroundColor: "white",
   },
   logo: {
     maxWidth: "40%",
@@ -243,5 +256,11 @@ const styles = StyleSheet.create({
   outgoingImg: {
     maxHeight: 50,
     width: 50,
+  },
+  text: {
+    color: "#000",
+    fontSize: 10,
+    marginVertical: 1,
+    opacity: 0.5,
   },
 });

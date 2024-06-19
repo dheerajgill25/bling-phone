@@ -25,6 +25,7 @@ export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
   const user = useSelector((state: State) => state.user);
+  const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const {
     button: { hangup },
   } = useActiveCallScreen();
@@ -46,7 +47,7 @@ export const useCallInvite = (): HookReturnValue => {
       dispatch(setQueueDialog(false))
       dispatch(setHasAccept(true))
       dispatch(setDescreseIncomingCount(1))
-      dispatch(setRemoveMultipleCallInvity(callInviteEntity?.id))
+      dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber))
       navigation.navigate("Call", {});
     }
   }, [callInviteEntity, dispatch, navigation]);
@@ -58,7 +59,7 @@ export const useCallInvite = (): HookReturnValue => {
       const response = await settlePromise(
         auth.rejectCall(userId, callInviteEntity.info.callSid)
       );
-      dispatch(setRemoveMultipleCallInvity(callInviteEntity?.id))
+      dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber))
       dispatch(setHasAccept(false))
       dispatch(setQueueDialog(false))
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));

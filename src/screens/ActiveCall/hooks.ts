@@ -2,7 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import { AudioDevice as TwilioAudioDevice } from "@twilio/voice-react-native-sdk";
 import React from "react";
 import { match, P } from "ts-pattern";
-import { type Dispatch } from "../../store/app";
+import { State, type Dispatch } from "../../store/app";
 import { useTypedDispatch } from "../../store/common";
 import {
   type ActiveCall,
@@ -24,6 +24,7 @@ import {
 } from "../../hooks/activeCall";
 import { useAudioDevices } from "../../hooks/audioDevices";
 import { setDigits } from "../../store/appUser";
+import { useSelector } from "react-redux";
 
 /**
  * Hook for dialpad handlers and state.
@@ -195,6 +196,7 @@ const useActiveCallScreen = (callSid?: string) => {
   const activeCall = useActiveCall(callSid);
   const remoteParticipant = useActiveCallRemoteParticipant(activeCall);
   const callStatus = useActiveCallDuration(activeCall);
+  const callInvites = useSelector((state: State) => state.appUser.callInvites)
   /**
    * Refresh the list of audio devices when the call screen is mounted.
    */
@@ -220,6 +222,10 @@ const useActiveCallScreen = (callSid?: string) => {
       activeCall.info.state === "disconnected"
     ) {
       timeoutId = setTimeout(() => {
+        if (callInvites?.length > 0) {
+          navigation.navigate("Multiple Incoming Call");
+          return
+        }
         navigation.navigate("App");
       }, 1000);
     }

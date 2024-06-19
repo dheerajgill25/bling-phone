@@ -74,7 +74,7 @@ export const receiveQueueCallInvite = createTypedAsyncThunk<
       status: "idle",
     })
   );
-  dispatch(setQueueDialog(true))
+  dispatch(setQueueDialog(false))
   return requestId;
 });
 

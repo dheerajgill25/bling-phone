@@ -47,6 +47,7 @@ const ActiveCall: React.FC<Props> = ({
   } = useActiveCallScreen(callSid);
 
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
+  const callInvites = useSelector((state: State) => state.appUser.callInvites);
   const incomingCount = useSelector(
     (state: State) => state.appUser.incomingCount
   );
@@ -67,7 +68,11 @@ const ActiveCall: React.FC<Props> = ({
     setSelectedDevice(false);
   }, []);
   useEffect(() => {
-    if (hasAccept && incomingCount == 1) {
+    if (
+      hasAccept &&
+      incomingCount == 1 &&
+      !callInvites?.some((element) => element?.type?.toLowerCase() == "queue")
+    ) {
       appDispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
     }
   }, [incomingCount, hasAccept]);

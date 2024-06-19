@@ -82,8 +82,9 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   void,
   { id: string },
   { rejectValue: DisconnectRejectValue }
->(disconnectActionType.prefix, async ({ id }, { rejectWithValue }) => {
+>(disconnectActionType.prefix, async ({ id }, { rejectWithValue, getState }) => {
   const call = callMap.get(id);
+  const callInvites = getState().appUser.callInvites
   if (typeof call === "undefined") {
     return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
   }
@@ -104,6 +105,10 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   const navigate = getNavigate();
   if (typeof navigate === "undefined") {
     return;
+  }
+  if (callInvites?.length > 0) {
+    navigate("Multiple Incoming Call");
+    return
   }
   navigate("App");
 });

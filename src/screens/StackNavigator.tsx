@@ -193,7 +193,7 @@ const StackNavigator = () => {
               name={"Multiple Incoming Call"}
               component={MultipleCallInvite}
               options={{
-                headerShown: false,
+                headerTitle: "Multiple Call",
               }}
             />
           </Stack.Group>
