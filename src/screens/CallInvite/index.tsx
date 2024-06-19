@@ -15,13 +15,14 @@ const CallInvite: React.FC = () => {
   const { incomingCount, hasAccept } = useSelector(
     (state: State) => state.appUser
   );
-  if (!callInviteEntity) {
-    return null;
-  }
   if (callInviteEntity && incomingCount > 1 && !hasAccept) {
     navigationRef.current?.navigate("Multiple Incoming Call");
     return;
   }
+  if (!callInviteEntity) {
+    return null;
+  }
+
   return (
     <View style={styles.container} testID="call_invite">
       <Image style={styles.logo} source={TwilioLogo} resizeMode="contain" />

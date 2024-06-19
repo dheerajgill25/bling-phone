@@ -23,35 +23,55 @@ import { auth } from "./util/auth";
 import OneSignal from "react-native-onesignal";
 import { voice } from "./util/voice";
 import QueueDialog from "./components/QueueDialog";
-// import VoipPushNotification from "react-native-voip-push-notification";
-// import RNCallKeep from "react-native-callkeep";
+import VoipPushNotification from "react-native-voip-push-notification";
+import RNCallKeep from "react-native-callkeep";
+import { useCallInvite } from "./screens/CallInvite/hooks";
 
 const App = () => {
   useEffect(() => {
-    OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
-    let eventEmitter: any;
-    if (Platform.OS == "android") {
-      eventEmitter = new NativeEventEmitter(
-        NativeModules.NotificationServiceExtensionModule
-      );
-      const eventListener = eventEmitter?.addListener(
-        "NotificationEvent",
-        (event: any) => {}
-      );
-    }
     const bootstrap = async () => {
-      await auth.getChannel();
-      await defaultStore.dispatch(bootstrapUser());
-      await defaultStore.dispatch(bootstrapCalls());
-      await defaultStore.dispatch(bootstrapCallInvites());
-      await defaultStore.dispatch(bootstrapNavigation());
-      await defaultStore.dispatch(bootstrapOneSignal());
-      appDispatch(showloader(false));
+      try {
+        await auth.getChannel();
+        await defaultStore.dispatch(bootstrapUser());
+        await defaultStore.dispatch(bootstrapCalls());
+        await defaultStore.dispatch(bootstrapCallInvites());
+        await defaultStore.dispatch(bootstrapNavigation());
+        await defaultStore.dispatch(bootstrapOneSignal());
+        appDispatch(showloader(false));
+      } catch (error) {
+        console.error("Error in bootstrap:", error);
+      }
     };
 
+    const setupNotifications = () => {
+      OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+      if (Platform.OS === "android") {
+        const eventEmitter = new NativeEventEmitter(
+          NativeModules.NotificationServiceExtensionModule
+        );
+        const eventListener = eventEmitter.addListener(
+          "NotificationEvent",
+          (event) => {
+            console.log("NotificationEvent", event);
+          }
+        );
+        return () => {
+          eventListener.remove();
+        };
+      }
+    };
+
+    // Run setupNotifications when component mounts
+    const removeNotificationListener = setupNotifications();
+
+    // Run bootstrap when component mounts
     bootstrap();
+
+    // Cleanup function for when component unmounts
     return () => {
-      eventEmitter?.removeAllListeners("NotificationEvent");
+      if (removeNotificationListener) {
+        removeNotificationListener();
+      }
     };
   }, []);
 
@@ -77,27 +97,28 @@ const App = () => {
       });
     }
   }, [voice]);
-
   // useEffect(() => {
-  //   VoipPushNotification.addEventListener("register", (token) => {
-  //     console.log("VoIP Push Token: ", token);
-  //   });
+  //   if (Platform.OS == "ios") {
+  //     VoipPushNotification.addEventListener("register", (token) => {
+  //       console.log("VoIP Push Token: ", token);
+  //     });
 
-  //   VoipPushNotification.addEventListener(
-  //     "notification",
-  //     (notification: any) => {
-  //       console.log(notification);
-  //       // RNCallKeep.displayIncomingCall(
-  //       //   "UUID",
-  //       //   "Caller Name",
-  //       //   "Caller Name",
-  //       //   "generic",
-  //       //   true
-  //       // );
-  //     }
-  //   );
+  //     VoipPushNotification.addEventListener(
+  //       "notification",
+  //       (notification: any) => {
+  //         console.log(notification);
+  //         // RNCallKeep.displayIncomingCall(
+  //         //   "UUID",
+  //         //   "Caller Name",
+  //         //   "Caller Name",
+  //         //   "generic",
+  //         //   true
+  //         // );
+  //       }
+  //     );
 
-  //   VoipPushNotification.registerVoipToken();
+  //     VoipPushNotification.registerVoipToken();
+  //   }
 
   //   const options = {
   //     ios: {
@@ -118,13 +139,19 @@ const App = () => {
   //       ],
   //     },
   //   };
-
-  //   RNCallKeep.setup(options).then((accepted: any) => {
-  //     console.log("accepted", accepted);
-  //   });
   //   RNCallKeep.setAvailable(true);
-  // }, []);
+  //   RNCallKeep.setup(options).then((accepted: any) => {
+  //     console.log("accepted  ", accepted);
+  //   });
+  //   RNCallKeep.addEventListener(
+  //     "createIncomingConnectionFailed",
+  //     onFailCallAction
+  //   );
 
+  // }, []);
+  // function onFailCallAction() {
+  //   RNCallKeep.endAllCalls();
+  // }
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

@@ -494,7 +494,6 @@ export function initializeAuth() {
       _formdata.append("file", file);
       _formdata.append("clientId", String(clientId));
       _formdata.append("name", "userName");
-
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {
@@ -506,7 +505,6 @@ export function initializeAuth() {
         }
       );
       const _res = await data.json()
-      console.log('data', _res)
       if (data && data?.status) {
         getChatDetails(clientId, Caller, socialId, page);
       }

@@ -19,7 +19,6 @@ function useSpeaker(
       const dev = audioDevices[idx % audioDevices.length];
       const { type } = dev;
       let _isSpeaker = type == AudioDevice.Type.Speaker
-      console.log('type', type);
       setSelectedDevice(_isSpeaker);
       setAudioDeviceIdx(idx);
       await dev.select();

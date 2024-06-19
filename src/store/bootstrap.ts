@@ -23,6 +23,7 @@ import moment from "moment";
 import { showAlert } from "../components/Alert";
 import { showToast } from "./toast";
 import { defaultStore } from "./app";
+import RNCallKeep from "react-native-callkeep";
 /**
  * Bootstrap user action. Gets the login-state of the user, and if logged in
  * get an access token and register the user for incoming calls.
@@ -288,6 +289,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       async (notificationReceivedEvent) => {
         let notification = notificationReceivedEvent.getNotification();
         let seconds: number = 0;
+        let _confId = ""
         if (notification && notification?.additionalData) {
           const body: any = notification.body;
           const meta: any = notification.additionalData;
@@ -304,9 +306,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           if (callType == "incoming") {
             dispatch(setConfId(meta?.confId));
             dispatch(setIncomingCount(1));
-
-            // Use a timeout to ensure state has updated before reading it
             setTimeout(async () => {
+              _confId = meta?.confId
               const { hasAccept, incomingCount } = defaultStore.getState().appUser;
               let _timeStamp: any = new Date(meta?.timestamp);
               const currentDate = moment(new Date());
@@ -356,15 +357,19 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           } else if (meta && meta?.name === "TEXT_MESSAGE") {
             // Handle TEXT_MESSAGE case
             const { chat } = meta;
-            const { data }: any = navigationRef.getCurrentRoute()?.params;
+
+            const data = navigationRef.getCurrentRoute()?.params?.data;
             auth.getChat(user?.userId as string);
-            if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
-              auth.getChatDetails(
-                chat?.clientId,
-                chat?.profileIds,
-                chat?.id,
-                0
-              );
+            if (data !== undefined) {
+              if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+                auth.getChatDetails(
+                  chat?.clientId,
+                  chat?.profileIds,
+                  chat?.id,
+                  0
+                );
+              }
+
             }
 
             notificationReceivedEvent.complete(notification);
@@ -377,7 +382,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             dispatch(setMultipleCallInvity(_callIn as any));
             setTimeout(async () => {
               const { hasAccept, incomingCount } = defaultStore.getState().appUser
-              console.log('incomingCount', incomingCount)
               setTimeout(() => {
                 if (hasAccept && incomingCount >= 1) {
                   navigationRef.current?.navigate("Multiple Incoming Call");
@@ -390,12 +394,33 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
 
           } else if (notification && notification?.body?.toLowerCase().includes("Missed Call"?.toLowerCase())) {
-            const { incomingCount } = defaultStore.getState().appUser;
+
             dispatch(setDescreseIncomingCount(1));
             dispatch(setHasAccept(false));
+            dispatch(
+              setCallReceipt({
+                phoneNumber: "",
+                name: "",
+              })
+            );
             setTimeout(() => {
-              console.log(incomingCount)
-              if (incomingCount == 1) {
+              const { incomingCount, } = defaultStore.getState().appUser;
+              if (incomingCount == 0) {
+                console.log(meta)
+                const callInviteEntities = getState().voice.call.callInvite.entities;
+                const callInviteEntity = Object.values(callInviteEntities).find(
+                  (entity) => {
+                    if (typeof entity === "undefined") {
+                      return false;
+                    }
+                    return entity.info.callSid;
+                  }
+                );
+                if (typeof callInviteEntity === "undefined") {
+                  return;
+                }
+                dispatch(removeCallInvite(callInviteEntity.id));
+                dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
                 navigationRef.current?.navigate("App")
               } else {
                 dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
@@ -418,6 +443,12 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
               if (typeof callInviteEntity === "undefined") {
                 return;
               }
+              dispatch(
+                setCallReceipt({
+                  phoneNumber: "",
+                  name: "",
+                })
+              );
               dispatch(removeCallInvite(callInviteEntity.id));
               SoundRepo.stop();
               dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }));
@@ -507,7 +538,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         dispatch(setMultipleCallInvity(_callIn as any));
         setTimeout(async () => {
           const { hasAccept, incomingCount } = defaultStore.getState().appUser
-          console.log('incomingCount', incomingCount)
           setTimeout(() => {
             if (hasAccept && incomingCount >= 1) {
               navigationRef.current?.navigate("Multiple Incoming Call");
@@ -542,6 +572,12 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           if (typeof callInviteEntity === "undefined") {
             return;
           }
+          dispatch(
+            setCallReceipt({
+              phoneNumber: "",
+              name: "",
+            })
+          );
           dispatch(removeCallInvite(callInviteEntity.id));
           SoundRepo.stop();
           dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
@@ -549,6 +585,12 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
       } else if (callType?.includes("person")) {
         dispatch(setCallDisConnect(true))
         SoundRepo.stop();
+        dispatch(
+          setCallReceipt({
+            phoneNumber: "",
+            name: "",
+          })
+        );
 
       }
     });

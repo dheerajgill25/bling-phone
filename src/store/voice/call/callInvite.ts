@@ -16,7 +16,7 @@ import {
   type CallInfo,
   type CallInviteInfo,
 } from "./";
-import { connectEvent, sendDigitsActiveCall, setActiveCallInfo } from "./activeCall";
+import { connectEvent, sendDigitsActiveCall, setActiveCallInfo, setConfId } from "./activeCall";
 import { appDispatch, type AsyncStoreSlice } from "../../app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { navigateToCallInviteScreen } from "../../../util/behavior";
@@ -85,7 +85,6 @@ export const receiveMultipleCallInvite = createTypedAsyncThunk<
   string,
   TwilioCallInvite
 >(receiveMultipleCallActionTypes.prefix, async (callInvite, { dispatch, requestId }) => {
-  console.log('requestId', requestId)
   callInviteMap.set(requestId, callInvite);
   dispatch(
     setCallInvite({
@@ -276,6 +275,7 @@ export const rejectCallInvite = createTypedAsyncThunk<
       });
     }
     appDispatch(setDigits(""));
+    appDispatch(setConfId(""));
     appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     dispatch(
       setCallInvite({

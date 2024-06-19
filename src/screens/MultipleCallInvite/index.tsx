@@ -16,6 +16,7 @@ import useActiveCallScreen from "../ActiveCall/hooks";
 import {
   setCallReceipt,
   setDescreseIncomingCount,
+  setDigits,
   setHasAccept,
   setQueueDialog,
   setRemoveMultipleCallInvity,
@@ -25,6 +26,7 @@ import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { sendDigitsActiveCall } from "../../store/voice/call/activeCall";
 const MakeOutgoingCallSource = require("../../../assets/icons/make-call.png");
 const HangupSource = require("../../../assets/icons/end-call.png");
 interface UserItemProps {
@@ -95,6 +97,11 @@ const MultipleCallInvite = () => {
       navigationRef.current?.navigate("App");
     }
   }, [callInvites]);
+  useEffect(() => {
+    dispatch(setDigits(""));
+    //@ts-ignore
+    dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+  }, []);
   const handleAccept = async (item: any) => {
     if (item.type === "queue") {
       hangup.handle();
@@ -161,6 +168,7 @@ const MultipleCallInvite = () => {
     if (typeof callInviteEntity === "undefined") {
       return;
     }
+    dispatch(setDescreseIncomingCount(1));
     handleRejectCall(item?.customerNumber, callInviteEntity);
   };
   const handleRejectCall = React.useCallback(

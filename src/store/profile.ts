@@ -139,11 +139,27 @@ export const getProfile = createTypedAsyncThunk<
         }
 
         if (callType === "missed") {
-          const { incomingCount } = defaultStore.getState().appUser;
+
           dispatch(setDescreseIncomingCount(1));
           dispatch(setHasAccept(false));
           setTimeout(() => {
-            if (incomingCount == 1) {
+            const { incomingCount, } = defaultStore.getState().appUser;
+            if (incomingCount == 0) {
+              console.log(meta)
+              const callInviteEntities = getState().voice.call.callInvite.entities;
+              const callInviteEntity = Object.values(callInviteEntities).find(
+                (entity) => {
+                  if (typeof entity === "undefined") {
+                    return false;
+                  }
+                  return entity.info.callSid;
+                }
+              );
+              if (typeof callInviteEntity === "undefined") {
+                return;
+              }
+              dispatch(removeCallInvite(callInviteEntity.id));
+              dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
               navigationRef.current?.navigate("App")
             } else {
               dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
@@ -152,16 +168,20 @@ export const getProfile = createTypedAsyncThunk<
         }
         if (meta && meta?.name === "TEXT_MESSAGE") {
           const { chat } = meta;
-          const { data }: any = navigationRef.getCurrentRoute()?.params;
-          if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
-            auth.getChatDetails(
-              chat?.clientId,
-              chat?.profileIds,
-              chat?.id,
-              0
-            );
+          const data = navigationRef.getCurrentRoute()?.params?.data;
+          if (data !== undefined) {
+            if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+              auth.getChatDetails(
+                chat?.clientId,
+                chat?.profileIds,
+                chat?.id,
+                0
+              );
+            }
           }
           auth.getChat(user?.userId as string);
+
+
         }
         if (meta && meta?.type === "queue") {
 
@@ -197,7 +217,14 @@ export const getProfile = createTypedAsyncThunk<
             );
             if (typeof callInviteEntity === "undefined") {
               return;
+
             }
+            dispatch(
+              setCallReceipt({
+                phoneNumber: "",
+                name: "",
+              })
+            );
             dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             dispatch(removeCallInvite(callInviteEntity.id));
             SoundRepo.stop();
@@ -206,6 +233,12 @@ export const getProfile = createTypedAsyncThunk<
         if (callType?.includes("person")) {
           dispatch(setCallDisConnect(true))
           SoundRepo.stop();
+          dispatch(
+            setCallReceipt({
+              phoneNumber: "",
+              name: "",
+            })
+          );
 
         }
         notificationReceivedEvent.complete(notification);
@@ -289,13 +322,16 @@ export const getProfile = createTypedAsyncThunk<
           }
         }, 200);
       } else if (meta && meta?.name === "TEXT_MESSAGE") {
-        auth.getChat(user?.userId as string);
         setTimeout(() => {
-          navigationRef.current?.navigate("ChatSupport", {
-            data: meta?.chat,
-          });
-          SoundRepo.stop();
+          if (user.status !== undefined) {
+            auth.getChat(user?.userId as string);
+            navigationRef.current?.navigate("ChatSupport", {
+              data: meta?.chat,
+            });
+            SoundRepo.stop();
+          }
         }, 5000);
+
       } else if (meta && meta?.type === "pullback") {
         setTimeout(() => {
           if (user.status !== undefined) {
@@ -317,6 +353,12 @@ export const getProfile = createTypedAsyncThunk<
             dispatch(removeCallInvite(callInviteEntity.id));
             dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }))
             SoundRepo.stop();
+            dispatch(
+              setCallReceipt({
+                phoneNumber: "",
+                name: "",
+              })
+            );
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {
@@ -341,6 +383,12 @@ export const getProfile = createTypedAsyncThunk<
       } else if (callType?.includes("person")) {
         dispatch(setCallDisConnect(true))
         SoundRepo.stop();
+        dispatch(
+          setCallReceipt({
+            phoneNumber: "",
+            name: "",
+          })
+        );
 
       } else {
         const callSid = callInvite.getCallSid();
@@ -356,6 +404,12 @@ export const getProfile = createTypedAsyncThunk<
         if (typeof callInviteEntity === "undefined") {
           return;
         }
+        dispatch(
+          setCallReceipt({
+            phoneNumber: "",
+            name: "",
+          })
+        );
         dispatch(removeCallInvite(callInviteEntity.id));
       }
       return "Call";

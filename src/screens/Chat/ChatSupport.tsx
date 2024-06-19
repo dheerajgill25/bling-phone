@@ -52,6 +52,7 @@ const ChatSupport = ({ route }: any) => {
   const [file, setFile] = useState<any>(null);
   const [imageLoading, setImageLoading] = useState(true);
   const isFocus = useIsFocused();
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     auth.getChatDetails(
       data?.clientId,
@@ -120,6 +121,7 @@ const ChatSupport = ({ route }: any) => {
     }
   };
   const sendFile = () => {
+    setLoading(true);
     auth.sendFile(
       data?.profileIds,
       phoneNumber?.blingPhoneNumber,
@@ -131,6 +133,9 @@ const ChatSupport = ({ route }: any) => {
     );
     setFile(null);
     setShowFileModal(false);
+    setTimeout(() => {
+      setLoading(false);
+    }, 1500);
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
@@ -370,6 +375,7 @@ const ChatSupport = ({ route }: any) => {
             ListFooterComponent={renderFooter}
             ListFooterComponentStyle={{ marginTop: 20 }}
           />
+          {loading && <ActivityIndicator size={20} color={AppColor.primary} />}
         </SafeAreaView>
         {chooseType && (
           <View style={styles.absoluteBox}>
