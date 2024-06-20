@@ -129,13 +129,19 @@ const ChatSupport = ({ route }: any) => {
       data?.clientId,
       userName,
       data?.id,
-      currentPage
+      currentPage,
+      (success) => {
+        if (success) {
+          setTimeout(() => {
+            setLoading(false);
+          }, 1500);
+        } else {
+          setLoading(false);
+        }
+      }
     );
     setFile(null);
     setShowFileModal(false);
-    setTimeout(() => {
-      setLoading(false);
-    }, 1500);
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {

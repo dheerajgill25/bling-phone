@@ -10,6 +10,8 @@ import { auth } from "../../util/auth";
 import moment from "moment";
 import { showAlert } from "../../components/Alert";
 import { logout } from "../../store/user";
+import AppButton from "../../components/UI/AppButton";
+import { navigationRef } from "../../util/navigation";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({
@@ -42,6 +44,7 @@ const styles = StyleSheet.create({
     // marginTop: 8,
     color: "black",
     textAlign: "center",
+    marginBottom: 30,
   },
   logoContainer: {
     marginTop: 100,
@@ -63,6 +66,7 @@ const Home: React.FC = () => {
   const user = useSelector((state: State) => state.user);
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
+  const callInvites = useSelector((state: State) => state.appUser.callInvites);
   useEffect(() => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
@@ -89,6 +93,15 @@ const Home: React.FC = () => {
         <AppText style={styles.greetingText}>
           Welcome {user?.name ? user?.name : "User"}
         </AppText>
+        {callInvites && callInvites.length > 0 && (
+          <AppButton
+            label={"View Calls"}
+            onPress={() =>
+              navigationRef.current?.navigate("Multiple Incoming Call")
+            }
+            buttonStyle={{ backgroundColor: "#12b154" }}
+          />
+        )}
       </View>
     </View>
   );

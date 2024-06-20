@@ -10,6 +10,7 @@ import {
   CallInviteEntity,
   acceptCallInvite,
   rejectCallInvite,
+  removeCallInvite,
 } from "../../store/voice/call/callInvite";
 import SoundRepo from "../../repo/SoundRepo";
 import useActiveCallScreen from "../ActiveCall/hooks";
@@ -155,6 +156,7 @@ const MultipleCallInvite = () => {
   );
   const handleReject = (item: any) => {
     const callSid = item?.confId;
+
     const callInviteEntities =
       defaultStore.getState().voice.call.callInvite.entities;
     const callInviteEntity = Object.values(callInviteEntities).find(
@@ -168,6 +170,7 @@ const MultipleCallInvite = () => {
     if (typeof callInviteEntity === "undefined") {
       return;
     }
+
     dispatch(setDescreseIncomingCount(1));
     handleRejectCall(item?.customerNumber, callInviteEntity);
   };
@@ -186,6 +189,7 @@ const MultipleCallInvite = () => {
         dispatch(setRemoveMultipleCallInvity(phoneNumber));
         dispatch(setHasAccept(false));
         dispatch(setQueueDialog(false));
+        dispatch(removeCallInvite(callInviteEntity.id));
         //@ts-ignore
         dispatch(rejectCallInvite({ id: callInviteEntity.id }));
       }

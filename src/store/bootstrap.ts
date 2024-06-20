@@ -303,6 +303,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             },
             "pending" as any
           );
+
           if (callType == "incoming") {
             dispatch(setConfId(meta?.confId));
             dispatch(setIncomingCount(1));
@@ -358,8 +359,8 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
             // Handle TEXT_MESSAGE case
             const { chat } = meta;
 
-            const data = navigationRef.getCurrentRoute()?.params?.data;
             auth.getChat(user?.userId as string);
+            const data = navigationRef.getCurrentRoute()?.params?.data;
             if (data !== undefined) {
               if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
                 auth.getChatDetails(
@@ -388,7 +389,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
                 } else {
                   navigationRef.current?.navigate("Incoming Call");
                 }
-              }, 500)
+              }, 1000)
 
             }, 500)
 
@@ -397,16 +398,9 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
 
             dispatch(setDescreseIncomingCount(1));
             dispatch(setHasAccept(false));
-            dispatch(
-              setCallReceipt({
-                phoneNumber: "",
-                name: "",
-              })
-            );
             setTimeout(() => {
               const { incomingCount, } = defaultStore.getState().appUser;
               if (incomingCount == 0) {
-                console.log(meta)
                 const callInviteEntities = getState().voice.call.callInvite.entities;
                 const callInviteEntity = Object.values(callInviteEntities).find(
                   (entity) => {
@@ -430,14 +424,13 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
           } else if (meta && meta?.type === "pullback") {
             // Handle pullback case
             if (user.status !== undefined) {
-              const callSid = callInvite.getCallSid();
               const callInviteEntities = getState().voice.call.callInvite.entities;
               const callInviteEntity = Object.values(callInviteEntities).find(
                 (entity) => {
                   if (typeof entity === "undefined") {
                     return false;
                   }
-                  return entity.info.callSid === callSid;
+                  return entity.info.callSid;
                 }
               );
               if (typeof callInviteEntity === "undefined") {
@@ -449,11 +442,20 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
                   name: "",
                 })
               );
+              dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
               dispatch(removeCallInvite(callInviteEntity.id));
               SoundRepo.stop();
               dispatch(showToast({ message: "The call has been picked up from Panel", visible: true }));
             }
           } else if (callType?.includes("person")) {
+
+            dispatch(
+              setCallReceipt({
+                phoneNumber: "",
+                name: "",
+              })
+            );
+            dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
             dispatch(setCallDisConnect(true));
             SoundRepo.stop();
           } else {
@@ -522,10 +524,28 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         setTimeout(() => {
           if (user.status !== undefined) {
             auth.getChat(user?.userId as string);
-            navigationRef.current?.navigate("ChatSupport", {
-              data: meta?.chat,
-            });
-            SoundRepo.stop();
+            const { chat } = meta
+            console.log('navigationRef.current?.getCurrentRoute()?.name', navigationRef.current?.getCurrentRoute()?.name)
+            if (navigationRef.current?.getCurrentRoute()?.name == "ChatSupport") {
+              const data = navigationRef.getCurrentRoute()?.params?.data;
+              if (data !== undefined) {
+                if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+                  auth.getChatDetails(
+                    chat?.clientId,
+                    chat?.profileIds,
+                    chat?.id,
+                    0
+                  );
+                }
+
+              }
+            } else {
+              navigationRef.current?.navigate("ChatSupport", {
+                data: meta?.chat,
+              });
+              SoundRepo.stop();
+            }
+
           }
         }, 5000);
       } else if (meta && meta?.type === "queue") {

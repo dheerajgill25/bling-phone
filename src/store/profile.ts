@@ -184,7 +184,6 @@ export const getProfile = createTypedAsyncThunk<
 
         }
         if (meta && meta?.type === "queue") {
-
           dispatch(receiveQueueCallInvite(callInvite));
           dispatch(setConfId(meta?.confId));
           dispatch(setIncomingCount(1));
@@ -199,7 +198,7 @@ export const getProfile = createTypedAsyncThunk<
               } else {
                 navigationRef.current?.navigate("Incoming Call");
               }
-            }, 500)
+            }, 1000)
 
           }, 500)
         }
@@ -212,7 +211,7 @@ export const getProfile = createTypedAsyncThunk<
                 if (typeof entity === "undefined") {
                   return false;
                 }
-                return entity.info.callSid === callSid;
+                return entity.info.callSid;
               }
             );
             if (typeof callInviteEntity === "undefined") {
@@ -231,6 +230,7 @@ export const getProfile = createTypedAsyncThunk<
           }
         }
         if (callType?.includes("person")) {
+          dispatch(setRemoveMultipleCallInvity(meta?.customerNumber));
           dispatch(setCallDisConnect(true))
           SoundRepo.stop();
           dispatch(
@@ -325,10 +325,28 @@ export const getProfile = createTypedAsyncThunk<
         setTimeout(() => {
           if (user.status !== undefined) {
             auth.getChat(user?.userId as string);
-            navigationRef.current?.navigate("ChatSupport", {
-              data: meta?.chat,
-            });
-            SoundRepo.stop();
+            const { chat } = meta
+            console.log('navigationRef.current?.getCurrentRoute()?.name proeo', navigationRef.current?.getCurrentRoute()?.name)
+            if (navigationRef.current?.getCurrentRoute()?.name == "ChatSupport") {
+              const data = navigationRef.getCurrentRoute()?.params?.data;
+              if (data !== undefined) {
+                if (data?.clientId === chat?.clientId && data?.profileIds == chat?.profileIds && data?.id == chat?.id) {
+                  auth.getChatDetails(
+                    chat?.clientId,
+                    chat?.profileIds,
+                    chat?.id,
+                    0
+                  );
+                }
+
+              }
+            } else {
+              navigationRef.current?.navigate("ChatSupport", {
+                data: meta?.chat,
+              });
+              SoundRepo.stop();
+            }
+
           }
         }, 5000);
 

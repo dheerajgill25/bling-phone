@@ -484,7 +484,8 @@ export function initializeAuth() {
     clientId: any,
     userName: any,
     socialId: any,
-    page: number
+    page: number,
+    callback?: (success: boolean) => void
   ) => {
     try {
 
@@ -505,10 +506,14 @@ export function initializeAuth() {
         }
       );
       const _res = await data.json()
-      if (data && data?.status) {
+      if (data && data?.status == 200) {
         getChatDetails(clientId, Caller, socialId, page);
+        callback?.(true)
+      } else {
+        callback?.(false)
       }
     } catch (error) {
+      callback?.(false)
       console.log(JSON.stringify(error))
       console.log("error in post error", error);
     }
