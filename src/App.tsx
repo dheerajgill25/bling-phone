@@ -87,14 +87,6 @@ const App = () => {
   useEffect(() => {
     if (voice && Platform.OS == "ios") {
       voice.initializePushRegistry();
-      voice.setCallKitConfiguration({
-        callKitMaximumCallGroups: 2,
-        callKitIconTemplateImageData: "",
-        callKitRingtoneSound: "ringg.wav",
-        callKitSupportedHandleTypes: [1],
-        callKitIncludesCallsInRecents: true,
-        callKitMaximumCallsPerCallGroup: 0,
-      });
     }
   }, [voice]);
   // useEffect(() => {

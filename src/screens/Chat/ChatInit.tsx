@@ -59,8 +59,8 @@ const ChatInit = ({
     setPhoneNumber(text);
   };
   const extractNumber = (input: string): string | null => {
-    const match = input.match(/\((\d+)\)/);
-    return match ? match[1] : null;
+    const match = input?.match(/\((\d+)\)/);
+    return match ? match[1] : input;
   };
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
@@ -69,9 +69,11 @@ const ChatInit = ({
     setSuggestions([]);
   };
   const handleSend = () => {
-    if (phoneNumber && phoneNumber.length >= 10 && message) {
+    let _phone = `+${phoneNumber}`;
+    if (_phone && _phone.length >= 10 && message) {
+      console.log(_phone);
       auth.sendMessage(
-        phoneNumber,
+        _phone,
         phoneBling?.blingPhoneNumber,
         message,
         //@ts-ignore

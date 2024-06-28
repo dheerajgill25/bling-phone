@@ -29,6 +29,7 @@ import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
 import MultipleCallInvite from "./MultipleCallInvite";
 import BackButton from "../components/BackButton";
+import MultipleCallHeader from "../components/MultipleCallHeader";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -194,10 +195,8 @@ const StackNavigator = () => {
               name={"Multiple Incoming Call"}
               component={MultipleCallInvite}
               options={{
-                headerTitle: "Multiple Call",
-                headerBackVisible: false,
-                headerTitleAlign: "center",
-                headerLeft: () => <BackButton />,
+                header: () => <MultipleCallHeader />,
+                title: undefined,
               }}
             />
           </Stack.Group>
