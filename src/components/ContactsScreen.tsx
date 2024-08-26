@@ -19,6 +19,7 @@ import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/
 import { StackNavigationProp } from "../screens/types";
 import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
+import AppText from "./UI/AppText";
 const ContactItem = ({ contact, onPress }: any) => {
   return (
     contact?.phoneNumbers[0]?.number && (
@@ -135,6 +136,13 @@ const ContactsScreen = () => {
           />
         )}
         keyExtractor={(item) => item.recordID}
+        ListEmptyComponent={
+          <View>
+            <AppText style={{ textAlign: "center", color: "#000" }}>
+              No contacts found
+            </AppText>
+          </View>
+        }
       />
     </View>
   );

@@ -22,8 +22,13 @@ export type StackParamList = {
   Drawer: undefined;
   Welcome: {};
   Messages: undefined;
+  Filters: undefined;
   ChatSupport: { data: any };
   CallDetails: { data: any }
+  Calendly: { req?: any };
+  Download: { req?: any };
+  UploadFile: { req?: any };
+  AddContact: { req?: any };
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;
@@ -31,6 +36,7 @@ export type DrawerParamList = {
   App: undefined;
   "Call History": undefined;
   Messages: undefined;
+  Customers: undefined;
   ChatSupport: { data: any };
 };
 

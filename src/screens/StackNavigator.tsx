@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { Dimensions, StyleSheet } from "react-native";
+import { Image, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import ActiveCall from "./ActiveCall";
 import TabNavigator from "./TabNavigator";
@@ -16,8 +16,6 @@ import {
 import DrawerContent from "./DrawerContent";
 import CallHistoryScreen from "./CallHistory";
 import NetworkInfo from "../components/NetInfo";
-import Icon from "react-native-vector-icons/Ionicons";
-import MatIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
@@ -28,13 +26,22 @@ import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
 import MultipleCallInvite from "./MultipleCallInvite";
-import BackButton from "../components/BackButton";
 import MultipleCallHeader from "../components/MultipleCallHeader";
+import CustomerContainer from "./customers/CustomerContainer";
+import FiltersContainer from "./customers/filters/FiltersContainer";
+import CalendlyLinkScreen from "./customers/filters/CalendlyLinkScreen";
+import DownloadScreen from "./customers/filters/DownloadFile";
+import UploadFileScreen from "./customers/filters/UploadFileScreen";
+import AddContact from "./customers/filters/AddContact";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
 const Drawer = createDrawerNavigator<DrawerParamList>();
 const DrawerContainer = () => {
+  const home = require("../../assets/icons/home.png");
+  const history = require("../../assets/icons/history.png");
+  const messages = require("../../assets/icons/messages.png");
+  const users = require("../../assets/icons/users.png");
   const style = useStyle();
   return (
     <Drawer.Navigator
@@ -53,7 +60,7 @@ const DrawerContainer = () => {
           headerShown: true,
           drawerLabel: ({}) => <AppText style={style.logoutText}>Home</AppText>,
           drawerIcon: () => (
-            <Icon name="home-outline" size={20} color={"white"} />
+            <Image source={home} style={{ height: 20, width: 20 }} />
           ),
           headerTitle: "Home",
           headerTitleAlign: "center",
@@ -90,7 +97,7 @@ const DrawerContainer = () => {
             <AppText style={style.logoutText}>Call history</AppText>
           ),
           drawerIcon: () => (
-            <MatIcon name="history" size={20} color={"white"} />
+            <Image source={history} style={{ height: 20, width: 20 }} />
           ),
           headerTitleStyle: {
             fontSize: 19,
@@ -101,7 +108,7 @@ const DrawerContainer = () => {
         }}
       />
       <Drawer.Screen
-        name="Messages"
+        name="ChatSupport"
         component={Chat}
         options={{
           headerShown: true,
@@ -109,7 +116,7 @@ const DrawerContainer = () => {
             <AppText style={style.logoutText}>Messages</AppText>
           ),
           drawerIcon: () => (
-            <MatIcon name="message-outline" size={20} color={"white"} />
+            <Image source={messages} style={{ height: 20, width: 20 }} />
           ),
           headerTitleStyle: {
             fontSize: 19,
@@ -119,25 +126,25 @@ const DrawerContainer = () => {
           headerTitleAlign: "center",
         }}
       />
-      {/* <Drawer.Screen
-        name="ChatSupport"
-        component={ChatSupport}
+      <Drawer.Screen
+        name="Customers"
+        component={CustomerContainer}
         options={{
           headerShown: true,
           drawerLabel: ({ color }) => (
-            <AppText style={style.logoutText}>ChatSupport</AppText>
+            <AppText style={style.logoutText}>Customers</AppText>
           ),
           drawerIcon: () => (
-            <MatIcon name="history" size={20} color={"white"} />
+            <Image source={users} style={{ height: 20, width: 20 }} />
           ),
           headerTitleStyle: {
             fontSize: 19,
             fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
           },
-          headerTitle: "ChatSupport",
+          headerTitle: "Customers",
           headerTitleAlign: "center",
         }}
-      /> */}
+      />
     </Drawer.Navigator>
   );
 };
@@ -197,6 +204,41 @@ const StackNavigator = () => {
               options={{
                 header: () => <MultipleCallHeader />,
                 title: undefined,
+              }}
+            />
+            <Stack.Screen
+              name={"Filters"}
+              component={FiltersContainer}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"Calendly"}
+              component={CalendlyLinkScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"Download"}
+              component={DownloadScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"UploadFile"}
+              component={UploadFileScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"AddContact"}
+              component={AddContact}
+              options={{
+                headerShown: false,
               }}
             />
           </Stack.Group>

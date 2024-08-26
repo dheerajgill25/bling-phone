@@ -1,0 +1,160 @@
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
+import { AppFontFamily } from "../../theme/AppFontFamily";
+import TableComponent from "./components/TableComponent";
+import Pagination from "./components/Pagination";
+import { navigationRef } from "../../util/navigation";
+import { getCrmSummary, getCustomerTableData } from "../../util/customers";
+import { useIsFocused } from "@react-navigation/native";
+const colors = {
+  background: "#fff",
+  headerText: "#000",
+  statBoxBackground: "#F0F0F0",
+  statBoxBorder: "rgba(234, 236, 240, 1)",
+  statNumber: "#101828",
+  statLabel: "#475467",
+  searchInputBorder: "#ccc",
+  searchButtonBackground: "#7C54F7",
+  searchButtonText: "#fff",
+  paginationBackground: "#fff",
+};
+
+const CustomerContainer: React.FC = () => {
+  const [customerData, setCustomerData] = useState<any>({});
+  const [summaryData, setSummaryData] = useState<any>({});
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    getTableData();
+  }, [isFocused]);
+  const getTableData = async () => {
+    const _data = await getCustomerTableData();
+    const _summary = await getCrmSummary();
+    setSummaryData(_summary?.data);
+    setCustomerData(_data);
+  };
+  return (
+    <View style={styles.container}>
+      <View style={styles.statsContainer}>
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Total Customers</Text>
+          <Text style={styles.statNumber}>{summaryData?.total}</Text>
+        </View>
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Hot Leads</Text>
+          <Text style={styles.statNumber}>{summaryData?.hot}</Text>
+        </View>
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Warm Leads</Text>
+          <Text style={styles.statNumber}>{summaryData?.warm}</Text>
+        </View>
+        <View style={styles.statBox}>
+          <Text style={styles.statLabel}>Not Selected</Text>
+          <Text style={styles.statNumber}>{summaryData?.other}</Text>
+        </View>
+      </View>
+
+      <View style={styles.searchContainer}>
+        <TextInput style={styles.searchInput} placeholder="Search Name" />
+        <TouchableOpacity
+          onPress={() => navigationRef.navigate("Filters")}
+          style={styles.searchButton}
+        >
+          <Text style={styles.searchButtonText}>Options</Text>
+        </TouchableOpacity>
+      </View>
+      <TableComponent tableData={customerData?.content} />
+      <View style={styles.paginationComponent}>
+        <Pagination totalPages={customerData?.totalPages} />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  headerText: {
+    fontSize: 18,
+    color: colors.headerText,
+  },
+  statsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    padding: 16,
+  },
+  statBox: {
+    margin: 4,
+    backgroundColor: colors.statBoxBackground,
+    borderRadius: 8,
+    minWidth: 170,
+    borderWidth: 1,
+    borderColor: colors.statBoxBorder,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    shadowColor: "#fff",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
+  },
+  statNumber: {
+    fontSize: 30,
+    color: colors.statNumber,
+    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    lineHeight: 38,
+  },
+  statLabel: {
+    fontSize: 14,
+    color: colors.statLabel,
+    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    lineHeight: 20,
+  },
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+    paddingHorizontal: 16,
+  },
+  searchInput: {
+    flex: 1,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: colors.searchInputBorder,
+    borderRadius: 8,
+    marginRight: 8,
+  },
+  searchButton: {
+    backgroundColor: colors.searchButtonBackground,
+    padding: 8,
+    borderRadius: 8,
+  },
+  searchButtonText: {
+    color: colors.searchButtonText,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+  },
+  paginationComponent: {
+    position: "absolute",
+    bottom: -10,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.paginationBackground,
+  },
+});
+
+export default CustomerContainer;

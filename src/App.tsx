@@ -89,61 +89,93 @@ const App = () => {
       voice.initializePushRegistry();
     }
   }, [voice]);
-  // useEffect(() => {
-  //   if (Platform.OS == "ios") {
-  //     VoipPushNotification.addEventListener("register", (token) => {
-  //       console.log("VoIP Push Token: ", token);
-  //     });
+  useEffect(() => {
+    if (Platform.OS == "ios") {
+      VoipPushNotification.addEventListener("register", (token) => {
+        console.log("VoIP Push Token: ", token);
+        // auth.registerIosToken(token);
+      });
 
-  //     VoipPushNotification.addEventListener(
-  //       "notification",
-  //       (notification: any) => {
-  //         console.log(notification);
-  //         // RNCallKeep.displayIncomingCall(
-  //         //   "UUID",
-  //         //   "Caller Name",
-  //         //   "Caller Name",
-  //         //   "generic",
-  //         //   true
-  //         // );
-  //       }
-  //     );
+      VoipPushNotification.addEventListener(
+        "notification",
+        (notification: any) => {
+          console.log(notification);
+          // RNCallKeep.displayIncomingCall(
+          //   "UUID",
+          //   "Caller Name",
+          //   "Caller Name",
+          //   "generic",
+          //   true
+          // );
+        }
+      );
+      VoipPushNotification.addEventListener(
+        "didLoadWithEvents",
+        (args: any) => {
+          console.log("args", args);
 
-  //     VoipPushNotification.registerVoipToken();
-  //   }
+          // Extract the relevant event data
+          const voipNotificationEvent = args?.find(
+            (event: any) =>
+              event.name === "RNVoipPushRemoteNotificationReceivedEvent"
+          );
 
-  //   const options = {
-  //     ios: {
-  //       appName: "Bling Phone",
-  //       supportsVideo: false,
-  //       maximumCallGroups: "1",
-  //       maximumCallsPerCallGroup: "1",
-  //     },
-  //     android: {
-  //       alertTitle: "Permissions required",
-  //       alertDescription:
-  //         "This application needs to access your phone accounts",
-  //       cancelButton: "Cancel",
-  //       okButton: "ok",
-  //       imageName: "phone_account_icon",
-  //       additionalPermissions: [
-  //         PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
-  //       ],
-  //     },
-  //   };
-  //   RNCallKeep.setAvailable(true);
-  //   RNCallKeep.setup(options).then((accepted: any) => {
-  //     console.log("accepted  ", accepted);
-  //   });
-  //   RNCallKeep.addEventListener(
-  //     "createIncomingConnectionFailed",
-  //     onFailCallAction
-  //   );
+          if (voipNotificationEvent && voipNotificationEvent.data) {
+            const callerData = voipNotificationEvent.data["acme.voip"];
+            console.log("callerData", callerData);
+            // Extract caller information from the VoIP notification data
+            const callerName = callerData?.callerName || "Unknown Caller";
+            const callerNumber = callerData?.callUUID || "Unknown Number";
 
-  // }, []);
-  // function onFailCallAction() {
-  //   RNCallKeep.endAllCalls();
-  // }
+            RNCallKeep.displayIncomingCall(
+              callerData?.callUUID,
+              callerNumber,
+              callerName,
+              "generic",
+              true
+            );
+          } else {
+            console.error(
+              "VoIP notification event data is missing or incorrect."
+            );
+          }
+        }
+      );
+
+      VoipPushNotification.registerVoipToken();
+    }
+
+    const options = {
+      ios: {
+        appName: "Bling Phone",
+        supportsVideo: false,
+        maximumCallGroups: "1",
+        maximumCallsPerCallGroup: "1",
+      },
+      android: {
+        alertTitle: "Permissions required",
+        alertDescription:
+          "This application needs to access your phone accounts",
+        cancelButton: "Cancel",
+        okButton: "ok",
+        imageName: "phone_account_icon",
+        additionalPermissions: [
+          PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
+        ],
+      },
+    };
+    // RNCallKeep.setAvailable(true);
+    // RNCallKeep.setup(options).then((accepted: any) => {
+    //   console.log("accepted  ", accepted);
+    // });
+    // RNCallKeep.addEventListener(
+    //   "createIncomingConnectionFailed",
+    //   onFailCallAction
+    // );
+  }, []);
+  function onFailCallAction() {
+    RNCallKeep.endAllCalls();
+  }
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

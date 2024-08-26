@@ -18,9 +18,8 @@ export default function DrawerContent(
 ): React.ReactNode {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
-  const profile = useSelector((state: State) => state.profile);
   const style = useStyle();
-  const BlingLogo = require("../../assets/icons/bling_logo.png");
+  const BlingLogo = require("../../assets/icons/Logowrap.png");
   const [firstCharactor, setFirstCharactor] = useState("");
   const [lastNameCharactor, setLastNameCharactor] = useState("");
   useEffect(() => {
@@ -68,8 +67,11 @@ export default function DrawerContent(
             <AppText style={style.email}>
               +{phoneNumber?.blingPhoneNumber}
             </AppText>
-            <AppText style={style.email}>{user?.email}</AppText>
+            {/* <AppText style={style.email}>{user?.email}</AppText> */}
           </View>
+          <TouchableOpacity>
+            <Icon name="chevron-right" size={20} color={"white"} />
+          </TouchableOpacity>
         </View>
       </View>
       <DrawerContentScrollView {...props}>
@@ -110,18 +112,18 @@ function useStyle() {
     },
     logoWrapper: {
       width: "100%",
+      paddingHorizontal: 5,
+      paddingVertical: 10,
+      marginVertical: 6,
     },
     logo: {
-      height: 70,
-      width: 200,
-      resizeMode: "contain",
-      alignSelf: "center",
+      height: 32,
+      width: 142,
       tintColor: "white",
       maxWidth: "100%",
-      aspectRatio: 1,
     },
     wrapper: {
-      backgroundColor: "#694e88",
+      // backgroundColor: "#694e88",
       padding: 10,
       marginBottom: 15,
     },

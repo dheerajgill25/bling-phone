@@ -7,8 +7,7 @@
 #import <PushKit/PushKit.h>
 #import "RNVoipPushNotificationManager.h"
 #import <React/RCTAppSetupUtils.h>
-#import "RNCallKeep.h"
-
+#import <RNCallKeep/RNCallKeep.h>
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
@@ -32,50 +31,56 @@
   [self.window makeKeyAndVisible];
 
   // Register for VoIP push notifications
+  
+  [RNCallKeep setup:@{
+    @"appName": @"TwilioVoiceReactNativeReferenceApp",
+    @"maximumCallGroups": @3,
+    @"maximumCallsPerCallGroup": @1,
+    @"supportsVideo": @NO,
+  }];
   [RNVoipPushNotificationManager voipRegistration];
-
   return YES;
 }
-
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-  // Custom logic for entering background
+- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void(^)(NSArray<id<UIUserActivityRestoring>> * __nullable restorableObjects))restorationHandler {
+  return [RNCallKeep application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
 }
+#pragma mark - PushKit
 
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-  // Custom logic for entering foreground
-}
+/* Add PushKit delegate method */
 
-- (void)applicationWillTerminate:(UIApplication *)application {
-  // Custom logic for application termination
-}
-
-- (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(PKPushType)type {
+// Handle updated push credentials
+- (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(NSString *)type {
+  // Register VoIP push token (a property of PKPushCredentials) with server
   [RNVoipPushNotificationManager didUpdatePushCredentials:credentials forType:(NSString *)type];
 }
 
-- (void)pushRegistry:(PKPushRegistry *)registry didInvalidatePushTokenForType:(PKPushType)type {
-  // Handle push token invalidation if needed
+// Handle incoming pushes
+- (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(NSString *)type {
+  // Process the received push
+  [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
 }
 
 - (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(PKPushType)type withCompletionHandler:(void (^)(void))completion {
   NSString *uuid = [[[NSUUID UUID] UUIDString] lowercaseString];
-  NSString *callerName = [payload.dictionaryPayload[@"twi_from"] stringByReplacingOccurrencesOfString:@"client:" withString:@""];
-  NSString *handle = [payload.dictionaryPayload[@"twi_to"] stringByReplacingOccurrencesOfString:@"client:" withString:@""];
+  NSString *callerName = @"Caller Name";
+  NSString *handle = @"Caller Handle";
+
   
+  [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
   [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
   
-  [RNCallKeep reportNewIncomingCall:uuid
-                             handle:handle
-                         handleType:@"generic"
-                           hasVideo:NO
-                localizedCallerName:callerName
-                    supportsHolding:YES
-                       supportsDTMF:YES
-                   supportsGrouping:YES
-                 supportsUngrouping:YES
-                        fromPushKit:YES
-                            payload:payload.dictionaryPayload
-              withCompletionHandler:nil];
+  [RNCallKeep reportNewIncomingCall: uuid
+                             handle: handle
+                         handleType: @"generic"
+                           hasVideo: YES
+                localizedCallerName: callerName
+                    supportsHolding: YES
+                       supportsDTMF: YES
+                   supportsGrouping: YES
+                 supportsUngrouping: YES
+                        fromPushKit: YES
+                            payload: nil
+              withCompletionHandler: completion];
   
   completion();
 }

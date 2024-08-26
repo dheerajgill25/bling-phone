@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View, Text, Platform } from "react-native";
 import React from "react";
 import BackButton from "./BackButton";
 import AppText from "./UI/AppText";
@@ -13,13 +13,14 @@ const MultipleCallHeader = () => {
         borderBottomWidth: 1,
         borderBottomColor: "#ddd",
         paddingBottom: 15,
+        paddingTop: Platform.OS == "android" ? 15 : 0,
       }}
     >
       <View style={{ flex: 0.5 }}>
         <BackButton />
       </View>
 
-      <AppText>Multiple Call</AppText>
+      <AppText style={{ color: "black" }}>Multiple Call</AppText>
     </View>
   );
 };
