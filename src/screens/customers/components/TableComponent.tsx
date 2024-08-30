@@ -9,6 +9,7 @@ import {
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import moment from "moment";
+import { navigationRef } from "../../../util/navigation";
 type ClientData = {
   additionalColumns?: any;
   city?: string | null;
@@ -118,9 +119,16 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
           {moment(item.lastContactDate).format("MM/DD/YYYY")}
         </Text>
       </View>
-      <View style={[styles.cell, { maxWidth: 50 }]}>
+      <TouchableOpacity
+        onPress={() =>
+          navigationRef.navigate("AddContact", {
+            req: { isView: true, ...item },
+          })
+        }
+        style={[styles.cell, { maxWidth: 50 }]}
+      >
         <Icon name="eye" size={16} color="#98A2B3" />
-      </View>
+      </TouchableOpacity>
     </View>
   );
 

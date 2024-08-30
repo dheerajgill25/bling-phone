@@ -5,11 +5,15 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 
 type PaginationProps = {
   totalPages: number;
+  currentPage: number;
+  setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
 };
 
-const Pagination: React.FC<PaginationProps> = ({ totalPages }) => {
-  const [currentPage, setCurrentPage] = useState<number>(1);
-
+const Pagination: React.FC<PaginationProps> = ({
+  totalPages,
+  currentPage,
+  setCurrentPage,
+}) => {
   const goToNextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
@@ -17,7 +21,7 @@ const Pagination: React.FC<PaginationProps> = ({ totalPages }) => {
   };
 
   const goToPreviousPage = () => {
-    if (currentPage > 1) {
+    if (currentPage > 0) {
       setCurrentPage(currentPage - 1);
     }
   };
@@ -26,7 +30,7 @@ const Pagination: React.FC<PaginationProps> = ({ totalPages }) => {
     <View style={styles.container}>
       <TouchableOpacity
         onPress={goToPreviousPage}
-        disabled={currentPage === 1}
+        disabled={currentPage === 0}
         style={[styles.button, { opacity: currentPage === 1 ? 0.5 : 1 }]}
       >
         <Icon name="arrow-back" size={11} color="#344054" />

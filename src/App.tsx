@@ -20,12 +20,13 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { showloader } from "./store/loader";
 import "react-native-gesture-handler";
 import { auth } from "./util/auth";
-import OneSignal from "react-native-onesignal";
+import { OneSignal } from "react-native-onesignal";
 import { voice } from "./util/voice";
 import QueueDialog from "./components/QueueDialog";
 import VoipPushNotification from "react-native-voip-push-notification";
 import RNCallKeep from "react-native-callkeep";
 import { useCallInvite } from "./screens/CallInvite/hooks";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const App = () => {
   useEffect(() => {
@@ -44,7 +45,7 @@ const App = () => {
     };
 
     const setupNotifications = () => {
-      OneSignal.setAppId("861eca4f-c15f-429a-ae70-63a9b18e161f");
+      OneSignal.initialize("861eca4f-c15f-429a-ae70-63a9b18e161f");
       if (Platform.OS === "android") {
         const eventEmitter = new NativeEventEmitter(
           NativeModules.NotificationServiceExtensionModule
@@ -83,32 +84,71 @@ const App = () => {
       clearTimeout(timeout);
     };
   }, []);
+  function generateUUID(): string {
+    // Create a random 16-character UUID using a specific pattern
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+      const random = (Math.random() * 16) | 0;
+      const value = char === "x" ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    });
+  }
 
   useEffect(() => {
     if (voice && Platform.OS == "ios") {
       voice.initializePushRegistry();
+
+      const options = {
+        ios: {
+          appName: "Bling Phone",
+          supportsVideo: false,
+          maximumCallGroups: "1",
+          maximumCallsPerCallGroup: "1",
+        },
+        android: {
+          alertTitle: "Permissions required",
+          alertDescription:
+            "This application needs to access your phone accounts",
+          cancelButton: "Cancel",
+          okButton: "ok",
+          imageName: "phone_account_icon",
+          additionalPermissions: [
+            PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
+          ],
+        },
+      };
+      RNCallKeep.setAvailable(true);
+      RNCallKeep.setup(options).then((accepted: any) => {
+        console.log("accepted  ", accepted);
+      });
     }
   }, [voice]);
   useEffect(() => {
     if (Platform.OS == "ios") {
       VoipPushNotification.addEventListener("register", (token) => {
-        console.log("VoIP Push Token: ", token);
-        // auth.registerIosToken(token);
+        AsyncStorage.setItem("iosToken", token);
       });
-
       VoipPushNotification.addEventListener(
         "notification",
         (notification: any) => {
-          console.log(notification);
-          // RNCallKeep.displayIncomingCall(
-          //   "UUID",
-          //   "Caller Name",
-          //   "Caller Name",
-          //   "generic",
-          //   true
-          // );
+          console.log("VoIP Notification received:", notification);
+
+          if (notification && notification.data) {
+            const callerData = notification.data["acme.voip"];
+            const myUUID = generateUUID();
+            AsyncStorage.setItem("myUUID", myUUID);
+            RNCallKeep.displayIncomingCall(
+              myUUID,
+              callerData.callerName,
+              callerData.callerName,
+              "generic",
+              true
+            );
+          } else {
+            console.error("VoIP notification data is missing or incorrect.");
+          }
         }
       );
+
       VoipPushNotification.addEventListener(
         "didLoadWithEvents",
         (args: any) => {
@@ -122,15 +162,12 @@ const App = () => {
 
           if (voipNotificationEvent && voipNotificationEvent.data) {
             const callerData = voipNotificationEvent.data["acme.voip"];
-            console.log("callerData", callerData);
-            // Extract caller information from the VoIP notification data
-            const callerName = callerData?.callerName || "Unknown Caller";
-            const callerNumber = callerData?.callUUID || "Unknown Number";
-
+            const myUUID = generateUUID();
+            AsyncStorage.setItem("myUUID", myUUID);
             RNCallKeep.displayIncomingCall(
-              callerData?.callUUID,
-              callerNumber,
-              callerName,
+              myUUID,
+              callerData.callerName,
+              callerData.callerName,
               "generic",
               true
             );
@@ -144,38 +181,7 @@ const App = () => {
 
       VoipPushNotification.registerVoipToken();
     }
-
-    const options = {
-      ios: {
-        appName: "Bling Phone",
-        supportsVideo: false,
-        maximumCallGroups: "1",
-        maximumCallsPerCallGroup: "1",
-      },
-      android: {
-        alertTitle: "Permissions required",
-        alertDescription:
-          "This application needs to access your phone accounts",
-        cancelButton: "Cancel",
-        okButton: "ok",
-        imageName: "phone_account_icon",
-        additionalPermissions: [
-          PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
-        ],
-      },
-    };
-    // RNCallKeep.setAvailable(true);
-    // RNCallKeep.setup(options).then((accepted: any) => {
-    //   console.log("accepted  ", accepted);
-    // });
-    // RNCallKeep.addEventListener(
-    //   "createIncomingConnectionFailed",
-    //   onFailCallAction
-    // );
   }, []);
-  function onFailCallAction() {
-    RNCallKeep.endAllCalls();
-  }
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

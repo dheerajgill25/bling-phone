@@ -5,6 +5,11 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import AppText from "../../../components/UI/AppText";
+import DocumentPicker, {
+  DocumentPickerResponse,
+  types,
+} from "react-native-document-picker";
+import Papa from "papaparse";
 const colors = {
   primary: "#7C54F7",
   white: "#FFFFFF",
@@ -13,8 +18,11 @@ const colors = {
   borderColor: "#EAECF0",
   textSecondary: "#475467",
 };
+
 const UploadFileScreen = () => {
   const navigation = useNavigation();
+  const [csv, setCSV] = useState<DocumentPickerResponse>();
+  const [isFileUploaded, setIsFileUploaded] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -33,11 +41,37 @@ const UploadFileScreen = () => {
     });
   }, [navigation]);
 
-  const [isFileUploaded, setIsFileUploaded] = useState(false);
+  const handleUpload = async () => {
+    try {
+      const res = await DocumentPicker.pickSingle({
+        type: [types.csv], // Only CSV files
+      });
+      if (res) {
+        const file = res;
+        const fileUri = file.uri;
 
-  const handleUpload = () => {
-    // Simulate file upload
-    setIsFileUploaded(!isFileUploaded);
+        const response = await fetch(fileUri);
+        const text = await response.text();
+        setCSV(file);
+        // Parse CSV
+        Papa.parse(text, {
+          header: true,
+          complete: (results) => {
+            console.log("Parsed CSV Data:", results.data);
+          },
+          error: (error: any) => {
+            console.error("Error parsing CSV:", error);
+          },
+        });
+      }
+      setIsFileUploaded(true);
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log("Canceled from picker");
+      } else {
+        console.log("Unknown Error: ", err);
+      }
+    }
   };
 
   return (
@@ -62,7 +96,7 @@ const UploadFileScreen = () => {
             style={styles.fileIcon}
           />
           <View>
-            <AppText style={styles.fileName}>Customers.csv</AppText>
+            <AppText style={styles.fileName}>{csv?.name}</AppText>
             <AppText style={styles.fileSize}>200 KB - 100% uploaded</AppText>
           </View>
           <Icon
@@ -74,10 +108,17 @@ const UploadFileScreen = () => {
         </View>
       )}
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.cancelButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.cancelButton}
+        >
           <AppText style={styles.cancelButtonText}>Cancel</AppText>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() =>
+            //@ts-ignore
+            navigation.navigate("SelectColumnsScreen", { req: csv })
+          }
           style={[
             styles.nextButton,
             { backgroundColor: isFileUploaded ? colors.primary : colors.grey },
@@ -90,7 +131,6 @@ const UploadFileScreen = () => {
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,

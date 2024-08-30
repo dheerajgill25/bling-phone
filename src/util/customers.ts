@@ -3,67 +3,133 @@ import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
 import { defaultUrl } from "./fetch";
 
-export const getCustomerTableData = async () => {
-      appDispatch(showloader(true));
-      try {
-            const urlWithParams: any = new URL(`${defaultUrl}/crm/search`);
-            const _user = await AsyncStorage.getItem("loggedInUser");
-            const _userData = JSON.parse(String(_user));
-
-            const params = {
-                  clientId: _userData?.userId,
-                  combineCrm: _userData?.combineCrm,
-                  agentCombineCrm: _userData?.agentCombineCrm,
-                  agentCombineIds: _userData?.agentId
-            };
-
-            Object.entries(params).forEach(([key, value]) => {
-                  if (value !== undefined) {
-                        urlWithParams.searchParams.append(key, value);
-                  }
-            });
-            const response = await fetch(urlWithParams, {
-                  method: "GET",
-            });
-            const data = await response.json()
-            appDispatch(showloader(false));
-            return data
-      } catch (error) {
-            console.log(error)
-            appDispatch(showloader(false));
-      }
-
+const getUserData = async () => {
+      const _user = await AsyncStorage.getItem("loggedInUser");
+      return _user ? JSON.parse(_user) : null;
 };
-export const getCrmSummary = async () => {
+
+const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
+      const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
+      Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined) {
+                  urlWithParams.searchParams.append(key, value);
+            }
+      });
+      return urlWithParams;
+};
+
+const handleRequest = async (url: URL, options: RequestInit = {}) => {
       appDispatch(showloader(true));
       try {
-            const urlWithParams: any = new URL(`${defaultUrl}/crm/summary/100`);
-            const _user = await AsyncStorage.getItem("loggedInUser");
-            const _userData = JSON.parse(String(_user));
-
-            const params = {
-                  clientId: _userData?.userId,
-                  combineCrm: _userData?.combineCrm,
-                  agentCombineCrm: _userData?.agentCombineCrm,
-                  agentCombineIds: _userData?.agentId,
-                  crmLeadAssigned: _userData?.crmLeadAssigned,
-                  operatorId: _userData?.operatorId,
-            };
-
-            Object.entries(params).forEach(([key, value]) => {
-                  if (value !== undefined) {
-                        urlWithParams.searchParams.append(key, value);
-                  }
-            });
-            const response = await fetch(urlWithParams, {
-                  method: "GET",
-            });
-            const data = await response.json()
-            appDispatch(showloader(false));
-            return data
+            const response = await fetch(url, options);
+            const data = await response.json();
+            return data;
       } catch (error) {
-            console.log(error)
+            console.error(error);
+      } finally {
             appDispatch(showloader(false));
       }
+};
 
+export const getCustomerTableData = async (page: number, sort?: string) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const params = {
+            clientId: _userData.userId,
+            combineCrm: _userData.combineCrm,
+            agentCombineCrm: _userData.agentCombineCrm,
+            agentCombineIds: _userData.agentId,
+            page,
+            sortOrder: sort
+      };
+
+      const url = createURLWithParams("/crm/search", params);
+      return await handleRequest(url);
+};
+
+export const getCrmSummary = async () => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const params = {
+            clientId: _userData.userId,
+            combineCrm: _userData.combineCrm,
+            agentCombineCrm: _userData.agentCombineCrm,
+            agentCombineIds: _userData.agentId,
+            crmLeadAssigned: _userData.crmLeadAssigned,
+            operatorId: _userData.operatorId,
+      };
+
+      const url = createURLWithParams("/crm/summary/100", params);
+      return await handleRequest(url);
+};
+
+export const getClientSummary = async () => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const url = new URL(`${defaultUrl}/client/${_userData.userId}`);
+      return await handleRequest(url);
+};
+
+export const getCrmDetail = async (request: any) => {
+      const params = {
+            combineCrm: request.combineCrm,
+            agentCombineCrm: request.agentCombineCrm,
+            agentCombineIds: request.agentCombineIds,
+            crmLeadAssigned: request.crmLeadAssigned,
+            crmId: request.id,
+            clientId: request.clientId,
+      };
+
+      const url = createURLWithParams("/crm/data", params);
+      const data = await handleRequest(url);
+      return data?.data?.crm;
+};
+
+export const doAddNewCLink = async (link: string, callBack: (success: boolean) => void) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const formData = new FormData();
+      formData.append("clientId", _userData.userId);
+      formData.append("calendar", link);
+
+      const url = new URL(`${defaultUrl}/crm/calendar`);
+      await handleRequest(url, { method: "POST", body: formData });
+      callBack(true);
+};
+
+export const getLimit = async () => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const url = new URL(`${defaultUrl}/client/${_userData.userId}/freeCallLimit`);
+      return await handleRequest(url);
+};
+
+export const doAddNewCustomer = async (req: any, callBack: (success: boolean) => void) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const params = {
+            clientId: _userData.userId,
+            combineCrm: _userData.combineCrm,
+            agentCombineCrm: _userData.agentCombineCrm,
+            agentCombineIds: _userData.agentId,
+            crmLeadAssigned: _userData.crmLeadAssigned,
+            operatorId: _userData.operatorId,
+      };
+
+      const formData = new FormData();
+      Object.entries({ ...req, ...params }).forEach(([key, value]) => {
+            if (value !== undefined) {
+                  formData.append(key, value);
+            }
+      });
+
+      const url = new URL(`${defaultUrl}/crm/details`);
+      await handleRequest(url, { method: "POST", body: formData });
+      callBack(true);
 };

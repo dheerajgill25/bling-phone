@@ -1,15 +1,19 @@
-import React, { useLayoutEffect } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Alert,
+  Platform,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import RNFetchBlob from "rn-fetch-blob";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useNavigation } from "@react-navigation/native";
 import AppText from "../../../components/UI/AppText";
+import { getCustomerTableData } from "../../../util/customers";
 
 const colors = {
   primary: "#7C54F7",
@@ -26,6 +30,55 @@ const colors = {
 
 const DownloadScreen = () => {
   const navigation = useNavigation();
+  const [customerData, setCustomerData] = useState<any>({});
+  const [filters, setFilters] = useState({
+    currentPage: 0,
+    totalNumber: 20,
+  });
+
+  useEffect(() => {
+    getTableData();
+  }, []);
+
+  const getTableData = async () => {
+    const _data = await getCustomerTableData(filters.currentPage);
+    setCustomerData(_data);
+  };
+
+  const convertToCSV = (data: object[]): string => {
+    if (!data || data.length === 0) {
+      return "";
+    }
+
+    const headers = Object.keys(data[0]).join(",") + "\n";
+    const rows = data.map((row) => Object.values(row).join(",")).join("\n");
+
+    return headers + rows;
+  };
+
+  const downloadCSV = () => {
+    const csvData = convertToCSV(customerData?.content || []);
+
+    if (!csvData) {
+      Alert.alert("Error", "No data available to download.");
+      return;
+    }
+
+    const filePath =
+      Platform.OS === "android"
+        ? `${RNFetchBlob.fs.dirs.DownloadDir}/customerData.csv`
+        : `${RNFetchBlob.fs.dirs.DocumentDir}/customerData.csv`;
+
+    RNFetchBlob.fs
+      .writeFile(filePath, csvData, "utf8")
+      .then(() => {
+        Alert.alert("Success", `CSV file saved to ${filePath}`);
+      })
+      .catch((error) => {
+        console.error("Error writing file: ", error);
+        Alert.alert("Error", "Failed to save the file.");
+      });
+  };
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -47,9 +100,21 @@ const DownloadScreen = () => {
   return (
     <React.Fragment>
       <View style={styles.container}>
-        <Text style={styles.label}>Total Number of Records</Text>
         <View style={styles.inputContainer}>
-          <TextInput style={[styles.input]} value="36" editable={false} />
+          <AppText style={styles.label}>Current Pages</AppText>
+          <TextInput
+            keyboardType="number-pad"
+            style={[styles.input]}
+            value={String(filters.currentPage)}
+            onChangeText={(text) => {
+              setFilters({
+                ...filters,
+                currentPage: Number(text),
+              });
+            }}
+          />
+          <AppText style={styles.label}>Total Number of Records</AppText>
+          <TextInput style={[styles.input]} value="20" editable={false} />
           <AppText style={styles.subtitle}>
             Downloaded file will be in CSV format
           </AppText>
@@ -59,7 +124,7 @@ const DownloadScreen = () => {
         <TouchableOpacity style={styles.cancelButton}>
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.saveButton}>
+        <TouchableOpacity style={styles.saveButton} onPress={downloadCSV}>
           <Text style={styles.saveText}>Download</Text>
         </TouchableOpacity>
       </View>
@@ -102,11 +167,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.subtitle,
   },
-
   inputContainer: {
     marginBottom: 10,
   },
-
   buttonContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -122,6 +185,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     borderColor: colors.inputBorder,
+    marginBottom: 10,
   },
   cancelButton: {
     flex: 1,

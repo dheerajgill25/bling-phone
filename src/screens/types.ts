@@ -29,6 +29,7 @@ export type StackParamList = {
   Download: { req?: any };
   UploadFile: { req?: any };
   AddContact: { req?: any };
+  SelectColumnsScreen: { req?: any };
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;

@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../store/app";
 import { showloader } from "../store/loader";
 import { showToast } from "../store/toast";
-import OneSignal from "react-native-onesignal";
+import { OneSignal } from "react-native-onesignal";
 import { setCallHold, setChannel, setPlanEndDate } from "../store/appUser";
 import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
@@ -16,6 +16,7 @@ import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
 import { showAlert } from "../components/Alert";
 import { capitalizeWords } from "./behavior";
+import { Platform } from "react-native";
 export type loginParam = {
   username: string;
   password: string;
@@ -343,6 +344,7 @@ export function initializeAuth() {
     userId?: string
   ) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
+    const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user))
     if (!userId) {
       userId = _userData?.userId;
@@ -350,14 +352,19 @@ export function initializeAuth() {
     const urlWithParams: any = new URL(
       "https://www.bling-center.com/phone/player"
     );
+    if (Platform.OS == "ios") {
+      urlWithParams.searchParams.append("iosToken", voipToken)
+    }
     urlWithParams.searchParams.append("userId", userId);
 
-    OneSignal.getDeviceState().then((device) => {
-      if (device && !device.hasNotificationPermission) {
-        OneSignal.addTrigger("showPrompt", "true");
+    OneSignal.User.pushSubscription.getTokenAsync().then((device) => {
+      if (!device) {
+        OneSignal.Notifications.requestPermission(true);
+        return
       }
-      if (device?.userId) {
-        urlWithParams.searchParams.append("playerId", device?.userId);
+      if (device) {
+        urlWithParams.searchParams.append("playerId", device);
+        console.log('urlWithParams', urlWithParams)
         fetch(urlWithParams, {
           method: "POST",
           headers: {
@@ -366,7 +373,7 @@ export function initializeAuth() {
         })
           .then(async (response) => {
             if (response.status == 200) {
-              await AsyncStorage.setItem("oneSignalId", device?.userId);
+              await AsyncStorage.setItem("oneSignalId", device);
             }
           })
           .catch(async (err) => {

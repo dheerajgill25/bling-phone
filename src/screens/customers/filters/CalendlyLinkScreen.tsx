@@ -1,14 +1,17 @@
-import React, { useLayoutEffect } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  Clipboard,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
-import { useNavigation } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { doAddNewCLink, getClientSummary } from "../../../util/customers";
+import { P } from "ts-pattern";
 
 const colors = {
   primary: "#7C54F7",
@@ -24,7 +27,26 @@ const colors = {
 
 const CalendlyLinkScreen = () => {
   const navigation = useNavigation();
+  const [clientDetails, setClientDetails] = useState<any>({});
+  const isFocused = useIsFocused();
+  const [url, setUrl] = useState("");
+  const [isValidUrl, setIsValidUrl] = useState(true);
 
+  const validateUrl = (text: string) => {
+    const urlPattern = new RegExp(
+      /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi
+    );
+    setIsValidUrl(!!text.match(urlPattern));
+  };
+
+  useEffect(() => {
+    getCustomerSummary();
+  }, [isFocused]);
+  const getCustomerSummary = () => {
+    getClientSummary().then(({ data }) => {
+      setClientDetails(data?.client);
+    });
+  };
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -41,7 +63,11 @@ const CalendlyLinkScreen = () => {
       ),
     });
   }, [navigation]);
-
+  const handleSubmit = () => {
+    doAddNewCLink(url, (success) => {
+      if (success) getCustomerSummary();
+    });
+  };
   return (
     <React.Fragment>
       <View style={styles.container}>
@@ -49,10 +75,12 @@ const CalendlyLinkScreen = () => {
         <View style={styles.inputContainer}>
           <TextInput
             style={[styles.input, styles.currentLinkInput]}
-            value="https://calendar.google.com/calendar..."
+            value={clientDetails?.calenderLink}
             editable={false}
           />
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => Clipboard.setString(clientDetails?.calenderLink)}
+          >
             <Icon name="content-copy" size={24} color={colors.iconColor} />
           </TouchableOpacity>
         </View>
@@ -62,13 +90,29 @@ const CalendlyLinkScreen = () => {
           style={styles.input}
           placeholder="Add New Link"
           placeholderTextColor={colors.placeholderText}
+          value={url}
+          onChangeText={(text) => {
+            setUrl(text);
+            validateUrl(text);
+          }}
+          autoCapitalize="none"
         />
+        {!isValidUrl && (
+          <Text style={styles.errorText}>Please enter a valid URL.</Text>
+        )}
       </View>
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.cancelButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.cancelButton}
+        >
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.saveButton}>
+        <TouchableOpacity
+          onPress={handleSubmit}
+          disabled={!isValidUrl}
+          style={[styles.saveButton, { opacity: !isValidUrl ? 0.5 : 1 }]}
+        >
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
       </View>
@@ -165,6 +209,10 @@ const styles = StyleSheet.create({
     color: colors.background,
     fontSize: 16,
     fontFamily: AppFontFamily.JOSEFIN_BOLD,
+  },
+  errorText: {
+    color: "red",
+    marginTop: 5,
   },
 });
 

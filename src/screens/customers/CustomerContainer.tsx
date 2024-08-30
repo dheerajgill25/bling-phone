@@ -26,15 +26,17 @@ const colors = {
   paginationBackground: "#fff",
 };
 
-const CustomerContainer: React.FC = () => {
+const CustomerContainer: React.FC = ({ route }: any) => {
+  const sort = route?.params?.filter;
   const [customerData, setCustomerData] = useState<any>({});
   const [summaryData, setSummaryData] = useState<any>({});
   const isFocused = useIsFocused();
+  const [currentPage, setCurrentPage] = useState(0);
   useEffect(() => {
     getTableData();
-  }, [isFocused]);
+  }, [isFocused, currentPage, sort]);
   const getTableData = async () => {
-    const _data = await getCustomerTableData();
+    const _data = await getCustomerTableData(currentPage, sort);
     const _summary = await getCrmSummary();
     setSummaryData(_summary?.data);
     setCustomerData(_data);
@@ -71,7 +73,11 @@ const CustomerContainer: React.FC = () => {
       </View>
       <TableComponent tableData={customerData?.content} />
       <View style={styles.paginationComponent}>
-        <Pagination totalPages={customerData?.totalPages} />
+        <Pagination
+          totalPages={customerData?.totalPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
       </View>
     </View>
   );

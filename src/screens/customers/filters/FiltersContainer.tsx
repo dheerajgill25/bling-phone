@@ -1,9 +1,10 @@
 import { useNavigation } from "@react-navigation/native";
-import React, { useLayoutEffect } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { navigationRef } from "../../../util/navigation";
+import ModalSortComponent from "../components/ModalSortComponent";
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
 const Upload = require("../../../../assets/icons/Upload.png");
@@ -12,13 +13,37 @@ const Download = require("../../../../assets/icons/Download.png");
 
 const FiltersContainer = () => {
   const { setOptions, goBack } = useNavigation();
+  const [modalVisible, setModalVisible] = useState(false);
+  const [sortOptions, setSortOptions] = useState([
+    { label: "Updated date", value: "updateddate", selected: false },
+    { label: "Name", value: "firstName", selected: false },
+    { label: "Last Contact", value: "lastContactDate", selected: false },
+    { label: "Phone Number", value: "phone", selected: false },
+    { label: "Email Address", value: "email", selected: false },
+  ]);
+
+  const handleSelect = (index: number) => {
+    const updatedOptions = sortOptions.map((option, i) => ({
+      ...option,
+      selected: i === index,
+    }));
+    setSortOptions(updatedOptions);
+  };
+
+  const handleSave = () => {
+    setModalVisible(false);
+    const _sortOption = sortOptions.find((element) => element.selected);
+    //@ts-ignore
+    navigationRef.navigate("Customers", { filter: _sortOption?.value });
+  };
+
   useLayoutEffect(() => {
     setOptions({
       headerShown: true,
       header: () => (
         <View style={styles.header}>
           <TouchableOpacity onPress={goBack} style={styles.backButton}>
-            <Icon name="arrow-back" size={15} color="#000000" />
+            <Icon name="arrow-back" size={24} color="#000000" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Options</Text>
         </View>
@@ -56,7 +81,10 @@ const FiltersContainer = () => {
           <Image source={Upload} style={styles.icon} />
           <Text style={styles.optionText}>Upload file</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.option}>
+        <TouchableOpacity
+          onPress={() => setModalVisible(true)}
+          style={styles.option}
+        >
           <Image source={DescendingSorting} style={styles.icon} />
           <Text style={styles.optionText}>Sort by</Text>
         </TouchableOpacity>
@@ -68,6 +96,15 @@ const FiltersContainer = () => {
           <Text style={styles.footerButtonText}>Back</Text>
         </TouchableOpacity>
       </View>
+      {modalVisible && (
+        <ModalSortComponent
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          options={sortOptions}
+          onSelect={handleSelect}
+          onSave={handleSave}
+        />
+      )}
     </View>
   );
 };

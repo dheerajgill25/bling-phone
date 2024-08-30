@@ -23,6 +23,7 @@ const AccordionList: React.FC<AccordionListProps> = ({
         dark: false,
       }}
       style={[styles.accordion, containerStyle]}
+      expanded
       title={<AppText style={{ color: "#000" }}>{title}</AppText>}
     >
       <ScrollView

@@ -33,6 +33,7 @@ import CalendlyLinkScreen from "./customers/filters/CalendlyLinkScreen";
 import DownloadScreen from "./customers/filters/DownloadFile";
 import UploadFileScreen from "./customers/filters/UploadFileScreen";
 import AddContact from "./customers/filters/AddContact";
+import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -237,6 +238,13 @@ const StackNavigator = () => {
             <Stack.Screen
               name={"AddContact"}
               component={AddContact}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"SelectColumnsScreen"}
+              component={SelectColumnsScreen}
               options={{
                 headerShown: false,
               }}

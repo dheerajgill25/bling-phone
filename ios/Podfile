@@ -1,35 +1,42 @@
-
 # Resolve react_native_pods.rb with node to allow for hoisting
-require Pod::Executable.execute_command('node', ['-p',
-  'require.resolve(
-    "react-native/scripts/react_native_pods.rb",
-    {paths: [process.argv[1]]},
-  )', __dir__]).strip
- 
+def node_require(script)
+  # Resolve script with node to allow for hoisting
+  require Pod::Executable.execute_command('node', ['-p',
+    "require.resolve(
+      '#{script}',
+      {paths: [process.argv[1]]},
+    )", __dir__]).chomp
+end
+
+node_require('react-native/scripts/react_native_pods.rb')
+node_require('react-native-permissions/scripts/setup.rb')
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
- 
+
 linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
+if linkage
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
   use_frameworks! :linkage => linkage.to_sym
 end
- 
 
 target 'TwilioVoiceReactNativeReferenceApp' do
   config = use_native_modules!
-  use_frameworks! :linkage => :static
+
   use_react_native!(
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-  pod 'TwilioVoice', '~> 6.10.1'
+
+  pod 'TwilioVoice', '~> 6.11.1'
+
   setup_permissions([
-  'PhotoLibrary',
-  'PhotoLibraryAddOnly',
-  'Contacts'
-])
-  post_install do |installer|   
+    'PhotoLibrary',
+    'PhotoLibraryAddOnly',
+    'Contacts'
+  ])
+
+  post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
     react_native_post_install(
       installer,
@@ -37,7 +44,6 @@ target 'TwilioVoiceReactNativeReferenceApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
-    __apply_Xcode_12_5_M1_post_install_workaround(installer)
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = "arm64"
@@ -48,4 +54,8 @@ target 'TwilioVoiceReactNativeReferenceApp' do
       end
     end
   end
+end
+
+target 'OneSignalNotificationServiceExtension' do
+  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
 end
