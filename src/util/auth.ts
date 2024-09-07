@@ -357,7 +357,7 @@ export function initializeAuth() {
     }
     urlWithParams.searchParams.append("userId", userId);
 
-    OneSignal.User.pushSubscription.getTokenAsync().then((device) => {
+    OneSignal.User.pushSubscription.getIdAsync().then((device) => {
       if (!device) {
         OneSignal.Notifications.requestPermission(true);
         return
@@ -386,13 +386,13 @@ export function initializeAuth() {
     });
 
   };
-  const rejectCall = async (clientId: string, confId: string) => {
+  const rejectCall = async (confId: string) => {
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/twilio/rejectCall`
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
-    urlWithParams.searchParams.append("clientId", clientId);
+    urlWithParams.searchParams.append("clientId", _userData?.userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);

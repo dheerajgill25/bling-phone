@@ -67,8 +67,8 @@ const AddContact = ({ route }: any) => {
     labels: "",
   });
   useEffect(() => {
-    getCustomerSummary();
-  }, [isFocused]);
+    if (isView) getCustomerSummary();
+  }, [isView]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
       setCrmDetails(data);
@@ -377,6 +377,9 @@ function useStyle() {
       alignItems: "center",
       paddingHorizontal: 20,
       backgroundColor: colors.background,
+      paddingVertical: 20,
+      borderTopWidth: 1,
+      borderColor: "#EAECF0",
     },
     cancelButton: {
       flex: 1,

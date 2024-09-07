@@ -5,6 +5,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { navigationRef } from "../../../util/navigation";
 import ModalSortComponent from "../components/ModalSortComponent";
+import AppText from "../../../components/UI/AppText";
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
 const Upload = require("../../../../assets/icons/Upload.png");
@@ -58,35 +59,35 @@ const FiltersContainer = () => {
           style={styles.option}
         >
           <Image source={userAdd} style={styles.icon} />
-          <Text style={styles.optionText}>Add Contact</Text>
+          <AppText style={styles.optionText}>Add Contact</AppText>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => navigationRef.navigate("Calendly", {})}
           style={styles.option}
         >
           <Image source={Calendar} style={styles.icon} />
-          <Text style={styles.optionText}>Add calendar link</Text>
+          <AppText style={styles.optionText}>Add calendar link</AppText>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => navigationRef.navigate("Download", {})}
           style={styles.option}
         >
           <Image source={Download} style={styles.icon} />
-          <Text style={styles.optionText}>Download this file</Text>
+          <AppText style={styles.optionText}>Download this file</AppText>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => navigationRef.navigate("UploadFile", {})}
           style={styles.option}
         >
           <Image source={Upload} style={styles.icon} />
-          <Text style={styles.optionText}>Upload file</Text>
+          <AppText style={styles.optionText}>Upload file</AppText>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={styles.option}
         >
           <Image source={DescendingSorting} style={styles.icon} />
-          <Text style={styles.optionText}>Sort by</Text>
+          <AppText style={styles.optionText}>Sort by</AppText>
         </TouchableOpacity>
       </View>
 

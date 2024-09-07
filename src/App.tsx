@@ -1,6 +1,6 @@
 import { NavigationContainer } from "@react-navigation/native";
 import React, { useEffect } from "react";
-import { Provider } from "react-redux";
+
 import StackNavigator from "./screens/StackNavigator";
 import { appDispatch, defaultStore } from "./store/app";
 import { PaperProvider } from "react-native-paper";
@@ -27,8 +27,21 @@ import VoipPushNotification from "react-native-voip-push-notification";
 import RNCallKeep from "react-native-callkeep";
 import { useCallInvite } from "./screens/CallInvite/hooks";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import { CallInvite } from "@twilio/voice-react-native-sdk";
+import { receiveCallFromVOIP } from "./store/voice/call/callInvite";
+import { useDispatch } from "react-redux";
+import { setCallReceipt } from "./store/appUser";
+function generateUUID(): string {
+  let dt = new Date().getTime();
+  const uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (dt + Math.random() * 16) % 16 | 0;
+    dt = Math.floor(dt / 16);
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+  return uuid;
+}
 const App = () => {
+  const dispatch = useDispatch();
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -46,34 +59,9 @@ const App = () => {
 
     const setupNotifications = () => {
       OneSignal.initialize("861eca4f-c15f-429a-ae70-63a9b18e161f");
-      if (Platform.OS === "android") {
-        const eventEmitter = new NativeEventEmitter(
-          NativeModules.NotificationServiceExtensionModule
-        );
-        const eventListener = eventEmitter.addListener(
-          "NotificationEvent",
-          (event) => {
-            console.log("NotificationEvent", event);
-          }
-        );
-        return () => {
-          eventListener.remove();
-        };
-      }
     };
-
-    // Run setupNotifications when component mounts
-    const removeNotificationListener = setupNotifications();
-
-    // Run bootstrap when component mounts
+    setupNotifications();
     bootstrap();
-
-    // Cleanup function for when component unmounts
-    return () => {
-      if (removeNotificationListener) {
-        removeNotificationListener();
-      }
-    };
   }, []);
 
   useEffect(() => {
@@ -84,14 +72,6 @@ const App = () => {
       clearTimeout(timeout);
     };
   }, []);
-  function generateUUID(): string {
-    // Create a random 16-character UUID using a specific pattern
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
-      const random = (Math.random() * 16) | 0;
-      const value = char === "x" ? random : (random & 0x3) | 0x8;
-      return value.toString(16);
-    });
-  }
 
   useEffect(() => {
     if (voice && Platform.OS == "ios") {
@@ -117,84 +97,148 @@ const App = () => {
         },
       };
       RNCallKeep.setAvailable(true);
-      RNCallKeep.setup(options).then((accepted: any) => {
-        console.log("accepted  ", accepted);
-      });
+      RNCallKeep.setup(options)
+        .then((accepted: any) => {
+          console.log("accepted  ", accepted);
+        })
+        .catch((error: any) => {
+          console.error("CallKeep setup failed: ", error);
+        });
     }
   }, [voice]);
+
+  // Set up VoIP Push Notifications
   useEffect(() => {
     if (Platform.OS == "ios") {
-      VoipPushNotification.addEventListener("register", (token) => {
-        AsyncStorage.setItem("iosToken", token);
-      });
-      VoipPushNotification.addEventListener(
-        "notification",
-        (notification: any) => {
-          console.log("VoIP Notification received:", notification);
-
-          if (notification && notification.data) {
-            const callerData = notification.data["acme.voip"];
-            const myUUID = generateUUID();
-            AsyncStorage.setItem("myUUID", myUUID);
-            RNCallKeep.displayIncomingCall(
-              myUUID,
-              callerData.callerName,
-              callerData.callerName,
-              "generic",
-              true
-            );
-          } else {
-            console.error("VoIP notification data is missing or incorrect.");
-          }
-        }
-      );
-
-      VoipPushNotification.addEventListener(
-        "didLoadWithEvents",
-        (args: any) => {
-          console.log("args", args);
-
-          // Extract the relevant event data
-          const voipNotificationEvent = args?.find(
-            (event: any) =>
-              event.name === "RNVoipPushRemoteNotificationReceivedEvent"
-          );
-
-          if (voipNotificationEvent && voipNotificationEvent.data) {
-            const callerData = voipNotificationEvent.data["acme.voip"];
-            const myUUID = generateUUID();
-            AsyncStorage.setItem("myUUID", myUUID);
-            RNCallKeep.displayIncomingCall(
-              myUUID,
-              callerData.callerName,
-              callerData.callerName,
-              "generic",
-              true
-            );
-          } else {
-            console.error(
-              "VoIP notification event data is missing or incorrect."
-            );
-          }
-        }
-      );
-
+      OneSignal.Notifications.requestPermission(true);
       VoipPushNotification.registerVoipToken();
+      if (defaultStore.getState().profile.status == "fulfilled") {
+        VoipPushNotification.addEventListener("register", (token) => {
+          console.log("token", token);
+
+          AsyncStorage.setItem("iosToken", token);
+        });
+        VoipPushNotification.addEventListener(
+          "notification",
+          (notification: any) => {
+            console.log("VoIP Notification received:", notification);
+          }
+        );
+        VoipPushNotification.addEventListener(
+          "didLoadWithEvents",
+          async (args: any) => {
+            // Extract the relevant event data
+            const voipNotificationEvent = args?.find(
+              (event: any) =>
+                event.name === "RNVoipPushRemoteNotificationReceivedEvent"
+            );
+
+            if (voipNotificationEvent && voipNotificationEvent.data) {
+              const callerData = voipNotificationEvent.data["acme.voip"];
+              const payload = voipNotificationEvent.data["payload"];
+              console.log(
+                "VoIP callerData received:",
+                voipNotificationEvent.data["payload"]
+              );
+              AsyncStorage.setItem("payload", JSON.stringify(payload));
+
+              AsyncStorage.setItem("myUUID", payload?.confId);
+              RNCallKeep.displayIncomingCall(
+                generateUUID(),
+                callerData.callerName,
+                callerData.callerName,
+                "generic",
+                true
+              );
+              //  dispatch();
+            } else {
+              console.error(
+                "VoIP notification event data is missing or incorrect."
+              );
+            }
+          }
+        );
+      }
     }
   }, []);
+  const { handleAccept, handleReject } = useCallInvite();
+  // Handle CallKeep events for accept/reject functionality
+  useEffect(() => {
+    const onAnswerCallAction = async ({ callUUID }: any) => {
+      const _payload = await AsyncStorage.getItem("payload");
+      const _user = await AsyncStorage.getItem("loggedInUser");
+      const _userData = JSON.parse(String(_user));
+      const payload = JSON.parse(String(_payload));
+      const phone = await auth.getPhone(_userData?.userId);
+      navigationRef.navigate("Incoming Call");
+      // const callInvite = new CallInvite(
+      //   {
+      //     uuid: payload?.confId || "",
+      //     callSid: payload?.confId || "",
+      //     from: payload?.customerNumber || "",
+      //     to: phone?.blingPhoneNumber,
+      //   },
+      //   "pending" as any
+      // );
+      // dispatch(
+      //   setCallReceipt({
+      //     phoneNumber: String(payload?.customerNumber),
+      //     name: "",
+      //   })
+      // );
+
+      // defaultStore.dispatch(receiveCallFromVOIP(callInvite));
+      //
+      setTimeout(() => {
+        const token = defaultStore.getState().voice.accessToken;
+        voice
+          .connect(token?.value, {
+            params: {
+              To: `+${phone?.blingPhoneNumber}`,
+              uuId: payload?.confId,
+              ClientId: _userData.userId,
+              name: _userData.name,
+              operatorId: _userData?.agentId,
+              From: `+${payload?.customerNumber}`,
+              accept: "true",
+              callNotFromCampaign: "true",
+              operatorName: _userData?.name,
+            },
+          })
+          .then((call) => {
+            console.log("callll------------------", call);
+          })
+          .catch((error) => {
+            console.log("error-----------", error);
+          });
+      }, 4000);
+    };
+
+    const onEndCallAction = async ({ callUUID }: any) => {
+      const _uuid = await AsyncStorage.getItem("myUUID");
+      handleReject();
+      auth.rejectCall(String(_uuid));
+      RNCallKeep.rejectCall(callUUID);
+    };
+
+    RNCallKeep.addEventListener("answerCall", onAnswerCallAction);
+    RNCallKeep.addEventListener("endCall", onEndCallAction);
+
+    return () => {
+      RNCallKeep.removeEventListener("answerCall");
+      RNCallKeep.removeEventListener("endCall");
+    };
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>
-        <Provider store={defaultStore}>
-          <PaperProvider>
-            <NavigationContainer ref={navigationRef}>
-              <StackNavigator />
-              <Toaster />
-              <Busy />
-              <QueueDialog />
-            </NavigationContainer>
-          </PaperProvider>
-        </Provider>
+        <PaperProvider>
+          <StackNavigator />
+          <Toaster />
+          <Busy />
+          <QueueDialog />
+        </PaperProvider>
       </SafeAreaView>
     </GestureHandlerRootView>
   );

@@ -31,7 +31,7 @@ const handleRequest = async (url: URL, options: RequestInit = {}) => {
       }
 };
 
-export const getCustomerTableData = async (page: number, sort?: string) => {
+export const getCustomerTableData = async (page: number, firstName?: string, sort?: string) => {
       const _userData = await getUserData();
       if (!_userData) return;
 
@@ -41,7 +41,8 @@ export const getCustomerTableData = async (page: number, sort?: string) => {
             agentCombineCrm: _userData.agentCombineCrm,
             agentCombineIds: _userData.agentId,
             page,
-            sortOrder: sort
+            sortOrder: sort,
+            firstName: firstName
       };
 
       const url = createURLWithParams("/crm/search", params);

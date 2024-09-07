@@ -42,6 +42,7 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
     hangup.handle()
+    console.log(callInviteEntity)
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       dispatch(setQueueDialog(false))
@@ -57,7 +58,7 @@ export const useCallInvite = (): HookReturnValue => {
       //@ts-ignore
       const userId = user.userId as string;
       const response = await settlePromise(
-        auth.rejectCall(userId, callInviteEntity.info.callSid)
+        auth.rejectCall(callInviteEntity.info.callSid)
       );
       dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber))
       dispatch(setHasAccept(false))

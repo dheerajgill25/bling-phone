@@ -29,6 +29,7 @@ import {
 } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
+import RNCallKeep from "react-native-callkeep";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -97,6 +98,7 @@ const ActiveCall: React.FC<Props> = ({
     dialpad.setIsVisible(false);
     appDispatch(setCallDisConnect(false));
     appDispatch(setHasAccept(false));
+    RNCallKeep.endAllCalls();
   };
   useEffect(() => {
     if (callDisconnect) {

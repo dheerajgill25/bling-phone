@@ -138,6 +138,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     marginTop: 20,
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderColor: "#EAECF0",
   },
   cancelButton: {
     flex: 1,

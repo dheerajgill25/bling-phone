@@ -184,7 +184,7 @@ const MultipleCallInvite = () => {
         const _userData = JSON.parse(String(_user));
         const userId = _userData.userId as string;
         const response = await settlePromise(
-          auth.rejectCall(userId, callInviteEntity.info.callSid)
+          auth.rejectCall(callInviteEntity.info.callSid)
         );
         dispatch(setRemoveMultipleCallInvity(phoneNumber));
         dispatch(setHasAccept(false));

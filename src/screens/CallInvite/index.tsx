@@ -32,8 +32,8 @@ const CallInvite: React.FC = () => {
       />
       <View />
       <View style={styles.buttonContainer}>
-        <MakeCallButton onPress={handleAccept} />
-        <EndCallButton onPress={handleReject} />
+        <MakeCallButton onPress={handleAccept} disabled={undefined} />
+        <EndCallButton onPress={handleReject} disabled={undefined} />
       </View>
     </View>
   );

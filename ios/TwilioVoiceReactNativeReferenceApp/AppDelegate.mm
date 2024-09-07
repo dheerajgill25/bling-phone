@@ -17,7 +17,7 @@
   self.initialProps = @{};
    [RNCallKeep setup:@{
     @"appName": @"TwilioVoiceReactNativeReferenceApp",
-    @"maximumCallGroups": @3,
+    @"maximumCallGroups": @1,
     @"maximumCallsPerCallGroup": @1,
     @"supportsVideo": @NO,
   }];
@@ -51,31 +51,33 @@
   // Process the received push
   [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
 }
-
 - (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(PKPushType)type withCompletionHandler:(void (^)(void))completion {
-  NSString *uuid = [[[NSUUID UUID] UUIDString] lowercaseString];
-  NSString *callerName = @"Caller Name";
-  NSString *handle = @"Caller Handle";
+    NSString *uuid = [[[NSUUID UUID] UUIDString] lowercaseString];
 
+    // Extract caller information from the payload
+    NSDictionary *callerData = payload.dictionaryPayload[@"payload"];
+    NSString *callerName = callerData[@"customerNumber"] ?: @"Unknown Caller";
+    NSString *handle = callerData[@"handle"] ?: @"Unknown Handle";
+
+    [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
+    [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
   
-  [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
-  [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
+    [RNCallKeep reportNewIncomingCall:uuid
+                               handle:handle
+                           handleType:@"generic"
+                             hasVideo:YES
+                  localizedCallerName:callerName
+                      supportsHolding:YES
+                         supportsDTMF:YES
+                     supportsGrouping:YES
+                   supportsUngrouping:YES
+                          fromPushKit:YES
+                              payload:nil
+                withCompletionHandler:completion];
   
-  [RNCallKeep reportNewIncomingCall: uuid
-                             handle: handle
-                         handleType: @"generic"
-                           hasVideo: YES
-                localizedCallerName: callerName
-                    supportsHolding: YES
-                       supportsDTMF: YES
-                   supportsGrouping: YES
-                 supportsUngrouping: YES
-                        fromPushKit: YES
-                            payload: nil
-              withCompletionHandler: completion];
-  
-  completion();
+    completion();
 }
+
 - (NSURL *)bundleURL
 {
 #if DEBUG

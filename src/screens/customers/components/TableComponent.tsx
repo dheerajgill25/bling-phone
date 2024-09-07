@@ -139,7 +139,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
         data={data}
         keyExtractor={(item) => item?.id.toString()}
         renderItem={renderItem}
-        contentContainerStyle={{ height: 280 }}
+        nestedScrollEnabled={true}
       />
     </View>
   );

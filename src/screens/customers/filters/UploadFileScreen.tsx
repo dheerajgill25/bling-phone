@@ -193,6 +193,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 20,
     right: 20,
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderColor: "#EAECF0",
   },
   cancelButton: {
     flex: 1,

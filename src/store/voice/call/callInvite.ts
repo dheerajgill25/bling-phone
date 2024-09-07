@@ -95,6 +95,23 @@ export const receiveMultipleCallInvite = createTypedAsyncThunk<
   );
   return requestId;
 });
+export const receiveCallFromVOIPType = generateThunkActionTypes(
+  `${sliceName}/receive`
+);
+export const receiveCallFromVOIP = createTypedAsyncThunk<
+  string,
+  TwilioCallInvite
+>(receiveCallFromVOIPType.prefix, async (callInvite, { dispatch, requestId }) => {
+  callInviteMap.set(requestId, callInvite);
+  dispatch(
+    setCallInvite({
+      id: requestId,
+      info: getCallInviteInfo(callInvite),
+      status: "idle",
+    })
+  );
+  return requestId;
+});
 
 /**
  * Accept call invite action.
@@ -149,6 +166,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
+    console.log('callInvite.getTo()', callInvite.getTo())
     const acceptResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -164,6 +182,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
         },
       })
     );
+    console.log("checkong=-========", acceptResult)
     appDispatch(setDigits(""));
     appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     if (acceptResult.status === "rejected") {

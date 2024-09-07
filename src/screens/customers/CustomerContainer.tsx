@@ -6,6 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
+  ScrollView,
 } from "react-native";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import TableComponent from "./components/TableComponent";
@@ -32,46 +33,69 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const [summaryData, setSummaryData] = useState<any>({});
   const isFocused = useIsFocused();
   const [currentPage, setCurrentPage] = useState(0);
+  const [firstName, setFirstName] = useState("");
+  const [searchTimeout, setSearchTimeout] = useState<any>(null);
+
   useEffect(() => {
     getTableData();
-  }, [isFocused, currentPage, sort]);
+  }, [isFocused, currentPage, sort, firstName]);
+
   const getTableData = async () => {
-    const _data = await getCustomerTableData(currentPage, sort);
+    const _data = await getCustomerTableData(currentPage, firstName, sort);
     const _summary = await getCrmSummary();
     setSummaryData(_summary?.data);
     setCustomerData(_data);
   };
+
+  const handleSearchInputChange = (text: string) => {
+    setFirstName(text);
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+    const timeout = setTimeout(() => {
+      getTableData();
+    }, 500); // 500ms delay
+    setSearchTimeout(timeout);
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.statsContainer}>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>Total Customers</Text>
-          <Text style={styles.statNumber}>{summaryData?.total}</Text>
+      <ScrollView nestedScrollEnabled={true}>
+        <View style={styles.statsContainer}>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Total Customers</Text>
+            <Text style={styles.statNumber}>{summaryData?.total}</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Hot Leads</Text>
+            <Text style={styles.statNumber}>{summaryData?.hot}</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Warm Leads</Text>
+            <Text style={styles.statNumber}>{summaryData?.warm}</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Not Selected</Text>
+            <Text style={styles.statNumber}>{summaryData?.other}</Text>
+          </View>
         </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>Hot Leads</Text>
-          <Text style={styles.statNumber}>{summaryData?.hot}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>Warm Leads</Text>
-          <Text style={styles.statNumber}>{summaryData?.warm}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>Not Selected</Text>
-          <Text style={styles.statNumber}>{summaryData?.other}</Text>
-        </View>
-      </View>
 
-      <View style={styles.searchContainer}>
-        <TextInput style={styles.searchInput} placeholder="Search Name" />
-        <TouchableOpacity
-          onPress={() => navigationRef.navigate("Filters")}
-          style={styles.searchButton}
-        >
-          <Text style={styles.searchButtonText}>Options</Text>
-        </TouchableOpacity>
-      </View>
-      <TableComponent tableData={customerData?.content} />
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search Name"
+            value={firstName}
+            onChangeText={handleSearchInputChange}
+          />
+          <TouchableOpacity
+            onPress={() => navigationRef.navigate("Filters")}
+            style={styles.searchButton}
+          >
+            <Text style={styles.searchButtonText}>Options</Text>
+          </TouchableOpacity>
+        </View>
+        <TableComponent tableData={customerData?.content} />
+      </ScrollView>
       <View style={styles.paginationComponent}>
         <Pagination
           totalPages={customerData?.totalPages}
@@ -102,7 +126,7 @@ const styles = StyleSheet.create({
     margin: 4,
     backgroundColor: colors.statBoxBackground,
     borderRadius: 8,
-    minWidth: 170,
+    minWidth: 150,
     borderWidth: 1,
     borderColor: colors.statBoxBorder,
     paddingVertical: 20,
@@ -114,7 +138,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-
+    flex: 1,
     elevation: 5,
   },
   statNumber: {
