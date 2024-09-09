@@ -112,53 +112,51 @@ const App = () => {
     if (Platform.OS == "ios") {
       OneSignal.Notifications.requestPermission(true);
       VoipPushNotification.registerVoipToken();
-      if (defaultStore.getState().profile.status == "fulfilled") {
-        VoipPushNotification.addEventListener("register", (token) => {
-          console.log("token", token);
+      VoipPushNotification.addEventListener("register", (token) => {
+        console.log("token", token);
 
-          AsyncStorage.setItem("iosToken", token);
-        });
-        VoipPushNotification.addEventListener(
-          "notification",
-          (notification: any) => {
-            console.log("VoIP Notification received:", notification);
-          }
-        );
-        VoipPushNotification.addEventListener(
-          "didLoadWithEvents",
-          async (args: any) => {
-            // Extract the relevant event data
-            const voipNotificationEvent = args?.find(
-              (event: any) =>
-                event.name === "RNVoipPushRemoteNotificationReceivedEvent"
+        AsyncStorage.setItem("iosToken", token);
+      });
+      VoipPushNotification.addEventListener(
+        "notification",
+        (notification: any) => {
+          console.log("VoIP Notification received:", notification);
+        }
+      );
+      VoipPushNotification.addEventListener(
+        "didLoadWithEvents",
+        async (args: any) => {
+          // Extract the relevant event data
+          const voipNotificationEvent = args?.find(
+            (event: any) =>
+              event.name === "RNVoipPushRemoteNotificationReceivedEvent"
+          );
+
+          if (voipNotificationEvent && voipNotificationEvent.data) {
+            const callerData = voipNotificationEvent.data["acme.voip"];
+            const payload = voipNotificationEvent.data["payload"];
+            console.log(
+              "VoIP callerData received:",
+              voipNotificationEvent.data["payload"]
             );
+            AsyncStorage.setItem("payload", JSON.stringify(payload));
 
-            if (voipNotificationEvent && voipNotificationEvent.data) {
-              const callerData = voipNotificationEvent.data["acme.voip"];
-              const payload = voipNotificationEvent.data["payload"];
-              console.log(
-                "VoIP callerData received:",
-                voipNotificationEvent.data["payload"]
-              );
-              AsyncStorage.setItem("payload", JSON.stringify(payload));
-
-              AsyncStorage.setItem("myUUID", payload?.confId);
-              RNCallKeep.displayIncomingCall(
-                generateUUID(),
-                callerData.callerName,
-                callerData.callerName,
-                "generic",
-                true
-              );
-              //  dispatch();
-            } else {
-              console.error(
-                "VoIP notification event data is missing or incorrect."
-              );
-            }
+            AsyncStorage.setItem("myUUID", payload?.confId);
+            RNCallKeep.displayIncomingCall(
+              generateUUID(),
+              callerData.callerName,
+              callerData.callerName,
+              "generic",
+              true
+            );
+            //  dispatch();
+          } else {
+            console.error(
+              "VoIP notification event data is missing or incorrect."
+            );
           }
-        );
-      }
+        }
+      );
     }
   }, []);
   const { handleAccept, handleReject } = useCallInvite();
@@ -170,48 +168,51 @@ const App = () => {
       const _userData = JSON.parse(String(_user));
       const payload = JSON.parse(String(_payload));
       const phone = await auth.getPhone(_userData?.userId);
-      navigationRef.navigate("Incoming Call");
-      // const callInvite = new CallInvite(
-      //   {
-      //     uuid: payload?.confId || "",
-      //     callSid: payload?.confId || "",
-      //     from: payload?.customerNumber || "",
-      //     to: phone?.blingPhoneNumber,
-      //   },
-      //   "pending" as any
-      // );
-      // dispatch(
-      //   setCallReceipt({
-      //     phoneNumber: String(payload?.customerNumber),
-      //     name: "",
-      //   })
-      // );
+      const callInvite = new CallInvite(
+        {
+          uuid: payload?.confId || "",
+          callSid: payload?.confId || "",
+          from: payload?.customerNumber || "",
+          to: phone?.blingPhoneNumber,
+        },
+        "pending" as any
+      );
+      dispatch(
+        setCallReceipt({
+          phoneNumber: String(payload?.customerNumber),
+          name: "",
+        })
+      );
 
-      // defaultStore.dispatch(receiveCallFromVOIP(callInvite));
-      //
+      defaultStore.dispatch(receiveCallFromVOIP(callInvite));
       setTimeout(() => {
-        const token = defaultStore.getState().voice.accessToken;
-        voice
-          .connect(token?.value, {
-            params: {
-              To: `+${phone?.blingPhoneNumber}`,
-              uuId: payload?.confId,
-              ClientId: _userData.userId,
-              name: _userData.name,
-              operatorId: _userData?.agentId,
-              From: `+${payload?.customerNumber}`,
-              accept: "true",
-              callNotFromCampaign: "true",
-              operatorName: _userData?.name,
-            },
-          })
-          .then((call) => {
-            console.log("callll------------------", call);
-          })
-          .catch((error) => {
-            console.log("error-----------", error);
-          });
-      }, 4000);
+        navigationRef.navigate("VoipIncoming");
+      }, 1000);
+      //
+      // setTimeout(() => {
+      //   const token = defaultStore.getState().voice.accessToken;
+      //   console.log("payload?.confId", payload?.confId);
+      //   voice
+      //     .connect(token?.value, {
+      //       params: {
+      //         To: `+${phone?.blingPhoneNumber}`,
+      //         uuId: payload?.confId,
+      //         ClientId: _userData.userId,
+      //         name: _userData.name,
+      //         operatorId: _userData?.agentId,
+      //         From: `+${payload?.customerNumber}`,
+      //         accept: "true",
+      //         callNotFromCampaign: "true",
+      //         operatorName: _userData?.name,
+      //       },
+      //     })
+      //     .then((call) => {
+      //       console.log("callll------------------", call);
+      //     })
+      //     .catch((error) => {
+      //       console.log("error-----------", error);
+      //     });
+      // }, 4000);
     };
 
     const onEndCallAction = async ({ callUUID }: any) => {

@@ -75,13 +75,13 @@ const FiltersContainer = () => {
           <Image source={Download} style={styles.icon} />
           <AppText style={styles.optionText}>Download this file</AppText>
         </TouchableOpacity>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => navigationRef.navigate("UploadFile", {})}
           style={styles.option}
         >
           <Image source={Upload} style={styles.icon} />
           <AppText style={styles.optionText}>Upload file</AppText>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={styles.option}

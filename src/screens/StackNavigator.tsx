@@ -34,6 +34,7 @@ import DownloadScreen from "./customers/filters/DownloadFile";
 import UploadFileScreen from "./customers/filters/UploadFileScreen";
 import AddContact from "./customers/filters/AddContact";
 import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
+import VoipIncoming from "./VoipIncoming";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 
@@ -245,6 +246,13 @@ const StackNavigator = () => {
             <Stack.Screen
               name={"SelectColumnsScreen"}
               component={SelectColumnsScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={"VoipIncoming"}
+              component={VoipIncoming}
               options={{
                 headerShown: false,
               }}

@@ -30,6 +30,7 @@ export type StackParamList = {
   UploadFile: { req?: any };
   AddContact: { req?: any };
   SelectColumnsScreen: { req?: any };
+  VoipIncoming: undefined;
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;
