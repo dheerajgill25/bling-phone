@@ -46,7 +46,6 @@ const ActiveCall: React.FC<Props> = ({
     remoteParticipant,
     activeCall,
   } = useActiveCallScreen(callSid);
-
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
   const incomingCount = useSelector(

@@ -17,10 +17,10 @@ export type CallInfo = {
 };
 
 export const getCallInfo = (call: TwilioCall): CallInfo => {
-  const sid = call.getSid();
-  const state = call.getState();
-  const to = call.getTo();
-  const from = call.getFrom();
+  const sid = call?.getSid();
+  const state = call?.getState();
+  const to = call?.getTo();
+  const from = call?.getFrom();
 
   const isMuted = Boolean(call.isMuted());
   const isOnHold = Boolean(call.isOnHold());

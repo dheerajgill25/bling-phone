@@ -140,7 +140,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
 >(
   acceptActionTypes.prefix,
   async ({ id }, { dispatch, getState, rejectWithValue }) => {
-    console.log(`Accepting call invite with id: ${id}`);
     const callInvite = callInviteMap.get(id);
     if (typeof callInvite === "undefined") {
       return rejectWithValue({ reason: "ID_NOT_FOUND_MAP" });
@@ -166,7 +165,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
-    console.log('callInvite.getTo()', callInvite.getTo())
     const acceptResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -182,7 +180,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
         },
       })
     );
-    console.log("checkong=-========", acceptResult)
     appDispatch(setDigits(""));
     appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     if (acceptResult.status === "rejected") {
@@ -207,14 +204,14 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const callInfo = getCallInfo(call);
     callMap.set(id, call);
 
-    call.on(TwilioCall.Event.ConnectFailure, (error) =>
+    call.on(TwilioCall.Event.ConnectFailure, (error: any) =>
       console.error("ConnectFailure:", error)
     );
     call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
-    call.on(TwilioCall.Event.Reconnecting, (error) =>
+    call.on(TwilioCall.Event.Reconnecting, (error: any) =>
       console.error("Reconnecting:", error)
     );
-    call.on(TwilioCall.Event.Disconnected, (error) => {
+    call.on(TwilioCall.Event.Disconnected, (error: any) => {
       if (error) {
         console.error("Disconnected:", error);
       }
@@ -282,6 +279,7 @@ export const rejectCallInvite = createTypedAsyncThunk<
 
     if (userData.status !== "fulfilled") {
       return rejectWithValue({
+        //@ts-ignore
         reason: "PROFILE_ERROR",
         error: miniSerializeError("User Not Exist"),
       });

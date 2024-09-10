@@ -113,15 +113,11 @@ const App = () => {
       OneSignal.Notifications.requestPermission(true);
       VoipPushNotification.registerVoipToken();
       VoipPushNotification.addEventListener("register", (token) => {
-        console.log("token", token);
-
         AsyncStorage.setItem("iosToken", token);
       });
       VoipPushNotification.addEventListener(
         "notification",
-        (notification: any) => {
-          console.log("VoIP Notification received:", notification);
-        }
+        (notification: any) => {}
       );
       VoipPushNotification.addEventListener(
         "didLoadWithEvents",
@@ -135,10 +131,7 @@ const App = () => {
           if (voipNotificationEvent && voipNotificationEvent.data) {
             const callerData = voipNotificationEvent.data["acme.voip"];
             const payload = voipNotificationEvent.data["payload"];
-            console.log(
-              "VoIP callerData received:",
-              voipNotificationEvent.data["payload"]
-            );
+
             AsyncStorage.setItem("payload", JSON.stringify(payload));
 
             AsyncStorage.setItem("myUUID", payload?.confId);
@@ -218,7 +211,6 @@ const App = () => {
     const onEndCallAction = async ({ callUUID }: any) => {
       const _uuid = await AsyncStorage.getItem("myUUID");
       handleReject();
-      auth.rejectCall(String(_uuid));
       RNCallKeep.rejectCall(callUUID);
     };
 

@@ -133,9 +133,6 @@ const matchOnAudioDevices = (
       [P.not(undefined), P._, { type: TwilioAudioDevice.Type.Speaker }],
       ([{ uuid }]) => [
         () => {
-          console.log('====================================');
-          console.log(uuid);
-          console.log('====================================');
           dispatch(selectAudioDevice({ audioDeviceUuid: uuid }));
         },
         false,
@@ -147,9 +144,6 @@ const matchOnAudioDevices = (
       [P._, P.not(undefined), { type: TwilioAudioDevice.Type.Earpiece }],
       ([_, { uuid }]) => [
         () => {
-          console.log('====================================');
-          console.log(uuid);
-          console.log('====================================');
           dispatch(selectAudioDevice({ audioDeviceUuid: uuid }));
         },
         false,

@@ -135,7 +135,7 @@ export const useActiveCallTime = (
               }
             }
           )
-          .otherwise(() => {});
+          .otherwise(() => { });
       });
     };
 

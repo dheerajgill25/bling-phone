@@ -35,7 +35,6 @@ export const handleCall = createTypedAsyncThunk<CallInfo, { call: TwilioCall }>(
   async ({ call }, { dispatch, requestId }) => {
     const callInfo = getCallInfo(call);
     callMap.set(requestId, call);
-
     call.on(TwilioCall.Event.ConnectFailure, (error) =>
       console.error("ConnectFailure:", error)
     );
@@ -288,6 +287,7 @@ export const activeCallSlice = createSlice({
 
       match(state.entities[requestId])
         .with(undefined, () => {
+
           activeCallAdapter.setOne(state, {
             direction: "incoming",
             id: requestId,
