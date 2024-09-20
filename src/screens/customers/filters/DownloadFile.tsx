@@ -7,14 +7,15 @@ import {
   StyleSheet,
   Alert,
   Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import RNFetchBlob from "rn-fetch-blob";
+import Share from "react-native-share";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useNavigation } from "@react-navigation/native";
 import AppText from "../../../components/UI/AppText";
 import { getCustomerTableData } from "../../../util/customers";
-
+import RNFS from "react-native-fs";
 const colors = {
   primary: "#7C54F7",
   background: "#FFFFFF",
@@ -32,7 +33,7 @@ const DownloadScreen = () => {
   const navigation = useNavigation();
   const [customerData, setCustomerData] = useState<any>({});
   const [filters, setFilters] = useState({
-    currentPage: 0,
+    currentPage: "0",
     totalNumber: 20,
   });
 
@@ -41,7 +42,7 @@ const DownloadScreen = () => {
   }, []);
 
   const getTableData = async () => {
-    const _data = await getCustomerTableData(filters.currentPage);
+    const _data = await getCustomerTableData(Number(filters.currentPage));
     setCustomerData(_data);
   };
 
@@ -56,7 +57,7 @@ const DownloadScreen = () => {
     return headers + rows;
   };
 
-  const downloadCSV = () => {
+  const downloadCSV = async () => {
     const csvData = convertToCSV(customerData?.content || []);
 
     if (!csvData) {
@@ -66,18 +67,24 @@ const DownloadScreen = () => {
 
     const filePath =
       Platform.OS === "android"
-        ? `${RNFetchBlob.fs.dirs.DownloadDir}/customerData.csv`
-        : `${RNFetchBlob.fs.dirs.DocumentDir}/customerData.csv`;
+        ? `${RNFS.DownloadDirectoryPath}/customerData.csv`
+        : `${RNFS.DocumentDirectoryPath}/customerData.csv`;
 
-    RNFetchBlob.fs
-      .writeFile(filePath, csvData, "utf8")
-      .then(() => {
+    try {
+      await RNFS.writeFile(filePath, csvData, "utf8");
+
+      if (Platform.OS === "android") {
+        await Share.open({
+          url: `file://${filePath}`,
+          type: "text/csv",
+        });
+      } else {
         Alert.alert("Success", `CSV file saved to ${filePath}`);
-      })
-      .catch((error) => {
-        console.error("Error writing file: ", error);
-        Alert.alert("Error", "Failed to save the file.");
-      });
+      }
+    } catch (error) {
+      console.error("Error writing file: ", error);
+      Alert.alert("Error", "Failed to save the file.");
+    }
   };
 
   useLayoutEffect(() => {
@@ -98,18 +105,22 @@ const DownloadScreen = () => {
   }, [navigation]);
 
   return (
-    <React.Fragment>
-      <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+    >
+      <View style={{ flex: 1 }}>
         <View style={styles.inputContainer}>
           <AppText style={styles.label}>Current Pages</AppText>
           <TextInput
             keyboardType="number-pad"
             style={[styles.input]}
-            value={String(filters.currentPage)}
+            value={filters?.currentPage?.toString()}
             onChangeText={(text) => {
               setFilters({
                 ...filters,
-                currentPage: Number(text),
+                currentPage: text,
               });
             }}
           />
@@ -121,14 +132,17 @@ const DownloadScreen = () => {
         </View>
       </View>
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.cancelButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.cancelButton}
+        >
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.saveButton} onPress={downloadCSV}>
           <Text style={styles.saveText}>Download</Text>
         </TouchableOpacity>
       </View>
-    </React.Fragment>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -174,8 +188,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
     backgroundColor: colors.background,
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderColor: "#EAECF0",
   },
   input: {
     fontSize: 16,

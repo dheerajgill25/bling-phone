@@ -104,6 +104,7 @@ export function initializeAuth() {
       password: encodeURIComponent(params.password)
     }
     const authData = _paramsToString(_parms);
+    console.log(`${defaultUrl}/platform/login?${authData}`)
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });

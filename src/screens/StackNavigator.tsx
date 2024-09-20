@@ -1,25 +1,25 @@
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import React from "react";
+import React, { useMemo } from "react";
 import { Image, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
-import ActiveCall from "./ActiveCall";
-import TabNavigator from "./TabNavigator";
-import { type StackParamList, type DrawerParamList } from "./types";
-import { type State } from "../store/app";
-import CallInvite from "./CallInvite";
-import SignIn from "./AuthScreen/SignIn";
-import SignUp from "./AuthScreen/Signup";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
   createDrawerNavigator,
   DrawerContentComponentProps,
+  DrawerNavigationOptions,
 } from "@react-navigation/drawer";
-import DrawerContent from "./DrawerContent";
+import ActiveCall from "./ActiveCall";
+import TabNavigator from "./TabNavigator";
+import CallInvite from "./CallInvite";
+import SignIn from "./AuthScreen/SignIn";
+import SignUp from "./AuthScreen/Signup";
 import CallHistoryScreen from "./CallHistory";
+import DrawerContent from "./DrawerContent";
+import Chat from "./Chat";
+import CustomerContainer from "./customers/CustomerContainer";
 import NetworkInfo from "../components/NetInfo";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
-import Chat from "./Chat";
 import ChatSupport from "./Chat/ChatSupport";
 import ChatHeader from "../components/Header";
 import CallDetails from "./CallHistory/CallDetails";
@@ -27,7 +27,6 @@ import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
 import MultipleCallInvite from "./MultipleCallInvite";
 import MultipleCallHeader from "../components/MultipleCallHeader";
-import CustomerContainer from "./customers/CustomerContainer";
 import FiltersContainer from "./customers/filters/FiltersContainer";
 import CalendlyLinkScreen from "./customers/filters/CalendlyLinkScreen";
 import DownloadScreen from "./customers/filters/DownloadFile";
@@ -35,156 +34,169 @@ import UploadFileScreen from "./customers/filters/UploadFileScreen";
 import AddContact from "./customers/filters/AddContact";
 import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
 import VoipIncoming from "./VoipIncoming";
+import { type StackParamList, type DrawerParamList } from "./types";
+import { type State } from "../store/app";
 
 const Stack = createNativeStackNavigator<StackParamList>();
-
 const Drawer = createDrawerNavigator<DrawerParamList>();
+
 const DrawerContainer = () => {
-  const home = require("../../assets/icons/home.png");
-  const history = require("../../assets/icons/history.png");
-  const messages = require("../../assets/icons/messages.png");
-  const users = require("../../assets/icons/users.png");
+  const icons = useMemo(
+    () => ({
+      home: require("../../assets/icons/home.png"),
+      history: require("../../assets/icons/history.png"),
+      messages: require("../../assets/icons/messages.png"),
+      users: require("../../assets/icons/users.png"),
+    }),
+    []
+  );
+
   const style = useStyle();
+
+  const drawerOptions = {
+    drawerActiveTintColor: "#855cf8",
+    drawerInactiveTintColor: "#000",
+    swipeEnabled: false,
+  };
+
+  const headerTitleStyle = {
+    fontSize: 19,
+    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+  };
+
+  const commonScreenOptions = {
+    headerTitleAlign: "center" as const,
+    headerTitleStyle,
+  };
+
   return (
     <Drawer.Navigator
-      screenOptions={{
-        drawerActiveTintColor: "#855cf8",
-        drawerInactiveTintColor: "#000",
-        swipeEnabled: false,
-      }}
+      screenOptions={drawerOptions}
       drawerContent={(props: DrawerContentComponentProps) => (
         <DrawerContent {...props} />
       )}
     >
       <Drawer.Screen
         name="App"
-        options={{
-          headerShown: true,
-          drawerLabel: ({}) => <AppText style={style.logoutText}>Home</AppText>,
-          drawerIcon: () => (
-            <Image source={home} style={{ height: 20, width: 20 }} />
-          ),
-          headerTitle: "Home",
-          headerTitleAlign: "center",
-          headerTitleStyle: {
-            fontSize: 19,
-            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-          },
-          swipeEnabled: false,
-        }}
+        options={
+          {
+            ...commonScreenOptions,
+            headerShown: true,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Home</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <Image source={icons.home} style={styles.icon} />
+              ) as React.ReactNode,
+            headerTitle: "Home",
+          } as DrawerNavigationOptions
+        }
         component={TabNavigator}
       />
       <Drawer.Screen
         name="Call"
         component={ActiveCall}
-        options={{
-          headerShown: false,
-          drawerItemStyle: { display: "none" },
-        }}
+        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
       />
       <Drawer.Screen
         name="Incoming Call"
         component={CallInvite}
-        options={{
-          headerShown: false,
-          drawerItemStyle: { display: "none" },
-        }}
+        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
       />
       <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
-        options={{
-          headerShown: true,
-          drawerLabel: ({ color }) => (
-            <AppText style={style.logoutText}>Call history</AppText>
-          ),
-          drawerIcon: () => (
-            <Image source={history} style={{ height: 20, width: 20 }} />
-          ),
-          headerTitleStyle: {
-            fontSize: 19,
-            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-          },
-          headerTitle: "Call History",
-          headerTitleAlign: "center",
-        }}
+        options={
+          {
+            ...commonScreenOptions,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Call history</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <Image source={icons.history} style={styles.icon} />
+              ) as React.ReactNode,
+            headerTitle: "Call History",
+          } as DrawerNavigationOptions
+        }
       />
       <Drawer.Screen
         name="ChatSupport"
         component={Chat}
-        options={{
-          headerShown: true,
-          drawerLabel: ({ color }) => (
-            <AppText style={style.logoutText}>Messages</AppText>
-          ),
-          drawerIcon: () => (
-            <Image source={messages} style={{ height: 20, width: 20 }} />
-          ),
-          headerTitleStyle: {
-            fontSize: 19,
-            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-          },
-          headerTitle: "Messages",
-          headerTitleAlign: "center",
-        }}
+        options={
+          {
+            ...commonScreenOptions,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Messages</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <Image source={icons.messages} style={styles.icon} />
+              ) as React.ReactNode,
+            headerTitle: "Messages",
+          } as DrawerNavigationOptions
+        }
       />
       <Drawer.Screen
         name="Customers"
         component={CustomerContainer}
-        options={{
-          headerShown: true,
-          drawerLabel: ({ color }) => (
-            <AppText style={style.logoutText}>Customers</AppText>
-          ),
-          drawerIcon: () => (
-            <Image source={users} style={{ height: 20, width: 20 }} />
-          ),
-          headerTitleStyle: {
-            fontSize: 19,
-            fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-          },
-          headerTitle: "Customers",
-          headerTitleAlign: "center",
-        }}
+        options={
+          {
+            ...commonScreenOptions,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Customers</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <Image source={icons.users} style={styles.icon} />
+              ) as React.ReactNode,
+            headerTitle: "Customers",
+          } as DrawerNavigationOptions
+        }
       />
     </Drawer.Navigator>
   );
 };
+
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
+  const isUserInvalid = !user?.userId;
 
-  const isUserInvalid =
-    !user || user?.userId === undefined || user?.userId === null;
   return (
     <NetworkInfo>
       <Stack.Navigator>
         {isUserInvalid ? (
           <Stack.Group>
             <Stack.Screen
-              options={{ headerShown: false }}
               name="SignIn"
               component={SignIn}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              options={{ headerShown: false }}
               name="SignUp"
               component={SignUp}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              options={{ headerShown: false }}
               name="Forgot"
               component={Forgot}
+              options={{ headerShown: false }}
             />
           </Stack.Group>
         ) : (
           <Stack.Group>
             <Stack.Screen
-              name={"Drawer"}
+              name="Drawer"
               component={DrawerContainer}
               options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"ChatSupport"}
+              name="ChatSupport"
               component={ChatSupport}
               options={{
                 header: (props) => <ChatHeader {...props} />,
@@ -192,16 +204,16 @@ const StackNavigator = () => {
               }}
             />
             <Stack.Screen
-              name={"CallDetails"}
+              name="CallDetails"
               component={CallDetails}
               options={{
+                header: (props) => <CallDetailHeader {...props} />,
                 title: undefined,
                 headerBackTitleVisible: false,
-                header: (props) => <CallDetailHeader {...props} />,
               }}
             />
             <Stack.Screen
-              name={"Multiple Incoming Call"}
+              name="Multiple Incoming Call"
               component={MultipleCallInvite}
               options={{
                 header: () => <MultipleCallHeader />,
@@ -209,53 +221,39 @@ const StackNavigator = () => {
               }}
             />
             <Stack.Screen
-              name={"Filters"}
+              name="Filters"
               component={FiltersContainer}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"Calendly"}
+              name="Calendly"
               component={CalendlyLinkScreen}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"Download"}
+              name="Download"
               component={DownloadScreen}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"UploadFile"}
+              name="UploadFile"
               component={UploadFileScreen}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"AddContact"}
+              name="AddContact"
               component={AddContact}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"SelectColumnsScreen"}
+              name="SelectColumnsScreen"
               component={SelectColumnsScreen}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
-              name={"VoipIncoming"}
+              name="VoipIncoming"
               component={VoipIncoming}
-              options={{
-                headerShown: false,
-              }}
+              options={{ headerShown: false }}
             />
           </Stack.Group>
         )}
@@ -266,17 +264,27 @@ const StackNavigator = () => {
 
 export default StackNavigator;
 
-function useStyle() {
-  return StyleSheet.create({
-    fill: {
-      flex: 1,
-    },
-    logoutText: {
-      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-      color: AppColor.white,
-      letterSpacing: 0.6,
-      lineHeight: 24,
-      fontSize: 16,
-    },
-  });
-}
+const useStyle = () =>
+  useMemo(
+    () =>
+      StyleSheet.create({
+        fill: {
+          flex: 1,
+        },
+        logoutText: {
+          fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+          color: AppColor.white,
+          letterSpacing: 0.6,
+          lineHeight: 24,
+          fontSize: 16,
+        },
+      }),
+    []
+  );
+
+const styles = StyleSheet.create({
+  icon: {
+    height: 20,
+    width: 20,
+  },
+});

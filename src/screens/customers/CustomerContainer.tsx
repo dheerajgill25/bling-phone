@@ -60,7 +60,10 @@ const CustomerContainer: React.FC = ({ route }: any) => {
 
   return (
     <View style={styles.container}>
-      <ScrollView nestedScrollEnabled={true}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 50 }}
+        nestedScrollEnabled={true}
+      >
         <View style={styles.statsContainer}>
           <View style={styles.statBox}>
             <Text style={styles.statLabel}>Total Customers</Text>

@@ -68,27 +68,24 @@ const Home: React.FC = () => {
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
-  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
+
   useEffect(() => {
     if (isLoading) dispatch(showloader(false));
   }, [dispatch, isLoading]);
   useEffect(() => {
     auth.verifyPlayerId();
-    getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
+
     dispatch(getProfile());
   }, []);
   useEffect(() => {
-    if (
-      (planEndDate && moment(planEndDate).isSame(moment(), "day")) ||
-      subscriptionExpired
-    ) {
+    if (planEndDate && moment(planEndDate).isSame(moment(), "day")) {
       showAlert({
         message:
           "Your trial has ended, please login to your account from Bling’s browser application and upgrade to Bling Gold.",
         buttons: [{ title: "Logout", onPress: () => dispatch(logout()) }],
       });
     }
-  }, [planEndDate, subscriptionExpired]);
+  }, [planEndDate]);
 
   return (
     <View style={styles.container}>

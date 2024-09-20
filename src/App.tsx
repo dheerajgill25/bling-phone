@@ -31,6 +31,7 @@ import { CallInvite } from "@twilio/voice-react-native-sdk";
 import { receiveCallFromVOIP } from "./store/voice/call/callInvite";
 import { useDispatch } from "react-redux";
 import { setCallReceipt } from "./store/appUser";
+import { isEmulator } from "react-native-device-info";
 function generateUUID(): string {
   let dt = new Date().getTime();
   const uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -135,13 +136,13 @@ const App = () => {
             AsyncStorage.setItem("payload", JSON.stringify(payload));
 
             AsyncStorage.setItem("myUUID", payload?.confId);
-            RNCallKeep.displayIncomingCall(
-              generateUUID(),
-              callerData.callerName,
-              callerData.callerName,
-              "generic",
-              true
-            );
+            // RNCallKeep.displayIncomingCall(
+            //   generateUUID(),
+            //   callerData.callerName,
+            //   callerData.callerName,
+            //   "generic",
+            //   false
+            // );
             //  dispatch();
           } else {
             console.error(
@@ -181,31 +182,6 @@ const App = () => {
       setTimeout(() => {
         navigationRef.navigate("VoipIncoming");
       }, 1000);
-      //
-      // setTimeout(() => {
-      //   const token = defaultStore.getState().voice.accessToken;
-      //   console.log("payload?.confId", payload?.confId);
-      //   voice
-      //     .connect(token?.value, {
-      //       params: {
-      //         To: `+${phone?.blingPhoneNumber}`,
-      //         uuId: payload?.confId,
-      //         ClientId: _userData.userId,
-      //         name: _userData.name,
-      //         operatorId: _userData?.agentId,
-      //         From: `+${payload?.customerNumber}`,
-      //         accept: "true",
-      //         callNotFromCampaign: "true",
-      //         operatorName: _userData?.name,
-      //       },
-      //     })
-      //     .then((call) => {
-      //       console.log("callll------------------", call);
-      //     })
-      //     .catch((error) => {
-      //       console.log("error-----------", error);
-      //     });
-      // }, 4000);
     };
 
     const onEndCallAction = async ({ callUUID }: any) => {

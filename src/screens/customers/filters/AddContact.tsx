@@ -5,6 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import AppTextInput from "../../../components/UI/AppTextInput";
@@ -298,7 +300,11 @@ const AddContact = ({ route }: any) => {
   ];
 
   return (
-    <View style={style.container}>
+    <KeyboardAvoidingView
+      style={style.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+    >
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         <AccordionList title="Basic Information" inputs={basicInfoInputs} />
         <AccordionList title="Address Information" inputs={addressInfoInputs} />
@@ -325,7 +331,7 @@ const AddContact = ({ route }: any) => {
           </TouchableOpacity>
         </View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -375,9 +381,8 @@ function useStyle() {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingHorizontal: 20,
       backgroundColor: colors.background,
-      paddingVertical: 20,
+      paddingTop: 20,
       borderTopWidth: 1,
       borderColor: "#EAECF0",
     },

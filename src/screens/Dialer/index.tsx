@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
@@ -14,10 +14,15 @@ import Button from "../../components/Button";
 import { showAlert } from "../../components/Alert";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { getLimit } from "../../util/customers";
 const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
+  useEffect(() => {
+    getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
+  }, []);
   const backspaceButton = React.useMemo(
     () =>
       dialpad.backspace.isDisabled ? (
@@ -26,15 +31,23 @@ const Dialer: React.FC = () => {
         <BackspaceButton
           onLongPress={() => outgoing.number.setValue("")}
           onPress={dialpad.backspace.handle}
+          disabled={false}
         />
       ),
     [dialpad.backspace.isDisabled, dialpad.backspace.handle]
   );
   const handleDoCall = () => {
-    if (user && user?.worker) {
-      setIsDisabled(true);
-      makeCall.handle();
-      setTimeout(() => setIsDisabled(false), 1000);
+    if (!subscriptionExpired) {
+      if (user && user?.worker) {
+        setIsDisabled(true);
+        makeCall.handle();
+        setTimeout(() => setIsDisabled(false), 1000);
+      }
+    } else {
+      showAlert({
+        message:
+          "Your subscription has ended, please login to your account from Bling’s browser application and upgrade to Bling Gold.",
+      });
     }
   };
   const doPaste = async () => {

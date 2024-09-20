@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
@@ -15,7 +15,7 @@ const Pagination: React.FC<PaginationProps> = ({
   setCurrentPage,
 }) => {
   const goToNextPage = () => {
-    if (currentPage < totalPages) {
+    if (currentPage < totalPages - 1) {
       setCurrentPage(currentPage + 1);
     }
   };
@@ -31,19 +31,19 @@ const Pagination: React.FC<PaginationProps> = ({
       <TouchableOpacity
         onPress={goToPreviousPage}
         disabled={currentPage === 0}
-        style={[styles.button, { opacity: currentPage === 1 ? 0.5 : 1 }]}
+        style={[styles.button, { opacity: currentPage === 0 ? 0.5 : 1 }]}
       >
         <Icon name="arrow-back" size={11} color="#344054" />
       </TouchableOpacity>
       <Text style={styles.pageText}>
-        Page {currentPage} of {totalPages}
+        Page {currentPage + 1} of {totalPages}
       </Text>
       <TouchableOpacity
         onPress={goToNextPage}
-        disabled={currentPage === totalPages}
+        disabled={currentPage >= totalPages - 1}
         style={[
           styles.button,
-          { opacity: currentPage === totalPages ? 0.5 : 1 },
+          { opacity: currentPage >= totalPages - 1 ? 0.5 : 1 },
         ]}
       >
         <Icon name="arrow-forward" size={11} color="#344054" />

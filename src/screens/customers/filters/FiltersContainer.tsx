@@ -93,7 +93,10 @@ const FiltersContainer = () => {
 
       {/* Footer */}
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.footerButton}>
+        <TouchableOpacity
+          onPress={() => navigationRef.goBack()}
+          style={styles.footerButton}
+        >
           <Text style={styles.footerButtonText}>Back</Text>
         </TouchableOpacity>
       </View>

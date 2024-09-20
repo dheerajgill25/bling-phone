@@ -285,6 +285,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
     var whoosh: any;
     OneSignal.Notifications.addEventListener('foregroundWillDisplay', (notificationReceivedEvent) => {
       let notification = notificationReceivedEvent.getNotification();
+      console.log("notification----------", notification)
       let seconds: number = 0;
       let _confId = ""
       if (notification && notification?.additionalData) {

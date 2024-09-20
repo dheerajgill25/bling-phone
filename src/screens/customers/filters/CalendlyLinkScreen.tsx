@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   Clipboard,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
@@ -42,11 +44,13 @@ const CalendlyLinkScreen = () => {
   useEffect(() => {
     getCustomerSummary();
   }, [isFocused]);
+
   const getCustomerSummary = () => {
     getClientSummary().then(({ data }) => {
       setClientDetails(data?.client);
     });
   };
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -63,14 +67,20 @@ const CalendlyLinkScreen = () => {
       ),
     });
   }, [navigation]);
+
   const handleSubmit = () => {
     doAddNewCLink(url, (success) => {
       if (success) getCustomerSummary();
     });
   };
+
   return (
-    <React.Fragment>
-      <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
+    >
+      <View style={{ flex: 1 }}>
         <Text style={styles.label}>Current Link</Text>
         <View style={styles.inputContainer}>
           <TextInput
@@ -116,7 +126,7 @@ const CalendlyLinkScreen = () => {
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
       </View>
-    </React.Fragment>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -179,9 +189,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
     backgroundColor: colors.background,
-    paddingVertical: 20,
+    paddingTop: 20,
     borderTopWidth: 1,
     borderColor: "#EAECF0",
   },

@@ -11,7 +11,7 @@ const getUserData = async () => {
 const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
       Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined) {
+            if (value !== undefined && value !== "") {
                   urlWithParams.searchParams.append(key, value);
             }
       });
@@ -42,7 +42,7 @@ export const getCustomerTableData = async (page: number, firstName?: string, sor
             agentCombineIds: _userData.agentId,
             page,
             sortOrder: sort,
-            firstName: firstName
+            firstName: firstName,
       };
 
       const url = createURLWithParams("/crm/search", params);
@@ -62,7 +62,7 @@ export const getCrmSummary = async () => {
             operatorId: _userData.operatorId,
       };
 
-      const url = createURLWithParams("/crm/summary/100", params);
+      const url = createURLWithParams(`/crm/summary/${_userData.userId}`, params);
       return await handleRequest(url);
 };
 

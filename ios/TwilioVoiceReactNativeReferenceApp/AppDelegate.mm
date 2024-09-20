@@ -56,8 +56,8 @@
 
     // Extract caller information from the payload
     NSDictionary *callerData = payload.dictionaryPayload[@"payload"];
-    NSString *callerName = callerData[@"customerNumber"] ?: @"Unknown Caller";
-    NSString *handle = callerData[@"handle"] ?: @"Unknown Handle";
+    NSString *callerName = callerData[@"name"] ? : callerData[@"customerNumber"];
+    NSString *handle = callerData[@"customerNumber"] ?: @"Unknown Handle";
 
     [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
     [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
@@ -65,7 +65,7 @@
     [RNCallKeep reportNewIncomingCall:uuid
                                handle:handle
                            handleType:@"generic"
-                             hasVideo:YES
+                             hasVideo:NO
                   localizedCallerName:callerName
                       supportsHolding:YES
                          supportsDTMF:YES
