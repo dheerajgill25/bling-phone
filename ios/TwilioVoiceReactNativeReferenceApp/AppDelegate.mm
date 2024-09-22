@@ -1,32 +1,46 @@
-
-
 #import "AppDelegate.h"
-
 #import <React/RCTBundleURLProvider.h>
 #import "RNBootSplash.h"
 #import <PushKit/PushKit.h>
 #import "RNVoipPushNotificationManager.h"
 #import <RNCallKeep/RNCallKeep.h>
+#import <UserNotifications/UserNotifications.h>
+#import "NotificationManager.h"
+
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
   self.moduleName = @"TwilioVoiceReactNativeReferenceApp";
-  // You can add your custom initial props in the dictionary below.
-  // They will be passed down to the ViewController used by React Native.
   self.initialProps = @{};
-   [RNCallKeep setup:@{
+  
+  [RNCallKeep setup:@{
     @"appName": @"TwilioVoiceReactNativeReferenceApp",
     @"maximumCallGroups": @1,
     @"maximumCallsPerCallGroup": @1,
     @"supportsVideo": @NO,
   }];
+  
   [RNVoipPushNotificationManager voipRegistration];
+  
+  // Register for remote notifications
+  UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
+  [center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert + UNAuthorizationOptionSound + UNAuthorizationOptionBadge)
+                        completionHandler:^(BOOL granted, NSError * _Nullable error) {
+    if (granted) {
+      dispatch_async(dispatch_get_main_queue(), ^{
+        [[UIApplication sharedApplication] registerForRemoteNotifications];
+      });
+    }
+  }];
+  
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
+
 - (void)customizeRootView:(RCTRootView *)rootView {
-  [RNBootSplash initWithStoryboard:@"BlingScreen" rootView:rootView]; // ⬅️ initialize the splash screen
+  [RNBootSplash initWithStoryboard:@"BlingScreen" rootView:rootView];
 }
+
 - (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
 {
   return [self bundleURL];
@@ -38,25 +52,20 @@
 
 #pragma mark - PushKit
 
-/* Add PushKit delegate method */
-
 // Handle updated push credentials
 - (void)pushRegistry:(PKPushRegistry *)registry didUpdatePushCredentials:(PKPushCredentials *)credentials forType:(NSString *)type {
-  // Register VoIP push token (a property of PKPushCredentials) with server
   [RNVoipPushNotificationManager didUpdatePushCredentials:credentials forType:(NSString *)type];
 }
 
 // Handle incoming pushes
 - (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(NSString *)type {
-  // Process the received push
   [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:(NSString *)type];
 }
+
 - (void)pushRegistry:(PKPushRegistry *)registry didReceiveIncomingPushWithPayload:(PKPushPayload *)payload forType:(PKPushType)type withCompletionHandler:(void (^)(void))completion {
     NSString *uuid = [[[NSUUID UUID] UUIDString] lowercaseString];
-
-    // Extract caller information from the payload
     NSDictionary *callerData = payload.dictionaryPayload[@"payload"];
-    NSString *callerName = callerData[@"name"] ? : callerData[@"customerNumber"];
+    NSString *callerName = callerData[@"name"] ?: callerData[@"customerNumber"];
     NSString *handle = callerData[@"customerNumber"] ?: @"Unknown Handle";
 
     [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
@@ -78,6 +87,23 @@
     completion();
 }
 
+- (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler {
+  
+  NSLog(@"Received Remote Notification: %@", userInfo);
+  
+  // Extract the notification data
+  NSDictionary *notificationData = userInfo[@"aps"];
+  
+  // Send the notification data to React Native
+  NotificationManager *notificationManager = [self.bridge moduleForClass:[NotificationManager class]];
+  if ([notificationManager respondsToSelector:@selector(sendNotificationToReactNative:)]) {
+    [notificationManager sendNotificationToReactNative:userInfo];
+  } else {
+    NSLog(@"NotificationManager does not respond to sendNotificationToReactNative:");
+  }
+  
+  completionHandler(UIBackgroundFetchResultNewData);
+}
 - (NSURL *)bundleURL
 {
 #if DEBUG

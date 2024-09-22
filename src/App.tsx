@@ -1,5 +1,5 @@
 import { NavigationContainer } from "@react-navigation/native";
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import StackNavigator from "./screens/StackNavigator";
 import { appDispatch, defaultStore } from "./store/app";
@@ -14,7 +14,12 @@ import {
 import { navigationRef } from "./util/navigation";
 import Toaster from "./components/Toaster";
 import Busy from "./components/Busy";
-import { PermissionsAndroid, Platform, SafeAreaView } from "react-native";
+import {
+  NativeEventSubscription,
+  PermissionsAndroid,
+  Platform,
+  SafeAreaView,
+} from "react-native";
 import { NativeEventEmitter, NativeModules } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { showloader } from "./store/loader";
@@ -32,17 +37,16 @@ import { receiveCallFromVOIP } from "./store/voice/call/callInvite";
 import { useDispatch } from "react-redux";
 import { setCallReceipt } from "./store/appUser";
 import { isEmulator } from "react-native-device-info";
-function generateUUID(): string {
-  let dt = new Date().getTime();
-  const uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (dt + Math.random() * 16) % 16 | 0;
-    dt = Math.floor(dt / 16);
-    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-  });
-  return uuid;
-}
+import { AppState } from "react-native";
+import notifee, { AndroidImportance } from "@notifee/react-native";
+import OneSignalWatcher from "./components/oneSignal/OneSignalWatcher";
 const App = () => {
   const dispatch = useDispatch();
+  const [appState, setAppState] = useState(AppState.currentState);
+  const handleAppStateChange = useCallback((newState: any) => {
+    console.log(`AppState changed to ${newState}`);
+    setAppState(newState);
+  }, []);
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -111,6 +115,7 @@ const App = () => {
   // Set up VoIP Push Notifications
   useEffect(() => {
     if (Platform.OS == "ios") {
+      getToken();
       OneSignal.Notifications.requestPermission(true);
       VoipPushNotification.registerVoipToken();
       VoipPushNotification.addEventListener("register", (token) => {
@@ -198,7 +203,40 @@ const App = () => {
       RNCallKeep.removeEventListener("endCall");
     };
   }, []);
+  useEffect(() => {
+    let isActive = true;
+    let appStateSubscriber: NativeEventSubscription;
+    const loadNavSubscriber = async () => {
+      if (isActive) {
+        // Adding the listener for whether the user leaves the app
+        console.log(`Adding AppState event listener`);
+        appStateSubscriber = AppState.addEventListener(
+          "change",
+          handleAppStateChange
+        );
+      }
+    };
+    loadNavSubscriber();
 
+    // It's always good practice to ask the user for notification permissions
+    const getNotificationPermissions = async () => {
+      if (isActive) {
+        const settings = await notifee.requestPermission();
+      }
+    };
+    getNotificationPermissions();
+    return () => {
+      isActive = false;
+      if (appStateSubscriber) appStateSubscriber.remove();
+    };
+  }, []);
+
+  const getToken = async () => {
+    const deviceState = await OneSignal.User.pushSubscription.getTokenAsync();
+    console.log("====================================");
+    console.log(deviceState);
+    console.log("====================================");
+  };
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>
@@ -207,6 +245,7 @@ const App = () => {
           <Toaster />
           <Busy />
           <QueueDialog />
+          <OneSignalWatcher />
         </PaperProvider>
       </SafeAreaView>
     </GestureHandlerRootView>

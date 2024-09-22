@@ -18,6 +18,7 @@
 		18400CF22C8073E6004EAA3B /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18400CF12C8073E6004EAA3B /* NotificationService.swift */; };
 		18400CF62C8073E6004EAA3B /* OneSignalNotificationServiceExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 18400CEF2C8073E6004EAA3B /* OneSignalNotificationServiceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1860E6C12AD8D7C900AA5F73 /* JavaScriptCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED297162215061F000B7C4FE /* JavaScriptCore.framework */; };
+		189817A62C9ECFC50045682D /* NotificationManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 189817A52C9ECFC50045682D /* NotificationManager.m */; };
 		18E771E72BD2277600C8F587 /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 18E771E62BD2277600C8F587 /* CallKit.framework */; };
 		30B70CD0E6C7080A22EF1921 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FFF7C960F175D84AD9D5511C /* PrivacyInfo.xcprivacy */; };
 		732CE041D9DE4FD1879B14BA /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B32BA66651724CB7858FFD85 /* Poppins-Black.ttf */; };
@@ -99,6 +100,8 @@
 		18400CF32C8073E6004EAA3B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		18400CFB2C807475004EAA3B /* OneSignalNotificationServiceExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OneSignalNotificationServiceExtension.entitlements; sourceTree = "<group>"; };
 		184286392AD85728008C72BA /* A0Auth0.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = A0Auth0.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		189817A42C9ECF620045682D /* NotificationManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationManager.h; sourceTree = "<group>"; };
+		189817A52C9ECFC50045682D /* NotificationManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NotificationManager.m; sourceTree = "<group>"; };
 		18E771E62BD2277600C8F587 /* CallKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CallKit.framework; path = System/Library/Frameworks/CallKit.framework; sourceTree = SDKROOT; };
 		241F249C22645D1124EA968B /* libPods-TwilioVoiceReactNativeReferenceApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-TwilioVoiceReactNativeReferenceApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		2ABCCCBA22960C370629C476 /* Pods-OneSignalNotificationServiceExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OneSignalNotificationServiceExtension.release.xcconfig"; path = "Target Support Files/Pods-OneSignalNotificationServiceExtension/Pods-OneSignalNotificationServiceExtension.release.xcconfig"; sourceTree = "<group>"; };
@@ -193,9 +196,11 @@
 		13B07FAE1A68108700A75B9A /* TwilioVoiceReactNativeReferenceApp */ = {
 			isa = PBXGroup;
 			children = (
+				189817A52C9ECFC50045682D /* NotificationManager.m */,
 				77FE66DF2ACEA1720072F1E2 /* TwilioVoiceReactNativeReferenceApp.entitlements */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
+				189817A42C9ECF620045682D /* NotificationManager.h */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
@@ -602,6 +607,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
+				189817A62C9ECFC50045682D /* NotificationManager.m in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
