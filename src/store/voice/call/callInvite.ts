@@ -165,6 +165,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
+    console.log('token.value----', token.value)
     const acceptResult = await settlePromise(
       voice.connect(token.value, {
         params: {
@@ -180,6 +181,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
         },
       })
     );
+    console.log('acceptResult', acceptResult)
     appDispatch(setDigits(""));
     appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     if (acceptResult.status === "rejected") {

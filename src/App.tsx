@@ -115,7 +115,6 @@ const App = () => {
   // Set up VoIP Push Notifications
   useEffect(() => {
     if (Platform.OS == "ios") {
-      getToken();
       OneSignal.Notifications.requestPermission(true);
       VoipPushNotification.registerVoipToken();
       VoipPushNotification.addEventListener("register", (token) => {
@@ -231,12 +230,6 @@ const App = () => {
     };
   }, []);
 
-  const getToken = async () => {
-    const deviceState = await OneSignal.User.pushSubscription.getTokenAsync();
-    console.log("====================================");
-    console.log(deviceState);
-    console.log("====================================");
-  };
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

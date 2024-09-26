@@ -6,39 +6,45 @@ buildscript {
         targetSdkVersion = 34
         ndkVersion = "26.1.10909125"
         kotlinVersion = "1.9.24"
-
     }
+
     repositories {
         google()
         mavenCentral()
     }
+
     dependencies {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
         classpath("com.google.gms:google-services:4.3.15")
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
+        // Application dependencies should be in the individual module build.gradle files
     }
 }
 
 subprojects {
     afterEvaluate { subproject ->
-        // fix detox with auth0 error, reference: https://github.com/auth0/react-native-auth0/issues/387#issuecomment-918483390
+        // Fix detox with Auth0 error (for reference: https://github.com/auth0/react-native-auth0/issues/387#issuecomment-918483390)
         if (subproject.name == 'react-native-auth0') {
-            def String taskRequests = getGradle().getStartParameter().getTaskRequests().toString()
+            def taskRequests = getGradle().getStartParameter().getTaskRequests().toString()
+            
             if (taskRequests.contains("assembleAndroidTest")) {
-                android {
-                    defaultConfig {
-                        manifestPlaceholders = [auth0Domain: "E2E_TEST", auth0Scheme: "com.E2E.TEST"]
+                // Ensure we're in an Android project by checking if the `android` block is available
+                if (subproject.hasProperty('android')) {
+                    subproject.android {
+                        defaultConfig {
+                            manifestPlaceholders = [auth0Domain: "E2E_TEST", auth0Scheme: "com.E2E.TEST"]
+                        }
+
+                        lintOptions {
+                            checkReleaseBuilds false
+                            abortOnError false
+                        }
                     }
-                      lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
-    }
                 }
             }
         }
     }
 }
+
 apply plugin: "com.facebook.react.rootproject"

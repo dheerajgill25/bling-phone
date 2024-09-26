@@ -1,29 +1,13 @@
-import { View, Text } from "react-native";
-import React, { useEffect } from "react";
-import { useCallInvite } from "./CallInvite/hooks";
+import { useEffect } from "react";
 import { useIsFocused } from "@react-navigation/native";
 import { settlePromise } from "../util/settlePromise";
-import { callMap, voice } from "../util/voice";
+import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { defaultStore, State } from "../store/app";
-import { getNavigate, navigationRef } from "../util/navigation";
-import {
-  CallInviteEntity,
-  removeCallInvite,
-} from "../store/voice/call/callInvite";
+import { navigationRef } from "../util/navigation";
+import { CallInviteEntity } from "../store/voice/call/callInvite";
 import { useDispatch, useSelector } from "react-redux";
-import { getCallInfo } from "../store/voice/call";
-import {
-  Call as TwilioCall,
-  Voice,
-  type CallInvite as TwilioCallInvite,
-} from "@twilio/voice-react-native-sdk";
-import {
-  connectEvent,
-  handleCall,
-  setActiveCallInfo,
-  setConfId,
-} from "../store/voice/call/activeCall";
+import { handleCall, setConfId } from "../store/voice/call/activeCall";
 import { isRejectedWithValue, miniSerializeError } from "@reduxjs/toolkit";
 import { auth } from "../util/auth";
 const VoipIncoming = () => {

@@ -42,6 +42,9 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
     hangup.handle()
+    console.log('====================================');
+    console.log(callInviteEntity);
+    console.log('====================================');
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       dispatch(setQueueDialog(false))
@@ -54,7 +57,6 @@ export const useCallInvite = (): HookReturnValue => {
 
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
-      //@ts-ignore
       const userId = user.userId as string;
       const response = await settlePromise(
         auth.rejectCall(callInviteEntity.info.callSid)

@@ -1,8 +1,16 @@
-//
-//  NotificationBridge.m
-//  TwilioVoiceReactNativeReferenceApp
-//
-//  Created by APPLE on 25/09/24.
-//
+#import "NotificationManager.h"
 
-#import <Foundation/Foundation.h>
+@implementation NotificationManager
+
+RCT_EXPORT_MODULE();
+
+- (NSArray<NSString *> *)supportedEvents {
+  return @[@"onNotificationReceived"];
+}
+
+// Implement the method that will send the notification data to React Native
+- (void)sendNotificationToReactNative:(NSDictionary *)notificationData {
+  [self sendEventWithName:@"onNotificationReceived" body:notificationData];
+}
+
+@end

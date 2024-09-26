@@ -22,6 +22,7 @@ interface IInitialState {
   hasAccept: boolean;
   incomingCount: number;
   callInvites: any[]
+  uuid: string
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -34,7 +35,9 @@ const initialState: IInitialState = {
   digits: "",
   hasAccept: false,
   incomingCount: 0,
-  callInvites: []
+  callInvites: [],
+  uuid: ''
+
 
 };
 const appUserSlice = createSlice({
@@ -84,6 +87,10 @@ const appUserSlice = createSlice({
     setRemoveMultipleCallInvity(state, action: PayloadAction<string>) {
       let _calls = state.callInvites.filter((element) => element.customerNumber !== action.payload);
       state.callInvites = _calls;
+    },
+    setUUId(state, action: PayloadAction<string>) {
+
+      state.uuid = action.payload;
     }
   },
 });
@@ -100,7 +107,8 @@ export const {
   setIncomingCount,
   setDescreseIncomingCount,
   setMultipleCallInvity,
-  setRemoveMultipleCallInvity
+  setRemoveMultipleCallInvity,
+  setUUId
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;

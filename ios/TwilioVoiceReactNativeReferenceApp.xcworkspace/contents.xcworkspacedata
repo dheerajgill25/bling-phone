@@ -2,9 +2,6 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "group:TwilioVoiceReactNativeReferenceApp/NotificationManager.m">
-   </FileRef>
-   <FileRef
       location = "group:TwilioVoiceReactNativeReferenceApp.xcodeproj">
    </FileRef>
    <FileRef

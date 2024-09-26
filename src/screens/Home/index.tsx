@@ -40,9 +40,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   greetingText: {
-    fontWeight: "400",
-    fontSize: 30,
-    // marginTop: 8,
+    fontSize: 20,
     color: "black",
     textAlign: "center",
     marginBottom: 30,
@@ -60,6 +58,9 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
     padding: 0,
   },
+  subText: {
+    textAlign: "center",
+  },
 });
 
 const Home: React.FC = () => {
@@ -75,7 +76,7 @@ const Home: React.FC = () => {
   useEffect(() => {
     auth.verifyPlayerId();
 
-    dispatch(getProfile());
+    // dispatch(getProfile());
   }, []);
   useEffect(() => {
     if (planEndDate && moment(planEndDate).isSame(moment(), "day")) {
@@ -95,6 +96,10 @@ const Home: React.FC = () => {
       <View style={styles.body}>
         <AppText style={styles.greetingText}>
           Welcome {user?.name ? user?.name : "User"}
+        </AppText>
+        <AppText style={styles.subText}>
+          For best experience, please use Bling on your Desktop or Laptop Chrome
+          Browser.
         </AppText>
         {callInvites && callInvites.length > 0 && (
           <AppButton

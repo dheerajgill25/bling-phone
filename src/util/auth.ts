@@ -347,44 +347,45 @@ export function initializeAuth() {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user))
+    const _playerId = await OneSignal.User.pushSubscription.getTokenAsync();
     if (!userId) {
       userId = _userData?.userId;
     }
     const urlWithParams: any = new URL(
-      "https://www.bling-center.com/phone/player"
+      `${defaultUrl}/phone/player`
     );
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken)
     }
     urlWithParams.searchParams.append("userId", userId);
 
-    OneSignal.User.pushSubscription.getIdAsync().then((device) => {
-      if (!device) {
-        OneSignal.Notifications.requestPermission(true);
-        return
-      }
-      if (device) {
-        urlWithParams.searchParams.append("playerId", device);
-        console.log('urlWithParams', urlWithParams)
-        fetch(urlWithParams, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        })
-          .then(async (response) => {
-            if (response.status == 200) {
-              await AsyncStorage.setItem("oneSignalId", device);
-            }
-          })
-          .catch(async (err) => {
-            await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-            console.log("Store player Id Error: ", err);
-          });
-      } else {
-        showAlert({ message: "Please restart your app" })
-      }
-    });
+    // OneSignal.User.pushSubscription.getIdAsync().then((device) => {
+    //   if (!device) {
+    //     OneSignal.Notifications.requestPermission(true);
+    //     return
+    //   }
+    //   if (device) {
+    urlWithParams.searchParams.append("playerId", String(_playerId));
+    console.log('urlWithParams', urlWithParams)
+    fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then(async (response) => {
+        if (response.status == 200) {
+          await AsyncStorage.setItem("oneSignalId", String(_playerId));
+        }
+      })
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
+        console.log("Store player Id Error: ", err);
+      });
+    //   } else {
+    //     showAlert({ message: "Please restart your app" })
+    //   }
+    // });
 
   };
   const rejectCall = async (confId: string) => {
@@ -405,6 +406,7 @@ export function initializeAuth() {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
+    console.log("rejectr0-------", data)
     if (data && data.status == 200) {
       SoundRepo.stop();
       setTimeout(() => {

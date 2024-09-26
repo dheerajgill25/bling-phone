@@ -52,6 +52,7 @@ const ActiveCall: React.FC<Props> = ({
     (state: State) => state.appUser.incomingCount
   );
   const hasAccept = useSelector((state: State) => state.appUser.hasAccept);
+  const uuid = useSelector((state: State) => state.appUser.uuid);
   const isHold = useSelector((state: State) => state.appUser.isHold);
   const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
   const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
@@ -97,7 +98,7 @@ const ActiveCall: React.FC<Props> = ({
     dialpad.setIsVisible(false);
     appDispatch(setCallDisConnect(false));
     appDispatch(setHasAccept(false));
-    RNCallKeep.endAllCalls();
+    RNCallKeep.endCall(uuid);
   };
   useEffect(() => {
     if (callDisconnect) {
