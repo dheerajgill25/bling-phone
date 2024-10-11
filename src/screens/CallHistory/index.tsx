@@ -34,7 +34,7 @@ const CallHistoryScreen = () => {
       setCallList([...callLogs]);
     }
   };
-
+  console.log(callList?.[0]);
   // useEffect(() => {
   //   if (callLogs && callLogs?.length > 0) {
   //     setCallList([...callLogs]);
@@ -59,20 +59,27 @@ const CallHistoryScreen = () => {
   return (
     <View style={style.container}>
       <React.Fragment>
+        <AppText style={style.heading}>
+          {buttonType == "history" ? "Call History" : "Contacts"}{" "}
+        </AppText>
         <View style={style.buttonContainer}>
           <Button
             onPress={() => setButtonType("history")}
-            style={style.historyButton}
-            mode={buttonType == "history" ? "contained" : "outlined"}
-            icon={"history"}
+            style={[
+              style.historyButton,
+              buttonType == "history" && style.activeButton,
+            ]}
+            textColor="#344054"
           >
             Calls
           </Button>
           <Button
             onPress={() => setButtonType("contacts")}
-            style={style.contactsButton}
-            mode={buttonType == "contacts" ? "contained" : "outlined"}
-            icon={"contacts"}
+            style={[
+              style.contactsButton,
+              buttonType == "contacts" && style.activeButton,
+            ]}
+            textColor="#344054"
           >
             Contacts
           </Button>
@@ -87,8 +94,13 @@ const CallHistoryScreen = () => {
             value={searchQuery}
             style={style.textInput}
             placeholderTextColor={"#ddd"}
-            elevation={1}
-            inputStyle={{ color: "black", lineHeight: 0 }}
+            elevation={0}
+            inputStyle={{
+              color: "black",
+              lineHeight: 0,
+              padding: 0,
+              minHeight: 0,
+            }}
           />
           <FlatList
             data={callList || []}
@@ -127,13 +139,33 @@ const CallHistoryScreen = () => {
                 <AppText
                   style={{
                     ...style.callType,
+                    backgroundColor:
+                      item.callType == "Missed Call" ||
+                      item.callType == "reject_incoming_call"
+                        ? "#FEF3F2" // Light red for missed calls
+                        : item.callType == "outgoing_call"
+                        ? "#ECFDF3" // Light green for outgoing calls
+                        : item.callType == "incoming_call"
+                        ? "rgba(0, 0, 255, 0.1)" // Light blue for incoming calls
+                        : "transparent", // Default if no match
                     color:
+                      item.callType == "Missed Call" ||
+                      item.callType == "reject_incoming_call"
+                        ? "#B42318"
+                        : item.callType == "outgoing_call"
+                        ? "black"
+                        : "black",
+                    borderColor:
                       item.callType == "Missed Call" ||
                       item.callType == "reject_incoming_call"
                         ? "red"
                         : item.callType == "outgoing_call"
                         ? "green"
                         : "black",
+                    borderWidth: 1,
+                    borderRadius: 10,
+                    padding: 8,
+                    overflow: "hidden",
                   }}
                 >
                   {item.callType == "Missed Call"
@@ -168,11 +200,13 @@ function useStyle() {
     textInput: {
       backgroundColor: AppColor.white,
       borderWidth: 1,
-      borderColor: "blue",
+      borderColor: "#D0D5DD",
       borderRadius: 10,
-      marginBottom: 20,
-      height: 55,
+      marginBottom: 18,
       lineHeight: 0,
+      elevation: 0,
+      paddingVertical: 0,
+      height: 40,
     },
     row: {
       flexDirection: "row",
@@ -189,7 +223,7 @@ function useStyle() {
       fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
     },
     callType: {
-      fontSize: 15,
+      fontSize: 12,
       textTransform: "capitalize",
       fontFamily: AppFontFamily.JOSEFIN_REGULAR,
     },
@@ -205,10 +239,32 @@ function useStyle() {
     },
     historyButton: {
       flex: 1,
-      marginRight: 20,
+      borderRadius: 0,
+      backgroundColor: "#fff",
+      borderWidth: 1,
+      borderColor: "#D0D5DD",
+      borderRightWidth: 0,
+      borderTopLeftRadius: 8,
+      borderBottomLeftRadius: 8,
     },
     contactsButton: {
       flex: 1,
+      borderRadius: 0,
+      backgroundColor: "#fff",
+      borderWidth: 1,
+      borderColor: "#D0D5DD",
+      borderTopRightRadius: 8,
+      borderBottomRightRadius: 8,
+    },
+    activeButton: {
+      backgroundColor: "#F9FAFB",
+    },
+    heading: {
+      marginVertical: 18,
+      color: "#101828",
+      fontSize: 24,
+      lineHeight: 32,
+      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
     },
   });
 }

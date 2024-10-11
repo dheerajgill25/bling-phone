@@ -63,7 +63,10 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
               resizeMode="contain"
             />
           </View>
-          <AppText style={styles.heading}>Welcome Back</AppText>
+          <AppText style={styles.heading}>Log in to your account</AppText>
+          <AppText style={styles.description}>
+            Welcome back! Please enter your details.
+          </AppText>
           <AppTextInput
             label="Email Address"
             leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
@@ -98,7 +101,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
           />
           <TouchableOpacity
             onPress={() => navigation.navigate("Forgot")}
-            style={{ alignSelf: "flex-end", marginBottom: 10 }}
+            style={{ alignSelf: "flex-start", marginBottom: 10 }}
           >
             <AppText style={styles.forgetText}>Forgot Password</AppText>
           </TouchableOpacity>
@@ -112,17 +115,14 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 30,
+    paddingHorizontal: 16,
     backgroundColor: AppColor.white,
   },
   scrollContainer: {
     flex: 1,
-    justifyContent: "center",
   },
   innerContainer: {
     flex: 1,
-    justifyContent: "center",
   },
   contentStyle: {
     // height:44,
@@ -136,9 +136,10 @@ export const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 24,
-    color: AppColor.textPrimary,
+    color: "#101828",
     fontFamily: AppFontFamily.JOSEFIN_BOLD,
-    marginBottom: 20,
+    marginBottom: 8,
+    textAlign: "center",
   },
   footerSingin: {
     display: "flex",
@@ -161,11 +162,12 @@ export const styles = StyleSheet.create({
   },
   logoContainer: {
     maxWidth: "100%",
-    marginBottom: 30,
+    marginVertical: 32,
   },
   logo: {
     height: 50,
     width: 150,
+    alignSelf: "center",
   },
   rowContainer: {
     display: "flex",
@@ -183,6 +185,43 @@ export const styles = StyleSheet.create({
   signUp: {
     fontFamily: AppFontFamily.JOSEFIN_BOLD,
     color: AppColor.primary,
+  },
+  description: {
+    color: "#475467",
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
+    marginBottom: 32,
+  },
+  forgotLogo: {
+    borderWidth: 1,
+    borderColor: "#EAECF0",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 1.84,
+
+    elevation: 1,
+    backgroundColor: "#fff",
+    padding: 14,
+    marginHorizontal: 125,
+    borderRadius: 12,
+  },
+  backToLogin: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: 32,
+  },
+  backToLoginText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#475467",
   },
 });
 

@@ -6,26 +6,51 @@ import {
   SafeAreaView,
   StyleSheet,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { State } from "../../store/app";
 import { useIsFocused } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
-import ChatInit from "./ChatInit";
+import AppText from "../../components/UI/AppText";
+import { AppFontFamily } from "../../theme/AppFontFamily";
+import { Button, Searchbar } from "react-native-paper";
+import { AppColor } from "../../theme/AppColor";
+import NewChatModal from "./NewChatModal";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredChatList, setFilteredChatList] = useState(chatList || []);
   const [refreshing, setRefreshing] = useState(false);
   const isFocus = useIsFocused();
   const [showModal, setShowModal] = useState(false);
+
+  // Search function to filter chat list
+  const onChangeSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.length > 2) {
+      const filteredData = chatList?.filter(
+        (chat: any) =>
+          chat?.profileIds?.includes(query) ||
+          chat?.messageId?.toLowerCase().includes(query?.toLowerCase())
+      );
+      setFilteredChatList(filteredData);
+    } else {
+      setFilteredChatList(chatList);
+    }
+  };
+
   useEffect(() => {
     //@ts-ignore
     auth.getChat(user?.userId);
   }, [isFocus]);
+
   const onRefresh = () => {
     setRefreshing(true);
     //@ts-ignore
@@ -35,27 +60,53 @@ const Chat = () => {
     }, 1000);
   };
 
+  useEffect(() => {
+    setFilteredChatList(chatList);
+  }, [chatList]);
+
   return (
     <>
       <SafeAreaView style={styles.container}>
+        <View style={styles.buttonHeadingBox}>
+          <AppText style={styles.heading}>Messages</AppText>
+          <TouchableOpacity
+            onPress={() => setShowModal(true)}
+            style={styles.buttonCall}
+          >
+            <Icon name="chatbox-outline" size={20} color="white" />
+            <AppText style={styles.buttonText}>Send A New Messsage</AppText>
+          </TouchableOpacity>
+          <Searchbar
+            showDivider
+            placeholder="Search"
+            onChangeText={onChangeSearch}
+            value={searchQuery}
+            style={styles.textInput}
+            placeholderTextColor={"#ddd"}
+            elevation={0}
+            inputStyle={{
+              color: "black",
+              lineHeight: 0,
+              padding: 0,
+              minHeight: 0,
+            }}
+          />
+        </View>
         <FlatList
-          data={chatList || []}
+          data={filteredChatList || []}
           renderItem={({ item }) => <ChatCompoment data={item} />}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.id.toString()} // Ensure the key is unique and string format
           refreshControl={
             <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
           }
         />
-        <TouchableOpacity
-          onPress={() => setShowModal(true)}
-          style={styles.newChat}
-        >
-          <Icon size={30} name="chatbox-ellipses-outline" color="#fff" />
-        </TouchableOpacity>
+        {showModal && (
+          <NewChatModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+          />
+        )}
       </SafeAreaView>
-      {showModal && (
-        <ChatInit isVisble={showModal} onClose={() => setShowModal(false)} />
-      )}
     </>
   );
 };
@@ -76,5 +127,41 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 10,
     zIndex: 99,
+  },
+  heading: {
+    color: "#101828",
+    fontSize: 24,
+    lineHeight: 32,
+    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+  },
+  buttonHeadingBox: {
+    paddingHorizontal: 16,
+    flexDirection: "column",
+    gap: 18,
+    marginTop: 18,
+  },
+  buttonCall: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: AppColor.primary,
+    borderRadius: 8,
+    zIndex: 999,
+    gap: 5,
+    paddingVertical: 10,
+  },
+  buttonText: {
+    color: AppColor.white,
+  },
+  textInput: {
+    backgroundColor: AppColor.white,
+    borderWidth: 1,
+    borderColor: "#D0D5DD",
+    borderRadius: 10,
+    marginBottom: 18,
+    lineHeight: 0,
+    elevation: 0,
+    paddingVertical: 0,
+    height: 40,
   },
 });

@@ -216,7 +216,7 @@ const CallDetails = ({ route }: any) => {
             />
           </ScrollView>
         </List.Accordion>
-        <List.Accordion
+        {/* <List.Accordion
           theme={{
             colors: { background: "white", primary: "#000" },
             dark: false,
@@ -226,7 +226,7 @@ const CallDetails = ({ route }: any) => {
           }
         >
           <AppText style={style.nofields}>No Fields Found</AppText>
-        </List.Accordion>
+        </List.Accordion> */}
       </ScrollView>
       <View style={style.buttonContainer}>
         <Button
@@ -244,9 +244,14 @@ const CallDetails = ({ route }: any) => {
         >
           <AppText>Call</AppText>
         </Button>
-        {/* <Button style={style.buttonEdit} mode="outlined" icon={"account-edit"}>
-          {""}
-        </Button> */}
+        <Button
+          style={style.buttonCall}
+          textColor="white"
+          mode="outlined"
+          icon={"message"}
+        >
+          Message
+        </Button>
       </View>
     </View>
   );
@@ -274,6 +279,8 @@ function useStyle() {
     buttonContainer: {
       flexDirection: "row",
       alignItems: "center",
+      marginBottom: 20,
+      gap: 12,
     },
     buttonCall: {
       flexDirection: "row",
@@ -281,7 +288,8 @@ function useStyle() {
       justifyContent: "center",
       flex: 1,
       backgroundColor: AppColor.primary,
-      marginBottom: 20,
+      borderRadius: 8,
+      zIndex: 999,
     },
     buttonEdit: {
       flexDirection: "row",

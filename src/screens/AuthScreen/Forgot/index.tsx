@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  TouchableOpacity,
 } from "react-native";
 import React from "react";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -17,7 +18,8 @@ import { AppColor } from "../../../theme/AppColor";
 import AppButton from "../../../components/UI/AppButton";
 import Icon from "react-native-vector-icons/Ionicons";
 import { auth } from "../../../util/auth";
-const BlingLogo = require("../../../../assets/icons/logo.png");
+import { navigationRef } from "../../../util/navigation";
+const BlingLogo = require("../../../../assets/icons/key-01.png");
 type forgotProp = NativeStackScreenProps<StackParamList, "Forgot">;
 const Forgot = ({ navigation }: forgotProp) => {
   const [username, setUsername] = React.useState("");
@@ -38,7 +40,7 @@ const Forgot = ({ navigation }: forgotProp) => {
           keyboardVerticalOffset={height + 47}
           style={styles.innerContainer}
         >
-          <View style={styles.logoContainer}>
+          <View style={[styles.logoContainer, styles.forgotLogo]}>
             <Image
               source={BlingLogo}
               style={styles.logo}
@@ -46,6 +48,9 @@ const Forgot = ({ navigation }: forgotProp) => {
             />
           </View>
           <AppText style={styles.heading}>Forgot Password</AppText>
+          <AppText style={styles.description}>
+            No worries, we’ll send you reset instructions.
+          </AppText>
           <AppTextInput
             label="Email Address"
             leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
@@ -57,10 +62,17 @@ const Forgot = ({ navigation }: forgotProp) => {
           />
 
           <AppButton
-            label="Submit"
+            label="Reset password"
             disabled={!username}
             onPress={handleSubmit}
           />
+          <TouchableOpacity
+            onPress={() => navigationRef.goBack()}
+            style={styles.backToLogin}
+          >
+            <Icon name="arrow-back" size={20} color="#475467" />
+            <AppText style={styles.backToLoginText}>Back to log in</AppText>
+          </TouchableOpacity>
         </KeyboardAvoidingView>
       </ScrollView>
     </View>

@@ -1,10 +1,11 @@
 import React, { useMemo } from "react";
-import { Image, StyleSheet } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
   createDrawerNavigator,
   DrawerContentComponentProps,
+  DrawerHeaderProps,
   DrawerNavigationOptions,
 } from "@react-navigation/drawer";
 import ActiveCall from "./ActiveCall";
@@ -21,7 +22,6 @@ import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
 import ChatSupport from "./Chat/ChatSupport";
-import ChatHeader from "../components/Header";
 import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
@@ -36,6 +36,8 @@ import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
 import VoipIncoming from "./VoipIncoming";
 import { type StackParamList, type DrawerParamList } from "./types";
 import { type State } from "../store/app";
+import Dialer from "./Dialer";
+import Icon from "react-native-vector-icons/Ionicons";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -47,10 +49,20 @@ const DrawerContainer = () => {
       history: require("../../assets/icons/history.png"),
       messages: require("../../assets/icons/messages.png"),
       users: require("../../assets/icons/users.png"),
+      logo: require("../../assets/icons/logo.png"),
     }),
     []
   );
-
+  const Header = (props: DrawerHeaderProps) => {
+    return (
+      <View style={style.row}>
+        <Image source={icons.logo} style={style.logo} />
+        <TouchableOpacity onPress={() => props.navigation.openDrawer()}>
+          <Icon name="ellipsis-vertical-sharp" size={20} />
+        </TouchableOpacity>
+      </View>
+    );
+  };
   const style = useStyle();
 
   const drawerOptions = {
@@ -82,6 +94,7 @@ const DrawerContainer = () => {
           {
             ...commonScreenOptions,
             headerShown: true,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
             drawerLabel: () =>
               (
                 <AppText style={style.logoutText}>Home</AppText>
@@ -93,7 +106,7 @@ const DrawerContainer = () => {
             headerTitle: "Home",
           } as DrawerNavigationOptions
         }
-        component={TabNavigator}
+        component={Dialer}
       />
       <Drawer.Screen
         name="Call"
@@ -106,11 +119,21 @@ const DrawerContainer = () => {
         options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
       />
       <Drawer.Screen
+        name="ChatDetails"
+        component={ChatSupport}
+        options={{
+          header: (props) => <Header {...props} />,
+          title: undefined,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
         options={
           {
             ...commonScreenOptions,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
             drawerLabel: () =>
               (
                 <AppText style={style.logoutText}>Call history</AppText>
@@ -129,6 +152,7 @@ const DrawerContainer = () => {
         options={
           {
             ...commonScreenOptions,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
             drawerLabel: () =>
               (
                 <AppText style={style.logoutText}>Messages</AppText>
@@ -147,6 +171,7 @@ const DrawerContainer = () => {
         options={
           {
             ...commonScreenOptions,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
             drawerLabel: () =>
               (
                 <AppText style={style.logoutText}>Customers</AppText>
@@ -165,7 +190,7 @@ const DrawerContainer = () => {
 
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
-  const isUserInvalid = !user?.userId;
+  const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
 
   return (
     <NetworkInfo>
@@ -195,14 +220,7 @@ const StackNavigator = () => {
               component={DrawerContainer}
               options={{ headerShown: false }}
             />
-            <Stack.Screen
-              name="ChatSupport"
-              component={ChatSupport}
-              options={{
-                header: (props) => <ChatHeader {...props} />,
-                title: undefined,
-              }}
-            />
+
             <Stack.Screen
               name="CallDetails"
               component={CallDetails}
@@ -277,6 +295,21 @@ const useStyle = () =>
           letterSpacing: 0.6,
           lineHeight: 24,
           fontSize: 16,
+        },
+        row: {
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backgroundColor: "#fff",
+          padding: 16,
+          borderBottomWidth: 1,
+          borderBottomColor: "#EAECF0",
+        },
+        logo: {
+          height: 42,
+          width: 142,
+          resizeMode: "contain",
         },
       }),
     []

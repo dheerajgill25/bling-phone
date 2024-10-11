@@ -41,7 +41,7 @@ export const login = createTypedAsyncThunk<
   { username: string; password: string },
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
-  dispatch(showloader(true));
+  dispatch(showloader(false));
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
     dispatch(

@@ -40,6 +40,7 @@ export type DrawerParamList = {
   Messages: undefined;
   Customers: undefined;
   ChatSupport: { data: any };
+  ChatDetails: { data: any };
 };
 
 export type StackScreenProps<T extends keyof StackParamList> = NativeStackScreenProps<

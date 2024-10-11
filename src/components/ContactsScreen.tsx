@@ -20,6 +20,7 @@ import { StackNavigationProp } from "../screens/types";
 import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
 import AppText from "./UI/AppText";
+
 const ContactItem = ({ contact, onPress }: any) => {
   return (
     contact?.phoneNumbers[0]?.number && (
@@ -46,30 +47,29 @@ const ContactsScreen = () => {
   const dispatch = useDispatch<Dispatch>();
   const [isDisabled, setIsDisabled] = React.useState(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
-  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
-    if (!isDisabled) {
-      setIsDisabled(true);
-      doMakeCall({ to: item?.to, recipientType: "number" });
-    }
-  };
+
   useEffect(() => {
     requestReadContactsPermission();
   }, []);
+
   async function requestReadContactsPermission() {
     try {
-      if (Platform.OS == "android") {
+      if (Platform.OS === "android") {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.READ_CONTACTS
         );
         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          fetchContacts();
+          fetchContacts(); // Automatically fetch contacts after permission is granted
         } else {
-          console.log("read contacts permission denied");
+          console.log("Read contacts permission denied");
         }
       } else {
-        const _status = await Contacts.checkPermission();
-        if (_status == "denied" || _status == "undefined") {
-          Contacts.requestPermission();
+        const status = await Contacts.checkPermission();
+        if (status === "denied" || status === "undefined") {
+          const newStatus = await Contacts.requestPermission();
+          if (newStatus === "authorized") {
+            fetchContacts(); // Automatically fetch contacts after permission is granted
+          }
         } else {
           fetchContacts();
         }
@@ -78,6 +78,24 @@ const ContactsScreen = () => {
       console.warn(err);
     }
   }
+
+  const fetchContacts = () => {
+    Contacts.getAll()
+      .then((_contacts) => {
+        setContacts(_contacts);
+      })
+      .catch((err) => {
+        console.warn("Error fetching contacts: ", err);
+      });
+  };
+
+  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
+    if (!isDisabled) {
+      setIsDisabled(true);
+      doMakeCall({ to: item?.to, recipientType: "number" });
+    }
+  };
+
   const doMakeCall = async (item: {
     to: string;
     recipientType: RecipientType;
@@ -104,12 +122,6 @@ const ContactsScreen = () => {
     setIsDisabled(false);
   };
 
-  const fetchContacts = () => {
-    Contacts.getAll().then((_contacts) => {
-      setContacts(_contacts);
-    });
-  };
-
   const toggleSelectContact = (contact: any) => {
     const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
     if (_number?.length > 10) {
@@ -121,10 +133,12 @@ const ContactsScreen = () => {
       showAlert({ message: "Please update your contact with country code" });
     }
   };
+
   let allContacts = contacts?.sort(
     (a: { givenName: any }, b: { givenName: any }) =>
       (a?.givenName || "").localeCompare(b?.givenName || "")
   );
+
   return (
     <View style={styles.container}>
       <FlatList

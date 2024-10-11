@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, StyleSheet } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import Button, { type Props as ButtonProps } from "../../components/Button";
 
 const BackspaceSource = require("../../../assets/icons/backspace.png");
@@ -18,13 +18,31 @@ const BackspaceButton: React.FC<Props> = ({
     onPress={onPress}
     testID="back_space_button"
   >
-    <Image source={BackspaceSource} resizeMode="contain" style={styles.image} />
+    <View style={styles.backarrow}>
+      <Image
+        source={BackspaceSource}
+        resizeMode="contain"
+        style={styles.image}
+      />
+    </View>
   </Button>
 );
 
 const styles = StyleSheet.create({
+  backarrow: {
+    borderWidth: 1,
+    borderRadius: 50,
+    height: 60,
+    width: 60,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderColor: "#DADADA",
+  },
   image: {
-    maxHeight: "50%",
+    height: 40,
+    width: 40,
+    tintColor: "#DADADA",
   },
 });
 

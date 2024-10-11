@@ -29,6 +29,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { setPersonChatList } from "../../store/ChatList";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
+import ChatHeader from "../../components/Header";
 const ChatSupport = ({ route }: any) => {
   let { personChatList, totalRows } = useSelector(
     (state: State) => state?.chatListSlice?.personChatData
@@ -41,7 +42,7 @@ const ChatSupport = ({ route }: any) => {
   );
 
   const flatListRef = useRef<FlatList>(null);
-  const data = route.params.data;
+  let data = route.params.data;
   const [currentPage, setCurrentPage] = useState(0);
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -54,12 +55,14 @@ const ChatSupport = ({ route }: any) => {
   const isFocus = useIsFocused();
   const [loading, setLoading] = useState(false);
   useEffect(() => {
-    auth.getChatDetails(
-      data?.clientId,
-      data?.profileIds,
-      data?.id,
-      currentPage
-    );
+    if (data?.clientId && data.profileIds && data.id) {
+      auth.getChatDetails(
+        data?.clientId,
+        data?.profileIds,
+        data?.id,
+        currentPage
+      );
+    }
     setShowImageModal(false);
     setSelectImage("");
     return () => {
@@ -216,7 +219,7 @@ const ChatSupport = ({ route }: any) => {
         style={{ flex: 1 }}
       >
         <SafeAreaView style={[styles.container]}>
-          <React.Fragment></React.Fragment>
+          <ChatHeader />
           <FlatList
             inverted={true}
             bounces={false}
@@ -435,26 +438,31 @@ const ChatSupport = ({ route }: any) => {
                   setChooseType(false);
                 }}
               />
-              <TouchableOpacity
-                onPress={() => {
-                  if (text) {
-                    auth.sendMessage(
-                      data?.profileIds,
-                      phoneNumber?.blingPhoneNumber,
-                      text,
-                      data?.clientId,
-                      userName,
-                      data?.id,
-                      currentPage
-                    );
-                    setText("");
-                  }
-                }}
-              >
-                <Icon name="send-outline" size={20} color={"#4e3896"} />
-                {/* <Image style={styles.sendImage} source={Send} /> */}
-              </TouchableOpacity>
             </View>
+            <TouchableOpacity
+              style={styles.sendBtn}
+              onPress={() => {
+                if (text) {
+                  auth.sendMessage(
+                    data?.profileIds,
+                    phoneNumber?.blingPhoneNumber,
+                    text,
+                    data?.clientId,
+                    userName,
+                    data?.id,
+                    currentPage
+                  );
+                  setText("");
+                }
+              }}
+            >
+              <Icon
+                name="send-outline"
+                size={20}
+                color={"#fff"}
+                style={{ transform: [{ rotate: "-45deg" }], marginTop: -2 }}
+              />
+            </TouchableOpacity>
           </View>
         </TouchableWithoutFeedback>
         {showEmojiPicker && (
@@ -685,7 +693,7 @@ const styles = StyleSheet.create({
     borderColor: "#E2E8F0",
     paddingHorizontal: 16,
     paddingVertical: Platform.OS == "ios" ? 8 : 0,
-    borderRadius: 20,
+    borderRadius: 8,
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -694,9 +702,14 @@ const styles = StyleSheet.create({
     position: "relative",
     overflow: "hidden",
   },
+  sendBtn: {
+    backgroundColor: AppColor.primary,
+    padding: 10,
+    borderRadius: 8,
+    marginLeft: 5,
+  },
   textInputinner: {
     backgroundColor: "transparent",
-    outline: "none",
     borderWidth: 0,
     borderColor: "transparent",
     flex: 1,

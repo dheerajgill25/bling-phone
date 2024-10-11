@@ -272,6 +272,7 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`
       );
+      console.log(`${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`)
       const data: any = await res.json();
       appDispatch(showloader(false));
       if (!data) {
@@ -341,13 +342,13 @@ export function initializeAuth() {
 
   //Verifies oneSignal device player-id and userId with backend
   const verifyPlayerId = async (
-    playerId?: string | undefined,
     userId?: string
   ) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user))
-    const _playerId = await OneSignal.User.pushSubscription.getTokenAsync();
+    const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    const _playerId = await OneSignal.User.pushSubscription.getIdAsync();
     if (!userId) {
       userId = _userData?.userId;
     }
@@ -365,8 +366,8 @@ export function initializeAuth() {
     //     return
     //   }
     //   if (device) {
+    urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    console.log('urlWithParams', urlWithParams)
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -376,6 +377,7 @@ export function initializeAuth() {
       .then(async (response) => {
         if (response.status == 200) {
           await AsyncStorage.setItem("oneSignalId", String(_playerId));
+          await AsyncStorage.setItem("iosBkToken", String(iosBkToken));
         }
       })
       .catch(async (err) => {
@@ -652,6 +654,7 @@ export function initializeAuth() {
   };
   const getCrmContacts = async (clientId: string, search: string) => {
     const params = _paramsToString({ clientId, search })
+    console.log(`${defaultUrl}/crm/searchname?${params}`)
     const data = await fetch(
       `${defaultUrl}/crm/searchname?${params}`,
       {

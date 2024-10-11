@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
@@ -15,7 +15,9 @@ import { showAlert } from "../../components/Alert";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
+import Fontisto from "react-native-vector-icons/Fontisto";
 const Dialer: React.FC = () => {
+  const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
@@ -74,12 +76,10 @@ const Dialer: React.FC = () => {
           onLongPress={() => Clipboard.setString(outgoing.number.value)}
           onPaste={doPaste}
         />
-        <View style={styles.pasteButton}>
-          <Button onPress={doPaste} size={60}>
-            <AppText style={styles.pasteText}>Paste</AppText>
-            {/* <Fontisto name="paste" size={20} color={AppColor.primary} /> */}
-          </Button>
-        </View>
+        <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
+          <Image source={PasteIcon} style={styles.pasteIcon} />
+          <AppText style={styles.pasteText}>Paste</AppText>
+        </TouchableOpacity>
       </View>
       <Dialpad
         disabled={dialpad.input.isDisabled}
@@ -130,11 +130,23 @@ const styles = StyleSheet.create({
   },
   pasteButton: {
     position: "absolute",
-    right: 20,
-    top: 35,
+    left: 0,
+    right: 0,
+    top: 65,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderColor: "#D0D5DD",
+    marginHorizontal: 150,
   },
+  pasteIcon: {},
   pasteText: {
-    color: AppColor.textSecondary,
+    color: "#344054",
     fontSize: 12,
     textTransform: "uppercase",
     fontFamily: AppFontFamily.JOSEFIN_BOLD,

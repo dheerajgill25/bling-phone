@@ -1,15 +1,15 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 
 export const sliceName = "loader" as const;
 
 interface IInitialState {
   isLoading: boolean;
- 
 }
+
 const initialState: IInitialState = {
   isLoading: false,
- 
 };
+
 const loaderSlice = createSlice({
   name: sliceName,
   initialState,
@@ -17,10 +17,14 @@ const loaderSlice = createSlice({
     showloader(state, action: PayloadAction<boolean>) {
       state.isLoading = action.payload;
     },
-  
+    hideLoader(state, action: PayloadAction<boolean>) {
+      state.isLoading = false;
+    },
   },
 });
-export const { showloader } = loaderSlice.actions;
+
+
+export const { showloader, hideLoader } = loaderSlice.actions;
 export const loaderSliceName = loaderSlice.name;
 
 export { loaderSlice };

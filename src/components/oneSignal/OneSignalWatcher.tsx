@@ -44,6 +44,10 @@ import { useCallInvite } from "../../screens/CallInvite/hooks";
 import VoipPushNotification from "react-native-voip-push-notification";
 import { generateUUID } from "../../util/behavior";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { voice } from "../../util/voice";
+
+let timeout: any;
+
 interface NotificationMeta {
   confId?: string;
   customerNumber?: string;
@@ -57,6 +61,39 @@ interface NotificationData {
   body: string;
   additionalData: NotificationMeta;
 }
+
+const handleVoipNotification = async (
+  payload: any,
+  dispatch: any,
+  phoneNumber: any
+) => {
+  const uuid = generateUUID();
+  RNCallKeep.displayIncomingCall(
+    uuid,
+    payload?.customerNumber,
+    payload?.customerNumber,
+    "number",
+    false
+  );
+
+  // Store call information in Redux
+  const callInvite = new CallInvite(
+    {
+      uuid: payload?.confId || "",
+      callSid: payload?.confId || "",
+      from: payload?.customerNumber || "",
+      to: phoneNumber,
+    },
+    "pending" as any
+  );
+
+  dispatch(receiveCallFromVOIP(callInvite));
+  dispatch(setCallReceipt({ phoneNumber: payload?.customerNumber, name: "" }));
+  dispatch(setUUId(uuid));
+
+  // Optionally store payload in AsyncStorage
+  AsyncStorage.setItem("payload", JSON.stringify(payload));
+};
 
 const handleCallInvite = async (
   notification: NotificationData,
@@ -206,36 +243,44 @@ const handlePersonCall = (meta: NotificationMeta, dispatch: any) => {
 };
 
 // Main Component
-const OneSignalWatcher = () => {
+const OneSignalWatcher = ({
+  appState,
+}: {
+  appState: "active" | "background" | "inactive" | "unknown" | "extension";
+}) => {
   const dispatch = useDispatch();
   const { handleAccept, handleReject } = useCallInvite();
-
   const user = defaultStore.getState().user;
+
   useEffect(() => {
     const setupListeners = () => {
       try {
         const userId =
           user && user.status == "fulfilled" && (user?.userId as string);
+
         if (user && user.status == "fulfilled") {
           OneSignal.Notifications.requestPermission(true);
-          notifee.requestPermission();
           VoipPushNotification.registerVoipToken();
+          auth.verifyPlayerId(userId as string);
         }
+
+        // Handle Foreground Notification
         OneSignal.Notifications.addEventListener(
           "foregroundWillDisplay",
           async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
             const notification =
               notificationReceivedEvent.getNotification() as NotificationData;
+
             const phoneNumberResult = await settlePromise(
               auth.getPhone(String(userId))
             );
-
             if (phoneNumberResult.status === "rejected") {
               return isRejectedWithValue({
                 reason: "PROFILE_ERROR",
                 error: miniSerializeError(phoneNumberResult.reason),
               });
             }
+
             const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
 
             if (notification && notification?.additionalData) {
@@ -244,19 +289,20 @@ const OneSignalWatcher = () => {
           }
         );
 
+        // Handle Notification Click
         OneSignal.Notifications.addEventListener(
           "click",
           async (notification) => {
             const phoneNumberResult = await settlePromise(
               auth.getPhone(String(userId))
             );
-
             if (phoneNumberResult.status === "rejected") {
               return isRejectedWithValue({
                 reason: "PROFILE_ERROR",
                 error: miniSerializeError(phoneNumberResult.reason),
               });
             }
+
             const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
             await handleCallInvite(
               notification.notification as NotificationData,
@@ -269,59 +315,60 @@ const OneSignalWatcher = () => {
         console.error("Error setting up listeners", error);
       }
     };
+
     setupListeners();
+
     if (Platform.OS === "ios") {
       const uuid = generateUUID();
 
+      VoipPushNotification.registerVoipToken();
+      VoipPushNotification.addEventListener("register", async (token) => {
+        await AsyncStorage.setItem("iosToken", token);
+        const userId =
+          user && user.status == "fulfilled" && (user?.userId as string);
+        auth.verifyPlayerId(userId as string);
+      });
+      VoipPushNotification.addEventListener("notification", (notification) => {
+        console.log("notification voip", notification);
+      });
+
+      // Event listener for VoIP push notification load events
+      VoipPushNotification.addEventListener("didLoadWithEvents", (events) => {
+        if (events && Array.isArray(events) && events.length > 0) {
+          events.forEach((voipPushEvent) => {
+            const { name, data } = voipPushEvent;
+            if (
+              name ===
+              VoipPushNotification.RNVoipPushRemoteNotificationReceivedEvent
+            ) {
+              console.log("VoIP push event received:", data);
+            }
+          });
+        }
+      });
       const eventEmitter = new NativeEventEmitter(
         NativeModules.NotificationManager
       );
-      const user = defaultStore.getState().user;
-      const userId =
-        user && user.status == "fulfilled" && (user?.userId as string);
       const eventListener = eventEmitter.addListener(
         "onNotificationReceived",
         async (notification) => {
           const payload = notification?.payload;
+          const userId =
+            user && user.status == "fulfilled" && (user?.userId as string);
           if (payload && payload.type === "incoming") {
-            AsyncStorage.setItem("payload", JSON.stringify(payload));
             const phoneNumberResult = await settlePromise(
               auth.getPhone(String(userId))
             );
-
             if (phoneNumberResult.status === "rejected") {
               return isRejectedWithValue({
                 reason: "PROFILE_ERROR",
                 error: miniSerializeError(phoneNumberResult.reason),
               });
             }
-            const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-            const meta = notification.additionalData;
-            const callInvite = new CallInvite(
-              {
-                uuid: meta?.confId || "",
-                callSid: meta?.confId || "",
-                from: meta?.customerNumber || "",
-                to: phoneNumber,
-              },
-              "pending" as any
-            );
-            defaultStore.dispatch(receiveCallFromVOIP(callInvite));
-            defaultStore.dispatch(
-              setCallReceipt({
-                phoneNumber: String(payload?.customerNumber),
-                name: "",
-              })
-            );
-            dispatch(setUUId(uuid));
 
-            RNCallKeep.displayIncomingCall(
-              uuid,
-              payload?.customerNumber,
-              payload?.customerNumber,
-              "number",
-              false
-            );
+            const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
+
+            await handleVoipNotification(payload, dispatch, phoneNumber);
           }
         }
       );
@@ -329,9 +376,53 @@ const OneSignalWatcher = () => {
       const onEndCallAction = async ({ callUUID }: any) => {
         handleReject();
       };
-      const onAnswerCallAction = ({ callUUID }: any) => {
-        navigationRef.navigate("VoipIncoming");
+
+      const onAnswerCallAction = async ({ callUUID }: any) => {
+        await voice.initializePushRegistry();
+        const _user = await AsyncStorage.getItem("loggedInUser");
+        const _payload = await AsyncStorage.getItem("payload");
+        const callInfo = JSON.parse(_payload || "{}");
+        const _userData = JSON.parse(String(_user));
+
+        const token = defaultStore.getState().voice.accessToken;
+        const phoneNumberResult = await settlePromise(
+          auth.getPhone(_userData?.userId)
+        );
+        if (phoneNumberResult.status === "rejected") {
+          return isRejectedWithValue({
+            reason: "PROFILE_ERROR",
+            error: miniSerializeError(phoneNumberResult.reason),
+          });
+        }
+
+        const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
+        if (token && token.status == "fulfilled") {
+          dispatch(setConfId(callInfo?.confId));
+          if (timeout) {
+            clearTimeout(timeout);
+          }
+          timeout = setTimeout(async () => {
+            const acceptResult = await settlePromise(
+              voice.connect(token.value, {
+                params: {
+                  To: `+${phoneNumber}`,
+                  uuId: callInfo?.confId,
+                  ClientId: _userData.userId,
+                  name: _userData.name,
+                  operatorId: _userData?.agentId,
+                  From: `+${callInfo?.customerNumber}`,
+                  accept: "true",
+                  callNotFromCampaign: "true",
+                  operatorName: _userData?.name,
+                },
+              })
+            );
+          }, 1000);
+        }
+
+        RNCallKeep.startCall(callUUID, "Bling Phone", callInfo?.customerNumber);
       };
+
       RNCallKeep.addEventListener("answerCall", onAnswerCallAction);
       RNCallKeep.addEventListener("endCall", onEndCallAction);
 

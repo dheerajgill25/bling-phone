@@ -98,7 +98,10 @@ const ActiveCall: React.FC<Props> = ({
     dialpad.setIsVisible(false);
     appDispatch(setCallDisConnect(false));
     appDispatch(setHasAccept(false));
-    RNCallKeep.endCall(uuid);
+    const isActiveCall = await RNCallKeep.isCallActive(uuid);
+    if (isActiveCall) {
+      RNCallKeep.endCall(uuid);
+    }
   };
   useEffect(() => {
     if (callDisconnect) {

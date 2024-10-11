@@ -1665,11 +1665,6 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNNotifee (9.0.2):
-    - React-Core
-    - RNNotifee/NotifeeCore (= 9.0.2)
-  - RNNotifee/NotifeeCore (9.0.2):
-    - React-Core
   - RNPermissions (4.1.5):
     - React-Core
   - RNReanimated (3.15.1):
@@ -1880,7 +1875,6 @@ DEPENDENCIES:
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - RNFS (from `../node_modules/react-native-fs`)
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
-  - "RNNotifee (from `../node_modules/@notifee/react-native`)"
   - RNPermissions (from `../node_modules/react-native-permissions`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
@@ -2061,8 +2055,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-fs"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
-  RNNotifee:
-    :path: "../node_modules/@notifee/react-native"
   RNPermissions:
     :path: "../node_modules/react-native-permissions"
   RNReanimated:
@@ -2165,7 +2157,6 @@ SPEC CHECKSUMS:
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: 939f21fabf5d45a725c0bf175eb819dd25cf2e70
-  RNNotifee: 2b7df6e32a9cc24b9af6b410fa7db1cd2f411d6d
   RNPermissions: 35fa0f411f1e6319a61c3885453d1b93db5ad73e
   RNReanimated: b0912c8ba12f6c03db07c851c4de71c3eed6c83c
   RNScreens: 19719a9c326e925498ac3b2d35c4e50fe87afc06

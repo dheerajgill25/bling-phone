@@ -26,7 +26,7 @@ import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setDigits, setQueueDialog } from "../../appUser";
+import { setDigits, setQueueDialog, setRequestId } from "../../appUser";
 
 const sliceName = "callInvite" as const;
 
@@ -110,6 +110,7 @@ export const receiveCallFromVOIP = createTypedAsyncThunk<
       status: "idle",
     })
   );
+  dispatch(setRequestId(requestId))
   return requestId;
 });
 
@@ -164,15 +165,18 @@ export const acceptCallInvite = createTypedAsyncThunk<
       })
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
+    const _payload = await AsyncStorage.getItem("payload");
+
     const _userData = JSON.parse(String(_user))
-    console.log('token.value----', token.value)
+    const payload = JSON.parse(String(_payload))
+
     const acceptResult = await settlePromise(
       voice.connect(token.value, {
         params: {
-          To: `+${callInvite.getTo()}`,
-          uuId: callInvite.getCallSid(),
-          ClientId: userData.userId,
-          name: userData.name,
+          To: `+${callInvite.getTo() || payload.customerNumber}`,
+          uuId: callInvite.getCallSid() || payload.confId,
+          ClientId: _userData.userId,
+          name: _userData.name,
           operatorId: _userData?.agentId,
           From: `+${callInvite.getFrom()}`,
           accept: "true",

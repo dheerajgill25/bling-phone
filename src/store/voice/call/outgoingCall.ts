@@ -8,6 +8,7 @@ import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
 import { auth } from "../../../util/auth";
 import { appDispatch } from "../../app";
 import { showloader } from "../../loader";
+import { defaultUrl } from "../../../util/fetch";
 
 export type MakeOutgoingCallRejectValue =
   | {
@@ -35,6 +36,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     const token = getState().voice.accessToken;
     const userData = getState().user;
     const profile = getState().profile;
+    console.log("profile------", profile)
     if (token?.status !== "fulfilled") {
       return rejectWithValue({ reason: "TOKEN_UNFULFILLED" });
     }
@@ -48,7 +50,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
 
     try {
       const response = await fetch(
-        "https://www.bling-center.com/platform/twilio/outgoing",
+        defaultUrl + "/platform/twilio/outgoing",
         {
           method: "POST",
           headers: {

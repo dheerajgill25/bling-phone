@@ -42,9 +42,7 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     SoundRepo.stop();
     hangup.handle()
-    console.log('====================================');
-    console.log(callInviteEntity);
-    console.log('====================================');
+    console.log('callInviteEntity?.id', callInviteEntity?.id)
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       dispatch(setQueueDialog(false))

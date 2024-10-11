@@ -1,5 +1,4 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { _ } from "ts-pattern/dist/patterns";
 
 export const sliceName = "appUser" as const;
 export interface ICallReceipt {
@@ -22,7 +21,8 @@ interface IInitialState {
   hasAccept: boolean;
   incomingCount: number;
   callInvites: any[]
-  uuid: string
+  uuid: string;
+  requestId: string;
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -36,7 +36,7 @@ const initialState: IInitialState = {
   hasAccept: false,
   incomingCount: 0,
   callInvites: [],
-  uuid: ''
+  uuid: '', requestId: ''
 
 
 };
@@ -91,6 +91,10 @@ const appUserSlice = createSlice({
     setUUId(state, action: PayloadAction<string>) {
 
       state.uuid = action.payload;
+    },
+    setRequestId(state, action: PayloadAction<string>) {
+
+      state.requestId = action.payload;
     }
   },
 });
@@ -108,7 +112,8 @@ export const {
   setDescreseIncomingCount,
   setMultipleCallInvity,
   setRemoveMultipleCallInvity,
-  setUUId
+  setUUId,
+  setRequestId
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;

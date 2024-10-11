@@ -1,17 +1,24 @@
 import React from "react";
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
-import { StackNavigationProp, StackParamList } from "../types";
+import { StackNavigationProp } from "../types";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
+import { AppFontFamily } from "../../theme/AppFontFamily";
+import { navigationRef } from "../../util/navigation";
+
 const ChatCompoment = ({ data }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
+
+  // Extract first and last name initials from the username
+  const getInitials = (name: string) => {
+    const nameParts = name.split(" ");
+    const firstNameInitial = nameParts[0]?.[0] || "";
+    const lastNameInitial = nameParts[1]?.[0] || "";
+    return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
+  };
+
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     day: "numeric",
     month: "short",
@@ -23,24 +30,17 @@ const ChatCompoment = ({ data }: any) => {
   return (
     <TouchableOpacity
       onPress={() => {
-        navigation.navigate("ChatSupport", { data });
+        console.log(data);
+        //@ts-ignore
+        navigationRef.navigate("ChatDetails", { data });
       }}
     >
       <View style={styles.row}>
-        <ImageBackground
-          source={require("../../../assets/icons/profile.png")}
-          style={styles.userThumbanil}
-          imageStyle={{ borderRadius: 100 }}
-        >
-          {data && data.username == "WEB CHAT" && (
-            <Icon
-              name="chatbubbles-outline"
-              color={AppColor.primary}
-              style={styles.bubbleIcon}
-              size={20}
-            />
-          )}
-        </ImageBackground>
+        <View style={styles.userThumbnail}>
+          <AppText style={styles.initialsText}>
+            {data?.userId ? getInitials(data?.userId) : "~"}
+          </AppText>
+        </View>
         <View style={styles.messageBox}>
           {data?.userId ? (
             <AppText style={styles.numberText}>{data?.userId}</AppText>
@@ -66,6 +66,7 @@ const ChatCompoment = ({ data }: any) => {
 };
 
 export default ChatCompoment;
+
 const styles = StyleSheet.create({
   row: {
     display: "flex",
@@ -75,45 +76,50 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderTopWidth: 1,
     borderTopColor: "#DFDFDF",
-    alignItems: "center",
+    alignItems: "flex-start",
   },
-  userThumbanil: {
-    backgroundColor: AppColor.textSecondary,
-    padding: 15,
+  userThumbnail: {
+    backgroundColor: "#D7D7D7",
+    justifyContent: "center",
+    alignItems: "center",
     flex: 1,
-    borderRadius: 70,
-    height: 70,
-    maxWidth: 70,
-    width: 70,
+    borderRadius: 40,
+    height: 40,
+    maxWidth: 40,
+    width: 40,
     position: "relative",
+  },
+  initialsText: {
+    fontSize: 12,
+    color: AppColor.primary,
+    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
   },
   messageBox: {
     flexDirection: "column",
     flex: 1,
     paddingHorizontal: 10,
   },
-
   numberText: {
-    color: "black",
+    color: "#101828",
     fontSize: 18,
-    fontWeight: "700",
-    marginBottom: 7,
+    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    marginBottom: 5,
   },
   message_details: {
     flexDirection: "column",
     alignItems: "flex-end",
     maxWidth: 130,
-    Width: 130,
   },
   messageText: {
     fontSize: 14,
     overflow: "hidden",
-    color: "black",
+    color: "#475467",
   },
   time: {
     fontSize: 12,
     textTransform: "capitalize",
     marginBottom: 2,
+    color: "#475467",
   },
   round: {
     backgroundColor: AppColor.primary,
@@ -126,10 +132,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 10,
     overflow: "hidden",
-  },
-  bubbleIcon: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
+    marginTop: 5,
   },
 });
