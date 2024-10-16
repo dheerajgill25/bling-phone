@@ -104,7 +104,6 @@ export function initializeAuth() {
       password: encodeURIComponent(params.password)
     }
     const authData = _paramsToString(_parms);
-    console.log(`${defaultUrl}/platform/login?${authData}`)
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });
@@ -164,7 +163,6 @@ export function initializeAuth() {
         method: "POST",
 
       });
-      console.log(response);
 
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
@@ -272,7 +270,6 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`
       );
-      console.log(`${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`)
       const data: any = await res.json();
       appDispatch(showloader(false));
       if (!data) {
@@ -408,7 +405,6 @@ export function initializeAuth() {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
     }
-    console.log("rejectr0-------", data)
     if (data && data.status == 200) {
       SoundRepo.stop();
       setTimeout(() => {
@@ -475,7 +471,8 @@ export function initializeAuth() {
       }
       if (initialPage && res) {
         if (callback) callback(true)
-        navigationRef.navigate("ChatSupport", { data: res });
+        //@ts-ignore
+        navigationRef.navigate("ChatDetails", { data: res });
         getChatDetails(clientId, Caller, socialId, page);
       }
       if (res) {
@@ -549,7 +546,6 @@ export function initializeAuth() {
   };
 
   const doHoldCall = async (req: any) => {
-    console.log("req", req);
     const data = await fetch(`${defaultUrl}/platform/twilio/holdCall?${req}`, {
       method: "POST",
       headers: {
@@ -654,7 +650,6 @@ export function initializeAuth() {
   };
   const getCrmContacts = async (clientId: string, search: string) => {
     const params = _paramsToString({ clientId, search })
-    console.log(`${defaultUrl}/crm/searchname?${params}`)
     const data = await fetch(
       `${defaultUrl}/crm/searchname?${params}`,
       {

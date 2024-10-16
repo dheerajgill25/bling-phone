@@ -70,7 +70,7 @@ const ChatSupport = ({ route }: any) => {
         setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 })
       );
     };
-  }, [isFocus]);
+  }, [isFocus, data]);
   useEffect(() => {
     if (data && data?.newMsgCount > 0 && !data?.seen) {
       auth.doSeenMessage(data?.id);

@@ -71,7 +71,6 @@ const ChatInit = ({
   const handleSend = () => {
     let _phone = `+${phoneNumber}`;
     if (_phone && _phone.length >= 10 && message) {
-      console.log(_phone);
       auth.sendMessage(
         _phone,
         phoneBling?.blingPhoneNumber,

@@ -69,7 +69,6 @@ export const getProfile = createTypedAsyncThunk<
       const clientId = profileResult.value.clientId;
       const profileImage = profileResult.value.image;
       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-
       const playerId = (await AsyncStorage.getItem("oneSignalId")) || null;
 
       return {

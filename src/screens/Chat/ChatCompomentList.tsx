@@ -30,7 +30,6 @@ const ChatCompoment = ({ data }: any) => {
   return (
     <TouchableOpacity
       onPress={() => {
-        console.log(data);
         //@ts-ignore
         navigationRef.navigate("ChatDetails", { data });
       }}

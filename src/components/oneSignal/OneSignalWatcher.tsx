@@ -328,9 +328,10 @@ const OneSignalWatcher = ({
           user && user.status == "fulfilled" && (user?.userId as string);
         auth.verifyPlayerId(userId as string);
       });
-      VoipPushNotification.addEventListener("notification", (notification) => {
-        console.log("notification voip", notification);
-      });
+      VoipPushNotification.addEventListener(
+        "notification",
+        (notification) => {}
+      );
 
       // Event listener for VoIP push notification load events
       VoipPushNotification.addEventListener("didLoadWithEvents", (events) => {

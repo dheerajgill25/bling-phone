@@ -27,6 +27,9 @@ import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setDigits, setQueueDialog, setRequestId } from "../../appUser";
+import { showAlert } from "../../../components/Alert";
+import { logout } from "../../user";
+import RNCallKeep from "react-native-callkeep";
 
 const sliceName = "callInvite" as const;
 
@@ -166,12 +169,14 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _payload = await AsyncStorage.getItem("payload");
+    const tokenV = await AsyncStorage.getItem("accessToken");
 
     const _userData = JSON.parse(String(_user))
     const payload = JSON.parse(String(_payload))
+    const accessToken: any = JSON.parse(String(tokenV))
 
     const acceptResult = await settlePromise(
-      voice.connect(token.value, {
+      voice.connect(token.value || accessToken?.value, {
         params: {
           To: `+${callInvite.getTo() || payload.customerNumber}`,
           uuId: callInvite.getCallSid() || payload.confId,
@@ -210,8 +215,10 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const callInfo = getCallInfo(call);
     callMap.set(id, call);
 
-    call.on(TwilioCall.Event.ConnectFailure, (error: any) =>
+    call.on(TwilioCall.Event.ConnectFailure, (error: any) => {
       console.error("ConnectFailure:", error)
+      showAlert({ message: "Token expired,Please relogin", buttons: [{ onPress: () => { dispatch(logout()); RNCallKeep.endAllCalls(); dispatch(removeCallInvite(id)) }, title: "Okay" }] })
+    }
     );
     call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
     call.on(TwilioCall.Event.Reconnecting, (error: any) =>

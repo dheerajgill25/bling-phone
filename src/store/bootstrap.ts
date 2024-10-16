@@ -64,12 +64,12 @@ export const bootstrapUser = createTypedAsyncThunk<
         login.fulfilled(loginResponse, requestId, { ...originalArgs, password: '' })
       );
 
-      if (_user.userId) {
-        const getAccessTokenResult = await dispatch(getAccessToken());
-        if (getAccessToken.rejected.match(getAccessTokenResult)) {
-          return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-        }
-      }
+      // if (_user.userId) {
+      //   const getAccessTokenResult = await dispatch(getAccessToken());
+      //   if (getAccessToken.rejected.match(getAccessTokenResult)) {
+      //     return rejectWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
+      //   }
+      // }
       return "LOGGED_IN";
     }
 

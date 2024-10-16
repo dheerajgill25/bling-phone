@@ -15,6 +15,7 @@ import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
 import useActiveCallScreen from "../ActiveCall/hooks";
+import RNCallKeep from "react-native-callkeep";
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
   handleAccept: () => Promise<void>;
@@ -40,9 +41,9 @@ export const useCallInvite = (): HookReturnValue => {
     }
   );
   const handleAccept = React.useCallback(async () => {
+    RNCallKeep.endAllCalls()
     SoundRepo.stop();
     hangup.handle()
-    console.log('callInviteEntity?.id', callInviteEntity?.id)
     if (callInviteEntity?.id) {
       await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
       dispatch(setQueueDialog(false))

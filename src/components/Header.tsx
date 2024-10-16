@@ -22,7 +22,6 @@ const ChatHeader = () => {
   const dispatch = useDispatch<Dispatch>();
   //@ts-ignore
   const data: any = navigationRef.getCurrentRoute()?.params?.data;
-  console.log(data);
   const user = require("../../assets/icons/profile.png");
   const doMakeCall = async (item: {
     to: string;

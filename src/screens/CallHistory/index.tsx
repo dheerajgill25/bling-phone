@@ -34,7 +34,6 @@ const CallHistoryScreen = () => {
       setCallList([...callLogs]);
     }
   };
-  console.log(callList?.[0]);
   // useEffect(() => {
   //   if (callLogs && callLogs?.length > 0) {
   //     setCallList([...callLogs]);

@@ -62,23 +62,19 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ visible, onClose }) => {
   };
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
+    console.log("extractedNumber", extractedNumber);
     setPhoneNumber(String(extractedNumber));
     setQuery(item);
     setSuggestions([]);
-    onClose();
-    //@ts-ignore
-    navigationRef.navigate("ChatDetails", {
-      data: { profileIds: `+${extractedNumber}` },
-    });
+    handleSend(extractedNumber as string);
   };
-  const handleSend = () => {
-    let _phone = `+${phoneNumber}`;
+  const handleSend = (extractedNumber: string) => {
+    let _phone = `+${extractedNumber}`;
     if (_phone && _phone.length >= 10) {
-      console.log(_phone);
       auth.sendMessage(
         _phone,
         phoneBling?.blingPhoneNumber,
-        "",
+        "Hello",
         //@ts-ignore
         user?.userId,
         "",

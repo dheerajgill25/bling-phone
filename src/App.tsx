@@ -25,7 +25,7 @@ import { hideLoader, showloader } from "./store/loader";
 const App = () => {
   const [appState, setAppState] = useState(AppState.currentState);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
-  useVoIP();
+
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -79,7 +79,7 @@ const App = () => {
       defaultStore.dispatch(hideLoader(false));
     };
   }, [appState]);
-
+  useVoIP();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

@@ -133,7 +133,6 @@ const AddContact = ({ route }: any) => {
   const handleSave = () => {
     if (validateInputs()) {
       doAddNewCustomer(crmDetails, (success) => {
-        console.log(success);
         navigation.goBack();
       });
     } else {

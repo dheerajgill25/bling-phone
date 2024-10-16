@@ -38,8 +38,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { generateUUID } from "../util/behavior";
 import { useCallInvite } from "../screens/CallInvite/hooks";
 import { auth } from "../util/auth";
-import { voice } from "../util/voice";
-import { connectEvent, sendDigitsActiveCall, setActiveCallInfo, setConfId } from "../store/voice/call/activeCall";
+import { setConfId } from "../store/voice/call/activeCall";
 import { showAlert } from "../components/Alert";
 import SoundRepo from "../repo/SoundRepo";
 import { showToast } from "../store/toast";
@@ -313,7 +312,6 @@ const useVoIP = () => {
                                     for (let voipPushEvent of events) {
                                           let { name, data }: any = voipPushEvent;
                                           if (name === VoipPushNotification.RNVoipPushRemoteNotificationsRegisteredEvent) {
-                                                console.log('checking', data);
                                           } else if (name === VoipPushNotification.RNVoipPushRemoteNotificationReceivedEvent) {
 
                                                 const payload = data?.payload;
@@ -331,10 +329,10 @@ const useVoIP = () => {
                                                       }
 
                                                       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-                                                      const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
-                                                      if (getAccessToken.rejected.match(getAccessTokenResult)) {
-                                                            return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-                                                      }
+                                                      // const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
+                                                      // if (getAccessToken.rejected.match(getAccessTokenResult)) {
+                                                      //       return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
+                                                      // }
                                                       await handleVoipNotification(payload, phoneNumber);
                                                 }
 
@@ -344,7 +342,6 @@ const useVoIP = () => {
                               });
 
                               VoipPushNotification.addEventListener("notification", async (notification) => {
-                                    console.log('notification0-----', notification)
                               });
 
                               const eventEmitter = new NativeEventEmitter(
@@ -366,100 +363,97 @@ const useVoIP = () => {
                                                 }
 
                                                 const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-                                                const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
-                                                if (getAccessToken.rejected.match(getAccessTokenResult)) {
-                                                      return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-                                                }
+
+                                                // const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
+                                                // if (getAccessToken.rejected.match(getAccessTokenResult)) {
+                                                //       return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
+                                                // }
                                                 await handleVoipNotification(payload, phoneNumber);
                                           }
                                     }
                               );
 
                               RNCallKeep.addEventListener("answerCall", async ({ callUUID }) => {
-                                    const token = defaultStore.getState().voice.accessToken;
 
-                                    const phoneNumber = defaultStore.getState().appUser.callReceipt.phoneNumber;
-                                    if (token.status == 'fulfilled') {
-                                          const _user = await AsyncStorage.getItem("loggedInUser");
-                                          const _payload = await AsyncStorage.getItem("payload");
-
-                                          const _userData = JSON.parse(String(_user))
-                                          const payload = JSON.parse(String(_payload))
-                                          console.log('requestId----', {
-                                                To: `+${payload.customerNumber}`,
-                                                uuId: payload.confId,
-                                                ClientId: _userData.userId,
-                                                name: _userData.name,
-                                                operatorId: _userData?.agentId,
-                                                From: `+${phoneNumber}`,
-                                                accept: "true",
-                                                callNotFromCampaign: "true",
-                                                operatorName: _userData?.name
-                                          })
-                                          const acceptResult = await settlePromise(
-                                                voice.connect(token.value, {
-                                                      params: {
-                                                            To: `+${payload.customerNumber}`,
-                                                            uuId: payload.confId,
-                                                            ClientId: _userData.userId,
-                                                            name: _userData.name,
-                                                            operatorId: _userData?.agentId,
-                                                            From: `+${phoneNumber}`,
-                                                            accept: "true",
-                                                            callNotFromCampaign: "true",
-                                                            operatorName: _userData?.name
-                                                      },
-                                                })
-                                          );
-                                          console.log('acceptResult', acceptResult)
-                                          defaultStore.dispatch(setDigits(""));
-                                          defaultStore.dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
-                                          if (acceptResult.status === "rejected") {
-                                                if (acceptResult && acceptResult.status == "rejected") {
-                                                      await auth.doPostError({
-                                                            message: `REJECT_CALL ${acceptResult?.status}`,
-                                                      });
-                                                      defaultStore.dispatch(showloader(false));
-                                                }
-                                                await auth.doPostError({
-                                                      message: `ACCEPT_CALL ${acceptResult.reason}`,
-                                                });
-                                                return isRejectedWithValue({
-                                                      reason: "NATIVE_MODULE_REJECTED",
-                                                      error: miniSerializeError(acceptResult.reason),
-                                                });
+                                    setTimeout(() => {
+                                          if (navigationRef.isReady()) {
+                                                navigationRef.navigate("VoipIncoming")
+                                          } else {
+                                                console.log("navigation not ready")
                                           }
+                                    }, 1000)
+                                    // const phoneNumber = defaultStore.getState().appUser.callReceipt.phoneNumber;
+                                    // const _user = await AsyncStorage.getItem("loggedInUser");
+                                    // const _payload = await AsyncStorage.getItem("payload");
+                                    // const accessToken: any = await AsyncStorage.getItem("accessToken");
+                                    // const token = JSON.parse(accessToken)
+                                    // const _userData = JSON.parse(String(_user))
+                                    // const payload = JSON.parse(String(_payload))
+                                    // voice.connect(token?.value, {
+                                    //       params: {
+                                    //             To: `+${payload.customerNumber}`,
+                                    //             uuId: payload.confId,
+                                    //             ClientId: _userData.userId,
+                                    //             name: _userData.name,
+                                    //             operatorId: _userData?.agentId,
+                                    //             accept: "true",
+                                    //             callNotFromCampaign: "true",
+                                    //             operatorName: _userData?.name
+                                    //       },
+                                    // }).then((values => {
+                                    //       console.log("values=======", values)
+                                    // })).catch((error) => {
+                                    //       console.log("error------- in call accept", error)
+                                    // })
 
-                                          defaultStore.dispatch(removeCallInvite(requestId));
+                                    // defaultStore.dispatch(setDigits(""));
+                                    // defaultStore.dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+                                    // if (acceptResult.status === "rejected") {
+                                    //       if (acceptResult && acceptResult.status == "rejected") {
+                                    //             await auth.doPostError({
+                                    //                   message: `REJECT_CALL ${acceptResult?.status}`,
+                                    //             });
+                                    //             defaultStore.dispatch(showloader(false));
+                                    //       }
+                                    //       await auth.doPostError({
+                                    //             message: `ACCEPT_CALL ${acceptResult.reason}`,
+                                    //       });
+                                    //       return isRejectedWithValue({
+                                    //             reason: "NATIVE_MODULE_REJECTED",
+                                    //             error: miniSerializeError(acceptResult.reason),
+                                    //       });
+                                    // }
 
-                                          const call = acceptResult.value;
+                                    // defaultStore.dispatch(removeCallInvite(requestId));
 
-                                          call.on(TwilioCall.Event.ConnectFailure, (error: any) =>
-                                                console.error("ConnectFailure:", error)
-                                          );
-                                          call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
-                                          call.on(TwilioCall.Event.Reconnecting, (error: any) =>
-                                                console.error("Reconnecting:", error)
-                                          );
-                                          call.on(TwilioCall.Event.Disconnected, (error: any) => {
-                                                if (error) {
-                                                      console.error("Disconnected:", error);
-                                                }
-                                          });
+                                    // const call = acceptResult.value;
 
-                                          Object.values(TwilioCall.Event).forEach((callEvent) => {
-                                                call.on(callEvent, () => {
-                                                      defaultStore.dispatch(setActiveCallInfo({ id: requestId, info: getCallInfo(call) }));
-                                                });
-                                          });
+                                    // call.on(TwilioCall.Event.ConnectFailure, (error: any) =>
+                                    //       console.error("ConnectFailure:", error)
+                                    // );
+                                    // call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
+                                    // call.on(TwilioCall.Event.Reconnecting, (error: any) =>
+                                    //       console.error("Reconnecting:", error)
+                                    // );
+                                    // call.on(TwilioCall.Event.Disconnected, (error: any) => {
+                                    //       if (error) {
+                                    //             console.error("Disconnected:", error);
+                                    //       }
+                                    // });
 
-                                          call.once(TwilioCall.Event.Connected, () => {
-                                                defaultStore.dispatch(connectEvent({ id: requestId, timestamp: Date.now() }));
-                                          });
+                                    // Object.values(TwilioCall.Event).forEach((callEvent) => {
+                                    //       call.on(callEvent, () => {
+                                    //             defaultStore.dispatch(setActiveCallInfo({ id: requestId, info: getCallInfo(call) }));
+                                    //       });
+                                    // });
 
-                                          //return callInvite;
+                                    // call.once(TwilioCall.Event.Connected, () => {
+                                    //       defaultStore.dispatch(connectEvent({ id: requestId, timestamp: Date.now() }));
+                                    // });
 
-                                    }
+                                    //return callInvite;
+
+
                                     // await voice.initializePushRegistry();
 
                                     // VoipPushNotification.onVoipNotificationCompleted(callUUID)

@@ -30,7 +30,6 @@ export const register = createTypedAsyncThunk<
 >("registration/register", async (_, { getState, rejectWithValue }) => {
   await voice.initializePushRegistry();
   const { accessToken } = getState().voice;
-  console.log("Access Token on register ====", accessToken);
 
   if (accessToken?.status !== "fulfilled") {
     return rejectWithValue({ reason: "ACCESS_TOKEN_NOT_FULFILLED" });
