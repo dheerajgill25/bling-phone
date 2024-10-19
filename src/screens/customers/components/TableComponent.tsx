@@ -79,9 +79,23 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
     <View style={styles.headerContainer}>
       <TouchableOpacity
         style={styles.headerCell}
-        onPress={() => sortData("phone")}
+        onPress={() => sortData("firstName")}
       >
         <Text style={styles.headerText}>Name</Text>
+        <Icon
+          name={
+            sortColumn === "firstName" && sortOrder === "asc"
+              ? "arrow-up"
+              : "arrow-down"
+          }
+          size={16}
+        />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.headerCell}
+        onPress={() => sortData("phone")}
+      >
+        <Text style={styles.headerText}>Phone</Text>
         <Icon
           name={
             sortColumn === "phone" && sortOrder === "asc"
@@ -91,33 +105,19 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
           size={16}
         />
       </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.headerCell}
-        onPress={() => sortData("lastContactDate")}
-      >
-        <Text style={styles.headerText}>Last Contact</Text>
-        <Icon
-          name={
-            sortColumn === "lastContactDate" && sortOrder === "asc"
-              ? "arrow-up"
-              : "arrow-down"
-          }
-          size={16}
-        />
-      </TouchableOpacity>
-      <View style={[styles.headerCell, { maxWidth: 50 }]}></View>
+      <View style={[styles.headerCell, { maxWidth: 20 }]}></View>
     </View>
   );
 
   const renderItem = ({ item }: { item: ClientData }) => (
     <View style={styles.rowContainer}>
       <View style={styles.cell}>
-        <Text style={styles.name}>{item?.firstName || item?.phone}</Text>
+        <Text style={styles.name}>
+          {item?.firstName || `~ unsaved contact ~`}
+        </Text>
       </View>
       <View style={styles.cell}>
-        <Text style={styles.name}>
-          {moment(item.lastContactDate).format("MM/DD/YYYY")}
-        </Text>
+        <Text style={styles.name}>{item?.phone}</Text>
       </View>
       <TouchableOpacity
         onPress={() =>
@@ -125,7 +125,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
             req: { isView: true, ...item },
           })
         }
-        style={[styles.cell, { maxWidth: 50 }]}
+        style={[styles.cell, { maxWidth: 20 }]}
       >
         <Icon name="eye" size={16} color="#98A2B3" />
       </TouchableOpacity>

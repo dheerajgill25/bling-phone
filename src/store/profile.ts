@@ -65,7 +65,6 @@ export const getProfile = createTypedAsyncThunk<
       if (!phoneNumberResult.value) {
         throw new Error("Phone number data is undefined");
       }
-
       const clientId = profileResult.value.clientId;
       const profileImage = profileResult.value.image;
       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;

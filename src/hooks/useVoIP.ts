@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Platform, NativeEventEmitter, NativeModules } from "react-native";
+import { Platform, NativeEventEmitter, NativeModules, PermissionsAndroid } from "react-native";
 import {
       NotificationWillDisplayEvent,
       OneSignal,
@@ -66,7 +66,6 @@ interface NotificationData {
 }
 
 const useVoIP = () => {
-      const { handleAccept, handleReject } = useCallInvite();
       const user = defaultStore.getState().user;
       const requestId = useSelector((state: State) => state.appUser.requestId)
       const handleVoipNotification = async (
@@ -252,6 +251,27 @@ const useVoIP = () => {
                               OneSignal.Notifications.requestPermission(true);
                               VoipPushNotification.registerVoipToken();
                               auth.verifyPlayerId(userId as string);
+                              RNCallKeep.setup({
+                                    ios: {
+                                          appName: "Bling Phone",
+                                          supportsVideo: true,
+                                    },
+                                    android: {
+                                          alertTitle: 'Permissions required',
+                                          alertDescription: 'This application needs to access your phone accounts',
+                                          cancelButton: 'Cancel',
+                                          okButton: 'ok',
+                                          imageName: 'phone_account_icon',
+                                          additionalPermissions: [PermissionsAndroid.PERMISSIONS.example],
+                                          // Required to get audio in background when using Android 11
+                                          foregroundService: {
+                                                channelId: 'com.bling.cloud',
+                                                channelName: 'Foreground service for my app',
+                                                notificationTitle: 'My app is running on background',
+                                                notificationIcon: 'Path to the resource icon of the notification',
+                                          },
+                                    }
+                              })
                         }
 
                         OneSignal.Notifications.addEventListener(
@@ -329,10 +349,6 @@ const useVoIP = () => {
                                                       }
 
                                                       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-                                                      // const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
-                                                      // if (getAccessToken.rejected.match(getAccessTokenResult)) {
-                                                      //       return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-                                                      // }
                                                       await handleVoipNotification(payload, phoneNumber);
                                                 }
 
@@ -342,6 +358,7 @@ const useVoIP = () => {
                               });
 
                               VoipPushNotification.addEventListener("notification", async (notification) => {
+
                               });
 
                               const eventEmitter = new NativeEventEmitter(
@@ -374,100 +391,29 @@ const useVoIP = () => {
                               );
 
                               RNCallKeep.addEventListener("answerCall", async ({ callUUID }) => {
-
+                                    RNCallKeep.backToForeground()
                                     setTimeout(() => {
                                           if (navigationRef.isReady()) {
-                                                navigationRef.navigate("VoipIncoming")
+                                                navigationRef.navigate("VoipIncoming", { type: "accept" })
                                           } else {
                                                 console.log("navigation not ready")
                                           }
-                                    }, 1000)
-                                    // const phoneNumber = defaultStore.getState().appUser.callReceipt.phoneNumber;
-                                    // const _user = await AsyncStorage.getItem("loggedInUser");
-                                    // const _payload = await AsyncStorage.getItem("payload");
-                                    // const accessToken: any = await AsyncStorage.getItem("accessToken");
-                                    // const token = JSON.parse(accessToken)
-                                    // const _userData = JSON.parse(String(_user))
-                                    // const payload = JSON.parse(String(_payload))
-                                    // voice.connect(token?.value, {
-                                    //       params: {
-                                    //             To: `+${payload.customerNumber}`,
-                                    //             uuId: payload.confId,
-                                    //             ClientId: _userData.userId,
-                                    //             name: _userData.name,
-                                    //             operatorId: _userData?.agentId,
-                                    //             accept: "true",
-                                    //             callNotFromCampaign: "true",
-                                    //             operatorName: _userData?.name
-                                    //       },
-                                    // }).then((values => {
-                                    //       console.log("values=======", values)
-                                    // })).catch((error) => {
-                                    //       console.log("error------- in call accept", error)
-                                    // })
+                                    }, 2000)
 
-                                    // defaultStore.dispatch(setDigits(""));
-                                    // defaultStore.dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
-                                    // if (acceptResult.status === "rejected") {
-                                    //       if (acceptResult && acceptResult.status == "rejected") {
-                                    //             await auth.doPostError({
-                                    //                   message: `REJECT_CALL ${acceptResult?.status}`,
-                                    //             });
-                                    //             defaultStore.dispatch(showloader(false));
-                                    //       }
-                                    //       await auth.doPostError({
-                                    //             message: `ACCEPT_CALL ${acceptResult.reason}`,
-                                    //       });
-                                    //       return isRejectedWithValue({
-                                    //             reason: "NATIVE_MODULE_REJECTED",
-                                    //             error: miniSerializeError(acceptResult.reason),
-                                    //       });
-                                    // }
-
-                                    // defaultStore.dispatch(removeCallInvite(requestId));
-
-                                    // const call = acceptResult.value;
-
-                                    // call.on(TwilioCall.Event.ConnectFailure, (error: any) =>
-                                    //       console.error("ConnectFailure:", error)
-                                    // );
-                                    // call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
-                                    // call.on(TwilioCall.Event.Reconnecting, (error: any) =>
-                                    //       console.error("Reconnecting:", error)
-                                    // );
-                                    // call.on(TwilioCall.Event.Disconnected, (error: any) => {
-                                    //       if (error) {
-                                    //             console.error("Disconnected:", error);
-                                    //       }
-                                    // });
-
-                                    // Object.values(TwilioCall.Event).forEach((callEvent) => {
-                                    //       call.on(callEvent, () => {
-                                    //             defaultStore.dispatch(setActiveCallInfo({ id: requestId, info: getCallInfo(call) }));
-                                    //       });
-                                    // });
-
-                                    // call.once(TwilioCall.Event.Connected, () => {
-                                    //       defaultStore.dispatch(connectEvent({ id: requestId, timestamp: Date.now() }));
-                                    // });
-
-                                    //return callInvite;
-
-
-                                    // await voice.initializePushRegistry();
-
-                                    // VoipPushNotification.onVoipNotificationCompleted(callUUID)
-                                    // handleAccept();
                               });
 
-                              RNCallKeep.addEventListener("endCall", ({ callUUID }) => {
+                              RNCallKeep.addEventListener("endCall", async ({ callUUID }) => {
+                                    const _payload = await AsyncStorage.getItem("payload")
+                                    const payload = JSON.parse(_payload || "{}")
                                     VoipPushNotification.onVoipNotificationCompleted(callUUID)
+                                    auth.rejectCall(payload?.confId)
                                     RNCallKeep.endCall(callUUID)
-                                    // handleReject(); // Use handleReject from the hook
                               });
 
                               return () => {
                                     eventListener.remove();
+                                    RNCallKeep.removeEventListener("answerCall")
+                                    RNCallKeep.removeEventListener("endCall")
                               };
                         }
                   } catch (error) {

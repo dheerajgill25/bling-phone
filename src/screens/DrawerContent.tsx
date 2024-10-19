@@ -69,7 +69,9 @@ export default function DrawerContent(
             </AppText>
           </View>
           <View style={style.detail}>
-            <AppText style={style.name}>{user?.name}</AppText>
+            <AppText style={style.name}>
+              {user.status == "fulfilled" && user?.name}
+            </AppText>
             <AppText style={style.email}>
               +{phoneNumber?.blingPhoneNumber}
             </AppText>
@@ -86,13 +88,19 @@ export default function DrawerContent(
 
       <View style={style.view}>
         <TouchableOpacity
-          style={style.rowVerticalCenter}
+          style={[style.rowVerticalCenter]}
           onPress={handleLogout}
         >
           <Icon name="logout" size={20} color={"white"} />
           <AppText style={style.logoutText}>Logout</AppText>
         </TouchableOpacity>
-        <AppText style={style.versionText}>Version 1.0.11</AppText>
+      </View>
+      <View style={style.notes}>
+        <AppText style={style.versionText}>
+          For best experience, please use Bling on your Desktop or Laptop Chrome
+          Browser
+        </AppText>
+        <AppText style={style.versionText}>Version 1.0.12</AppText>
       </View>
     </View>
   );
@@ -111,7 +119,8 @@ function useStyle() {
         view: {
           padding: 20,
           borderTopWidth: 1,
-          borderTopColor: "#ccc",
+          borderColor: "#ccc",
+          borderBottomWidth: 1,
         },
         logoutText: {
           fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
@@ -181,6 +190,9 @@ function useStyle() {
           textAlign: "center",
           fontSize: 13,
           marginTop: 10,
+        },
+        notes: {
+          padding: 20,
         },
       }),
     []

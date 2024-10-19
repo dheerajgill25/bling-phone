@@ -45,8 +45,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     if (profile.status !== "fulfilled") {
       return rejectWithValue({ reason: "PROFILE_NOT_SETUP" });
     }
-    const phone = profile.phone;
-
+    const phone = profile.status == "fulfilled" && profile.data?.phone;
     try {
       const response = await fetch(
         defaultUrl + "/platform/twilio/outgoing",
@@ -55,7 +54,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
           },
-          body: `To=+${to}&customer=+${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
+          body: `To=${to}&customer=${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
         }
       );
       if (!response.ok) {

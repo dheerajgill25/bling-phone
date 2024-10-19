@@ -19,12 +19,10 @@ import {
 } from "./store/bootstrap";
 import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
-import { useSelector } from "react-redux";
-import { hideLoader, showloader } from "./store/loader";
+import { hideLoader } from "./store/loader";
 
 const App = () => {
   const [appState, setAppState] = useState(AppState.currentState);
-  const isLoading = useSelector((state: State) => state.loader.isLoading);
 
   useEffect(() => {
     const bootstrap = async () => {
@@ -86,7 +84,7 @@ const App = () => {
         <PaperProvider>
           <StackNavigator />
           <Toaster />
-
+          <Busy />
           <QueueDialog />
         </PaperProvider>
       </SafeAreaView>

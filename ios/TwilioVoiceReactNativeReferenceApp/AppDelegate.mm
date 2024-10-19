@@ -19,7 +19,7 @@
         @"appName": @"TwilioVoiceReactNativeReferenceApp",
         @"maximumCallGroups": @1,
         @"maximumCallsPerCallGroup": @1,
-        @"supportsVideo": @NO,
+        @"supportsVideo": @YES,
     }];
     
     // Registering VoIP push notifications
@@ -88,11 +88,11 @@
     [RNCallKeep reportNewIncomingCall:uuid
                                handle:handle
                            handleType:@"generic"
-                             hasVideo:NO
+                             hasVideo:YES
                   localizedCallerName:callerName
                       supportsHolding:YES
                          supportsDTMF:YES
-                     supportsGrouping:YES
+                     supportsGrouping:NO
                    supportsUngrouping:YES
                           fromPushKit:YES
                               payload:nil

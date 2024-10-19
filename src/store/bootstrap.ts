@@ -48,7 +48,6 @@ export const bootstrapUser = createTypedAsyncThunk<
   try {
     const user = await AsyncStorage.getItem("loggedInUser");
     const _user: UserStoreData | null = JSON.parse(user || "null");
-
     if (_user) {
       const loginResponse = {
         email: _user.email ?? '',

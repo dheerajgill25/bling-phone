@@ -1,26 +1,23 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Modal, StyleSheet, Image, Dimensions } from "react-native";
-import { useDispatch, useSelector } from "react-redux";
-import { State } from "../store/app"; // Make sure to adjust the import path based on your structure
-import { showloader } from "../store/loader";
+import { loaderService } from "../service/LoaderService";
 
 export type Props = { delayMs?: number };
 
 const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
-  const dispatch = useDispatch();
-  const isLoading = useSelector((state: State) => state.loader.isLoading);
+  const [isLoading, setIsLoading] = useState(loaderService.getLoaderState());
 
   useEffect(() => {
-    if (isLoading) {
-      const timeout = setTimeout(() => {
-        dispatch(showloader(false));
-      }, delayMs); // Use the dynamic delay
+    const handleLoaderChange = (state: boolean) => {
+      setIsLoading(state);
+    };
 
-      return () => {
-        clearTimeout(timeout); // Cleanup the timeout on unmount or isLoading change
-      };
-    }
-  }, [isLoading, delayMs, dispatch]);
+    loaderService.subscribe(handleLoaderChange);
+
+    return () => {
+      loaderService.unsubscribe(handleLoaderChange);
+    };
+  }, []);
 
   return (
     <Modal transparent={true} animationType="fade" visible={isLoading}>

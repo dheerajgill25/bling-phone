@@ -13,16 +13,19 @@ import AppTextInput from "../../../components/UI/AppTextInput";
 import { AppColor } from "../../../theme/AppColor";
 import AppText from "../../../components/UI/AppText";
 import AccordionList from "../components/AccordionList";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { doAddNewCustomer, getCrmDetail } from "../../../util/customers";
+import Busy from "../../../components/Busy";
+import { useSelector } from "react-redux";
+import { State } from "../../../store/app";
 
 const AddContact = ({ route }: any) => {
   const style = useStyle();
   const navigation = useNavigation();
   const isView = route?.params?.req?.isView;
-  const isFocused = useIsFocused();
+  const isLoading = useSelector((state: State) => state.loader.isLoading);
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -304,15 +307,10 @@ const AddContact = ({ route }: any) => {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
     >
+      {isLoading && <Busy />}
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         <AccordionList title="Basic Information" inputs={basicInfoInputs} />
         <AccordionList title="Address Information" inputs={addressInfoInputs} />
-        {
-          //@ts-ignore
-          <AccordionList title="Additional Details" inputs={undefined}>
-            <AppText style={style.nofields}>No Fields Found</AppText>
-          </AccordionList>
-        }
       </ScrollView>
       {!isView && (
         <View style={style.buttonContainer}>

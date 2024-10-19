@@ -10,12 +10,10 @@ import { State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
-import Button from "../../components/Button";
 import { showAlert } from "../../components/Alert";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
-import Fontisto from "react-native-vector-icons/Fontisto";
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();

@@ -72,7 +72,8 @@ export const useCallInvite = (): HookReturnValue => {
     if (typeof callInviteEntity !== "undefined") {
       return;
     }
-    navigation.goBack();
+    if (navigation.canGoBack())
+      navigation.goBack();
   }, [callInviteEntity, navigation]);
 
   return {

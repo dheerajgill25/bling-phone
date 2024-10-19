@@ -110,7 +110,6 @@ const useMakeOutgoingCall = (
         console.error(tokenAction.payload || tokenAction.error);
         return;
       }
-
       const callAction = await dispatch(
         makeOutgoingCallAction({
           recipientType,

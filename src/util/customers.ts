@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { appDispatch } from "../store/app";
-import { showloader } from "../store/loader";
 import { defaultUrl } from "./fetch";
+import { loaderService } from "../service/LoaderService";
 
 const getUserData = async () => {
       const _user = await AsyncStorage.getItem("loggedInUser");
@@ -19,19 +18,32 @@ const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
 };
 
 const handleRequest = async (url: URL, options: RequestInit = {}) => {
-      appDispatch(showloader(true));
       try {
+            loaderService.showLoader()
             const response = await fetch(url, options);
-            const data = await response.json();
+            const contentType = response.headers.get("content-type");
+
+            let data;
+            if (contentType && contentType.includes("application/json")) {
+                  data = await response.json();
+            } else if (contentType && contentType.includes("text/plain")) {
+                  data = await response.text();
+            } else {
+                  data = await response.text();
+            }
+            loaderService.hideLoader()
             return data;
       } catch (error) {
+            console.log(JSON.stringify(error));
             console.error(error);
+            loaderService.hideLoader()
       } finally {
-            appDispatch(showloader(false));
+            loaderService.hideLoader()
       }
 };
 
-export const getCustomerTableData = async (page: number, firstName?: string, sort?: string) => {
+
+export const getCustomerTableData = async (page: number, firstName?: string, sort?: string, setIsLoading?: (load: boolean) => void) => {
       const _userData = await getUserData();
       if (!_userData) return;
 

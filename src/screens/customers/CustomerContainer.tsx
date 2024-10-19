@@ -35,7 +35,6 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [searchTimeout, setSearchTimeout] = useState<any>(null);
-
   useEffect(() => {
     getTableData();
   }, [isFocused, currentPage, sort, firstName]);

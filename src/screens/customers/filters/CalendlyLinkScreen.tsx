@@ -14,6 +14,9 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { doAddNewCLink, getClientSummary } from "../../../util/customers";
 import { P } from "ts-pattern";
+import { useSelector } from "react-redux";
+import { State } from "../../../store/app";
+import Busy from "../../../components/Busy";
 
 const colors = {
   primary: "#7C54F7",
@@ -33,7 +36,7 @@ const CalendlyLinkScreen = () => {
   const isFocused = useIsFocused();
   const [url, setUrl] = useState("");
   const [isValidUrl, setIsValidUrl] = useState(true);
-
+  const isLoading = useSelector((state: State) => state.loader.isLoading);
   const validateUrl = (text: string) => {
     const urlPattern = new RegExp(
       /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi
@@ -69,9 +72,13 @@ const CalendlyLinkScreen = () => {
   }, [navigation]);
 
   const handleSubmit = () => {
-    doAddNewCLink(url, (success) => {
-      if (success) getCustomerSummary();
-    });
+    if (url)
+      doAddNewCLink(url, (success) => {
+        if (success) {
+          getCustomerSummary();
+          setUrl("");
+        }
+      });
   };
 
   return (
@@ -80,6 +87,7 @@ const CalendlyLinkScreen = () => {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 100 : 0}
     >
+      {isLoading && <Busy />}
       <View style={{ flex: 1 }}>
         <Text style={styles.label}>Current Link</Text>
         <View style={styles.inputContainer}>
@@ -120,8 +128,11 @@ const CalendlyLinkScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleSubmit}
-          disabled={!isValidUrl}
-          style={[styles.saveButton, { opacity: !isValidUrl ? 0.5 : 1 }]}
+          disabled={!url || !isValidUrl}
+          style={[
+            styles.saveButton,
+            { opacity: !url || !isValidUrl ? 0.5 : 1 },
+          ]}
         >
           <Text style={styles.saveText}>Save</Text>
         </TouchableOpacity>
