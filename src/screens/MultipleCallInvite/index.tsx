@@ -15,6 +15,7 @@ import {
 import SoundRepo from "../../repo/SoundRepo";
 import useActiveCallScreen from "../ActiveCall/hooks";
 import {
+  resetDigits,
   setCallReceipt,
   setDescreseIncomingCount,
   setDigits,
@@ -99,7 +100,7 @@ const MultipleCallInvite = () => {
     }
   }, [callInvites]);
   useEffect(() => {
-    dispatch(setDigits(""));
+    dispatch(resetDigits());
     //@ts-ignore
     dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
   }, []);

@@ -1,31 +1,28 @@
 import { createSlice, miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
-import { useReducer } from "react";
-import { Platform } from "react-native";
 import { fetch, defaultUrl } from "../../util/fetch";
 import { settlePromise } from "../../util/settlePromise";
 import { type AsyncStoreSlice } from "../app";
 import { createTypedAsyncThunk } from "../common";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setAppUserToken } from "../appUser";
-import { showloader } from "../loader";
 
 export type GetAccessTokenRejectValue =
   | {
-      reason: "USER_NOT_FULFILLED";
-    }
+    reason: "USER_NOT_FULFILLED";
+  }
   | {
-      reason: "FETCH_ERROR";
-      error: SerializedError;
-    }
+    reason: "FETCH_ERROR";
+    error: SerializedError;
+  }
   | {
-      reason: "TOKEN_RESPONSE_NOT_OK";
-      statusCode: number;
-      error: SerializedError;
-    }
+    reason: "TOKEN_RESPONSE_NOT_OK";
+    statusCode: number;
+    error: SerializedError;
+  }
   | {
-      reason: "FETCH_TEXT_ERROR";
-      error: SerializedError;
-    };
+    reason: "FETCH_TEXT_ERROR";
+    error: SerializedError;
+  };
 
 export const getAccessToken = createTypedAsyncThunk<
   string,
@@ -79,7 +76,7 @@ export const getAccessToken = createTypedAsyncThunk<
 
   const token = tokenTextResult.value;
   dispatch(setAppUserToken(token));
-  dispatch(showloader(false));
+  ;
   return token;
 });
 

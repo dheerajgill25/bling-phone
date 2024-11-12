@@ -22,11 +22,8 @@ import { getNavigate } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { OneSignal } from "react-native-onesignal";
 import { auth } from "../util/auth";
 import { login, UserStoreData } from "./user";
-import { showloader, } from "./loader";
-import { getAccessToken } from "./voice/accessToken";
 
 // Type Definitions
 export type BootstrapUserRejectValue =
@@ -77,7 +74,7 @@ export const bootstrapUser = createTypedAsyncThunk<
   } catch (error) {
     return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
   } finally {
-    dispatch(showloader(false))
+
   }
 });
 
@@ -145,7 +142,7 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
       error: miniSerializeError(error),
     });
   } finally {
-    dispatch(showloader(false))
+
   }
 });
 
@@ -181,7 +178,7 @@ export const bootstrapCalls = createTypedAsyncThunk<
       error: miniSerializeError(error),
     });
   } finally {
-    dispatch(showloader(false))
+
   }
 });
 
@@ -242,7 +239,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         error: miniSerializeError(error),
       });
     } finally {
-      dispatch(showloader(false))
+
     }
   }
 );

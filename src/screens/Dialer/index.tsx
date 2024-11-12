@@ -23,6 +23,7 @@ const Dialer: React.FC = () => {
   useEffect(() => {
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
   }, []);
+
   const backspaceButton = React.useMemo(
     () =>
       dialpad.backspace.isDisabled ? (

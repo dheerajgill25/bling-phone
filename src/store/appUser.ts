@@ -69,6 +69,9 @@ const appUserSlice = createSlice({
       let _digits = state.digits.concat(action.payload);
       state.digits = _digits;
     },
+    resetDigits(state) {
+      state.digits = ""
+    },
     setHasAccept(state, action: PayloadAction<boolean>) {
       state.hasAccept = action.payload
     },
@@ -113,7 +116,8 @@ export const {
   setMultipleCallInvity,
   setRemoveMultipleCallInvity,
   setUUId,
-  setRequestId
+  setRequestId,
+  resetDigits
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;

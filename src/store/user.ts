@@ -12,7 +12,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setAppUserToken } from "./appUser";
 import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
-import { showloader } from "./loader";
 import { showToast } from "./toast";
 import { resetCallLogs } from "./callLogs";
 import { resetProfile } from "./profile";
@@ -41,13 +40,13 @@ export const login = createTypedAsyncThunk<
   { username: string; password: string },
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
-  dispatch(showloader(false));
+  ;
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
     dispatch(
       showToast({ message: String(loginResult?.reason), visible: true })
     );
-    dispatch(showloader(false));
+    ;
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(loginResult.reason),
@@ -73,7 +72,7 @@ export const login = createTypedAsyncThunk<
     }
 
   }
-  dispatch(showloader(false));
+  ;
 
   return loginResult.value;
 });

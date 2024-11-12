@@ -9,6 +9,7 @@ const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
 
   useEffect(() => {
     const handleLoaderChange = (state: boolean) => {
+      console.log("Loader state changed:", state); // Add logging
       setIsLoading(state);
     };
 
@@ -18,6 +19,11 @@ const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
       loaderService.unsubscribe(handleLoaderChange);
     };
   }, []);
+
+  if (!isLoading) {
+    // Avoid rendering the Modal if isLoading is false
+    return null;
+  }
 
   return (
     <Modal transparent={true} animationType="fade" visible={isLoading}>

@@ -2,17 +2,14 @@ import React, { useEffect, useState } from "react";
 import { StyleSheet, View, Image } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../store/app";
-import { getProfile } from "../../store/profile";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
-import { showloader } from "../../store/loader";
 import { auth } from "../../util/auth";
 import moment from "moment";
 import { showAlert } from "../../components/Alert";
 import { logout } from "../../store/user";
 import AppButton from "../../components/UI/AppButton";
 import { navigationRef } from "../../util/navigation";
-import { getLimit } from "../../util/customers";
 const BlingLogo = require("../../../assets/icons/logo.png");
 
 const styles = StyleSheet.create({
@@ -67,12 +64,8 @@ const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
-  const isLoading = useSelector((state: State) => state.loader.isLoading);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
 
-  useEffect(() => {
-    if (isLoading) dispatch(showloader(false));
-  }, [dispatch, isLoading]);
   useEffect(() => {
     auth.verifyPlayerId();
 

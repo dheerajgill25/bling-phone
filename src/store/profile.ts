@@ -8,7 +8,6 @@ import {
 import { settlePromise } from "../util/settlePromise";
 import { auth } from "../util/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { showloader } from "./loader";
 
 const sliceName = "profile" as const;
 const profileActionTypes = generateThunkActionTypes(`${sliceName}/getProfile`);
@@ -36,7 +35,7 @@ export const getProfile = createTypedAsyncThunk<
         });
       }
 
-      dispatch(showloader(true));
+      ;
 
       const userId = user.userId as string;
 
@@ -77,7 +76,7 @@ export const getProfile = createTypedAsyncThunk<
         playerId,
       };
     } catch (error) {
-      dispatch(showloader(false));
+      ;
       return rejectWithValue({
         reason: "PROFILE_ERROR",
         error: miniSerializeError(
@@ -85,7 +84,7 @@ export const getProfile = createTypedAsyncThunk<
         ),
       });
     } finally {
-      dispatch(showloader(false));
+      ;
     }
   }
 );

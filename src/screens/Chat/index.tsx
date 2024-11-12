@@ -11,7 +11,7 @@ import {
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { State } from "../../store/app";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused, useRoute } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -24,12 +24,21 @@ const Chat = () => {
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
-
+  const { params }: any = useRoute();
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredChatList, setFilteredChatList] = useState(chatList || []);
   const [refreshing, setRefreshing] = useState(false);
   const isFocus = useIsFocused();
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(
+    params?.data?.modalVisible || false
+  );
+  useEffect(() => {
+    if (params?.data?.modalVisible) {
+      setShowModal(true);
+    } else {
+      setShowModal(false);
+    }
+  }, [params?.data?.modalVisible]);
 
   // Search function to filter chat list
   const onChangeSearch = (query: string) => {
@@ -104,6 +113,7 @@ const Chat = () => {
           <NewChatModal
             visible={showModal}
             onClose={() => setShowModal(false)}
+            cQuery={params?.data?.phoneNumber}
           />
         )}
       </SafeAreaView>

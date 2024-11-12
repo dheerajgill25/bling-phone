@@ -64,14 +64,14 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       if (response && response.status !== 200) {
         const { data } = await response.json();
         await auth.doPostError({ message: `OUTGOING_CALL ${data?.status}` });
-        appDispatch(showloader(false));
+        app;
         return
       }
     } catch (error) {
       await auth.doPostError({
         message: `OUTGOING_CALL ${miniSerializeError(error)}`,
       });
-      appDispatch(showloader(false));
+      app;
       return rejectWithValue({
         reason: "API_CALL_FAILED",
         error: miniSerializeError(error),
@@ -101,7 +101,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       await auth.doPostError({
         message: `OUTGOING_CALL REJECT METHOD ${outgoingCallResult?.status}`,
       });
-      appDispatch(showloader(false));
+      app;
 
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",

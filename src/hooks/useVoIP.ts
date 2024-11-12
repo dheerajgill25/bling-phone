@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform, NativeEventEmitter, NativeModules, PermissionsAndroid } from "react-native";
 import {
       NotificationWillDisplayEvent,
@@ -30,7 +30,7 @@ import {
       receiveQueueCallInvite,
       removeCallInvite,
 } from "../store/voice/call/callInvite";
-import { defaultStore, State } from "../store/app";
+import { appDispatch, defaultStore, State } from "../store/app";
 import { navigationRef } from "../util/navigation";
 import { isRejectedWithValue, miniSerializeError } from "@reduxjs/toolkit";
 import VoipPushNotification from "react-native-voip-push-notification";
@@ -44,10 +44,9 @@ import SoundRepo from "../repo/SoundRepo";
 import { showToast } from "../store/toast";
 import { settlePromise } from "../util/settlePromise";
 import { UserStoreData } from "../store/user";
-import { getAccessToken } from "../store/voice/accessToken";
-import { showloader } from "../store/loader";
-import { getCallInfo } from "../store/voice/call";
 import { useSelector } from "react-redux";
+import { loaderService } from "../service/LoaderService";
+import useUUID from "./useUUID";
 
 let timeout: any;
 
@@ -66,6 +65,9 @@ interface NotificationData {
 }
 
 const useVoIP = () => {
+      const { uuid, loading, error } = useUUID();
+      const [callEvents, setCallEvents] = useState<any>(null)
+      // const [isCallAccepted, setIsCallAccepted] = useState(false)
       const user = defaultStore.getState().user;
       const requestId = useSelector((state: State) => state.appUser.requestId)
       const handleVoipNotification = async (
@@ -73,14 +75,6 @@ const useVoIP = () => {
             phoneNumber: any
       ) => {
             const uuid = generateUUID();
-            // RNCallKeep.displayIncomingCall(
-            //       uuid,
-            //       payload?.customerNumber,
-            //       payload?.customerNumber,
-            //       "number",
-            //       false
-            // );
-
             const callInvite = new CallInvite(
                   {
                         uuid: payload?.confId || "",
@@ -114,14 +108,14 @@ const useVoIP = () => {
             );
 
             const callType = (notification.body.split(" ")[0] || "").toLowerCase();
-
+            console.log(callType)
             if (callType === "incoming") {
                   handleIncomingCall(callInvite, meta, phoneNumber);
             } else if (meta && meta?.name === "TEXT_MESSAGE") {
                   handleTextMessage(meta);
             } else if (meta && meta?.type === "queue") {
                   handleQueueCall(callInvite, meta, phoneNumber);
-            } else if (notification.body.toLowerCase().includes("missed call")) {
+            } else if (callType == "missed") {
                   handleMissedCall(meta);
             } else if (meta?.type === "pullback") {
                   handlePullback(meta);
@@ -192,6 +186,8 @@ const useVoIP = () => {
       };
 
       const handleMissedCall = (meta: NotificationMeta) => {
+            RNCallKeep.endCall(String(uuid))
+
             defaultStore.dispatch(setDescreseIncomingCount(1));
             defaultStore.dispatch(setHasAccept(false));
             const callSid = meta.confId as string;
@@ -209,6 +205,7 @@ const useVoIP = () => {
                   defaultStore.dispatch(setRemoveMultipleCallInvity(meta?.customerNumber as string));
                   navigationRef.current?.navigate("App");
             }
+
             SoundRepo.stop();
       };
 
@@ -233,7 +230,9 @@ const useVoIP = () => {
                               visible: true,
                         })
                   );
+
             }
+            RNCallKeep.endCall(String(uuid))
       };
 
       const handlePersonCall = (meta: NotificationMeta) => {
@@ -244,8 +243,9 @@ const useVoIP = () => {
       useEffect(() => {
             const setupListeners = async () => {
                   try {
+                        let timeout: any
                         const userId =
-                              user && user.status == "fulfilled" && (user?.userId as string);
+                              user && user.status == "fulfilled" ? user?.userId as string : null;
 
                         if (user && user.status == "fulfilled") {
                               OneSignal.Notifications.requestPermission(true);
@@ -253,8 +253,10 @@ const useVoIP = () => {
                               auth.verifyPlayerId(userId as string);
                               RNCallKeep.setup({
                                     ios: {
-                                          appName: "Bling Phone",
+                                          appName: 'Bling Phone',
                                           supportsVideo: true,
+                                          maximumCallGroups: '1',
+                                          maximumCallsPerCallGroup: '1',
                                     },
                                     android: {
                                           alertTitle: 'Permissions required',
@@ -279,7 +281,7 @@ const useVoIP = () => {
                               async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
                                     const notification =
                                           notificationReceivedEvent.getNotification() as NotificationData;
-
+                                    appDispatch(showToast({ message: notification.body, visible: true }))
                                     const phoneNumberResult = await settlePromise(
                                           auth.getPhone(String(userId))
                                     );
@@ -336,6 +338,7 @@ const useVoIP = () => {
 
                                                 const payload = data?.payload;
                                                 if (payload?.type === "incoming") {
+                                                      await AsyncStorage.setItem("missedCall", "false")
                                                       const user = await AsyncStorage.getItem("loggedInUser");
                                                       const _user: UserStoreData | null = JSON.parse(user || "null");
                                                       const phoneNumberResult = await settlePromise(
@@ -357,7 +360,26 @@ const useVoIP = () => {
 
                               });
 
-                              VoipPushNotification.addEventListener("notification", async (notification) => {
+                              VoipPushNotification.addEventListener("notification", async (notification: any) => {
+
+                                    const payload = notification?.payload;
+                                    if (payload?.type === "incoming") {
+                                          await AsyncStorage.setItem("missedCall", "false")
+                                          const user = await AsyncStorage.getItem("loggedInUser");
+                                          const _user: UserStoreData | null = JSON.parse(user || "null");
+                                          const phoneNumberResult = await settlePromise(
+                                                auth.getPhone(String(userId || _user?.userId))
+                                          );
+                                          if (phoneNumberResult.status === "rejected") {
+                                                return isRejectedWithValue({
+                                                      reason: "PROFILE_ERROR",
+                                                      error: miniSerializeError(phoneNumberResult.reason),
+                                                });
+                                          }
+
+                                          const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
+                                          await handleVoipNotification(payload, phoneNumber);
+                                    }
 
                               });
 
@@ -369,6 +391,7 @@ const useVoIP = () => {
                                     async (notification) => {
                                           const payload = notification?.payload;
                                           if (payload?.type === "incoming") {
+                                                await AsyncStorage.setItem("missedCall", "false")
                                                 const phoneNumberResult = await settlePromise(
                                                       auth.getPhone(String(userId))
                                                 );
@@ -378,42 +401,51 @@ const useVoIP = () => {
                                                             error: miniSerializeError(phoneNumberResult.reason),
                                                       });
                                                 }
-
                                                 const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-
-                                                // const getAccessTokenResult = await defaultStore.dispatch(getAccessToken());
-                                                // if (getAccessToken.rejected.match(getAccessTokenResult)) {
-                                                //       return isRejectedWithValue({ reason: "GET_ACCESS_TOKEN_REJECTED" });
-                                                // }
                                                 await handleVoipNotification(payload, phoneNumber);
+                                          } else if (notification?.alert?.includes('Missed call')) {
+                                                await AsyncStorage.setItem("missedCall", "true")
+                                                RNCallKeep.endAllCalls()
+                                                if (uuid) {
+                                                      RNCallKeep.reportEndCallWithUUID(String(uuid), 6)
+                                                }
+
+                                          } else if (notification?.alert?.includes('Person Disconnected')) {
+                                                RNCallKeep.endAllCalls()
                                           }
                                     }
                               );
 
                               RNCallKeep.addEventListener("answerCall", async ({ callUUID }) => {
-                                    RNCallKeep.backToForeground()
-                                    setTimeout(() => {
+
+                                    if (timeout) {
+                                          clearTimeout(timeout)
+                                    }
+                                    timeout = setTimeout(() => {
                                           if (navigationRef.isReady()) {
                                                 navigationRef.navigate("VoipIncoming", { type: "accept" })
+
                                           } else {
                                                 console.log("navigation not ready")
                                           }
-                                    }, 2000)
+                                    }, 500)
 
                               });
-
                               RNCallKeep.addEventListener("endCall", async ({ callUUID }) => {
                                     const _payload = await AsyncStorage.getItem("payload")
                                     const payload = JSON.parse(_payload || "{}")
                                     VoipPushNotification.onVoipNotificationCompleted(callUUID)
-                                    auth.rejectCall(payload?.confId)
-                                    RNCallKeep.endCall(callUUID)
+                                    // auth.rejectCall(payload?.confId)
+                                    RNCallKeep.rejectCall(callUUID)
+                                    // setIsCallAccepted(false)   
                               });
+                              RNCallKeep.addEventListener("didLoadWithEvents", (data) => {
+                                    const _find = data.find((elemen) => elemen.name == 'RNCallKeepDidDisplayIncomingCall')
+                                    setCallEvents(_find?.data)
 
+                              })
                               return () => {
                                     eventListener.remove();
-                                    RNCallKeep.removeEventListener("answerCall")
-                                    RNCallKeep.removeEventListener("endCall")
                               };
                         }
                   } catch (error) {
@@ -421,7 +453,13 @@ const useVoIP = () => {
                   }
             };
             setupListeners();
-      }, [user]);
+            return () => {
+                  RNCallKeep.removeEventListener("answerCall")
+                  RNCallKeep.removeEventListener("endCall")
+
+                  loaderService.hideLoader()
+            }
+      }, [user, uuid]);
 
       return null;
 };

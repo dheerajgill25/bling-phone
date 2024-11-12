@@ -16,6 +16,7 @@ import { type RecipientType } from "../../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { StackNavigationProp } from "../types";
 import Sound from "react-native-sound";
+import { navigationRef } from "../../util/navigation";
 const CallDetails = ({ route }: any) => {
   const style = useStyle();
   const params = route?.params?.data;
@@ -249,6 +250,11 @@ const CallDetails = ({ route }: any) => {
           textColor="white"
           mode="outlined"
           icon={"message"}
+          onPress={() =>
+            navigationRef.current?.navigate("ChatSupport", {
+              data: { phoneNumber: params?.customerNumber, modalVisible: true },
+            })
+          }
         >
           Message
         </Button>

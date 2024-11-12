@@ -7,9 +7,9 @@ import Busy from "./components/Busy";
 import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import QueueDialog from "./components/QueueDialog";
-import useVoIP from "./hooks/useVoIP"; // Import your new VoIP hook
+import useVoIP from "./hooks/useVoIP";
 import { OneSignal } from "react-native-onesignal";
-import { defaultStore, appDispatch, State } from "./store/app";
+import { defaultStore } from "./store/app";
 import {
   bootstrapUser,
   bootstrapCalls,
@@ -19,11 +19,8 @@ import {
 } from "./store/bootstrap";
 import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
-import { hideLoader } from "./store/loader";
-
+import { loaderService } from "./service/LoaderService";
 const App = () => {
-  const [appState, setAppState] = useState(AppState.currentState);
-
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -34,7 +31,7 @@ const App = () => {
         await defaultStore.dispatch(bootstrapNavigation());
         await defaultStore.dispatch(getProfile());
         await defaultStore.dispatch(bootstrapOneSignal());
-        defaultStore.dispatch(hideLoader(false));
+        loaderService.hideLoader();
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }
@@ -47,44 +44,20 @@ const App = () => {
     setupNotifications();
     bootstrap();
 
-    // AppState event listener
-    const handleAppStateChange = (
-      nextAppState:
-        | "active"
-        | "background"
-        | "inactive"
-        | "unknown"
-        | "extension"
-    ) => {
-      if (appState.match(/inactive|background/) && nextAppState === "active") {
-        console.log("App has come to the foreground!");
-        // Perform actions when app comes to foreground
-      } else if (nextAppState === "background") {
-        console.log("App has gone to the background!");
-        // Perform actions when app goes to the background
-      }
-      setAppState(nextAppState);
-    };
-
-    const subscription = AppState.addEventListener(
-      "change",
-      handleAppStateChange
-    );
-
-    // Cleanup subscription on unmount
     return () => {
-      subscription.remove();
-      defaultStore.dispatch(hideLoader(false));
+      loaderService.hideLoader();
     };
-  }, [appState]);
+  }, []);
+
   useVoIP();
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>
         <PaperProvider>
           <StackNavigator />
           <Toaster />
-          <Busy />
+          {/* <Busy /> */}
           <QueueDialog />
         </PaperProvider>
       </SafeAreaView>

@@ -54,7 +54,6 @@ export const useActiveCallDuration = (
   timeIntervalUpdateMs?: number
 ) => {
   const activeCallTimeMs = useActiveCallTime(activeCall, timeIntervalUpdateMs);
-
   const callStatus = React.useMemo<string>(
     () =>
       match([activeCall, activeCallTimeMs])
@@ -138,7 +137,6 @@ export const useActiveCallTime = (
           .otherwise(() => { });
       });
     };
-
     animate();
 
     return () => {

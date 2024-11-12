@@ -9,7 +9,7 @@ import ShowDialpadButton from "./ShowDialpadButton";
 import HideDialpadButton from "./HideDialpadButton";
 import useActiveCallScreen from "./hooks";
 import { callMap, voice } from "../../util/voice";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { State, appDispatch } from "../../store/app";
 import { StackScreenProps } from "../types";
 import HoldButton from "./HoldButton";
@@ -21,8 +21,10 @@ import {
 } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
 import {
+  resetDigits,
   setCallDisConnect,
   setCallHold,
+  setCallReceipt,
   setDigits,
   setHasAccept,
   setRemoveMultipleCallInvity,
@@ -30,6 +32,9 @@ import {
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
 import RNCallKeep from "react-native-callkeep";
+import { navigationRef } from "../../util/navigation";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useIsFocused } from "@react-navigation/native";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -46,6 +51,7 @@ const ActiveCall: React.FC<Props> = ({
     remoteParticipant,
     activeCall,
   } = useActiveCallScreen(callSid);
+  const dispatch = useDispatch();
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
   const incomingCount = useSelector(
@@ -65,9 +71,13 @@ const ActiveCall: React.FC<Props> = ({
   );
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
+  const isFocused = useIsFocused();
   useEffect(() => {
     setSelectedDevice(false);
-  }, []);
+    dispatch(resetDigits());
+    dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+  }, [isFocused]);
+
   useEffect(() => {
     if (
       hasAccept &&
@@ -89,25 +99,29 @@ const ActiveCall: React.FC<Props> = ({
     await dev.select();
     setAudioDeviceIdx(0);
     hangup.handle();
-    appDispatch(setConfId(""));
-    appDispatch(setCallHold(false));
-    appDispatch(setDigits(""));
-    appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+    dispatch(setConfId(""));
+    dispatch(setCallHold(false));
+    dispatch(resetDigits());
+    //@ts-ignore
+    dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+    dispatch(setCallReceipt({ phoneNumber: "", name: "" }));
     setIsMuted(false);
     dialpad.handle(String(activeCall?.id));
     dialpad.setIsVisible(false);
-    appDispatch(setCallDisConnect(false));
-    appDispatch(setHasAccept(false));
-    const isActiveCall = await RNCallKeep.isCallActive(uuid);
-    if (isActiveCall) {
-      RNCallKeep.endCall(uuid);
-    }
+    dispatch(setCallDisConnect(false));
+    dispatch(setHasAccept(false));
   };
+  // useEffect(() => {
+  //   if (callDisconnect) {
+  //     handleEndCall();
+  //   }
+  // }, [callDisconnect]);
   useEffect(() => {
-    if (callDisconnect) {
-      handleEndCall();
+    if (callStatus === "disconnected") {
+      navigationRef.navigate("App");
     }
-  }, [callDisconnect]);
+  }, [callStatus]);
+
   const handleMute = async () => {
     const call = callMap.get(String(activeCall?.id));
     const _isMute = await call?.mute(!isMuted);
@@ -116,29 +130,25 @@ const ActiveCall: React.FC<Props> = ({
 
   const handleHold = async () => {
     const call = callMap.get(String(activeCall?.id));
+    const _payload = await AsyncStorage.getItem("payload");
+    const payload = JSON.parse(_payload || "{}");
     if (call) {
       const callInfo = getCallInfo(call);
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
-            //@ts-ignore
-            customer: profile?.phone,
-            //@ts-ignore
-            clientId: profile?.clientId,
-            //@ts-ignore
-            confId: currentCall?.confId,
+            customer: profile?.data?.phone,
+            clientId: profile?.data?.clientId,
+            confId: payload?.confId,
             callSid: callInfo?.sid,
           })
         );
       } else {
         auth.doUnhold(
           getQuery({
-            //@ts-ignore
-            customer: profile?.phone,
-            //@ts-ignore
-            clientId: profile?.clientId,
-            //@ts-ignore
-            confId: currentCall?.confId,
+            customer: profile?.data?.phone,
+            clientId: profile?.data?.clientId,
+            confId: payload?.confId,
           })
         );
       }
@@ -164,6 +174,8 @@ const ActiveCall: React.FC<Props> = ({
       console.error("Error selecting audio device:", error);
     }
   }
+  console.log("digits", digits);
+
   return (
     <View style={styles.container} testID="active_call">
       <View style={styles.containerSpacer} />
@@ -217,7 +229,10 @@ const DialpadView = ({
   <>
     <Dialpad disabled={dialpad.isDisabled} onPress={dialpad.handle} />
     <View style={styles.buttonBox}>
-      <HideDialpadButton onPress={() => dialpad.setIsVisible(false)} />
+      <HideDialpadButton
+        onPress={() => dialpad.setIsVisible(false)}
+        disabled={undefined}
+      />
       <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
       <View style={styles.buttonSpacer} />
     </View>
@@ -248,7 +263,11 @@ const CallControlView = ({
   return (
     <>
       <View style={styles.buttonBox}>
-        <MuteButton active={isMuted} onPress={handleMute} />
+        <MuteButton
+          active={isMuted}
+          onPress={handleMute}
+          disabled={undefined}
+        />
         <ShowDialpadButton
           disabled={dialpad.isDisabled}
           onPress={() => dialpad.setIsVisible(true)}

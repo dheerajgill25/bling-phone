@@ -26,7 +26,7 @@ import { getNavigate } from "../../../util/navigation";
 import { auth } from "../../../util/auth";
 import { showloader } from "../../loader";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setDigits, setQueueDialog, setRequestId } from "../../appUser";
+import { resetDigits, setDigits, setQueueDialog, setRequestId } from "../../appUser";
 import { showAlert } from "../../../components/Alert";
 import { logout } from "../../user";
 import RNCallKeep from "react-native-callkeep";
@@ -175,6 +175,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const payload = JSON.parse(String(_payload))
     const accessToken: any = JSON.parse(String(tokenV))
 
+
     const acceptResult = await settlePromise(
       voice.connect(token.value || accessToken?.value, {
         params: {
@@ -190,15 +191,13 @@ export const acceptCallInvite = createTypedAsyncThunk<
         },
       })
     );
-    console.log('acceptResult', acceptResult)
-    appDispatch(setDigits(""));
+    appDispatch(resetDigits());
     appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     if (acceptResult.status === "rejected") {
       if (acceptResult && acceptResult.status == "rejected") {
         await auth.doPostError({
           message: `REJECT_CALL ${acceptResult?.status}`,
         });
-        appDispatch(showloader(false));
       }
       await auth.doPostError({
         message: `ACCEPT_CALL ${acceptResult.reason}`,
@@ -222,7 +221,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
     );
     call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
     call.on(TwilioCall.Event.Reconnecting, (error: any) =>
-      console.error("Reconnecting:", error)
+      console.log("Reconnecting:", error)
     );
     call.on(TwilioCall.Event.Disconnected, (error: any) => {
       if (error) {
@@ -304,9 +303,9 @@ export const rejectCallInvite = createTypedAsyncThunk<
         error: miniSerializeError(rejectResult.reason),
       });
     }
-    appDispatch(setDigits(""));
-    appDispatch(setConfId(""));
-    appDispatch(sendDigitsActiveCall({ id: "", digits: "" }));
+    dispatch(resetDigits());
+    dispatch(setConfId(""));
+    dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
     dispatch(
       setCallInvite({
         action: "reject",

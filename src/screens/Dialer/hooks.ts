@@ -10,6 +10,7 @@ import { type StackNavigationProp } from "../types";
 import { useActiveCall } from "../../hooks/activeCall";
 import { showToast } from "../../store/toast";
 import { voice } from "../../util/voice";
+import { resetDigits, setDigits } from "../../store/appUser";
 
 /**
  * Hook for the dialpad.
@@ -132,6 +133,7 @@ const useMakeOutgoingCall = (
       type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase()
       await dev.select();
       setOutgoingNumber("");
+      dispatch(resetDigits())
       navigation.navigate("Call", {});
     } else {
       dispatch(

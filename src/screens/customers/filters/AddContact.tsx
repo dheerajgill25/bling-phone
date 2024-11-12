@@ -18,30 +18,21 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { doAddNewCustomer, getCrmDetail } from "../../../util/customers";
 import Busy from "../../../components/Busy";
-import { useSelector } from "react-redux";
-import { State } from "../../../store/app";
+import { useDispatch, useSelector } from "react-redux";
+import { Dispatch, State } from "../../../store/app";
+import { Button } from "react-native-paper";
+import { RecipientType } from "../../../store/voice/call";
+import { getAccessToken } from "../../../store/voice/accessToken";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../../store/voice/call/outgoingCall";
+import { navigationRef } from "../../../util/navigation";
 
 const AddContact = ({ route }: any) => {
   const style = useStyle();
   const navigation = useNavigation();
   const isView = route?.params?.req?.isView;
   const isLoading = useSelector((state: State) => state.loader.isLoading);
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerShown: true,
-      header: () => (
-        <View style={style.row}>
-          <TouchableOpacity
-            onPress={navigation.goBack}
-            style={style.backButton}
-          >
-            <Icon name="arrow-back" size={24} color={"#000"} />
-          </TouchableOpacity>
-          <Text style={style.title}>Customer Details</Text>
-        </View>
-      ),
-    });
-  }, [navigation]);
+  const [isDisabled, setIsDisabled] = React.useState(false);
+  const dispatch = useDispatch<Dispatch>();
 
   const [crmDetails, setCrmDetails] = useState({
     fullName: "",
@@ -71,11 +62,30 @@ const AddContact = ({ route }: any) => {
     zipcode: "",
     labels: "",
   });
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: true,
+      header: () => (
+        <View style={style.row}>
+          <TouchableOpacity
+            onPress={navigation.goBack}
+            style={style.backButton}
+          >
+            <Icon name="arrow-back" size={24} color={"#000"} />
+          </TouchableOpacity>
+          <Text style={style.title}>Customer Details</Text>
+        </View>
+      ),
+    });
+  }, [navigation]);
+
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
+      console.log(data);
+      data.name = data?.fullName;
       setCrmDetails(data);
     });
   };
@@ -142,6 +152,38 @@ const AddContact = ({ route }: any) => {
       Alert.alert("Error", "Please fill out all required fields.");
     }
   };
+  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
+    if (!isDisabled) {
+      setIsDisabled(true);
+      doMakeCall({ to: item?.to, recipientType: "number" });
+    }
+  };
+
+  const doMakeCall = async (item: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    const { to, recipientType } = item;
+    const tokenAction = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(tokenAction)) {
+      console.error(tokenAction.payload || tokenAction.error);
+      return;
+    }
+
+    const callAction = await dispatch(
+      makeOutgoingCallAction({
+        recipientType,
+        to,
+      })
+    );
+    if (makeOutgoingCallAction.rejected.match(callAction)) {
+      console.error(callAction.payload || callAction.error);
+      return;
+    }
+    //@ts-ignore
+    navigation.navigate("Call", {});
+    setIsDisabled(false);
+  };
 
   const basicInfoInputs = [
     <>
@@ -152,7 +194,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.name || crmDetails?.fullName}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, name: text })}
-        editable={!isView}
       />
       {errors.name ? <Text style={style.errorText}>{errors.name}</Text> : null}
     </>,
@@ -164,7 +205,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.phone}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, phone: text })}
-        editable={!isView}
       />
       {errors.phone ? (
         <Text style={style.errorText}>{errors.phone}</Text>
@@ -178,7 +218,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.email}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, email: text })}
-        editable={!isView}
       />
       {errors.email ? (
         <Text style={style.errorText}>{errors.email}</Text>
@@ -192,7 +231,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.labels}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, labels: text })}
-        editable={!isView}
       />
       {errors.email ? (
         <Text style={style.errorText}>{errors.labels}</Text>
@@ -206,7 +244,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.website}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, website: text })}
-        editable={!isView}
       />
       {errors.website ? (
         <Text style={style.errorText}>{errors.website}</Text>
@@ -222,7 +259,6 @@ const AddContact = ({ route }: any) => {
         onChangeText={(text) =>
           setCrmDetails({ ...crmDetails, linkedin: text })
         }
-        editable={!isView}
       />
       {errors.linkedin ? (
         <Text style={style.errorText}>{errors.linkedin}</Text>
@@ -239,7 +275,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.address}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, address: text })}
-        editable={!isView}
       />
       {errors.address ? (
         <Text style={style.errorText}>{errors.address}</Text>
@@ -253,7 +288,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.city}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, city: text })}
-        editable={!isView}
       />
       {errors.city ? <Text style={style.errorText}>{errors.city}</Text> : null}
     </>,
@@ -265,7 +299,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.country}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, country: text })}
-        editable={!isView}
       />
       {errors.country ? (
         <Text style={style.errorText}>{errors.country}</Text>
@@ -279,7 +312,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.state}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, state: text })}
-        editable={!isView}
       />
       {errors.state ? (
         <Text style={style.errorText}>{errors.state}</Text>
@@ -293,7 +325,6 @@ const AddContact = ({ route }: any) => {
         placeholderTextColor={AppColor.textSecondary}
         value={crmDetails?.zipcode}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, zipcode: text })}
-        editable={!isView}
       />
       {errors.zipcode ? (
         <Text style={style.errorText}>{errors.zipcode}</Text>
@@ -312,22 +343,50 @@ const AddContact = ({ route }: any) => {
         <AccordionList title="Basic Information" inputs={basicInfoInputs} />
         <AccordionList title="Address Information" inputs={addressInfoInputs} />
       </ScrollView>
-      {!isView && (
-        <View style={style.buttonContainer}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={style.cancelButton}
-          >
-            <Text style={style.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => handleSave()}
-            style={[style.saveButton]}
-          >
-            <Text style={style.saveText}>Save</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <View style={style.buttonContainer}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={style.cancelButton}
+        >
+          <Text style={style.cancelText}>Cancel</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => handleSave()}
+          style={[style.saveButton]}
+        >
+          <Text style={style.saveText}>Save</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={style.buttonContainer}>
+        <Button
+          disabled={isDisabled}
+          onPress={() => {
+            handlePress({
+              to: crmDetails?.phone,
+              recipientType: "number",
+            });
+          }}
+          icon={"phone"}
+          style={style.buttonCall}
+          mode="contained"
+          textColor="white"
+        >
+          <AppText>Call</AppText>
+        </Button>
+        <Button
+          style={style.buttonCall}
+          textColor="white"
+          mode="outlined"
+          icon={"message"}
+          onPress={() =>
+            navigationRef.current?.navigate("ChatSupport", {
+              data: { phoneNumber: crmDetails?.phone, modalVisible: true },
+            })
+          }
+        >
+          Message
+        </Button>
+      </View>
     </KeyboardAvoidingView>
   );
 };
@@ -382,6 +441,7 @@ function useStyle() {
       paddingTop: 20,
       borderTopWidth: 1,
       borderColor: "#EAECF0",
+      gap: 10,
     },
     cancelButton: {
       flex: 1,
@@ -410,6 +470,15 @@ function useStyle() {
       color: colors.background,
       fontSize: 16,
       fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    },
+    buttonCall: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      flex: 1,
+      backgroundColor: AppColor.primary,
+      borderRadius: 8,
+      zIndex: 999,
     },
   });
 }

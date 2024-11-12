@@ -6,7 +6,7 @@
 #import <RNCallKeep/RNCallKeep.h>
 #import <UserNotifications/UserNotifications.h>
 #import "NotificationManager.h"
-
+#import "UUIDManager.h"
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
@@ -16,7 +16,7 @@
     
     // Setting up CallKeep
     [RNCallKeep setup:@{
-        @"appName": @"TwilioVoiceReactNativeReferenceApp",
+        @"appName": @"Bling Phone Incoming Call",
         @"maximumCallGroups": @1,
         @"maximumCallsPerCallGroup": @1,
         @"supportsVideo": @YES,
@@ -79,9 +79,10 @@
     NSString *callerName = callerData[@"name"] ?: callerData[@"customerNumber"];
     NSString *handle = callerData[@"customerNumber"] ?: @"Unknown Handle";
 
-    // Log payload data and other important info
-    NSLog(@"Incoming Push - UUID: %@, Caller Name: %@, Handle: %@, Payload: %@, Push Type: %@", uuid, callerName, handle, payload.dictionaryPayload, type);
-
+    // Save UUID to NSUserDefaults
+    [[NSUserDefaults standardUserDefaults] setObject:uuid forKey:@"callUUID"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    
     [RNVoipPushNotificationManager addCompletionHandler:uuid completionHandler:completion];
     [RNVoipPushNotificationManager didReceiveIncomingPushWithPayload:payload forType:type];
 

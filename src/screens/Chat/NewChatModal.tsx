@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   View,
@@ -16,6 +16,7 @@ import { auth } from "../../util/auth";
 import { showAlert } from "../../components/Alert";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
+import { DrawerActions } from "@react-navigation/native";
 interface Contact {
   id: string;
   name?: string;
@@ -26,16 +27,26 @@ interface Contact {
 interface NewChatModalProps {
   visible: boolean;
   onClose: () => void;
+  cQuery?: string;
 }
 
-const NewChatModal: React.FC<NewChatModalProps> = ({ visible, onClose }) => {
-  const [query, setQuery] = useState("");
+const NewChatModal: React.FC<NewChatModalProps> = ({
+  visible,
+  onClose,
+  cQuery,
+}) => {
+  const [query, setQuery] = useState(cQuery || "");
   const user = useSelector((state: State) => state.user);
   const [suggestions, setSuggestions] = useState<any>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
+  useEffect(() => {
+    if (cQuery) {
+      handleInputChange(cQuery);
+    }
+  }, []);
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
@@ -112,7 +123,12 @@ const NewChatModal: React.FC<NewChatModalProps> = ({ visible, onClose }) => {
           source={require("../../../assets/icons/logo.png")}
           style={styles.logo}
         />
-        <TouchableOpacity onPress={() => {}}>
+        <TouchableOpacity
+          onPress={() => {
+            onClose();
+            navigationRef.current?.dispatch(DrawerActions.openDrawer());
+          }}
+        >
           <Icon name="ellipsis-vertical-sharp" size={20} />
         </TouchableOpacity>
       </View>

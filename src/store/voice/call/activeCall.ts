@@ -109,6 +109,7 @@ export const disconnectActiveCall = createTypedAsyncThunk<
     navigate("Multiple Incoming Call");
     return
   }
+  callMap.delete(id)
   navigate("App");
 });
 
