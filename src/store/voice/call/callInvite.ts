@@ -174,8 +174,6 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const _userData = JSON.parse(String(_user))
     const payload = JSON.parse(String(_payload))
     const accessToken: any = JSON.parse(String(tokenV))
-
-
     const acceptResult = await settlePromise(
       voice.connect(token.value || accessToken?.value, {
         params: {

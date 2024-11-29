@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { type State } from "../../store/app";
+import { appDispatch, type State } from "../../store/app";
 import { useTypedDispatch } from "../../store/common";
 import {
   acceptCallInvite,
@@ -19,6 +19,7 @@ import RNCallKeep from "react-native-callkeep";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showAlert } from "../../components/Alert";
 import useUUID from "../../hooks/useUUID";
+import { showToast } from "../../store/toast";
 type HookReturnValue = {
   callInviteEntity?: CallInviteEntity;
   handleAccept: () => Promise<void>;
@@ -63,31 +64,22 @@ export const useCallInvite = (): HookReturnValue => {
       }
 
     } else {
-      showAlert({
-        message: 'Call ended from Panel', buttons: [{
-          onPress: () => {
-            if (uuid) {
-              RNCallKeep.reportEndCallWithUUID(String(uuid), 6)
-            }
+      appDispatch(showToast({ message: "Call ended from Panel", visible: true }))
+      if (uuid) {
+        RNCallKeep.reportEndCallWithUUID(String(uuid), 6)
+      }
+      RNCallKeep.endAllCalls()
+      RNCallKeep.rejectCall(String(uuid));
 
-            RNCallKeep.endAllCalls()
-            console.log("cehcking.", uuid)
-            RNCallKeep.rejectCall(String(uuid));
-
-            AsyncStorage.setItem("missedCall", "false");
-            //@ts-ignore
-            navigationRef.current?.navigate("Drawer", { screen: "App" });
-
-          }, title: "Okay"
-        }]
-      })
-
+      AsyncStorage.setItem("missedCall", "false");
+      //@ts-ignore
+      navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
   }, [callInviteEntity, dispatch, navigation, uuid]);
 
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
-      const userId = user.userId as string;
+
       const response = await settlePromise(
         auth.rejectCall(callInviteEntity.info.callSid)
       );

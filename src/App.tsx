@@ -21,15 +21,17 @@ import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
 const App = () => {
+  useVoIP();
+
   useEffect(() => {
     const bootstrap = async () => {
       try {
         await auth.getChannel();
         await defaultStore.dispatch(bootstrapUser());
+        await defaultStore.dispatch(getProfile());
         await defaultStore.dispatch(bootstrapCalls());
         await defaultStore.dispatch(bootstrapCallInvites());
         await defaultStore.dispatch(bootstrapNavigation());
-        await defaultStore.dispatch(getProfile());
         await defaultStore.dispatch(bootstrapOneSignal());
         loaderService.hideLoader();
       } catch (error) {
@@ -48,8 +50,6 @@ const App = () => {
       loaderService.hideLoader();
     };
   }, []);
-
-  useVoIP();
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>

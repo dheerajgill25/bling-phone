@@ -95,6 +95,16 @@
 		<string>remote-notification</string>
 		<string>voip</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+	<dict>
+		<key>CFBundleURLSchemes</key>
+		<array>
+			<string>blingapp</string>
+		</array>
+	</dict>
+	</array>
+
 	<key>UILaunchStoryboardName</key>
 	<string>BlingScreen.storyboard</string>
 	<key>UIRequiredDeviceCapabilities</key>

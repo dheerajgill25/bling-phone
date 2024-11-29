@@ -364,7 +364,6 @@ export function initializeAuth() {
     //     return
     //   }
     //   if (device) {
-    console.log(iosBkToken)
     urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     fetch(urlWithParams, {

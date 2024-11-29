@@ -7,10 +7,7 @@ const useUUID = () => {
       const [uuid, setUUID] = useState<string | null>(null);
       const [loading, setLoading] = useState<boolean>(true);
       const [error, setError] = useState<string | null>(null);
-      console.log('uuid', uuid)
       useEffect(() => {
-
-
             fetchUUID();
       }, []);
       const fetchUUID = async () => {

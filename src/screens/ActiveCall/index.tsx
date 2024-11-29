@@ -35,6 +35,7 @@ import RNCallKeep from "react-native-callkeep";
 import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
+import DeviceInfo from "react-native-device-info";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -127,19 +128,20 @@ const ActiveCall: React.FC<Props> = ({
     const _isMute = await call?.mute(!isMuted);
     setIsMuted(Boolean(_isMute));
   };
-
   const handleHold = async () => {
     const call = callMap.get(String(activeCall?.id));
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(_payload || "{}");
     if (call) {
       const callInfo = getCallInfo(call);
+      console.log("call=====", call);
+      console.log("callInfo=====", callInfo);
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
             customer: profile?.data?.phone,
             clientId: profile?.data?.clientId,
-            confId: payload?.confId,
+            confId: payload?.confId || currentCall?.confId,
             callSid: callInfo?.sid,
           })
         );
@@ -148,7 +150,7 @@ const ActiveCall: React.FC<Props> = ({
           getQuery({
             customer: profile?.data?.phone,
             clientId: profile?.data?.clientId,
-            confId: payload?.confId,
+            confId: payload?.confId || currentCall?.confId,
           })
         );
       }

@@ -4,7 +4,7 @@ import {
   type SerializedError,
 } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
-import { type AsyncStoreSlice } from "./app";
+import { defaultStore, type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { auth, loginResponse } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
@@ -14,7 +14,7 @@ import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
 import { showToast } from "./toast";
 import { resetCallLogs } from "./callLogs";
-import { resetProfile } from "./profile";
+import { getProfile, resetProfile } from "./profile";
 import { OneSignal } from "react-native-onesignal";
 
 export const sliceName = "user" as const;
@@ -57,6 +57,7 @@ export const login = createTypedAsyncThunk<
       "user",
       JSON.stringify({ username: params.username, password: params.password })
     );
+    await defaultStore.dispatch(getProfile());
     await AsyncStorage.setItem(
       "loggedInUser",
       JSON.stringify(loginResult.value)

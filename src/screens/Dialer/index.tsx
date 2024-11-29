@@ -6,7 +6,7 @@ import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
+import { defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
@@ -14,15 +14,19 @@ import { showAlert } from "../../components/Alert";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
+import { getProfile } from "../../store/profile";
+import { useIsFocused } from "@react-navigation/native";
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
+  const isFocus = useIsFocused();
   useEffect(() => {
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
-  }, []);
+    defaultStore.dispatch(getProfile());
+  }, [isFocus]);
 
   const backspaceButton = React.useMemo(
     () =>
