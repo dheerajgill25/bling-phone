@@ -185,7 +185,8 @@ export const acceptCallInvite = createTypedAsyncThunk<
           From: `+${callInvite.getFrom()}`,
           accept: "true",
           callNotFromCampaign: "true",
-          operatorName: _userData?.name
+          operatorName: _userData?.name,
+          session: _userData?.token
         },
       })
     );

@@ -35,6 +35,8 @@ const AddContact = ({ route }: any) => {
   const dispatch = useDispatch<Dispatch>();
 
   const [crmDetails, setCrmDetails] = useState({
+    firstName: "",
+    lastName: "",
     fullName: "",
     name: "",
     phone: "",
@@ -49,18 +51,9 @@ const AddContact = ({ route }: any) => {
     labels: "",
   });
 
-  const [errors, setErrors] = useState({
+  const [errors, setErrors] = useState<any>({
     name: "",
     phone: "",
-    email: "",
-    website: "",
-    linkedin: "",
-    address: "",
-    city: "",
-    country: "",
-    state: "",
-    zipcode: "",
-    labels: "",
   });
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -84,7 +77,6 @@ const AddContact = ({ route }: any) => {
   }, [isView]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
-      console.log(data);
       data.name = data?.fullName;
       setCrmDetails(data);
     });
@@ -93,15 +85,6 @@ const AddContact = ({ route }: any) => {
     const newErrors = {
       name: "",
       phone: "",
-      email: "",
-      website: "",
-      linkedin: "",
-      address: "",
-      city: "",
-      country: "",
-      state: "",
-      zipcode: "",
-      labels: "",
     };
 
     let isValid = true;
@@ -114,30 +97,6 @@ const AddContact = ({ route }: any) => {
       newErrors.phone = "Phone is required";
       isValid = false;
     }
-    if (!crmDetails.email) {
-      newErrors.email = "Email is required";
-      isValid = false;
-    }
-    if (!crmDetails.address) {
-      newErrors.address = "Street is required";
-      isValid = false;
-    }
-    if (!crmDetails.city) {
-      newErrors.city = "City is required";
-      isValid = false;
-    }
-    if (!crmDetails.country) {
-      newErrors.country = "Country is required";
-      isValid = false;
-    }
-    if (!crmDetails.state) {
-      newErrors.state = "State is required";
-      isValid = false;
-    }
-    if (!crmDetails.zipcode) {
-      newErrors.zipcode = "Zipcode is required";
-      isValid = false;
-    }
 
     setErrors(newErrors);
     return isValid;
@@ -145,7 +104,10 @@ const AddContact = ({ route }: any) => {
 
   const handleSave = () => {
     if (validateInputs()) {
-      doAddNewCustomer(crmDetails, (success) => {
+      let _details: any = { ...crmDetails };
+      _details.name = `${_details.firstName} ${_details.lastName}`;
+      _details.crmId = _details?.id;
+      doAddNewCustomer(_details, () => {
         navigation.goBack();
       });
     } else {
@@ -188,12 +150,27 @@ const AddContact = ({ route }: any) => {
   const basicInfoInputs = [
     <>
       <AppTextInput
-        key="name"
-        label="Name"
-        placeholder="Add Name"
+        key="First Name"
+        label="First Name"
+        placeholder="First Name"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.name || crmDetails?.fullName}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, name: text })}
+        defaultValue={crmDetails?.firstName}
+        onChangeText={(text) =>
+          setCrmDetails({ ...crmDetails, firstName: text })
+        }
+      />
+      {errors.name ? <Text style={style.errorText}>{errors.name}</Text> : null}
+    </>,
+    <>
+      <AppTextInput
+        key="Last Name"
+        label="Last Name"
+        placeholder="Last Name"
+        placeholderTextColor={AppColor.textSecondary}
+        defaultValue={crmDetails?.lastName}
+        onChangeText={(text) =>
+          setCrmDetails({ ...crmDetails, lastName: text })
+        }
       />
       {errors.name ? <Text style={style.errorText}>{errors.name}</Text> : null}
     </>,
@@ -203,7 +180,7 @@ const AddContact = ({ route }: any) => {
         label="Phone"
         placeholder="Phone"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.phone}
+        defaultValue={crmDetails?.phone}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, phone: text })}
       />
       {errors.phone ? (
@@ -216,8 +193,9 @@ const AddContact = ({ route }: any) => {
         label="Email"
         placeholder="Email"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.email}
+        defaultValue={crmDetails?.email}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, email: text })}
+        keyboardType="email-address"
       />
       {errors.email ? (
         <Text style={style.errorText}>{errors.email}</Text>
@@ -229,7 +207,7 @@ const AddContact = ({ route }: any) => {
         label="Labels"
         placeholder="Labels"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.labels}
+        defaultValue={crmDetails?.labels}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, labels: text })}
       />
       {errors.email ? (
@@ -242,7 +220,7 @@ const AddContact = ({ route }: any) => {
         label="Website"
         placeholder="Website"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.website}
+        defaultValue={crmDetails?.website}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, website: text })}
       />
       {errors.website ? (
@@ -255,7 +233,7 @@ const AddContact = ({ route }: any) => {
         label="Linkedin"
         placeholder="Linkedin"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.linkedin}
+        defaultValue={crmDetails?.linkedin}
         onChangeText={(text) =>
           setCrmDetails({ ...crmDetails, linkedin: text })
         }
@@ -273,7 +251,7 @@ const AddContact = ({ route }: any) => {
         label="Street"
         placeholder="Street"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.address}
+        defaultValue={crmDetails?.address}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, address: text })}
       />
       {errors.address ? (
@@ -286,7 +264,7 @@ const AddContact = ({ route }: any) => {
         label="City"
         placeholder="City"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.city}
+        defaultValue={crmDetails?.city}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, city: text })}
       />
       {errors.city ? <Text style={style.errorText}>{errors.city}</Text> : null}
@@ -297,7 +275,7 @@ const AddContact = ({ route }: any) => {
         label="Country"
         placeholder="Country"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.country}
+        defaultValue={crmDetails?.country}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, country: text })}
       />
       {errors.country ? (
@@ -310,7 +288,7 @@ const AddContact = ({ route }: any) => {
         label="State"
         placeholder="State"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.state}
+        defaultValue={crmDetails?.state}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, state: text })}
       />
       {errors.state ? (
@@ -323,7 +301,7 @@ const AddContact = ({ route }: any) => {
         label="Zipcode"
         placeholder="Zipcode"
         placeholderTextColor={AppColor.textSecondary}
-        value={crmDetails?.zipcode}
+        defaultValue={crmDetails?.zipcode}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, zipcode: text })}
       />
       {errors.zipcode ? (
@@ -357,36 +335,38 @@ const AddContact = ({ route }: any) => {
           <Text style={style.saveText}>Save</Text>
         </TouchableOpacity>
       </View>
-      <View style={style.buttonContainer}>
-        <Button
-          disabled={isDisabled}
-          onPress={() => {
-            handlePress({
-              to: crmDetails?.phone,
-              recipientType: "number",
-            });
-          }}
-          icon={"phone"}
-          style={style.buttonCall}
-          mode="contained"
-          textColor="white"
-        >
-          <AppText>Call</AppText>
-        </Button>
-        <Button
-          style={style.buttonCall}
-          textColor="white"
-          mode="outlined"
-          icon={"message"}
-          onPress={() =>
-            navigationRef.current?.navigate("ChatSupport", {
-              data: { phoneNumber: crmDetails?.phone, modalVisible: true },
-            })
-          }
-        >
-          Message
-        </Button>
-      </View>
+      {isView && (
+        <View style={style.buttonContainer}>
+          <Button
+            disabled={isDisabled}
+            onPress={() => {
+              handlePress({
+                to: crmDetails?.phone,
+                recipientType: "number",
+              });
+            }}
+            icon={"phone"}
+            style={style.buttonCall}
+            mode="contained"
+            textColor="white"
+          >
+            <AppText>Call</AppText>
+          </Button>
+          <Button
+            style={style.buttonCall}
+            textColor="white"
+            mode="outlined"
+            icon={"message"}
+            onPress={() =>
+              navigationRef.current?.navigate("ChatSupport", {
+                data: { phoneNumber: crmDetails?.phone, modalVisible: true },
+              })
+            }
+          >
+            Message
+          </Button>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 };

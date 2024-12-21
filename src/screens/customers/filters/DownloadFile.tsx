@@ -8,6 +8,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  Linking,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Share from "react-native-share";
@@ -56,37 +57,40 @@ const DownloadScreen = () => {
 
     return headers + rows;
   };
-
   const downloadCSV = async () => {
     const csvData = convertToCSV(customerData?.content || []);
-
     if (!csvData) {
       Alert.alert("Error", "No data available to download.");
       return;
     }
 
-    const filePath =
-      Platform.OS === "android"
-        ? `${RNFS.DownloadDirectoryPath}/customerData.csv`
-        : `${RNFS.DocumentDirectoryPath}/customerData.csv`;
+    const filePath = `${RNFS.DocumentDirectoryPath}/customerData.csv`;
 
     try {
       await RNFS.writeFile(filePath, csvData, "utf8");
-
       if (Platform.OS === "android") {
-        await Share.open({
+        const url = `file://${filePath}`;
+        const canOpen = await Linking.canOpenURL(url);
+
+        if (canOpen) {
+          await Linking.openURL(url);
+        } else {
+          Alert.alert("Error", "No app found to open this file.");
+        }
+      } else {
+        const options = {
+          title: "Open CSV",
           url: `file://${filePath}`,
           type: "text/csv",
-        });
-      } else {
-        Alert.alert("Success", `CSV file saved to ${filePath}`);
+        };
+
+        await Share.open(options);
       }
     } catch (error) {
       console.error("Error writing file: ", error);
-      Alert.alert("Error", "Failed to save the file.");
+      Alert.alert("Error", "Failed to save or open the file.");
     }
   };
-
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,

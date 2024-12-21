@@ -53,7 +53,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }
     const timeout = setTimeout(() => {
       getTableData();
-    }, 500); // 500ms delay
+    }, 1000); // 500ms delay
     setSearchTimeout(timeout);
   };
 

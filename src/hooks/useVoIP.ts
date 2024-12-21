@@ -20,6 +20,7 @@ import {
       setHasAccept,
       setIncomingCount,
       setMultipleCallInvity,
+      setMuteCall,
       setRemoveMultipleCallInvity,
       setUUId,
 } from "../store/appUser";
@@ -67,9 +68,8 @@ interface NotificationData {
 const useVoIP = () => {
       const { uuid, loading, error } = useUUID();
       const [callEvents, setCallEvents] = useState<any>(null)
-      // const [isCallAccepted, setIsCallAccepted] = useState(false)
       const user = defaultStore.getState().user;
-      const requestId = useSelector((state: State) => state.appUser.requestId)
+      const isMute = useSelector((state: State) => state.appUser.isMute)
       const handleVoipNotification = async (
             payload: any,
             phoneNumber: any
@@ -91,7 +91,6 @@ const useVoIP = () => {
             AsyncStorage.setItem("payload", JSON.stringify(payload));
       };
 
-      // Handle Incoming Call from Notification
       const handleCallInvite = async (
             notification: NotificationData,
             phoneNumber: string
@@ -156,9 +155,11 @@ const useVoIP = () => {
 
       const handleTextMessage = (meta: NotificationMeta) => {
             const chat = meta.chat;
+            const userId =
+                  user && user.status == "fulfilled" ? user?.userId as string : null;
             //@ts-ignore
             const currentRoute = navigationRef.getCurrentRoute()?.params?.data;
-
+            auth.getChat(String(userId));
             if (currentRoute?.clientId === chat?.clientId) {
                   auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
             }
@@ -246,12 +247,17 @@ const useVoIP = () => {
             }
             if (navigationRef.current?.isReady()) {
                   timeout = setTimeout(() => {
+
                         navigationRef?.current?.navigate("VoipIncoming", { type: "accept" });
                   }, 3000);
             } else {
                   console.warn("Navigation reference is not ready");
             }
       };
+      const handleMute = async ({ callUUID }: { callUUID: string }) => {
+            RNCallKeep.setMutedCall(callUUID, isMute)
+            appDispatch(setMuteCall(!isMute))
+      }
       useEffect(() => {
             const setupListeners = async () => {
                   try {
@@ -294,6 +300,7 @@ const useVoIP = () => {
                                     const notification =
                                           notificationReceivedEvent.getNotification() as NotificationData;
                                     appDispatch(showToast({ message: notification.body, visible: true }))
+                                    handleTextMessage(notification.additionalData)
                                     const phoneNumberResult = await settlePromise(
                                           auth.getPhone(String(userId))
                                     );
@@ -308,6 +315,7 @@ const useVoIP = () => {
 
                                     if (notification && notification?.additionalData) {
                                           await handleCallInvite(notification, phoneNumber);
+
                                     }
                               }
                         );
@@ -401,7 +409,7 @@ const useVoIP = () => {
                               const eventListener = eventEmitter.addListener(
                                     "onNotificationReceived",
                                     async (notification) => {
-                                          console.log(notification)
+                                          console.log("notification.custom.a", notification?.custom?.a)
                                           const payload = notification?.payload;
                                           if (payload?.type === "incoming") {
                                                 await AsyncStorage.setItem("missedCall", "false")
@@ -427,6 +435,8 @@ const useVoIP = () => {
                                           } else if (notification?.alert?.includes('Person Disconnected')) {
                                                 RNCallKeep.endAllCalls()
                                                 appDispatch(showToast({ message: "Person Disconnected", visible: true }))
+                                          } else if (notification?.custom?.a?.name == "TEXT_MESSAGE") {
+                                                handleTextMessage(notification?.custom?.a as any)
                                           }
                                     }
                               );
@@ -441,11 +451,7 @@ const useVoIP = () => {
                                     RNCallKeep.rejectCall(callUUID)
                                     // setIsCallAccepted(false)   
                               });
-                              RNCallKeep.addEventListener("didChangeAudioRoute", (data) => {
-
-                                    console.log("data-----------", data)
-                              })
-
+                              RNCallKeep.addEventListener("didPerformSetMutedCallAction", handleMute)
 
                               return () => {
                                     RNCallKeep.removeEventListener("didChangeAudioRoute")
@@ -463,6 +469,9 @@ const useVoIP = () => {
                   RNCallKeep.removeEventListener("answerCall")
                   RNCallKeep.removeEventListener("endCall")
                   RNCallKeep.removeEventListener("didChangeAudioRoute")
+                  RNCallKeep.removeEventListener("didPerformSetMutedCallAction")
+                  RNCallKeep.removeEventListener("didToggleHoldCallAction")
+                  RNCallKeep.removeEventListener("didActivateAudioSession")
 
                   loaderService.hideLoader()
             }

@@ -6,9 +6,10 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { type CallInfo, getCallInfo, type RecipientType } from "./";
 import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
 import { auth } from "../../../util/auth";
-import { appDispatch } from "../../app";
-import { showloader } from "../../loader";
 import { defaultUrl } from "../../../util/fetch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { appDispatch } from "../../app";
+import { showToast } from "../../toast";
 
 export type MakeOutgoingCallRejectValue =
   | {
@@ -33,6 +34,9 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     { to, recipientType },
     { getState, dispatch, rejectWithValue, requestId }
   ) => {
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
+
     const token = getState().voice.accessToken;
     const userData = getState().user;
     const profile = getState().profile;
@@ -64,14 +68,13 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       if (response && response.status !== 200) {
         const { data } = await response.json();
         await auth.doPostError({ message: `OUTGOING_CALL ${data?.status}` });
-        app;
         return
       }
-    } catch (error) {
+    } catch (error: any) {
       await auth.doPostError({
         message: `OUTGOING_CALL ${miniSerializeError(error)}`,
       });
-      app;
+      appDispatch(showToast({ message: error?.response?.data?.message, visible: true }))
       return rejectWithValue({
         reason: "API_CALL_FAILED",
         error: miniSerializeError(error),
@@ -81,17 +84,19 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     const outgoingCallResult = await settlePromise(
       voice.connect(token.value, {
         params: {
-          To: `+${to}`,
+          To: `${to}`,
           recipientType,
           uuId: conferenceId,
           outbound: "true",
           clientId: userData.userId,
           name: userData.name,
           operatorId: userData.userId,
-          // blingNumber: userData.number ? `+${userData.number}` : `+14706135214`,
           blingNumber: `+${phone}`,
           From: `+${phone}`,
+          session: _userData?.token,
+          id: _userData?.agentId
         },
+
       })
     );
 

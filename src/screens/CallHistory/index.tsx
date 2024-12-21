@@ -109,11 +109,6 @@ const CallHistoryScreen = () => {
               <TouchableOpacity
                 onPress={() => {
                   navigation.navigate("CallDetails", { data: item });
-                  // setIsDisabled(true);
-                  // handlePress({
-                  //   to: item?.customerNumber,
-                  //   recipientType: "number",
-                  // });
                 }}
                 style={[style.row]}
                 key={item.id}
@@ -127,9 +122,11 @@ const CallHistoryScreen = () => {
                       color: "black",
                     }}
                   >
-                    {item.customerNumber.startsWith("1")
-                      ? getMobileNo(item.customerNumber)
-                      : String(item.customerNumber).trim()}
+                    {item?.customerName
+                      ? item?.customerName
+                      : item?.customerNumber?.startsWith("1")
+                      ? getMobileNo(item?.customerNumber)
+                      : String(item?.customerNumber).trim()}
                   </AppText>
                   <AppText style={style.time}>
                     {moment(item.startTime).format("lll")}

@@ -128,9 +128,11 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
 
       const params = {
             clientId: _userData.userId,
+            modifiedById: _userData.userId,
+            modifiedBy: _userData.name,
             combineCrm: _userData.combineCrm,
             agentCombineCrm: _userData.agentCombineCrm,
-            agentCombineIds: _userData.agentId,
+            agentCombineIds: _userData.userId,
             crmLeadAssigned: _userData.crmLeadAssigned,
             operatorId: _userData.operatorId,
       };
@@ -141,7 +143,6 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
                   formData.append(key, value);
             }
       });
-
       const url = new URL(`${defaultUrl}/crm/details`);
       await handleRequest(url, { method: "POST", body: formData });
       callBack(true);

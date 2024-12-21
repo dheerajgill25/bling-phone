@@ -27,6 +27,7 @@ import {
   setCallReceipt,
   setDigits,
   setHasAccept,
+  setMuteCall,
   setRemoveMultipleCallInvity,
 } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
@@ -76,6 +77,7 @@ const ActiveCall: React.FC<Props> = ({
   useEffect(() => {
     setSelectedDevice(false);
     dispatch(resetDigits());
+    //@ts-ignore
     dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
   }, [isFocused]);
 
@@ -112,11 +114,6 @@ const ActiveCall: React.FC<Props> = ({
     dispatch(setCallDisConnect(false));
     dispatch(setHasAccept(false));
   };
-  // useEffect(() => {
-  //   if (callDisconnect) {
-  //     handleEndCall();
-  //   }
-  // }, [callDisconnect]);
   useEffect(() => {
     if (callStatus === "disconnected") {
       navigationRef.navigate("App");
@@ -127,6 +124,7 @@ const ActiveCall: React.FC<Props> = ({
     const call = callMap.get(String(activeCall?.id));
     const _isMute = await call?.mute(!isMuted);
     setIsMuted(Boolean(_isMute));
+    dispatch(setMuteCall(Boolean(_isMute)));
   };
   const handleHold = async () => {
     const call = callMap.get(String(activeCall?.id));
@@ -134,8 +132,6 @@ const ActiveCall: React.FC<Props> = ({
     const payload = JSON.parse(_payload || "{}");
     if (call) {
       const callInfo = getCallInfo(call);
-      console.log("call=====", call);
-      console.log("callInfo=====", callInfo);
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
@@ -176,7 +172,6 @@ const ActiveCall: React.FC<Props> = ({
       console.error("Error selecting audio device:", error);
     }
   }
-  console.log("digits", digits);
 
   return (
     <View style={styles.container} testID="active_call">

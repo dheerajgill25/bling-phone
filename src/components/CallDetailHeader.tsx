@@ -15,7 +15,7 @@ const CallDetailHeader = ({ route, navigation }: NativeStackHeaderProps) => {
       >
         <Icon name="arrow-back" size={20} color={"#4e3896"} />
       </TouchableOpacity>
-      <AppText style={styles.crmDetail}>CRM Details</AppText>
+      <AppText style={styles.crmDetail}>Customers Details</AppText>
     </View>
   );
 };

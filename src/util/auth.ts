@@ -17,6 +17,7 @@ import { showAlert } from "../components/Alert";
 import { capitalizeWords } from "./behavior";
 import { Platform } from "react-native";
 import { loaderService } from "../service/LoaderService";
+import { getQuery } from "./query";
 export type loginParam = {
   username: string;
   password: string;
@@ -55,6 +56,7 @@ export type CallLog = {
   callType: string;
   recordUrl: string;
   customerNumber: string;
+  customerName: string;
   id: string;
   startTime: string;
   endTime: string;
@@ -133,7 +135,7 @@ export function initializeAuth() {
         _userId = _user?.userId
       }
       await doPostError({ message: `PROFILE CHECK CLIENT_ID ${_userId}` });
-      const res = await fetch(`${defaultUrl}/client/${_userId}`);
+      const res = await fetch(`${defaultUrl}/client/${_userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
       const { data } = await res.json();
       appDispatch(setPlanEndDate(data?.client?.planEndDate));
       loaderService.hideLoader()
@@ -144,10 +146,10 @@ export function initializeAuth() {
         image: data.image,
         planEndDate: data.client.planEndDate,
       } as getProfileResType;
-    } catch (error) {
+    } catch (error: any) {
       loaderService.hideLoader()
       await doPostError({ message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}` });
-      console.log('s', error);
+      console.log('s', error?.response);
       appDispatch(Signout())
     }
 
@@ -176,13 +178,17 @@ export function initializeAuth() {
 
   // data handling phone
   const getPhone = async (userId: string) => {
-    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
+    const user_data = await AsyncStorage.getItem('loggedInUser')
+    const _user = JSON.parse(String(user_data))
+    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
     const data = await res.json();
     return data as phoneResponseType;
   };
   // data handling phone
   const getClientPhone = async (userId: string) => {
-    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}`);
+    const user_data = await AsyncStorage.getItem('loggedInUser')
+    const _user = JSON.parse(String(user_data))
+    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
     const data = await res.json();
     appDispatch(setPhoneNumber(data));
   };
@@ -297,6 +303,9 @@ export function initializeAuth() {
     page: number
   ) => {
     try {
+      console.log('====================================');
+      console.log(phoneNumber, userId, page);
+      console.log('====================================');
       appDispatch(chatloader(true));
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
@@ -305,6 +314,9 @@ export function initializeAuth() {
       if (!data) {
         throw new Error("Request Failed");
       }
+      console.log('====================================');
+      console.log(data?.data?.data);
+      console.log('====================================');
       if (data && data?.data?.data?.content?.length > 0) {
         const sortedContent = data?.data?.data?.content
         appDispatch(chatloader(false));
@@ -465,6 +477,7 @@ export function initializeAuth() {
         },
       });
       const res = await data.json();
+
       if (data && data.status == 400 && res && res.messageId) {
         if (callback) callback(false)
         showAlert({ message: capitalizeWords(res?.messageId) || "Something went wrong" });

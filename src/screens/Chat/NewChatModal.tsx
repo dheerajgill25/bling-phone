@@ -17,12 +17,6 @@ import { showAlert } from "../../components/Alert";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
 import { DrawerActions } from "@react-navigation/native";
-interface Contact {
-  id: string;
-  name?: string;
-  phone: string;
-  initials: string;
-}
 
 interface NewChatModalProps {
   visible: boolean;
@@ -61,47 +55,39 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
         const _suggestion = resultArray.join(",").split(",");
         setSuggestions(_suggestion);
       } else {
-        setSuggestions([]);
+        setSuggestions([text]);
       }
     }, 1000);
     setQuery(text);
     setPhoneNumber(text);
   };
+
   const extractNumber = (input: string): string | null => {
-    const match = input?.match(/\((\d+)\)/);
-    return match ? match[1] : input;
+    const match = input?.match(/\d+/);
+    if (match) {
+      const number = match[0];
+      if (/^\d{10,15}$/.test(number)) {
+        return number; // Return the valid number
+      }
+    }
+    return null; // Return null if no valid number is found
   };
+
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
-    console.log("extractedNumber", extractedNumber);
     setPhoneNumber(String(extractedNumber));
     setQuery(item);
     setSuggestions([]);
-    handleSend(extractedNumber as string);
+    let request = {
+      profileIds: `+${extractedNumber}`,
+      clientId: user?.userId as any,
+    };
+    onClose();
+    navigationRef.navigate("ChatDetails", { data: request });
+
+    // handleSend(extractedNumber as string);
   };
-  const handleSend = (extractedNumber: string) => {
-    let _phone = `+${extractedNumber}`;
-    if (_phone && _phone.length >= 10) {
-      auth.sendMessage(
-        _phone,
-        phoneBling?.blingPhoneNumber,
-        "Hello",
-        //@ts-ignore
-        user?.userId,
-        "",
-        "",
-        1,
-        true,
-        (success) => {
-          if (success) {
-            onClose();
-          }
-        }
-      );
-    } else {
-      showAlert({ message: "Please enter valid number" });
-    }
-  };
+  
 
   const renderItem = ({ item }: { item: string }) => (
     <TouchableOpacity

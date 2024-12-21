@@ -5,8 +5,13 @@ import moment from "moment";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { View, Text, ActivityIndicator } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { showAlert } from "../components/Alert";
+import RNCallKeep from "react-native-callkeep";
+import useUUID from "../hooks/useUUID";
 
 const VoipIncoming = () => {
+  const { uuid } = useUUID();
+
   const { handleAccept } = useCallInvite();
   const isfocus = useIsFocused();
   const [showLoader, setShowLoader] = useState(false);
@@ -22,6 +27,12 @@ const VoipIncoming = () => {
         const duration = await getTimestamp();
         if (duration < 60) {
           setShowLoader(true);
+          if (uuid) {
+            const isActive = await RNCallKeep.isCallActive(uuid);
+            console.log("====================================");
+            console.log(isActive);
+            console.log("====================================");
+          }
           const timer = setTimeout(() => {
             setShowLoader(false);
             handleCall();
@@ -29,7 +40,7 @@ const VoipIncoming = () => {
 
           return () => clearTimeout(timer);
         } else {
-          handleCall();
+          showAlert({ message: "Call Ended" });
         }
       };
 

@@ -30,6 +30,9 @@ import { setPersonChatList } from "../../store/ChatList";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
+import { showToast } from "../../store/toast";
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 const ChatSupport = ({ route }: any) => {
   let { personChatList, totalRows } = useSelector(
     (state: State) => state?.chatListSlice?.personChatData
@@ -54,7 +57,23 @@ const ChatSupport = ({ route }: any) => {
   const [imageLoading, setImageLoading] = useState(true);
   const isFocus = useIsFocused();
   const [loading, setLoading] = useState(false);
+  const [text, setText] = useState<any>("");
+  const [inputHeight, setInputHeight] = useState(40);
   useEffect(() => {
+    getChats();
+    setShowImageModal(false);
+    setSelectImage("");
+    return () => {
+      appDispatch(
+        setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 })
+      );
+      setShowImageModal(false);
+      setText("");
+      setSelectImage("");
+      Keyboard.dismiss();
+    };
+  }, [isFocus, data]);
+  const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
       auth.getChatDetails(
         data?.clientId,
@@ -63,14 +82,7 @@ const ChatSupport = ({ route }: any) => {
         currentPage
       );
     }
-    setShowImageModal(false);
-    setSelectImage("");
-    return () => {
-      appDispatch(
-        setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 })
-      );
-    };
-  }, [isFocus, data]);
+  };
   useEffect(() => {
     if (data && data?.newMsgCount > 0 && !data?.seen) {
       auth.doSeenMessage(data?.id);
@@ -79,7 +91,6 @@ const ChatSupport = ({ route }: any) => {
   useEffect(() => {
     setCurrentPage(0);
   }, []);
-  const [text, setText] = useState<any>("");
   const userName = data?.userId;
 
   const pickDocument = async () => {
@@ -93,6 +104,20 @@ const ChatSupport = ({ route }: any) => {
         type: result[0].type,
         name: result[0].name,
       };
+      const fileStats = await RNFetchBlob.fs.stat(document.uri);
+
+      if (fileStats.size > MAX_FILE_SIZE) {
+        appDispatch(
+          showToast({
+            message:
+              "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            visible: true,
+          })
+        );
+
+        return;
+      }
+
       if (document) {
         setFile(document);
         setShowFileModal(true);
@@ -117,6 +142,19 @@ const ChatSupport = ({ route }: any) => {
         type: result.assets[0].type,
         name: result.assets[0].fileName,
       };
+      const fileStats = await RNFetchBlob.fs.stat(String(document.uri));
+
+      if (fileStats.size > MAX_FILE_SIZE) {
+        appDispatch(
+          showToast({
+            message:
+              "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            visible: true,
+          })
+        );
+        return;
+      }
+
       if (document) {
         setFile(document);
         setShowFileModal(true);
@@ -427,15 +465,24 @@ const ChatSupport = ({ route }: any) => {
             <View style={styles.textInput}>
               <TextInput
                 placeholder="Type a message"
-                style={styles.textInputinner}
+                style={[styles.textInputinner, { height: inputHeight }]}
                 placeholderTextColor={AppColor.textSecondary}
                 onChangeText={(text: any) => {
                   setText(text);
                 }}
                 value={text}
+                multiline={true}
                 onFocus={() => {
                   setShowEmojiPicker(false);
                   setChooseType(false);
+                }}
+                onContentSizeChange={(e) => {
+                  const {
+                    nativeEvent: {
+                      contentSize: { height },
+                    },
+                  } = e;
+                  setInputHeight(height);
                 }}
               />
             </View>
@@ -450,7 +497,11 @@ const ChatSupport = ({ route }: any) => {
                     data?.clientId,
                     userName,
                     data?.id,
-                    currentPage
+                    currentPage,
+                    false,
+                    () => {
+                      getChats();
+                    }
                   );
                   setText("");
                 }
@@ -624,7 +675,6 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
-
     marginTop: 20,
     marginHorizontal: 10,
   },
@@ -712,8 +762,8 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     borderWidth: 0,
     borderColor: "transparent",
-    flex: 1,
     color: "black",
+    paddingVertical: 0,
   },
   sendImage: {
     height: 24,

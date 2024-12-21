@@ -61,6 +61,11 @@
 		<string>INStartAudioCallIntent</string>
 		<string>INStartCallIntent</string>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>file</string>
+	</array>
+
 	<key>NSVoIPUsageDescription</key>
 	<string>We use VoIP to make calls</string>
 	<key>UIAppFonts</key>

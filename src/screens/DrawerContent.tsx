@@ -100,7 +100,7 @@ export default function DrawerContent(
           For best experience, please use Bling on your Desktop or Laptop Chrome
           Browser
         </AppText>
-        <AppText style={style.versionText}>Version 1.0.12</AppText>
+        <AppText style={style.versionText}>Version 1.0.13</AppText>
       </View>
     </View>
   );

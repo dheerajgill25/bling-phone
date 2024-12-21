@@ -13,6 +13,7 @@ interface IInitialState {
   appUser: IappUser;
   callReceipt: ICallReceipt;
   isHold: boolean;
+  isMute: boolean;
   channel: any;
   planEndDate: Date | any
   queueDialog: boolean;
@@ -28,6 +29,7 @@ const initialState: IInitialState = {
   appUser: {} as IappUser,
   callReceipt: {} as ICallReceipt,
   isHold: false,
+  isMute: false,
   channel: null,
   planEndDate: "",
   queueDialog: false,
@@ -52,6 +54,9 @@ const appUserSlice = createSlice({
     },
     setCallHold(state, action: PayloadAction<boolean>) {
       state.isHold = action.payload;
+    },
+    setMuteCall(state, action: PayloadAction<boolean>) {
+      state.isMute = action.payload;
     },
     setChannel(state, action: PayloadAction<any>) {
       state.channel = action.payload;
@@ -117,7 +122,8 @@ export const {
   setRemoveMultipleCallInvity,
   setUUId,
   setRequestId,
-  resetDigits
+  resetDigits,
+  setMuteCall
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
