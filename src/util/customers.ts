@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { defaultUrl } from "./fetch";
 import { loaderService } from "../service/LoaderService";
+import { getQuery } from "./query";
 
 const getUserData = async () => {
       const _user = await AsyncStorage.getItem("loggedInUser");
@@ -82,8 +83,8 @@ export const getClientSummary = async () => {
       const _userData = await getUserData();
       if (!_userData) return;
 
-      const url = new URL(`${defaultUrl}/client/${_userData.userId}`);
-      return await handleRequest(url);
+      const url = `${defaultUrl}/client/${_userData.userId}?${getQuery({ session: _userData?.token, id: _userData?.agentId })}`;
+      return await handleRequest(url as any);
 };
 
 export const getCrmDetail = async (request: any) => {
@@ -97,6 +98,8 @@ export const getCrmDetail = async (request: any) => {
       };
 
       const url = createURLWithParams("/crm/data", params);
+      console.log(url);
+
       const data = await handleRequest(url);
       return data?.data?.crm;
 };
@@ -110,7 +113,9 @@ export const doAddNewCLink = async (link: string, callBack: (success: boolean) =
       formData.append("calendar", link);
 
       const url = new URL(`${defaultUrl}/crm/calendar`);
-      await handleRequest(url, { method: "POST", body: formData });
+      const res = await handleRequest(url, { method: "POST", body: formData });
+      console.log(res);
+
       callBack(true);
 };
 
@@ -144,6 +149,8 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
             }
       });
       const url = new URL(`${defaultUrl}/crm/details`);
+      console.log(formData);
+      
       await handleRequest(url, { method: "POST", body: formData });
       callBack(true);
 };

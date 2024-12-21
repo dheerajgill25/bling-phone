@@ -47,6 +47,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   };
 
   const handleSearchInputChange = (text: string) => {
+    setCurrentPage(0)
     setFirstName(text);
     if (searchTimeout) {
       clearTimeout(searchTimeout);

@@ -303,9 +303,6 @@ export function initializeAuth() {
     page: number
   ) => {
     try {
-      console.log('====================================');
-      console.log(phoneNumber, userId, page);
-      console.log('====================================');
       appDispatch(chatloader(true));
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
@@ -314,9 +311,6 @@ export function initializeAuth() {
       if (!data) {
         throw new Error("Request Failed");
       }
-      console.log('====================================');
-      console.log(data?.data?.data);
-      console.log('====================================');
       if (data && data?.data?.data?.content?.length > 0) {
         const sortedContent = data?.data?.data?.content
         appDispatch(chatloader(false));

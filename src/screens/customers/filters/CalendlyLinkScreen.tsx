@@ -49,7 +49,7 @@ const CalendlyLinkScreen = () => {
   }, [isFocused]);
 
   const getCustomerSummary = () => {
-    getClientSummary().then(({ data }) => {
+    getClientSummary().then(({ data }) => {      
       setClientDetails(data?.client);
     });
   };
@@ -114,6 +114,7 @@ const CalendlyLinkScreen = () => {
             validateUrl(text);
           }}
           autoCapitalize="none"
+          keyboardType="url"
         />
         {!isValidUrl && (
           <Text style={styles.errorText}>Please enter a valid URL.</Text>

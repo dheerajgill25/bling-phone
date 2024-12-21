@@ -96,17 +96,17 @@ const ChatSupport = ({ route }: any) => {
   const pickDocument = async () => {
     try {
       setChooseType(false);
-      const result: any = await DocumentPicker.pick({
+      const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
       });
-      let document = {
+      let document: any = {
         uri: result[0].uri,
         type: result[0].type,
         name: result[0].name,
+        size: result[0].size,
       };
-      const fileStats = await RNFetchBlob.fs.stat(document.uri);
 
-      if (fileStats.size > MAX_FILE_SIZE) {
+      if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
             message:
@@ -137,14 +137,14 @@ const ChatSupport = ({ route }: any) => {
       includeBase64: false,
     });
     if (result && result.assets && result.assets.length > 0) {
-      let document = {
+      let document: any = {
         uri: result.assets[0].uri,
         type: result.assets[0].type,
         name: result.assets[0].fileName,
+        size: result.assets[0].fileSize,
       };
-      const fileStats = await RNFetchBlob.fs.stat(String(document.uri));
 
-      if (fileStats.size > MAX_FILE_SIZE) {
+      if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
             message:
@@ -465,7 +465,10 @@ const ChatSupport = ({ route }: any) => {
             <View style={styles.textInput}>
               <TextInput
                 placeholder="Type a message"
-                style={[styles.textInputinner, { height: inputHeight }]}
+                style={[
+                  styles.textInputinner,
+                  { height: inputHeight, zIndex: 9999 },
+                ]}
                 placeholderTextColor={AppColor.textSecondary}
                 onChangeText={(text: any) => {
                   setText(text);
@@ -751,6 +754,7 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
     overflow: "hidden",
+    zIndex: 99999,
   },
   sendBtn: {
     backgroundColor: AppColor.primary,
@@ -764,6 +768,7 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
     color: "black",
     paddingVertical: 0,
+    flex: 1,
   },
   sendImage: {
     height: 24,

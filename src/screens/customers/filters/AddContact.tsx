@@ -83,14 +83,14 @@ const AddContact = ({ route }: any) => {
   };
   const validateInputs = () => {
     const newErrors = {
-      name: "",
+      firstName: "",
       phone: "",
     };
 
     let isValid = true;
 
-    if (!crmDetails.name) {
-      newErrors.name = "Name is required";
+    if (!crmDetails.firstName) {
+      newErrors.firstName = "Name is required";
       isValid = false;
     }
     if (!crmDetails.phone) {
@@ -155,24 +155,17 @@ const AddContact = ({ route }: any) => {
         placeholder="First Name"
         placeholderTextColor={AppColor.textSecondary}
         defaultValue={crmDetails?.firstName}
-        onChangeText={(text) =>
-          setCrmDetails({ ...crmDetails, firstName: text })
-        }
+        onChangeText={(text) => {
+          setCrmDetails({ ...crmDetails, firstName: text });
+          setErrors((prevErrors: { firstName: any }) => ({
+            ...prevErrors,
+            name: text ? "" : prevErrors.firstName,
+          }));
+        }}
       />
-      {errors.name ? <Text style={style.errorText}>{errors.name}</Text> : null}
-    </>,
-    <>
-      <AppTextInput
-        key="Last Name"
-        label="Last Name"
-        placeholder="Last Name"
-        placeholderTextColor={AppColor.textSecondary}
-        defaultValue={crmDetails?.lastName}
-        onChangeText={(text) =>
-          setCrmDetails({ ...crmDetails, lastName: text })
-        }
-      />
-      {errors.name ? <Text style={style.errorText}>{errors.name}</Text> : null}
+      {errors.name ? (
+        <Text style={style.errorText}>{errors.firstName}</Text>
+      ) : null}
     </>,
     <>
       <AppTextInput
@@ -181,7 +174,14 @@ const AddContact = ({ route }: any) => {
         placeholder="Phone"
         placeholderTextColor={AppColor.textSecondary}
         defaultValue={crmDetails?.phone}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, phone: text })}
+        onChangeText={(text) => {
+          setCrmDetails({ ...crmDetails, phone: text });
+          setErrors((prevErrors: { phone: any }) => ({
+            ...prevErrors,
+            phone: text ? "" : prevErrors.phone,
+          }));
+        }}
+        keyboardType="number-pad"
       />
       {errors.phone ? (
         <Text style={style.errorText}>{errors.phone}</Text>
@@ -194,7 +194,13 @@ const AddContact = ({ route }: any) => {
         placeholder="Email"
         placeholderTextColor={AppColor.textSecondary}
         defaultValue={crmDetails?.email}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, email: text })}
+        onChangeText={(text) => {
+          setCrmDetails({ ...crmDetails, email: text });
+          setErrors((prevErrors: { email: any }) => ({
+            ...prevErrors,
+            email: text ? "" : prevErrors.email,
+          }));
+        }}
         keyboardType="email-address"
       />
       {errors.email ? (

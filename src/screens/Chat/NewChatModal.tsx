@@ -13,7 +13,6 @@ import {
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import { auth } from "../../util/auth";
-import { showAlert } from "../../components/Alert";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
 import { DrawerActions } from "@react-navigation/native";
@@ -33,9 +32,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   const user = useSelector((state: State) => state.user);
   const [suggestions, setSuggestions] = useState<any>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
-  const phoneBling = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
+
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
