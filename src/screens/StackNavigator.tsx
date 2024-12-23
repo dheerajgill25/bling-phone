@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -53,7 +53,7 @@ const DrawerContainer = () => {
     }),
     []
   );
-  const Header = (props: DrawerHeaderProps) => {
+  const Header = memo((props: DrawerHeaderProps) => {
     return (
       <View style={style.row}>
         <Image source={icons.logo} style={style.logo} />
@@ -62,7 +62,7 @@ const DrawerContainer = () => {
         </TouchableOpacity>
       </View>
     );
-  };
+  });
   const style = useStyle();
 
   const drawerOptions = {

@@ -64,10 +64,12 @@ interface NotificationData {
       body: string;
       additionalData: NotificationMeta;
 }
-
+const getUserData = async () => {
+      const _user = await AsyncStorage.getItem("loggedInUser");
+      return _user ? JSON.parse(_user) : null;
+};
 const useVoIP = () => {
-      const { uuid, loading, error } = useUUID();
-      const [callEvents, setCallEvents] = useState<any>(null)
+      const { uuid } = useUUID();
       const user = defaultStore.getState().user;
       const isMute = useSelector((state: State) => state.appUser.isMute)
       const handleVoipNotification = async (
@@ -107,6 +109,8 @@ const useVoIP = () => {
             );
 
             const callType = (notification.body.split(" ")[0] || "").toLowerCase();
+            console.log(callType);
+
             if (callType === "incoming") {
                   handleIncomingCall(callInvite, meta, phoneNumber);
             } else if (meta && meta?.name === "TEXT_MESSAGE") {
@@ -114,6 +118,7 @@ const useVoIP = () => {
             } else if (meta && meta?.type === "queue") {
                   handleQueueCall(callInvite, meta, phoneNumber);
             } else if (callType == "missed") {
+                  meta.confId = "Conference" + meta?.customerNumber
                   handleMissedCall(meta);
             } else if (meta?.type === "pullback") {
                   handlePullback(meta);
@@ -145,9 +150,10 @@ const useVoIP = () => {
                               defaultStore.dispatch(receiveMultipleCallInvite(callInvite)); // Handle multiple invites
                               navigationRef.current?.navigate("Multiple Incoming Call");
                         } else {
+
                               navigationRef.current?.navigate("Incoming Call");
                         }
-                  }, 500);
+                  }, 3000);
             } else {
                   showAlert({ message: "Call ended" });
             }
@@ -190,14 +196,14 @@ const useVoIP = () => {
 
             defaultStore.dispatch(setDescreseIncomingCount(1));
             defaultStore.dispatch(setHasAccept(false));
-            const callSid = meta.confId as string;
             const callInviteEntities =
                   defaultStore.getState().voice.call.callInvite.entities;
+
             const callInviteEntity = Object.values(callInviteEntities).find((entity) => {
                   if (typeof entity === "undefined") {
                         return false;
                   }
-                  return entity.info.callSid === callSid;
+                  return entity.info.from === meta.customerNumber;
             });
 
             if (callInviteEntity) {
@@ -236,6 +242,7 @@ const useVoIP = () => {
       };
 
       const handlePersonCall = (meta: NotificationMeta) => {
+            handleMissedCall(meta)
             defaultStore.dispatch(setCallDisConnect(true));
             defaultStore.dispatch(setCallReceipt({ phoneNumber: "", name: "" }));
             SoundRepo.stop();
@@ -261,13 +268,19 @@ const useVoIP = () => {
       useEffect(() => {
             const setupListeners = async () => {
                   try {
+
                         let timeout: any
+                        const _userData = await getUserData();
+                        if (!_userData) return;
                         const userId =
-                              user && user.status == "fulfilled" ? user?.userId as string : null;
+                              user && user.status == "fulfilled" ? user?.userId as string : _userData?.userId;
 
                         if (user && user.status == "fulfilled") {
                               OneSignal.Notifications.requestPermission(true);
-                              VoipPushNotification.registerVoipToken();
+                              if (Platform.OS == "ios") {
+                                    VoipPushNotification.registerVoipToken();
+
+                              }
                               auth.verifyPlayerId(userId as string);
                               RNCallKeep.setup({
                                     ios: {
@@ -282,8 +295,7 @@ const useVoIP = () => {
                                           cancelButton: 'Cancel',
                                           okButton: 'ok',
                                           imageName: 'phone_account_icon',
-                                          additionalPermissions: [PermissionsAndroid.PERMISSIONS.example],
-                                          // Required to get audio in background when using Android 11
+                                          additionalPermissions: [PermissionsAndroid.PERMISSIONS.POST_NOTIFICATION],
                                           foregroundService: {
                                                 channelId: 'com.bling.cloud',
                                                 channelName: 'Foreground service for my app',
@@ -299,8 +311,12 @@ const useVoIP = () => {
                               async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
                                     const notification =
                                           notificationReceivedEvent.getNotification() as NotificationData;
+
                                     appDispatch(showToast({ message: notification.body, visible: true }))
-                                    handleTextMessage(notification.additionalData)
+                                    if (notification?.additionalData?.name === "TEXT_MESSAGE") {
+                                          handleTextMessage(notification.additionalData)
+                                    }
+
                                     const phoneNumberResult = await settlePromise(
                                           auth.getPhone(String(userId))
                                     );
@@ -312,7 +328,6 @@ const useVoIP = () => {
                                     }
 
                                     const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-
                                     if (notification && notification?.additionalData) {
                                           await handleCallInvite(notification, phoneNumber);
 
@@ -409,7 +424,6 @@ const useVoIP = () => {
                               const eventListener = eventEmitter.addListener(
                                     "onNotificationReceived",
                                     async (notification) => {
-                                          console.log("notification.custom.a", notification?.custom?.a)
                                           const payload = notification?.payload;
                                           if (payload?.type === "incoming") {
                                                 await AsyncStorage.setItem("missedCall", "false")
@@ -459,6 +473,9 @@ const useVoIP = () => {
                                     if (timeout) clearTimeout(timeout);
                                     eventListener.remove();
                               };
+                        } else {
+                              auth.verifyPlayerId(userId as string);
+
                         }
                   } catch (error) {
                         console.error("Error setting up listeners", error);

@@ -149,7 +149,7 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
             }
       });
       const url = new URL(`${defaultUrl}/crm/details`);
-      console.log(formData);
+      console.log(_userData);
       
       await handleRequest(url, { method: "POST", body: formData });
       callBack(true);

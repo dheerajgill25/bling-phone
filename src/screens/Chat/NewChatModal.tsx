@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { memo, useCallback, useEffect, useState } from "react";
 import {
   Modal,
   View,
@@ -16,6 +16,10 @@ import { auth } from "../../util/auth";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
 import { DrawerActions } from "@react-navigation/native";
+import AppButton from "../../components/UI/AppButton";
+import { AppColor } from "../../theme/AppColor";
+import { showAlert } from "../../components/Alert";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface NewChatModalProps {
   visible: boolean;
@@ -32,12 +36,23 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   const user = useSelector((state: State) => state.user);
   const [suggestions, setSuggestions] = useState<any>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
-
+  const [message, setMessage] = useState("");
+  const [isSelected, setIsSelected] = useState(false);
+  let chatList = useSelector(
+    (state: State) => state?.chatListSlice?.chatListSlice
+  );
+  const phoneBling = useSelector(
+    (state: State) => state.callHistory?.phoneNumber
+  );
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
     }
   }, []);
+  useEffect(() => {
+    //@ts-ignore
+    auth.getChat(user?.userId);
+  }, [visible]);
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
@@ -72,19 +87,29 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
 
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
-    setPhoneNumber(String(extractedNumber));
-    setQuery(item);
-    setSuggestions([]);
-    let request = {
-      profileIds: `+${extractedNumber}`,
-      clientId: user?.userId as any,
-    };
-    onClose();
-    navigationRef.navigate("ChatDetails", { data: request });
 
-    // handleSend(extractedNumber as string);
+    if (
+      chatList &&
+      chatList.some((element: any) => element?.profileIds == extractedNumber)
+    ) {
+      onClose();
+      //@ts-ignore
+      navigationRef.navigate("ChatSupport");
+    } else {
+      setIsSelected(true);
+      setPhoneNumber(String(extractedNumber));
+      setQuery(item);
+      // setSuggestions([]);
+      // let request = {
+      //   profileIds: `${extractedNumber}`,
+      //   //@ts-ignore
+      //   clientId: user?.userId as any,
+      // };
+      // onClose();
+      // //@ts-ignore
+      // navigationRef.navigate("ChatDetails", { data: request });
+    }
   };
-  
 
   const renderItem = ({ item }: { item: string }) => (
     <TouchableOpacity
@@ -99,23 +124,46 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
       </View>
     </TouchableOpacity>
   );
-  const Header = () => {
+  const handlePress = useCallback(() => {
+    onClose();
+    navigationRef.current?.dispatch(DrawerActions.openDrawer());
+  }, [onClose]);
+
+  const Header = memo(() => {
     return (
       <View style={styles.row}>
         <Image
           source={require("../../../assets/icons/logo.png")}
           style={styles.logo}
         />
-        <TouchableOpacity
-          onPress={() => {
-            onClose();
-            navigationRef.current?.dispatch(DrawerActions.openDrawer());
-          }}
-        >
+        <TouchableOpacity onPress={handlePress}>
           <Icon name="ellipsis-vertical-sharp" size={20} />
         </TouchableOpacity>
       </View>
     );
+  });
+  const handleSend = () => {
+    let _phone = `+${phoneNumber}`;
+    if (_phone && _phone.length >= 10 && message) {
+      auth.sendMessage(
+        _phone,
+        phoneBling?.blingPhoneNumber,
+        message,
+        //@ts-ignore
+        user?.userId,
+        "",
+        "",
+        1,
+        true,
+        (success) => {
+          if (success) {
+            onClose();
+          }
+        }
+      );
+    } else {
+      showAlert({ message: "Please enter valid number" });
+    }
   };
   return (
     <Modal
@@ -140,12 +188,40 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           value={query}
           onChangeText={handleInputChange}
         />
+        {!isSelected && (
+          <FlatList
+            data={suggestions}
+            renderItem={renderItem}
+            keyExtractor={(item: any, index) => index.toString()}
+          />
+        )}
 
-        <FlatList
-          data={suggestions}
-          renderItem={renderItem}
-          keyExtractor={(item: any, index) => index.toString()}
-        />
+        {phoneNumber && isSelected && (
+          <>
+            <View style={styles.messageContainer}>
+              <TextInput
+                style={[styles.input]}
+                value={message}
+                onChangeText={setMessage}
+                placeholder="Message..."
+                numberOfLines={4}
+                multiline={true}
+                editable={!!phoneNumber}
+              />
+            </View>
+            <View style={styles.buttonContainer}>
+              <AppButton
+                onPress={handleSend}
+                disabled={!message}
+                buttonStyle={{
+                  backgroundColor: !message ? "gray" : AppColor.primary,
+                  flex: 1,
+                }}
+                label="Send"
+              />
+            </View>
+          </>
+        )}
       </SafeAreaView>
     </Modal>
   );
@@ -228,5 +304,27 @@ const styles = StyleSheet.create({
     height: 42,
     width: 142,
     resizeMode: "contain",
+  },
+  messageContainer: {
+    marginVertical: 10,
+  },
+  closeWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
+    paddingHorizontal: 20,
+  },
+  heading: {
+    fontSize: 16,
+    color: AppColor.primary,
+    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+  },
+  buttonContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 20,
   },
 });

@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import { useEffect, useState } from 'react';
 
 const { UUIDManager } = NativeModules;
@@ -8,7 +8,10 @@ const useUUID = () => {
       const [loading, setLoading] = useState<boolean>(true);
       const [error, setError] = useState<string | null>(null);
       useEffect(() => {
-            fetchUUID();
+            if (Platform.OS == "ios") {
+                  fetchUUID();
+            }
+
       }, []);
       const fetchUUID = async () => {
             try {

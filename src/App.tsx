@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, PermissionsAndroid, Platform } from "react-native";
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
 import Toaster from "./components/Toaster";
@@ -20,9 +20,11 @@ import {
 import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
-const App = () => {
-  useVoIP();
+import { PERMISSIONS, request } from "react-native-permissions";
 
+const deviceAPiLevel = Platform.Version;
+
+const App = () => {
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -41,16 +43,20 @@ const App = () => {
 
     const setupNotifications = () => {
       OneSignal.initialize("861eca4f-c15f-429a-ae70-63a9b18e161f");
+
+      if (Platform.OS === "android" && Number(deviceAPiLevel) >= 33) {
+        request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
+      }
     };
 
-    setupNotifications();
     bootstrap();
+    setupNotifications();
 
     return () => {
       loaderService.hideLoader();
     };
   }, []);
-
+  useVoIP();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

@@ -54,8 +54,8 @@ android {
         applicationId "com.bling.cloud"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1793413013
-        versionName "1.0.13"
+        versionCode 1793414014
+        versionName "1.0.14"
         manifestPlaceholders = [auth0Domain: project.env.get("DOMAIN_NAME"), auth0Scheme: "${applicationId}"]
         resValue "string", "build_config_package", "com.bling.cloud"
     }
@@ -97,6 +97,7 @@ dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation("com.twilio:voice-android:6.3.3")
     implementation 'com.facebook.fresco:animated-gif:2.6.0'
+    implementation 'com.onesignal:OneSignal:[5.0.0, 5.99.99]'
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

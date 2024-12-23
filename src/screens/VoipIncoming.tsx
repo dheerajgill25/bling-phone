@@ -29,9 +29,6 @@ const VoipIncoming = () => {
           setShowLoader(true);
           if (uuid) {
             const isActive = await RNCallKeep.isCallActive(uuid);
-            console.log("====================================");
-            console.log(isActive);
-            console.log("====================================");
           }
           const timer = setTimeout(() => {
             setShowLoader(false);
