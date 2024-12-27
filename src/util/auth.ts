@@ -339,9 +339,35 @@ export function initializeAuth() {
   };
 
   const logout = async () => {
-    // await auth0.webAuth.clearSession({ federated: true });
-    // await auth0.credentialsManager.clearCredentials();
-    // Alert("In Progress");
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const _userData = JSON.parse(String(_user))
+   
+    const urlWithParams: any = new URL(
+      `${defaultUrl}/phone/player`
+    );
+    if (Platform.OS == "ios") {
+      urlWithParams.searchParams.append("iosToken", null)
+    }
+    urlWithParams.searchParams.append("userId", _userData?.userId);
+    urlWithParams.searchParams.append("iosBkToken", null);
+    urlWithParams.searchParams.append("playerId", null);
+    urlWithParams.searchParams.append("phoneDevice", Platform.OS);
+    fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then(async (response) => {
+        if (response.status == 200) {
+          await AsyncStorage.removeItem("oneSignalId" );
+          await AsyncStorage.removeItem("iosBkToken");
+        }
+      })
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
+        console.log("Store player Id Error: ", err);
+      });
   };
 
   //Verifies oneSignal device player-id and userId with backend
@@ -363,15 +389,9 @@ export function initializeAuth() {
       urlWithParams.searchParams.append("iosToken", voipToken)
     }
     urlWithParams.searchParams.append("userId", userId);
-
-    // OneSignal.User.pushSubscription.getIdAsync().then((device) => {
-    //   if (!device) {
-    //     OneSignal.Notifications.requestPermission(true);
-    //     return
-    //   }
-    //   if (device) {
     urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
+    urlWithParams.searchParams.append("phoneDevice", Platform.OS);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
