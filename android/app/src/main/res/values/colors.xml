@@ -5,4 +5,8 @@
 	<color name="colorPrimary">
 		#855cf9
 	</color>
+	 <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="green">#4CAF50</color> <!-- Answer Button Color -->
+    <color name="red">#F44336</color> <!-- Reject Button Color -->
 </resources>
