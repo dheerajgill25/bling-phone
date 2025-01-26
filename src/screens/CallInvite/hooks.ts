@@ -52,6 +52,7 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     const isMissed = await AsyncStorage.getItem("missedCall");
     if (isMissed !== "true") {
+      console.log("callReceipt?.phoneNumber", callReceipt?.phoneNumber)
       SoundRepo.stop();
       hangup.handle()
       if (callInviteEntity?.id) {
@@ -75,7 +76,7 @@ export const useCallInvite = (): HookReturnValue => {
       //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
-  }, [callInviteEntity, dispatch, navigation, uuid]);
+  }, [callInviteEntity, dispatch, navigation, uuid, callReceipt]);
 
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
@@ -90,7 +91,7 @@ export const useCallInvite = (): HookReturnValue => {
       //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });
     }
-  }, [callInviteEntity, dispatch, navigation]);
+  }, [callInviteEntity, dispatch, navigation, callReceipt]);
   React.useEffect(() => {
     if (typeof callInviteEntity !== "undefined") {
       return;

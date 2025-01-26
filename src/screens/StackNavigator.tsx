@@ -38,6 +38,10 @@ import { type StackParamList, type DrawerParamList } from "./types";
 import { type State } from "../store/app";
 import Dialer from "./Dialer";
 import Icon from "react-native-vector-icons/Ionicons";
+import MatIcon from "react-native-vector-icons/MaterialIcons";
+import Contacts from "./Contacts";
+import AppHeader from "../components/AppHeader";
+import ProfileContainer from "./Profile/ProfileContainer";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -54,14 +58,7 @@ const DrawerContainer = () => {
     []
   );
   const Header = memo((props: DrawerHeaderProps) => {
-    return (
-      <View style={style.row}>
-        <Image source={icons.logo} style={style.logo} />
-        <TouchableOpacity onPress={() => props.navigation.openDrawer()}>
-          <Icon name="ellipsis-vertical-sharp" size={20} />
-        </TouchableOpacity>
-      </View>
-    );
+    return <AppHeader {...props} />;
   });
   const style = useStyle();
 
@@ -83,7 +80,10 @@ const DrawerContainer = () => {
 
   return (
     <Drawer.Navigator
-      screenOptions={drawerOptions}
+      screenOptions={{
+        ...drawerOptions,
+        drawerType: "front",
+      }}
       drawerContent={(props: DrawerContentComponentProps) => (
         <DrawerContent {...props} />
       )}
@@ -97,11 +97,11 @@ const DrawerContainer = () => {
             header: (props: DrawerHeaderProps) => <Header {...props} />,
             drawerLabel: () =>
               (
-                <AppText style={style.logoutText}>Home</AppText>
+                <AppText style={style.logoutText}>DialPad</AppText>
               ) as React.ReactNode,
             drawerIcon: () =>
               (
-                <Image source={icons.home} style={styles.icon} />
+                <MatIcon name="dialpad" size={20} color="white" />
               ) as React.ReactNode,
             headerTitle: "Home",
           } as DrawerNavigationOptions
@@ -143,6 +143,26 @@ const DrawerContainer = () => {
                 <Image source={icons.history} style={styles.icon} />
               ) as React.ReactNode,
             headerTitle: "Call History",
+          } as DrawerNavigationOptions
+        }
+      />
+
+      <Drawer.Screen
+        name="Contacts"
+        component={Contacts}
+        options={
+          {
+            ...commonScreenOptions,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Contacts</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <MatIcon name="contacts" size={20} color="white" />
+              ) as React.ReactNode,
+            headerTitle: "Contacts",
           } as DrawerNavigationOptions
         }
       />
@@ -273,6 +293,11 @@ const StackNavigator = () => {
               component={VoipIncoming}
               options={{ headerShown: false }}
             />
+            <Stack.Screen
+              name="ProfileContainer"
+              component={ProfileContainer}
+              options={{ headerShown: false }}
+            />
           </Stack.Group>
         )}
       </Stack.Navigator>
@@ -300,7 +325,6 @@ const useStyle = () =>
           display: "flex",
           flexDirection: "row",
           alignItems: "center",
-          justifyContent: "space-between",
           backgroundColor: "#fff",
           padding: 16,
           borderBottomWidth: 1,
@@ -310,6 +334,7 @@ const useStyle = () =>
           height: 42,
           width: 142,
           resizeMode: "contain",
+          flex: 1,
         },
       }),
     []

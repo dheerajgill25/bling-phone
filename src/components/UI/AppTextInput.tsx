@@ -12,6 +12,7 @@ interface AppTextInputProps extends TextInputProps {
   leftIcon?: JSX.Element;
   rightIcon?: JSX.Element;
   containerStyle?: ViewStyle;
+  inputContainerStyle?: ViewStyle;
   inputStyle?: TextStyle;
 }
 
@@ -24,12 +25,13 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
   rightIcon,
   containerStyle,
   inputStyle,
+  inputContainerStyle,
   ...rest
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
       <AppText style={styles.label}>{label}</AppText>
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
           style={[styles.input, inputStyle]}

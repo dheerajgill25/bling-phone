@@ -17,7 +17,7 @@ const KeyboardAvoidingWrapper: React.FC<KeyboardAvoidingWrapperProps> = ({
       enabled
     >
       {scrollable ? (
-        <ScrollView contentContainerStyle={styles.scrollContainer}>{children}</ScrollView>
+        <ScrollView bounces={false} contentContainerStyle={styles.scrollContainer}>{children}</ScrollView>
       ) : (
         <View style={styles.nonScrollContainer}>{children}</View>
       )}

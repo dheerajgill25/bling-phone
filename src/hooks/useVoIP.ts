@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Platform, NativeEventEmitter, NativeModules, PermissionsAndroid, InteractionManager } from "react-native";
 import {
+      NotificationClickEvent,
       NotificationWillDisplayEvent,
       OneSignal,
 } from "react-native-onesignal";
@@ -45,7 +46,7 @@ import SoundRepo from "../repo/SoundRepo";
 import { showToast } from "../store/toast";
 import { settlePromise } from "../util/settlePromise";
 import { UserStoreData } from "../store/user";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { loaderService } from "../service/LoaderService";
 import useUUID from "./useUUID";
 
@@ -69,6 +70,7 @@ const getUserData = async () => {
       return _user ? JSON.parse(_user) : null;
 };
 const useVoIP = () => {
+      const dispatch = useDispatch()
       const { uuid } = useUUID();
       const user = defaultStore.getState().user;
       const isMute = useSelector((state: State) => state.appUser.isMute)
@@ -132,6 +134,7 @@ const useVoIP = () => {
             meta: NotificationMeta,
             phoneNumber: string
       ) => {
+            OneSignal.Notifications.clearAll()
             defaultStore.dispatch(setConfId(String(meta?.confId)));
             defaultStore.dispatch(setIncomingCount(1));
 
@@ -150,12 +153,11 @@ const useVoIP = () => {
                               defaultStore.dispatch(receiveMultipleCallInvite(callInvite)); // Handle multiple invites
                               navigationRef.current?.navigate("Multiple Incoming Call");
                         } else {
-
                               navigationRef.current?.navigate("Incoming Call");
                         }
                   }, 3000);
             } else {
-                  showAlert({ message: "Call ended" });
+                  // showAlert({ message: "Call ended" });
             }
       };
 
@@ -168,6 +170,11 @@ const useVoIP = () => {
             auth.getChat(String(userId));
             if (currentRoute?.clientId === chat?.clientId) {
                   auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+            } else {
+                  setTimeout(() => {
+                        navigationRef.current?.navigate("ChatSupport", { data: chat })
+                        auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+                  }, 3000)
             }
       };
 
@@ -265,8 +272,33 @@ const useVoIP = () => {
             RNCallKeep.setMutedCall(callUUID, isMute)
             appDispatch(setMuteCall(!isMute))
       }
+      const handleOnClick = async (notification: NotificationClickEvent) => {
+            const _userData = await getUserData();
+            if (!_userData) return;
+            const phoneNumberResult = await settlePromise(
+                  auth.getPhone(String(_userData?.userId))
+            );
+            if (phoneNumberResult.status === "rejected") {
+                  return isRejectedWithValue({
+                        reason: "PROFILE_ERROR",
+                        error: miniSerializeError(phoneNumberResult.reason),
+                  });
+            }
+
+            const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
+            if (notification.notification) {
+                  await handleCallInvite(
+                        notification.notification as NotificationData,
+                        phoneNumber
+                  );
+                  OneSignal.Notifications.clearAll()
+            }
+
+      }
+
       useEffect(() => {
             const setupListeners = async () => {
+                  OneSignal.Notifications.clearAll()
                   try {
 
                         let timeout: any
@@ -282,6 +314,32 @@ const useVoIP = () => {
 
                               }
                               auth.verifyPlayerId(userId as string);
+                              if (Platform.OS == "android") {
+                                    RNCallKeep.registerPhoneAccount({
+                                          android: {
+                                                alertTitle: 'Permissions required',
+                                                alertDescription: 'This application needs to access your phone accounts',
+                                                cancelButton: 'Cancel',
+                                                okButton: 'ok',
+                                                imageName: 'phone_account_icon',
+                                                additionalPermissions: [PermissionsAndroid.PERMISSIONS.POST_NOTIFICATION],
+                                                foregroundService: {
+                                                      channelId: 'com.bling.cloud',
+                                                      channelName: 'Foreground service for my app',
+                                                      notificationTitle: 'My app is running on background',
+                                                      notificationIcon: 'Path to the resource icon of the notification',
+                                                },
+                                          },
+                                          ios: {
+                                                appName: "Bling Phone",
+                                                supportsVideo: true,
+                                                maximumCallGroups: '1',
+                                                maximumCallsPerCallGroup: '1',
+                                          }
+                                    });
+                                    RNCallKeep.registerAndroidEvents();
+                                    RNCallKeep.setAvailable(true);
+                              }
                               RNCallKeep.setup({
                                     ios: {
                                           appName: 'Bling Phone',
@@ -311,7 +369,7 @@ const useVoIP = () => {
                               async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
                                     const notification =
                                           notificationReceivedEvent.getNotification() as NotificationData;
-
+                                    OneSignal.Notifications.removeNotification(Number(notificationReceivedEvent.getNotification()?.androidNotificationId))
                                     appDispatch(showToast({ message: notification.body, visible: true }))
                                     if (notification?.additionalData?.name === "TEXT_MESSAGE") {
                                           handleTextMessage(notification.additionalData)
@@ -332,27 +390,14 @@ const useVoIP = () => {
                                           await handleCallInvite(notification, phoneNumber);
 
                                     }
+
                               }
                         );
 
                         OneSignal.Notifications.addEventListener(
                               "click",
                               async (notification) => {
-                                    const phoneNumberResult = await settlePromise(
-                                          auth.getPhone(String(userId))
-                                    );
-                                    if (phoneNumberResult.status === "rejected") {
-                                          return isRejectedWithValue({
-                                                reason: "PROFILE_ERROR",
-                                                error: miniSerializeError(phoneNumberResult.reason),
-                                          });
-                                    }
-
-                                    const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
-                                    await handleCallInvite(
-                                          notification.notification as NotificationData,
-                                          phoneNumber
-                                    );
+                                    handleOnClick(notification)
                               }
                         );
 
@@ -425,6 +470,7 @@ const useVoIP = () => {
                                     "onNotificationReceived",
                                     async (notification) => {
                                           const payload = notification?.payload;
+                                          console.log("payload----", payload)
                                           if (payload?.type === "incoming") {
                                                 await AsyncStorage.setItem("missedCall", "false")
                                                 const phoneNumberResult = await settlePromise(
@@ -466,8 +512,17 @@ const useVoIP = () => {
                                     // setIsCallAccepted(false)   
                               });
                               RNCallKeep.addEventListener("didPerformSetMutedCallAction", handleMute)
-
+                              RNCallKeep.addEventListener('didToggleHoldCallAction', (data) => {
+                                    const { hold, callUUID } = data;
+                                    console.log("hold-----", hold, callUUID)
+                                    if (hold) {
+                                          RNCallKeep.setOnHold(callUUID, hold)
+                                    } else {
+                                          RNCallKeep.setOnHold(callUUID, hold)
+                                    }
+                              });
                               return () => {
+                                    RNCallKeep.removeEventListener('didToggleHoldCallAction');
                                     RNCallKeep.removeEventListener("didChangeAudioRoute")
                                     answerCallListener.remove();
                                     if (timeout) clearTimeout(timeout);
@@ -489,10 +544,18 @@ const useVoIP = () => {
                   RNCallKeep.removeEventListener("didPerformSetMutedCallAction")
                   RNCallKeep.removeEventListener("didToggleHoldCallAction")
                   RNCallKeep.removeEventListener("didActivateAudioSession")
+                  RNCallKeep.removeEventListener('didToggleHoldCallAction');
 
+                  OneSignal.Notifications.removeEventListener("click", async (notification) => {
+                        handleOnClick(notification)
+                  })
+                  OneSignal.Notifications.removeEventListener("foregroundWillDisplay", () => {
+
+                  })
+                  OneSignal.Notifications.clearAll()
                   loaderService.hideLoader()
             }
-      }, [user, navigationRef.current]);
+      }, [user, navigationRef.current, OneSignal]);
 
       return null;
 };

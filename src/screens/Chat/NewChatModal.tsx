@@ -23,7 +23,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface NewChatModalProps {
   visible: boolean;
-  onClose: () => void;
+  onClose: (matchedProfile?: string) => void;
   cQuery?: string;
 }
 
@@ -67,7 +67,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
         const _suggestion = resultArray.join(",").split(",");
         setSuggestions(_suggestion);
       } else {
-        setSuggestions([text]);
+        setSuggestions(text.length > 0 ? [text] : []);
       }
     }, 1000);
     setQuery(text);
@@ -79,35 +79,27 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
     if (match) {
       const number = match[0];
       if (/^\d{10,15}$/.test(number)) {
-        return number; // Return the valid number
+        return number;
       }
     }
-    return null; // Return null if no valid number is found
+    return null;
   };
 
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
 
-    if (
-      chatList &&
-      chatList.some((element: any) => element?.profileIds == extractedNumber)
-    ) {
-      onClose();
-      //@ts-ignore
-      navigationRef.navigate("ChatSupport");
+    const matchedProfile = chatList?.find(
+      (element: any) => element?.profileIds == extractedNumber
+    );
+
+    if (matchedProfile) {
+      const profileId = matchedProfile.profileIds;
+      onClose(profileId);
+      navigationRef.navigate("ChatSupport", { data: { profileId } });
     } else {
       setIsSelected(true);
       setPhoneNumber(String(extractedNumber));
       setQuery(item);
-      // setSuggestions([]);
-      // let request = {
-      //   profileIds: `${extractedNumber}`,
-      //   //@ts-ignore
-      //   clientId: user?.userId as any,
-      // };
-      // onClose();
-      // //@ts-ignore
-      // navigationRef.navigate("ChatDetails", { data: request });
     }
   };
 
@@ -132,13 +124,16 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   const Header = memo(() => {
     return (
       <View style={styles.row}>
+        <TouchableOpacity
+          style={[styles.fill, { maxWidth: 20 }]}
+          onPress={handlePress}
+        >
+          <Icon name="menu" size={20} />
+        </TouchableOpacity>
         <Image
           source={require("../../../assets/icons/logo.png")}
           style={styles.logo}
         />
-        <TouchableOpacity onPress={handlePress}>
-          <Icon name="ellipsis-vertical-sharp" size={20} />
-        </TouchableOpacity>
       </View>
     );
   });
@@ -170,15 +165,15 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
       animationType="slide"
       transparent={false}
       visible={visible}
-      onRequestClose={onClose}
+      onRequestClose={() => onClose()}
     >
       <SafeAreaView>
         <Header />
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <Text style={styles.modalTitle}>New Message</Text>
+          <TouchableOpacity onPress={() => onClose()}>
             <Text style={styles.cancelButton}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={styles.modalTitle}>New Message</Text>
         </View>
 
         <TextInput
@@ -304,6 +299,7 @@ const styles = StyleSheet.create({
     height: 42,
     width: 142,
     resizeMode: "contain",
+    flex: 1,
   },
   messageContainer: {
     marginVertical: 10,
@@ -326,5 +322,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 20,
+  },
+  fill: {
+    flex: 1,
   },
 });

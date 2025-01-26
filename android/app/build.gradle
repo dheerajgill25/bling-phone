@@ -54,8 +54,8 @@ android {
         applicationId "com.bling.cloud"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1793415015
-        versionName "1.0.15"
+        versionCode 1793418015
+        versionName "1.0.18"
         manifestPlaceholders = [auth0Domain: project.env.get("DOMAIN_NAME"), auth0Scheme: "${applicationId}"]
         resValue "string", "build_config_package", "com.bling.cloud"
     }
@@ -92,12 +92,16 @@ android {
 
 dependencies {
     implementation("com.facebook.react:react-android")
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-analytics")
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation("com.twilio:voice-android:6.3.3")
     implementation 'com.facebook.fresco:animated-gif:2.6.0'
-    implementation 'com.onesignal:OneSignal:[5.0.0, 5.99.99]'
+    implementation ('com.onesignal:OneSignal:[5.0.0, 5.99.99]') {
+        exclude group: 'com.google.firebase', module: 'firebase-messaging'
+    }
     implementation project(':react-native-config')
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

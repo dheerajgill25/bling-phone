@@ -105,12 +105,19 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
           size={16}
         />
       </TouchableOpacity>
-      <View style={[styles.headerCell, { maxWidth: 20 }]}></View>
-    </View>
+      </View>
   );
 
   const renderItem = ({ item }: { item: ClientData }) => (
-    <View style={styles.rowContainer}>
+    <TouchableOpacity
+      onPress={() =>
+        navigationRef.navigate("AddContact", {
+          req: { isView: true, ...item },
+        })
+      }
+      activeOpacity={0.6}
+      style={styles.rowContainer}
+    >
       <View style={styles.cell}>
         <Text style={styles.name}>
           {item?.firstName || `~ unsaved contact ~`}
@@ -119,17 +126,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
       <View style={styles.cell}>
         <Text style={styles.name}>{item?.phone}</Text>
       </View>
-      <TouchableOpacity
-        onPress={() =>
-          navigationRef.navigate("AddContact", {
-            req: { isView: true, ...item },
-          })
-        }
-        style={[styles.cell, { maxWidth: 20 }]}
-      >
-        <Icon name="eye" size={16} color="#98A2B3" />
-      </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -156,12 +153,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     backgroundColor: "#F9FAFB",
+    justifyContent: "space-between",
   },
   headerCell: {
     flexDirection: "row",
     alignItems: "center",
-    flex: 1,
-    maxWidth: 175,
   },
   headerText: {
     fontSize: 12,
@@ -175,10 +171,9 @@ const styles = StyleSheet.create({
     padding: 12,
     borderBottomWidth: 1,
     borderColor: "#EAECF0",
+    justifyContent: "space-between",
   },
-  cell: {
-    flex: 1,
-  },
+  cell: {},
   name: {
     fontSize: 14,
     fontFamily: AppFontFamily.JOSEFIN_REGULAR,

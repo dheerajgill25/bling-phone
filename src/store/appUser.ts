@@ -50,6 +50,7 @@ const appUserSlice = createSlice({
       state.appUser.token = action.payload;
     },
     setCallReceipt(state, action: PayloadAction<ICallReceipt>) {
+      console.log('callReceipt', action.payload)
       state.callReceipt = action.payload;
     },
     setCallHold(state, action: PayloadAction<boolean>) {
@@ -93,6 +94,8 @@ const appUserSlice = createSlice({
       state.callInvites = Array.from(new Set(_calls));
     },
     setRemoveMultipleCallInvity(state, action: PayloadAction<string>) {
+      console.log("action.payload----", action.payload)
+      console.log("state.callInvites----", state.callInvites)
       let _calls = state.callInvites.filter((element) => element.customerNumber !== action.payload);
       state.callInvites = _calls;
     },

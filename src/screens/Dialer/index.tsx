@@ -16,6 +16,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
+import { formatPhoneNumber } from "../../util/behavior";
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
@@ -72,28 +73,24 @@ const Dialer: React.FC = () => {
       <View style={styles.spacer} />
       <View style={styles.remoteParticipant}>
         <OutgoingRemoteParticipant
-          outgoingIdentity={outgoing.client.value}
+          outgoingIdentity={outgoing.client.value?.replace("+1", "")}
           outgoingNumber={outgoing.number.value}
           recipientType={recipientToggle.type}
           setOutgoingIdentity={outgoing.client.setValue}
           onLongPress={() => Clipboard.setString(outgoing.number.value)}
           onPaste={doPaste}
         />
-        <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
-          <Image source={PasteIcon} style={styles.pasteIcon} />
-          <AppText style={styles.pasteText}>Paste</AppText>
-        </TouchableOpacity>
+        {!outgoing.number.value && (
+          <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
+            <AppText style={styles.pasteText}>Add Number</AppText>
+          </TouchableOpacity>
+        )}
       </View>
       <Dialpad
         disabled={dialpad.input.isDisabled}
         onPress={dialpad.input.handle}
       />
       <View style={styles.buttons}>
-        {/* <ToggleClientInputButton
-          disabled={recipientToggle.isDisabled}
-          onPress={recipientToggle.handle}
-          recipientType={recipientToggle.type}
-        /> */}
         <MakeCallButton
           disabled={
             isDisabled || makeCall.isDisabled || !(user && user?.worker)
@@ -135,24 +132,20 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    top: 65,
+    top: 0,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 4,
-    borderWidth: 1,
-    borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderColor: "#D0D5DD",
-    marginHorizontal: 150,
+    marginHorizontal: 100,
   },
   pasteIcon: {},
   pasteText: {
-    color: "#344054",
-    fontSize: 12,
-    textTransform: "uppercase",
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: "#714AF6",
+    fontSize: 18,
   },
 });
 

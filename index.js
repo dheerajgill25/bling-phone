@@ -9,7 +9,6 @@ import { NavigationContainer } from "@react-navigation/native";
 import { navigationRef } from "./src/util/navigation";
 RNBootSplash.hide({ fade: true });
 LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
-
 const BlingApp = () => {
   return (
     <NavigationContainer ref={navigationRef}>

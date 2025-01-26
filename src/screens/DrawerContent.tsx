@@ -13,6 +13,7 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { showAlert } from "../components/Alert";
 import { auth } from "../util/auth";
+import { formatPhoneNumber } from "../util/behavior";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
@@ -73,12 +74,9 @@ export default function DrawerContent(
               {user.status == "fulfilled" && user?.name}
             </AppText>
             <AppText style={style.email}>
-              +{phoneNumber?.blingPhoneNumber}
+              +{formatPhoneNumber(phoneNumber?.blingPhoneNumber)}
             </AppText>
           </View>
-          <TouchableOpacity>
-            <Icon name="chevron-right" size={20} color={"white"} />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -96,10 +94,10 @@ export default function DrawerContent(
         </TouchableOpacity>
       </View>
       <View style={style.notes}>
-        <AppText style={style.versionText}>
+        {/* <AppText style={style.versionText}>
           For best experience, please use Bling on your Desktop or Laptop Chrome
           Browser
-        </AppText>
+        </AppText> */}
         <AppText style={style.versionText}>Version 1.0.14</AppText>
       </View>
     </View>
@@ -144,6 +142,8 @@ function useStyle() {
         wrapper: {
           padding: 10,
           marginBottom: 15,
+
+          backgroundColor: "#694e88",
         },
         name: {
           marginBottom: 5,

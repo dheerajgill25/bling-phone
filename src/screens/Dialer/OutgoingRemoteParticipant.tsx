@@ -21,11 +21,13 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   onPaste,
 }) => {
   const formattedNumber = React.useMemo(() => {
-    return outgoingNumber.length > 0
-      ? outgoingNumber.charAt(0) === "+"
-        ? outgoingNumber
-        : `+1${outgoingNumber}`
-      : "";
+    if (outgoingNumber.length === 0) {
+      return "";
+    }
+
+    return outgoingNumber.charAt(0) === "+"
+      ? outgoingNumber.slice(1)
+      : outgoingNumber;
   }, [outgoingNumber]);
 
   return (

@@ -17,7 +17,7 @@
     // Setting up CallKeep
     [RNCallKeep setup:@{
         @"appName": @"Bling Phone Incoming Call",
-        @"maximumCallGroups": @1,
+        @"maximumCallGroups": @3,
         @"maximumCallsPerCallGroup": @1,
         @"supportsVideo": @YES,
     }];

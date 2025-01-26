@@ -18,6 +18,8 @@ import { capitalizeWords } from "./behavior";
 import { Platform } from "react-native";
 import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
+import VoipPushNotification from "react-native-voip-push-notification";
+
 export type loginParam = {
   username: string;
   password: string;
@@ -120,7 +122,7 @@ export function initializeAuth() {
       loaderService.hideLoader()
       throw new Error("Failed to Login");
     }
-
+    saveIosToken(data?.userId)
     return data;
   };
 
@@ -341,7 +343,7 @@ export function initializeAuth() {
   const logout = async () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user))
-   
+
     const urlWithParams: any = new URL(
       `${defaultUrl}/phone/player`
     );
@@ -360,7 +362,7 @@ export function initializeAuth() {
     })
       .then(async (response) => {
         if (response.status == 200) {
-          await AsyncStorage.removeItem("oneSignalId" );
+          await AsyncStorage.removeItem("oneSignalId");
           await AsyncStorage.removeItem("iosBkToken");
         }
       })
@@ -368,6 +370,75 @@ export function initializeAuth() {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
         console.log("Store player Id Error: ", err);
       });
+  };
+  const saveIosToken = async (userId?: string) => {
+    try {
+      // Register VoIP token and get the value
+      VoipPushNotification.registerVoipToken();
+      const tokenPromise = new Promise<string>((resolve, reject) => {
+        VoipPushNotification.addEventListener("register", async (token) => {
+          if (token) {
+            const voipToken = await AsyncStorage.getItem("iosToken");
+            resolve(token || String(voipToken));
+          } else {
+            reject(new Error("Failed to register VoIP token"));
+          }
+        });
+      });
+
+      // Fetch and parse logged-in user data
+      const [voipToken, loggedInUser] = await Promise.all([
+        tokenPromise,
+        AsyncStorage.getItem("loggedInUser"),
+      ]);
+      const userData = JSON.parse(String(loggedInUser));
+
+      // Set the VoIP token in AsyncStorage
+      await AsyncStorage.setItem("iosToken", voipToken);
+
+      // Fetch iOS background token and player ID
+      const [iosBkToken, playerId] = await Promise.all([
+        OneSignal.User.pushSubscription.getTokenAsync(),
+        OneSignal.User.pushSubscription.getIdAsync(),
+      ]);
+
+      if (!userId) {
+        userId = userData?.userId;
+      }
+
+      // Build URL with query parameters
+      const urlWithParams = new URL(`${defaultUrl}/phone/player`);
+      if (Platform.OS === "ios") {
+        urlWithParams.searchParams.append("iosToken", voipToken);
+      }
+      urlWithParams.searchParams.append("userId", userId || "");
+      urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
+      urlWithParams.searchParams.append("playerId", String(playerId));
+      urlWithParams.searchParams.append("phoneDevice", Platform.OS);
+
+      console.log("urlWithParams", urlWithParams.toString());
+
+      // Send the POST request
+      const response = await fetch(urlWithParams.toString(), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      console.log("ressss", response)
+      if (response.status === 200) {
+        await Promise.all([
+          AsyncStorage.setItem("oneSignalId", String(playerId)),
+          AsyncStorage.setItem("iosBkToken", String(iosBkToken)),
+        ]);
+        console.log("Player ID successfully verified and stored");
+      } else {
+        console.error("Failed to verify Player ID: ", response.status);
+      }
+    } catch (error) {
+      console.error("Error in verifyPlayerId:", error);
+      await doPostError({ message: `PLAYER_ID ${JSON.stringify(error)}` });
+    }
   };
 
   //Verifies oneSignal device player-id and userId with backend
@@ -388,10 +459,12 @@ export function initializeAuth() {
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken)
     }
-    urlWithParams.searchParams.append("userId", userId);
+    urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", Platform.OS);
+    console.log('urlWithParams', urlWithParams);
+
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -408,10 +481,7 @@ export function initializeAuth() {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
         console.log("Store player Id Error: ", err);
       });
-    //   } else {
-    //     showAlert({ message: "Please restart your app" })
-    //   }
-    // });
+
 
   };
   const rejectCall = async (confId: string) => {

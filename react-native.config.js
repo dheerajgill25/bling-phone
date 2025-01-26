@@ -1,7 +1,7 @@
 module.exports = {
-  assets: ["./assets/fonts"],
+  assets: ['./assets/fonts'],
   dependencies: {
-    "react-native-vector-icons": {
+    'react-native-vector-icons': {
       platforms: {
         ios: null,
       },
@@ -9,7 +9,7 @@ module.exports = {
   },
   project: {
     ios: {
-      sourceDir: "./ios",
+      sourceDir: './ios',
     },
     android: {}, // grouped into "project"
   },

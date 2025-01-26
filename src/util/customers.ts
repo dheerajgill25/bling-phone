@@ -3,12 +3,12 @@ import { defaultUrl } from "./fetch";
 import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
 
-const getUserData = async () => {
+export const getUserData = async () => {
       const _user = await AsyncStorage.getItem("loggedInUser");
       return _user ? JSON.parse(_user) : null;
 };
 
-const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
+export const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
       Object.entries(params).forEach(([key, value]) => {
             if (value !== undefined && value !== "") {
@@ -18,7 +18,7 @@ const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       return urlWithParams;
 };
 
-const handleRequest = async (url: URL, options: RequestInit = {}) => {
+export const handleRequest = async (url: URL, options: RequestInit = {}) => {
       try {
             loaderService.showLoader()
             const response = await fetch(url, options);

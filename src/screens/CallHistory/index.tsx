@@ -1,266 +1,257 @@
-import React, { useEffect, useState } from "react";
-import { View, FlatList, StyleSheet, TouchableOpacity } from "react-native";
-import { State, Dispatch } from "../../store/app";
-import { useSelector, useDispatch } from "react-redux";
-import { Button, Searchbar } from "react-native-paper";
+import React, { useEffect, useState, Fragment } from "react";
+import {
+  View,
+  FlatList,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+} from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+import { Searchbar } from "react-native-paper";
 import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { StackNavigationProp } from "../types";
 import moment from "moment";
-import { getMobileNo } from "../../util/behavior";
-import ContactsScreen from "../../components/ContactsScreen";
+import { formatCallHistoryTime, formatPhoneNumber } from "../../util/behavior";
+import Icon from "react-native-vector-icons/Ionicons";
+import MatIcon from "react-native-vector-icons/MaterialIcons";
+import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
+import { Dispatch, State } from "../../store/app";
+import { RecipientType } from "../../store/voice/call";
+import { getAccessToken } from "../../store/voice/accessToken";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+
 const CallHistoryScreen = () => {
-  let callLogs = useSelector(
-    (state: State) => state.callHistory["callHistory"]
-  );
+  const callLogs = useSelector((state: State) => state.callHistory.callHistory);
   const user = useSelector((state: State) => state.user);
   const navigation = useNavigation<StackNavigationProp<"App">>();
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [callList, setCallList] = React.useState<CallLog[]>([]);
-  const [buttonType, setButtonType] = useState("history");
-  const isFocus = useIsFocused();
+  const isFocused = useIsFocused();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [callList, setCallList] = useState<CallLog[]>([]);
+  const dispatch = useDispatch<Dispatch>();
+  const [isDisabled, setIsDisabled] = React.useState(false);
+
+  const fetchCallLogs = async () => {
+    if (user?.status === "fulfilled" && user?.userId) {
+      try {
+        const data = await auth.getCallLogs(user.userId);
+        if (data) setCallList(data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchCallLogs();
+  }, [isFocused, user]);
+
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
     if (query.length > 2) {
-      let filteredData = callLogs?.filter((ele: any) =>
-        String(ele.customerNumber).includes(query)
+      const filteredData = callLogs?.filter(
+        (ele) =>
+          String(ele.customerNumber).includes(query) ||
+          (ele.customerName &&
+            ele.customerName.toLowerCase().includes(query.toLowerCase()))
       );
-      setCallList([...filteredData]);
+      setCallList(filteredData || []);
     } else {
-      setCallList([...callLogs]);
+      setCallList(callLogs || []);
     }
   };
-  // useEffect(() => {
-  //   if (callLogs && callLogs?.length > 0) {
-  //     setCallList([...callLogs]);
-  //   } else {
-  //     setCallList([]);
-  //   }
-  // }, [callLogs]);
-  useEffect(() => {
-    setButtonType("history");
-    if (user.status == "fulfilled" && user && user.userId) {
-      auth
-        .getCallLogs(user.userId)
-        .then((data) => {
-          if (data) setCallList(data);
-        })
-        .catch((error) => console.log(error));
-    }
-  }, [isFocus, user]);
 
-  const style = useStyle();
+  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
+    if (!isDisabled) {
+      setIsDisabled(true);
+      doMakeCall({ to: item?.to, recipientType: "number" });
+    }
+  };
+
+  const doMakeCall = async (item: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    const { to, recipientType } = item;
+    const tokenAction = await dispatch(getAccessToken());
+    if (getAccessToken.rejected.match(tokenAction)) {
+      console.error(tokenAction.payload || tokenAction.error);
+      return;
+    }
+
+    const callAction = await dispatch(
+      makeOutgoingCallAction({
+        recipientType,
+        to,
+      })
+    );
+    if (makeOutgoingCallAction.rejected.match(callAction)) {
+      console.error(callAction.payload || callAction.error);
+      return;
+    }
+
+    navigation.navigate("Call", {});
+    setIsDisabled(false);
+  };
+
+  const getCallTypeColor = (callType: string) => {
+    if (callType === "Missed Call" || callType === "reject_incoming_call") {
+      return "#B42318";
+    } else if (callType === "incoming_call") {
+      return "#344054";
+    } else if (callType === "outgoing_call") {
+      return "#344054";
+    }
+    return "#344054";
+  };
+  const renderCallItem = ({ item }: { item: CallLog }) => (
+    <View style={style.row}>
+      <TouchableOpacity
+        onPress={() =>
+          handlePress({ to: item?.customerNumber, recipientType: "number" })
+        }
+        style={style.callDetails}
+        activeOpacity={0.8}
+      >
+        <View style={[style.dateWrap, { gap: 4 }]}>
+          {item.callType === "Missed Call" && (
+            <MatIcon
+              name="call-missed-outgoing"
+              color={getCallTypeColor(item.callType)}
+              size={15}
+            />
+          )}
+          {item.callType === "incoming_call" ||
+          item.callType === "outgoing_call" ? (
+            <MatCIcon
+              name="phone-outgoing"
+              color={getCallTypeColor(item.callType)}
+              size={15}
+            />
+          ) : null}
+          <View style={style.callDetailsWrap}>
+            {!!item.customerName && (
+              <AppText
+                style={{
+                  ...style.customerName,
+                  color: getCallTypeColor(item.callType),
+                }}
+              >
+                {item.customerName}
+              </AppText>
+            )}
+
+            <AppText
+              style={{
+                ...style.customerName,
+                fontSize:10,
+                color: getCallTypeColor(item.callType),
+              }}
+            >
+              {formatPhoneNumber(item.customerNumber)}
+            </AppText>
+          </View>
+        </View>
+      </TouchableOpacity>
+      <View style={style.dateWrap}>
+        <AppText style={style.time}>
+          {formatCallHistoryTime(item.startTime)}
+        </AppText>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("CallDetails", { data: item })}
+          style={style.infoIcon}
+          activeOpacity={0.7}
+        >
+          <Icon name="information-circle-outline" size={24} color="#714AF6" />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
 
   return (
     <View style={style.container}>
-      <React.Fragment>
-        <AppText style={style.heading}>
-          {buttonType == "history" ? "Call History" : "Contacts"}{" "}
-        </AppText>
-        <View style={style.buttonContainer}>
-          <Button
-            onPress={() => setButtonType("history")}
-            style={[
-              style.historyButton,
-              buttonType == "history" && style.activeButton,
-            ]}
-            textColor="#344054"
-          >
-            Calls
-          </Button>
-          <Button
-            onPress={() => setButtonType("contacts")}
-            style={[
-              style.contactsButton,
-              buttonType == "contacts" && style.activeButton,
-            ]}
-            textColor="#344054"
-          >
-            Contacts
-          </Button>
-        </View>
-      </React.Fragment>
-      {buttonType == "history" ? (
-        <React.Fragment>
-          <Searchbar
-            showDivider
-            placeholder="Search"
-            onChangeText={onChangeSearch}
-            value={searchQuery}
-            style={style.textInput}
-            placeholderTextColor={"#ddd"}
-            elevation={0}
-            inputStyle={{
-              color: "black",
-              lineHeight: 0,
-              padding: 0,
-              minHeight: 0,
-            }}
-          />
-          <FlatList
-            data={callList || []}
-            bounces={false}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate("CallDetails", { data: item });
-                }}
-                style={[style.row]}
-                key={item.id}
-                activeOpacity={0.8}
-              >
-                <View>
-                  <AppText
-                    style={{
-                      fontSize: 15,
-                      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-                      color: "black",
-                    }}
-                  >
-                    {item?.customerName
-                      ? item?.customerName
-                      : item?.customerNumber?.startsWith("1")
-                      ? getMobileNo(item?.customerNumber)
-                      : String(item?.customerNumber).trim()}
-                  </AppText>
-                  <AppText style={style.time}>
-                    {moment(item.startTime).format("lll")}
-                  </AppText>
-                </View>
-                <AppText
-                  style={{
-                    ...style.callType,
-                    backgroundColor:
-                      item.callType == "Missed Call" ||
-                      item.callType == "reject_incoming_call"
-                        ? "#FEF3F2" // Light red for missed calls
-                        : item.callType == "outgoing_call"
-                        ? "#ECFDF3" // Light green for outgoing calls
-                        : item.callType == "incoming_call"
-                        ? "rgba(0, 0, 255, 0.1)" // Light blue for incoming calls
-                        : "transparent", // Default if no match
-                    color:
-                      item.callType == "Missed Call" ||
-                      item.callType == "reject_incoming_call"
-                        ? "#B42318"
-                        : item.callType == "outgoing_call"
-                        ? "black"
-                        : "black",
-                    borderColor:
-                      item.callType == "Missed Call" ||
-                      item.callType == "reject_incoming_call"
-                        ? "red"
-                        : item.callType == "outgoing_call"
-                        ? "green"
-                        : "black",
-                    borderWidth: 1,
-                    borderRadius: 10,
-                    padding: 8,
-                    overflow: "hidden",
-                  }}
-                >
-                  {item.callType == "Missed Call"
-                    ? "Missed"
-                    : item.callType == "incoming_call"
-                    ? "Received"
-                    : item.callType?.split("_")?.[0]}
-                </AppText>
-              </TouchableOpacity>
-            )}
-          />
-        </React.Fragment>
-      ) : (
-        <React.Fragment>
-          <ContactsScreen />
-        </React.Fragment>
-      )}
+      <Fragment>
+        <Searchbar
+          placeholder="Search"
+          onChangeText={onChangeSearch}
+          value={searchQuery}
+          style={style.textInput}
+          placeholderTextColor="#ddd"
+          elevation={0}
+          inputStyle={style.searchInputStyle}
+        />
+        <FlatList
+          data={callList}
+          keyExtractor={(item) => item.id.toString()}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          renderItem={renderCallItem}
+        />
+      </Fragment>
     </View>
   );
 };
 
 export default CallHistoryScreen;
 
-function useStyle() {
-  return StyleSheet.create({
-    container: {
-      flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 10,
-      backgroundColor: AppColor.white,
-    },
-    textInput: {
-      backgroundColor: AppColor.white,
-      borderWidth: 1,
-      borderColor: "#D0D5DD",
-      borderRadius: 10,
-      marginBottom: 18,
-      lineHeight: 0,
-      elevation: 0,
-      paddingVertical: 0,
-      height: 40,
-    },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 15,
-      paddingBottom: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: "#ddd",
-    },
-    customerNumber: {
-      color: "black",
-      fontSize: 15,
-      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-    },
-    callType: {
-      fontSize: 12,
-      textTransform: "capitalize",
-      fontFamily: AppFontFamily.JOSEFIN_REGULAR,
-    },
-    time: {
-      fontSize: 13,
-      color: "black",
-      marginTop: 5,
-    },
-    buttonContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 10,
-    },
-    historyButton: {
-      flex: 1,
-      borderRadius: 0,
-      backgroundColor: "#fff",
-      borderWidth: 1,
-      borderColor: "#D0D5DD",
-      borderRightWidth: 0,
-      borderTopLeftRadius: 8,
-      borderBottomLeftRadius: 8,
-    },
-    contactsButton: {
-      flex: 1,
-      borderRadius: 0,
-      backgroundColor: "#fff",
-      borderWidth: 1,
-      borderColor: "#D0D5DD",
-      borderTopRightRadius: 8,
-      borderBottomRightRadius: 8,
-    },
-    activeButton: {
-      backgroundColor: "#F9FAFB",
-    },
-    heading: {
-      marginVertical: 18,
-      color: "#101828",
-      fontSize: 24,
-      lineHeight: 32,
-      fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
-    },
-  });
-}
+const style = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    backgroundColor: AppColor.white,
+  },
+  textInput: {
+    backgroundColor: AppColor.white,
+    borderWidth: 1,
+    borderColor: "#D0D5DD",
+    borderRadius: 10,
+    marginBottom: 18,
+    height: 40,
+  },
+  searchInputStyle: {
+    color: "black",
+    lineHeight: 0,
+    padding: 0,
+    minHeight: 0,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 15,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
+  },
+  callDetails: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  customerName: {
+    fontSize: 14,
+    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    color: "#344054",
+  },
+  time: {
+    fontSize: 13,
+    color: "#344054",
+    marginTop: 5,
+  },
+  infoIcon: {
+    marginLeft: 15,
+  },
+  dateWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  callDetailsWrap:{
+    flexDirection:'column',
+    gap:4
+  }
+});

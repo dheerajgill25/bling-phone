@@ -5,5 +5,7 @@ export const AppColor = {
   textSecondary: "#848484",
   white: "white",
   borderColor: "#eae7fc",
-  red: '#d80000'
+  red: '#d80000',
+  link:'#714AF6',
+  border:'#F2F4F7'
 };
