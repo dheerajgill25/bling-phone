@@ -9,7 +9,7 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { auth, loginResponse } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setAppUserToken } from "./appUser";
+import { setAppUserToken, setFirstTimeLoad } from "./appUser";
 import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
 import { showToast } from "./toast";
@@ -71,7 +71,7 @@ export const login = createTypedAsyncThunk<
       );
       AsyncStorage.setItem("oneSignalId", playerId || "");
     }
-
+    dispatch(setFirstTimeLoad(true))
   }
   ;
 
@@ -122,11 +122,12 @@ export const logout = createTypedAsyncThunk<
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = JSON.parse(String(_user));
     const userId = userData?.userId as string;
-    const verifyDevice = await settlePromise(auth.verifyPlayerId("", userId));
+    const verifyDevice = await settlePromise(auth.verifyPlayerIdLogout());
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
     await AsyncStorage.removeItem("loggedInUser");
     await AsyncStorage.removeItem("oneSignalId");
+    await AsyncStorage.clear;
     dispatch(setAppUserToken(undefined));
     dispatch(resetProfile());
     dispatch(resetCallLogs());

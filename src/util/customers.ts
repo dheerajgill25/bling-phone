@@ -3,12 +3,12 @@ import { defaultUrl } from "./fetch";
 import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
 
-const getUserData = async () => {
+export const getUserData = async () => {
       const _user = await AsyncStorage.getItem("loggedInUser");
       return _user ? JSON.parse(_user) : null;
 };
 
-const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
+export const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
       Object.entries(params).forEach(([key, value]) => {
             if (value !== undefined && value !== "") {
@@ -18,7 +18,7 @@ const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       return urlWithParams;
 };
 
-const handleRequest = async (url: URL, options: RequestInit = {}) => {
+export const handleRequest = async (url: URL, options: RequestInit = {}) => {
       try {
             loaderService.showLoader()
             const response = await fetch(url, options);
@@ -98,10 +98,23 @@ export const getCrmDetail = async (request: any) => {
       };
 
       const url = createURLWithParams("/crm/data", params);
-      console.log(url);
 
       const data = await handleRequest(url);
       return data?.data?.crm;
+};
+export const getCrmStatus = async (request: any) => {
+      const params = {
+            combineCrm: request.combineCrm,
+            agentCombineCrm: request.agentCombineCrm,
+            agentCombineIds: request.agentCombineIds,
+            crmLeadAssigned: request.crmLeadAssigned,
+            clientId: request.clientId,
+      };
+
+      const url = createURLWithParams("/crm/status/clientStatus", params);
+      console.log('url', url)
+      const data = await handleRequest(url);
+      return data?.data?.clintStatus;
 };
 
 export const doAddNewCLink = async (link: string, callBack: (success: boolean) => void) => {
@@ -130,7 +143,6 @@ export const getLimit = async () => {
 export const doAddNewCustomer = async (req: any, callBack: (success: boolean) => void) => {
       const _userData = await getUserData();
       if (!_userData) return;
-
       const params = {
             clientId: _userData.userId,
             modifiedById: _userData.userId,
@@ -143,14 +155,82 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
       };
 
       const formData = new FormData();
-      Object.entries({ ...req, ...params }).forEach(([key, value]) => {
-            if (value !== undefined) {
-                  formData.append(key, value);
-            }
-      });
+      formData.append("crmId", req?.crmId)
+      formData.append("clientId", _userData.userId)
+      formData.append("phone", req?.phone)
+      formData.append("name", req?.name)
+      formData.append("email", req?.email)
+      formData.append("address", req?.address)
+      formData.append("city", req?.city)
+      formData.append("state", req?.state)
+      formData.append("zipcode", req?.zipcode)
+      formData.append("country", req?.country)
+      formData.append("website", req?.website)
+      formData.append("linkedin", req?.linkedin)
+      formData.append("tag", req?.tag)
+      formData.append("labels", req?.labels)
+      formData.append("status", req?.status)
+      formData.append("operatorId", "")
+      formData.append("operatorName", _userData.name)
+      formData.append("createdDate", new Date())
+      formData.append("updatedDate", new Date())
+      formData.append("lastContactDate", new Date())
+      formData.append("lastContactSource", "gmail")
+      formData.append("lastSource", req?.lastSource)
+      formData.append("lastDate", new Date())
+      formData.append("combineCrm", false)
+      formData.append("agentCombineCrm", _userData.agentCombineCrm)
+      formData.append("agentCombineIds", _userData.userId)
+      formData.append("modifiedById", _userData.userId)
+      formData.append("modifiedBy", _userData.name)
+      formData.append("externalSource", "")
       const url = new URL(`${defaultUrl}/crm/details`);
-      console.log(_userData);
-      
-      await handleRequest(url, { method: "POST", body: formData });
+      await fetch(url, {
+            method: "POST",
+            body: formData,
+            headers: {
+                  "content-type": "multipart/form-data"
+            }
+      }).then((res) => {
+            console.log("ressss", res)
+      }).catch((errror) => {
+            console.log("error", errror)
+      })
+      callBack(true);
+};
+
+
+export const doAddNotes = async (notes: string, crmId: string, callBack: (success: boolean) => void) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const formData = new FormData();
+      formData.append("crmId", crmId);
+      formData.append("clientId", _userData.userId);
+      formData.append("starred", false);
+      formData.append("notes", notes);
+      formData.append("operatorName", _userData?.operatorName || "");
+      formData.append("ownerId", null);
+      console.log(formData)
+      const url = new URL(`${defaultUrl}/crm/notes`);
+      const res = await handleRequest(url, { method: "POST", body: formData });
+      console.log(res);
+
+      callBack(true);
+};
+
+export const deleteNote = async (crmId: string, callBack: (success: boolean) => void) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+
+      const formData = new FormData();
+      formData.append("crmNoteId", crmId);
+      formData.append("clientId", _userData.userId);
+      formData.append("ownerId", null);
+      console.log(formData)
+      const url = new URL(`${defaultUrl}/crm/notes`);
+      const res = await handleRequest(url, { method: "DELETE", body: formData });
+      console.log(res);
+
       callBack(true);
 };

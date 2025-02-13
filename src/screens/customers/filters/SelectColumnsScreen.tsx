@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     color: colors.black,
     flex: 1,
     textAlign: "center",

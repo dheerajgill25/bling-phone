@@ -1,125 +1,99 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
-import Sound from "react-native-sound";
+import Slider from "@react-native-community/slider";
+import TrackPlayer, {
+  Capability,
+  State,
+  usePlaybackState,
+  useProgress,
+} from "react-native-track-player";
 import { AppColor } from "../theme/AppColor";
 import { showAlert } from "./Alert";
-import Slider from "@react-native-community/slider";
+import TrackPlayerService from "../service/TrackPlayerService";
 
 interface PlayerProps {
-  initialTrack: string;
   recordingUrl: string;
-  sound: Sound | null;
-  setSound: any;
 }
 
-const Player: React.FC<PlayerProps> = ({
-  initialTrack,
-  recordingUrl,
-  sound,
-  setSound,
-}) => {
-  const [track, setTrack] = useState(initialTrack);
+const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
+  const playbackState = usePlaybackState();
+  const { position } = useProgress();
+  const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [totalTime, setTotalTime] = useState(0);
+  const trackPlayer = new TrackPlayerService();
+  useEffect(() => {
+    setupPlayer();
+
+    return () => {
+      TrackPlayer.stop();
+    };
+  }, [recordingUrl]);
+
+  const setupPlayer = async () => {
+    try {
+      trackPlayer.addTracks([
+        {
+          url: recordingUrl,
+        },
+      ]);
+      setTimeout(() => {
+        trackPlayer.getDuration().then((duration) => {
+          setDuration(duration);
+          console.log("Track duration:", duration);
+        });
+      }, 400);
+    } catch (error) {
+      console.log("Error setting up player:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (position >= duration && duration > 0) {
+      setIsPlaying(false);
+    }
+  }, [position, duration]);
 
   const togglePlay = async () => {
-    if (sound) {
-      if (isPlaying) {
-        await sound.pause();
-      } else {
-        if (recordingUrl) {
-          await sound.play((success) => {
-            if (success) {
-              console.log("Sound played successfully");
-            } else {
-              console.log("Failed to play the sound");
-            }
-          });
-        } else {
-          showAlert({ message: "This Recording is not available" });
-        }
-      }
-      setIsPlaying(!isPlaying);
+    if (!recordingUrl) {
+      showAlert({ message: "This Recording is not available" });
+      return;
     }
-  };
-  const onSliderValueChange = (value: number) => {
-    setCurrentTime(value);
-  };
-  useEffect(() => {
-    if (recordingUrl) loadSound();
-  }, [recordingUrl]);
-  useEffect(() => {
-    return () => {
-      if (isPlaying) sound?.stop();
-    };
-  }, []);
-  const loadSound = () => {
-    if (sound) {
-      sound.release();
-    }
-    const newSound = new Sound(recordingUrl, "", (error) => {
-      if (error) {
-        console.log("Failed to load the sound", error);
+
+    try {
+      if (playbackState.state === State.Playing) {
+        await TrackPlayer.pause();
+        setIsPlaying(false);
       } else {
-        console.log("Sound loaded successfully");
-        setSound(newSound);
+        await TrackPlayer.play();
+        setIsPlaying(true);
       }
-    });
-    if (newSound) {
-      setTotalTime(Number(newSound?.getDuration() || 0));
+    } catch (error) {
+      console.error("Playback error:", error);
     }
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (sound && isPlaying) {
-        sound.getCurrentTime((seconds) => {
-          onSliderValueChange(seconds);
-          setCurrentTime(seconds);
-        });
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [sound, isPlaying]);
-  const PlayerSlider = useMemo(() => {
-    return (
-      <Slider
-        style={styles.slider}
-        maximumValue={Number(sound?.getDuration() || 0)}
-        value={currentTime}
-        onValueChange={onSliderValueChange}
-        disabled={!isPlaying}
-        step={currentTime}
-      />
-    );
-  }, [currentTime]);
   return (
     <View style={styles.container}>
-      {recordingUrl ? (
-        <React.Fragment>
-          <Text style={styles.trackTitle}>{track}</Text>
-          <View style={styles.rowContainer}>
-            <View style={styles.controlsContainer}>
-              <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
-                <Icon
-                  name={!isPlaying ? "play-outline" : "pause"}
-                  color="white"
-                />
-              </TouchableOpacity>
-            </View>
-            {PlayerSlider}
-            <View style={styles.controlsContainer}>
-              <Text style={styles.timeText}>
-                -
-                {formatTime(
-                  Number(sound?.getDuration() || 0) - Number(currentTime || 0)
-                )}
-              </Text>
-            </View>
-          </View>
-        </React.Fragment>
+      {recordingUrl && duration > 0 ? (
+        <View style={styles.rowContainer}>
+          <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
+            <Icon
+              name={isPlaying ? "pause" : "play-outline"}
+              color="white"
+              size={18}
+            />
+          </TouchableOpacity>
+          <Slider
+            style={styles.slider}
+            maximumValue={duration || 1}
+            value={position}
+            onSlidingComplete={async (value) => {
+              await TrackPlayer.seekTo(value);
+            }}
+          />
+          <Text style={styles.timeText}>{formatTime(duration - position)}</Text>
+        </View>
       ) : (
         <Text style={styles.trackTitle}>Recording is not available</Text>
       )}
@@ -143,27 +117,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   trackTitle: {
-    fontSize: 20,
+    fontSize: 14,
     color: "black",
   },
   slider: {
     flex: 1,
     marginRight: 10,
   },
-  controlsContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
   playButton: {
     backgroundColor: AppColor.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    padding: 10,
     borderRadius: 5,
     marginRight: 10,
-  },
-  playButtonText: {
-    color: "#fff",
-    fontSize: 16,
   },
   timeText: {
     fontSize: 16,
@@ -172,7 +137,6 @@ const styles = StyleSheet.create({
   rowContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 30,
   },
 });
 

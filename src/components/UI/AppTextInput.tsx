@@ -1,5 +1,12 @@
 import React from "react";
-import { View, TextInput, ViewStyle, TextStyle, StyleSheet, TextInputProps } from "react-native";
+import {
+  View,
+  TextInput,
+  ViewStyle,
+  TextStyle,
+  StyleSheet,
+  TextInputProps,
+} from "react-native";
 import AppText from "./AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -12,6 +19,7 @@ interface AppTextInputProps extends TextInputProps {
   leftIcon?: JSX.Element;
   rightIcon?: JSX.Element;
   containerStyle?: ViewStyle;
+  inputContainerStyle?: ViewStyle;
   inputStyle?: TextStyle;
 }
 
@@ -24,12 +32,15 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
   rightIcon,
   containerStyle,
   inputStyle,
+  inputContainerStyle,
   ...rest
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
-      <AppText style={styles.label}>{label}</AppText>
-      <View style={styles.inputContainer}>
+      {label ?
+        <AppText style={styles.label}>{label}</AppText> : ''
+      }
+      <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
           style={[styles.input, inputStyle]}
@@ -53,7 +64,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     color: AppColor.textPrimary,
     letterSpacing: 0.5,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   inputContainer: {
     flexDirection: "row",
@@ -71,7 +82,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     color: AppColor.textPrimary,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
   },
   rightIcon: {
     marginLeft: 10,

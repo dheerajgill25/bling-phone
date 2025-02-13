@@ -7,8 +7,9 @@ import {
   StyleSheet,
   PermissionsAndroid,
   Platform,
+  TextInput,
 } from "react-native";
-import Contacts, { requestPermission } from "react-native-contacts";
+import Contacts from "react-native-contacts";
 import { Icon } from "react-native-paper";
 import { AppColor } from "../theme/AppColor";
 import { getAccessToken } from "../store/voice/accessToken";
@@ -30,10 +31,10 @@ const ContactItem = ({ contact, onPress }: any) => {
       >
         <View style={styles.contactItem}>
           <Text
-            style={{ color: "black" }}
+            style={styles.contactName}
           >{`${contact?.givenName?.trim()} ${contact?.familyName?.trim()}`}</Text>
           <Text
-            style={{ color: "black" }}
+            style={styles.contactNumber}
           >{`${contact?.phoneNumbers[0]?.number}`}</Text>
         </View>
         <Icon source={"phone"} size={20} color={AppColor.primary} />
@@ -43,14 +44,33 @@ const ContactItem = ({ contact, onPress }: any) => {
 };
 
 const ContactsScreen = () => {
-  const [contacts, setContacts] = useState<any>([]);
+  const [contacts, setContacts] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredContacts, setFilteredContacts] = useState<any[]>([]);
   const dispatch = useDispatch<Dispatch>();
-  const [isDisabled, setIsDisabled] = React.useState(false);
+  const [isDisabled, setIsDisabled] = useState(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
 
   useEffect(() => {
     requestReadContactsPermission();
   }, []);
+
+  useEffect(() => {
+    if (searchQuery === "") {
+      setFilteredContacts(contacts);
+    } else {
+      const filtered = contacts.filter((contact: any) => {
+        const name = `${contact?.givenName?.toLowerCase()} ${contact?.familyName?.toLowerCase()}`;
+        const phone =
+          contact?.phoneNumbers[0]?.number?.replace(/\s/g, "") || "";
+        return (
+          name.includes(searchQuery.toLowerCase()) ||
+          phone.includes(searchQuery.replace(/\s/g, ""))
+        );
+      });
+      setFilteredContacts(filtered);
+    }
+  }, [searchQuery, contacts]);
 
   async function requestReadContactsPermission() {
     try {
@@ -59,7 +79,7 @@ const ContactsScreen = () => {
           PermissionsAndroid.PERMISSIONS.READ_CONTACTS
         );
         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          fetchContacts(); // Automatically fetch contacts after permission is granted
+          fetchContacts();
         } else {
           console.log("Read contacts permission denied");
         }
@@ -68,7 +88,7 @@ const ContactsScreen = () => {
         if (status === "denied" || status === "undefined") {
           const newStatus = await Contacts.requestPermission();
           if (newStatus === "authorized") {
-            fetchContacts(); // Automatically fetch contacts after permission is granted
+            fetchContacts();
           }
         } else {
           fetchContacts();
@@ -80,9 +100,14 @@ const ContactsScreen = () => {
   }
 
   const fetchContacts = () => {
-    Contacts.getAll()
+    Contacts.getAllWithoutPhotos()
       .then((_contacts) => {
-        setContacts(_contacts);
+        console.log("Total Contacts Fetched: ", _contacts.length); // Debugging log
+        const sortedContacts = _contacts.sort((a, b) =>
+          (a?.givenName || "").localeCompare(b?.givenName || "")
+        );
+        setContacts(sortedContacts);
+        setFilteredContacts(sortedContacts);
       })
       .catch((err) => {
         console.warn("Error fetching contacts: ", err);
@@ -134,27 +159,26 @@ const ContactsScreen = () => {
     }
   };
 
-  let allContacts = contacts?.sort(
-    (a: { givenName: any }, b: { givenName: any }) =>
-      (a?.givenName || "").localeCompare(b?.givenName || "")
-  );
-
   return (
     <View style={styles.container}>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search contacts..."
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+      />
+
       <FlatList
-        data={allContacts}
+        data={filteredContacts}
+        extraData={filteredContacts} 
         renderItem={({ item }) => (
-          <ContactItem
-            contact={item}
-            onPress={(contact: any) => toggleSelectContact(contact)}
-          />
+          <ContactItem contact={item} onPress={toggleSelectContact} />
         )}
-        keyExtractor={(item) => item.recordID}
+        keyExtractor={(item) => item?.recordID || Math.random().toString()}
+        windowSize={10} 
         ListEmptyComponent={
           <View>
-            <AppText style={{ textAlign: "center", color: "#000" }}>
-              No contacts found
-            </AppText>
+            <AppText style={styles.noContactsText}>No contacts found</AppText>
           </View>
         }
       />
@@ -165,17 +189,25 @@ const ContactsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 0,
+    padding: 10,
+    backgroundColor: "white",
+  },
+  searchInput: {
+    height: 40,
+    borderColor: "#ccc",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingLeft: 10,
+    marginBottom: 10,
   },
   contactItem: {
     padding: 10,
   },
-  selectedContactsContainer: {
-    marginTop: 20,
+  contactName: {
+    color: "black",
   },
-  selectedContactsLabel: {
-    fontWeight: "bold",
-    marginBottom: 10,
+  contactNumber: {
+    color: "black",
   },
   rowContainer: {
     flexDirection: "row",
@@ -183,6 +215,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomWidth: 1,
     borderBottomColor: "#ccc",
+    paddingVertical: 5,
+  },
+  noContactsText: {
+    textAlign: "center",
+    color: "#000",
+    fontSize: 16,
   },
 });
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import {
   FlatList,
@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
-import { State } from "../../store/app";
+import { appDispatch, State } from "../../store/app";
 import { useIsFocused, useRoute } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
@@ -18,6 +18,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import { Button, Searchbar } from "react-native-paper";
 import { AppColor } from "../../theme/AppColor";
 import NewChatModal from "./NewChatModal";
+import { showToast } from "../../store/toast";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -28,10 +29,14 @@ const Chat = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredChatList, setFilteredChatList] = useState(chatList || []);
   const [refreshing, setRefreshing] = useState(false);
+  const [isAlready, setIsAlready] = useState(false);
+  const [selectedNumber, setSelectedNumber] = useState("");
   const isFocus = useIsFocused();
   const [showModal, setShowModal] = useState(
     params?.data?.modalVisible || false
   );
+  const flatListRef = useRef<FlatList>(null);
+
   useEffect(() => {
     if (params?.data?.modalVisible) {
       setShowModal(true);
@@ -40,6 +45,35 @@ const Chat = () => {
     }
   }, [params?.data?.modalVisible]);
 
+  useEffect(() => {
+    if (selectedNumber && filteredChatList?.length > 0) {
+      const findIndex = filteredChatList?.findIndex(
+        (ele: any) => ele?.profileIds === selectedNumber
+      );
+      const timeout = setTimeout(() => {
+        scrollToChat(findIndex);
+        appDispatch(
+          showToast({
+            message: "You have already ongoing convertions",
+            visible: true,
+          })
+        );
+        if (findIndex > 0) setIsAlready(true);
+      }, 300);
+      return () => {
+        clearTimeout(timeout);
+        setIsAlready(false);
+        appDispatch(
+          showToast({
+            message: "",
+            visible: false,
+          })
+        );
+        setSelectedNumber("");
+      };
+    }
+  }, [selectedNumber, filteredChatList]);
+
   // Search function to filter chat list
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
@@ -47,7 +81,8 @@ const Chat = () => {
       const filteredData = chatList?.filter(
         (chat: any) =>
           chat?.profileIds?.includes(query) ||
-          chat?.messageId?.toLowerCase().includes(query?.toLowerCase())
+          chat?.messageId?.toLowerCase().includes(query?.toLowerCase()) ||
+          chat?.userId?.includes(query)
       );
       setFilteredChatList(filteredData);
     } else {
@@ -56,8 +91,10 @@ const Chat = () => {
   };
 
   useEffect(() => {
-    //@ts-ignore
-    auth.getChat(user?.userId);
+    if (user && user.status == "fulfilled") {
+      setSearchQuery("");
+      auth.getChat(String(user?.userId));
+    }
   }, [isFocus]);
 
   const onRefresh = () => {
@@ -72,6 +109,12 @@ const Chat = () => {
   useEffect(() => {
     setFilteredChatList(chatList);
   }, [chatList]);
+
+  const scrollToChat = (index: number) => {
+    if (flatListRef.current && index) {
+      flatListRef.current.scrollToIndex({ index, animated: true });
+    }
+  };
 
   return (
     <>
@@ -102,17 +145,41 @@ const Chat = () => {
           />
         </View>
         <FlatList
+          ref={flatListRef} // Attach the ref here
           data={filteredChatList || []}
-          renderItem={({ item }) => <ChatCompoment data={item} />}
-          keyExtractor={(item) => item.id.toString()} // Ensure the key is unique and string format
+          renderItem={({ item, index }) => {
+            return (
+              <ChatCompoment
+                data={item}
+                isAlready={isAlready}
+                selected={selectedNumber}
+              />
+            );
+          }}
+          keyExtractor={(item) => item.id.toString()}
           refreshControl={
             <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
+          }
+          ListEmptyComponent={
+            <>
+              <View style={styles.noResult}>
+                <AppText style={styles.noResultText}>No Results</AppText>
+                <AppText style={styles.noResultTextDescription}>
+                  There were no results found.
+                </AppText>
+              </View>
+            </>
           }
         />
         {showModal && (
           <NewChatModal
             visible={showModal}
-            onClose={() => setShowModal(false)}
+            onClose={(number) => {
+              setShowModal(false);
+              if (number) {
+                setSelectedNumber(number);
+              }
+            }}
             cQuery={params?.data?.phoneNumber}
           />
         )}
@@ -142,7 +209,7 @@ const styles = StyleSheet.create({
     color: "#101828",
     fontSize: 24,
     lineHeight: 32,
-    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
   buttonHeadingBox: {
     paddingHorizontal: 16,
@@ -173,5 +240,20 @@ const styles = StyleSheet.create({
     elevation: 0,
     paddingVertical: 0,
     height: 40,
+  },
+  noResult: {
+    flex: 1,
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 5,
+  },
+  noResultText: {
+    fontSize: 16,
+    color: "#344054",
+  },
+  noResultTextDescription: {
+    fontSize: 13,
+    color: "#344054",
   },
 });

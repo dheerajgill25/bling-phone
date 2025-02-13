@@ -1,307 +1,405 @@
-import { View, Text, StyleSheet, ScrollView } from "react-native";
 import React, { useCallback, useEffect, useState } from "react";
-import { AppColor } from "../../theme/AppColor";
-import { Button, List } from "react-native-paper";
-import AppTextInput from "../../components/UI/AppTextInput";
-import Select from "../../components/Select";
-import { auth } from "../../util/auth";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import AppText from "../../components/UI/AppText";
-import Player from "../../components/Player";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { getAccessToken } from "../../store/voice/accessToken";
+import {
+  View,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+  ScrollView,
+} from "react-native";
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store/app";
-import { type RecipientType } from "../../store/voice/call";
-import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
-import { StackNavigationProp } from "../types";
-import Sound from "react-native-sound";
+import { Divider } from "react-native-paper";
+import AppText from "../../components/UI/AppText";
+import AppTextInput from "../../components/UI/AppTextInput";
+import CallMessageButton from "./Components/CallMessageButton";
+import InboundIcon from "../../components/Icons/InboundIcon";
+import { AppColor } from "../../theme/AppColor";
+import { AppFontFamily } from "../../theme/AppFontFamily";
+import { formatCallHistoryTime, formatPhoneNumber } from "../../util/behavior";
+import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
-const CallDetails = ({ route }: any) => {
-  const style = useStyle();
-  const params = route?.params?.data;
-  const [selectedValue, setSelectedValue] = useState<any>(null);
-  const [crmDetails, setCrmDetails] = useState<any>({});
-  const [recordingUrl, setRecordingUrl] = useState("");
-  const dispatch = useDispatch<Dispatch>();
-  const [isDisabled, setIsDisabled] = React.useState(false);
-  const navigation = useNavigation<StackNavigationProp<"App">>();
-  const isFocus = useIsFocused();
-
-  const [sound, setSound] = useState<Sound | null>(null);
-  useEffect(() => {
-    getCrmDetails();
-    getRecording();
-    return () => {
-      sound?.stop();
+import { Dispatch } from "../../store/app";
+import { RecipientType } from "../../store/voice/call";
+import { getAccessToken } from "../../store/voice/accessToken";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+import Player from "../../components/Player";
+import Sound from "react-native-sound";
+import UserIcon from "../../components/Icons/User.icon";
+import Icon from "react-native-vector-icons/Ionicons";
+import MatIcon from "react-native-vector-icons/MaterialIcons";
+import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
+import { getCallTypeColor } from ".";
+import moment from "moment";
+type RouteParams = {
+  params?: {
+    data?: {
+      clientId?: string;
+      customerNumber?: string;
+      callType?: string;
+      image?: string;
+      customerName?: string;
+      startTime?: string;
     };
-  }, [isFocus, sound]);
-  const getCrmDetails = useCallback(async () => {
-    const _crmDetails = await auth.getCrmPhoneDetails(
-      params?.clientId,
-      params?.customerNumber,
-      params?.callType
-    );
-    setCrmDetails(_crmDetails?.crm);
-  }, [params]);
+  };
+};
+
+type CrmDetails = {
+  email?: string;
+  website?: string;
+  linkedin?: string;
+  address?: string;
+};
+
+const CallDetails: React.FC = () => {
+  const styles = useStyles();
+  const route = useRoute<RouteParams | any>();
+  const isFocused = useIsFocused();
+  const dispatch = useDispatch<Dispatch>();
+  const navigation = useNavigation();
+
+  const data = route.params?.data;
+  const [crmDetails, setCrmDetails] = useState<any>({});
+  const [isDisabled, setIsDisabled] = useState(false);
+  const [sound, setSound] = useState<Sound | null>(null);
+  const [recordingUrl, setRecordingUrl] = useState("");
+  const [selectedValue, setSelectedValue] = useState<any>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      fetchCrmDetails();
+      getRecording();
+    }
+  }, [isFocused]);
   const getRecording = useCallback(async () => {
     const recordingUrl = await auth.getRecording(
-      params?.clientId,
-      params?.conferenceId
+      data?.clientId,
+      data?.conferenceId
     );
     setRecordingUrl(recordingUrl);
-  }, [params]);
-  const options = [
-    { label: "Hot Lead", value: "Hot Lead" },
-    { label: "Cold Lead", value: "Cold Lead" },
-    { label: "Warm Lead", value: "Warm Lead" },
-    { label: "Spam", value: "Spam" },
-  ];
+  }, [data]);
 
-  const handleSelect = (value: any) => {
-    setSelectedValue(value);
-  };
-  const handlePress = (item: { to: string; recipientType: RecipientType }) => {
-    if (!isDisabled) {
-      setIsDisabled(true);
-      doMakeCall({ to: item?.to, recipientType: "number" });
+  const fetchCrmDetails = useCallback(async () => {
+    if (data?.clientId && data?.customerNumber && data?.callType) {
+      const response = await auth.getCrmPhoneDetails(
+        data.clientId,
+        data.customerNumber,
+        data.callType
+      );
+      setCrmDetails(response?.crm || {});
     }
-  };
+  }, [data]);
 
-  const doMakeCall = async (item: {
+  const handlePress = async ({
+    to,
+    recipientType,
+  }: {
     to: string;
     recipientType: RecipientType;
   }) => {
-    const { to, recipientType } = item;
-    const tokenAction = await dispatch(getAccessToken());
-    if (getAccessToken.rejected.match(tokenAction)) {
-      console.error(tokenAction.payload || tokenAction.error);
-      return;
-    }
-
-    const callAction = await dispatch(
-      makeOutgoingCallAction({
-        recipientType,
-        to,
-      })
-    );
-    if (makeOutgoingCallAction.rejected.match(callAction)) {
-      console.error(callAction.payload || callAction.error);
-      return;
-    }
-
-    navigation.navigate("Call", {});
+    if (isDisabled) return;
+    setIsDisabled(true);
+    await initiateCall({ to, recipientType });
     setIsDisabled(false);
   };
 
+  const initiateCall = async ({
+    to,
+    recipientType,
+  }: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    try {
+      const tokenAction = await dispatch(getAccessToken());
+      if (getAccessToken.rejected.match(tokenAction)) throw tokenAction.error;
+
+      const callAction = await dispatch(
+        makeOutgoingCallAction({ to, recipientType })
+      );
+      if (makeOutgoingCallAction.rejected.match(callAction))
+        throw callAction.error;
+      //@ts-ignore
+      navigation.navigate("Call", {});
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const RecordingWrapper: React.FC = () => (
+    <View style={[styles.rowContainer, styles.recordingWrapper]}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <AppText style={styles.timing}>
+          {formatCallHistoryTime(String(data?.startTime))}
+        </AppText>
+        <AppText style={styles.timing}>
+          {moment(String(data?.startTime)).format("hh:mm A")}
+        </AppText>
+        <View style={[styles.rowContainer, styles.iconTextWrapper]}>
+          {data.callType === "Missed Call" && (
+            <MatIcon
+              name="call-missed"
+              color={getCallTypeColor(data.callType)}
+              size={15}
+            />
+          )}
+
+          {data.callType === "incoming_call" && (
+            <MatCIcon
+              name="phone-incoming"
+              color={getCallTypeColor(data.callType)}
+              size={15}
+            />
+          )}
+
+          {data.callType === "outgoing_call" && (
+            <MatCIcon
+              name="phone-outgoing"
+              color={getCallTypeColor(data.callType)}
+              size={15}
+            />
+          )}
+          {data.callType === "Voicemail" && (
+            <MatIcon
+              name="voicemail"
+              color={getCallTypeColor(data.callType)}
+              size={15}
+            />
+          )}
+          {/* <InboundIcon /> */}
+          <AppText style={styles.inboundText}>
+            {data.callType?.replace("_", " ")}
+          </AppText>
+        </View>
+      </View>
+      <View style={[styles.rowContainer, styles.iconTextWrapper, { flex: 1 }]}>
+        <Player recordingUrl={recordingUrl} />
+        {/* <AppText style={styles.inboundText}>No recordings to show</AppText> */}
+      </View>
+    </View>
+  );
+  const sections = [
+    {
+      title: "Basic Information",
+      fields: [
+        { label: "Name", key: "fullName" },
+        { label: "Phone", key: "phone" },
+        { label: "Email", key: "email" },
+        { label: "Tags", key: "tag", type: "select" },
+        { label: "Labels", key: "labels", type: "select" },
+        { label: "Status", key: "status", type: "select" },
+        { label: "Website", key: "website" },
+        { label: "Linkedin", key: "linkedin" },
+      ],
+    },
+    {
+      title: "Address Information",
+      fields: [
+        { label: "Street", key: "address" },
+        { label: "City", key: "city" },
+        { label: "Country", key: "country" },
+        { label: "State", key: "state" },
+        { label: "Zipcode", key: "zipcode" },
+      ],
+    },
+  ];
+
+  useEffect(() => {
+    if (data?.customerName) {
+      const [firstName = "", lastName = ""] = data?.customerName?.split(" ");
+    }
+  }, [data?.customerName]);
   return (
-    <View style={style.container}>
-      <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-        <Player
-          sound={sound}
-          setSound={setSound}
-          initialTrack="Recording"
-          recordingUrl={recordingUrl}
-        />
-        <List.Accordion
-          theme={{
-            colors: { background: "white", primary: "#000" },
-            dark: false,
-          }}
-          style={{ backgroundColor: "white", marginBottom: 0 }}
-          title={<AppText style={{ color: "#000" }}>Basic Information</AppText>}
-        >
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-            <AppTextInput
-              label="Name"
-              placeholder="Add Name"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.fullName}
-              editable={false}
-            />
-            <AppTextInput
-              label="Phone"
-              placeholder="Phone"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.phone}
-              editable={false}
-            />
-            <AppTextInput
-              label="Email"
-              placeholder="Email"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.email}
-              editable={false}
-            />
-            <Select
-              label="Tags"
-              disabled
-              options={options}
-              onSelect={handleSelect}
-              value={crmDetails?.tag}
-            />
-            <Select
-              label="Labels"
-              disabled
-              options={options}
-              onSelect={handleSelect}
-              value={crmDetails?.labels}
-            />
-            <Select
-              label="Status"
-              disabled
-              options={options}
-              onSelect={handleSelect}
-              value={crmDetails?.status}
-            />
-            <AppTextInput
-              label="Website"
-              placeholder="Website"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.website}
-              editable={false}
-            />
-            <AppTextInput
-              label="Linkedin"
-              placeholder="Linkedin"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.linkedin}
-              editable={false}
-            />
-          </ScrollView>
-        </List.Accordion>
-        <List.Accordion
-          theme={{
-            colors: { background: "white", primary: "#000" },
-            dark: false,
-          }}
-          title={
-            <AppText style={{ color: "#000" }}>Address Information</AppText>
-          }
-        >
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-            <AppTextInput
-              label="Street"
-              placeholder="Street"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.address}
-              editable={false}
-            />
-            <AppTextInput
-              label="City"
-              placeholder="City"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.city}
-              editable={false}
-            />
-            <AppTextInput
-              label="Country"
-              placeholder="Country"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.country}
-              editable={false}
-            />
-            <AppTextInput
-              label="State"
-              placeholder="State"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.state}
-              editable={false}
-            />
-            <AppTextInput
-              label="Zipcode"
-              placeholder="Zipcode"
-              placeholderTextColor={AppColor.textSecondary}
-              value={crmDetails?.zipcode}
-              editable={false}
-            />
-          </ScrollView>
-        </List.Accordion>
-        {/* <List.Accordion
-          theme={{
-            colors: { background: "white", primary: "#000" },
-            dark: false,
-          }}
-          title={
-            <AppText style={{ color: "#000" }}>Additional Details</AppText>
-          }
-        >
-          <AppText style={style.nofields}>No Fields Found</AppText>
-        </List.Accordion> */}
-      </ScrollView>
-      <View style={style.buttonContainer}>
-        <Button
-          disabled={isDisabled}
-          onPress={() => {
+    <View style={styles.container}>
+      <ScrollView>
+        <View style={styles.imageContainer}>
+          <TouchableOpacity>
+            <View style={styles.imageWrapper}>
+              {data?.image ? (
+                <Image
+                  source={{ uri: `data:image/png;base64, ${data.image}` }}
+                  style={styles.image}
+                />
+              ) : (
+                <UserIcon size={70} />
+              )}
+            </View>
+          </TouchableOpacity>
+          <AppText style={styles.textTitle}>
+            {data?.customerName || "Unsaved Contact"}
+          </AppText>
+          <AppText style={styles.textSubtitle}>
+            {formatPhoneNumber(String(data?.customerNumber))}
+          </AppText>
+        </View>
+
+        <CallMessageButton
+          onPressCall={() =>
             handlePress({
-              to: params?.customerNumber,
+              to: data?.customerNumber || "",
               recipientType: "number",
-            });
-          }}
-          icon={"phone"}
-          style={style.buttonCall}
-          mode="contained"
-          textColor="white"
-        >
-          <AppText>Call</AppText>
-        </Button>
-        <Button
-          style={style.buttonCall}
-          textColor="white"
-          mode="outlined"
-          icon={"message"}
-          onPress={() =>
-            navigationRef.current?.navigate("ChatSupport", {
-              data: { phoneNumber: params?.customerNumber, modalVisible: true },
             })
           }
+          onPressMessage={() =>
+            navigationRef.current?.navigate("ChatSupport", {
+              data: { phoneNumber: data?.customerNumber, modalVisible: true },
+            })
+          }
+        />
+
+        <AppText style={styles.callHistoryText}>Call History</AppText>
+        <RecordingWrapper />
+        <Divider />
+
+        <View
+          style={[
+            styles.rowContainer,
+            styles.justifyBetween,
+            styles.contactHeader,
+          ]}
         >
-          Message
-        </Button>
-      </View>
+          <AppText style={styles.contactHeaderText}>Contact Details</AppText>
+          {/* <Pressable>
+            <AppText style={styles.editText}>Edit</AppText>
+          </Pressable> */}
+        </View>
+
+        <View style={styles.contactWrap}>
+          {sections.map((section, index) => (
+            <ScrollView
+              key={index}
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+            >
+              {section.fields.map((field, idx) => (
+                <AppTextInput
+                  key={idx}
+                  label={field.label}
+                  placeholder={field.label}
+                  placeholderTextColor={AppColor.textSecondary}
+                  value={crmDetails?.[field.key]}
+                  editable={false}
+                  inputStyle={styles.inputStyle}
+                  inputContainerStyle={styles.inputContainerStyle}
+                />
+              ))}
+            </ScrollView>
+          ))}
+        </View>
+      </ScrollView>
     </View>
   );
 };
 
-export default CallDetails;
-function useStyle() {
-  return StyleSheet.create({
+const useStyles = () =>
+  StyleSheet.create({
     container: {
       flex: 1,
-      paddingHorizontal: 15,
-      paddingTop: 10,
       backgroundColor: AppColor.white,
+      paddingVertical: 30,
+      paddingHorizontal: 22,
     },
-    textInput: {
-      backgroundColor: AppColor.white,
-      borderWidth: 1,
-      borderColor: "blue",
+    imageContainer: {
+      alignItems: "center",
+      marginBottom: 20,
+    },
+    imageWrapper: {
+      width: 70,
+      height: 70,
+      borderRadius: 50,
+      backgroundColor: AppColor.border,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    image: {
+      width: "100%",
+      height: "100%",
+      borderRadius: 50,
+    },
+    imagePlaceholder: {
+      color: AppColor.primary,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      fontSize: 12,
+    },
+    textTitle: {
+      fontSize: 18,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      marginTop: 10,
+      color: "#344054",
+    },
+    textSubtitle: {
+      fontSize: 14,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+      color: "#344054",
+    },
+    callHistoryText: {
+      fontSize: 12,
+      color: "#344054",
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      marginLeft: 13,
+      marginBottom: 30,
+    },
+    rowContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    justifyBetween: {
+      justifyContent: "space-between",
+    },
+    timing: {
+      fontSize: 13,
+      color: "#344054",
+    },
+    inboundText: {
+      fontSize: 13,
+      color: "#344054",
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+    },
+    contactHeader: {
+      marginVertical: 15,
+      marginHorizontal: 16,
+    },
+    contactHeaderText: {
+      color: "#344054",
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      fontSize: 12,
+    },
+    editText: {
+      color: "#714AF6",
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      fontSize: 12,
+      textDecorationLine: "underline",
+    },
+    contactWrap: {
+      backgroundColor: "#FAF9FF",
+      paddingTop: 15,
+      paddingHorizontal: 10,
+      paddingBottom: 36,
       borderRadius: 10,
-      marginBottom: 20,
     },
-    nofields: {
-      fontSize: 11,
+    inputStyle: {},
+    inputContainerStyle: {
+      paddingLeft: 10,
+      paddingRight: 0,
+      borderWidth: 0,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 1,
+      elevation: 0,
+      borderRadius: 5,
+      backgroundColor: "#fff",
     },
-    buttonContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 20,
-      gap: 12,
+    recordingWrapper: {
+      marginBottom: 15,
     },
-    buttonCall: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      flex: 1,
-      backgroundColor: AppColor.primary,
-      borderRadius: 8,
-      zIndex: 999,
-    },
-    buttonEdit: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      flex: 1,
+    iconTextWrapper: {
+      gap: 5,
     },
   });
-}
+
+export default CallDetails;

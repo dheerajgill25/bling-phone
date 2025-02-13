@@ -24,9 +24,17 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const homeTabOptions: BottomTabNavigationOptions = {
   tabBarIcon: ({ focused, size }) => {
     return focused ? (
-      <Image source={HomeSelectedSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={HomeSelectedSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     ) : (
-      <Image source={HomeSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={HomeSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     );
   },
 };
@@ -34,9 +42,17 @@ const homeTabOptions: BottomTabNavigationOptions = {
 const dialerTabOptions: BottomTabNavigationOptions = {
   tabBarIcon: ({ focused, size }) => {
     return focused ? (
-      <Image source={DialpadSelectedSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={DialpadSelectedSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     ) : (
-      <Image source={DialpadSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={DialpadSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     );
   },
   tabBarTestID: "dialer_button",
@@ -46,9 +62,17 @@ const aboutTabOptions: BottomTabNavigationOptions = {
   tabBarIcon: ({ focused, size }) => {
     return focused ? (
       // TODO(kchoy): Will talk to Design team on getting a "Selected Image"
-      <Image source={AboutSelectedSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={AboutSelectedSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     ) : (
-      <Image source={AboutSelectedSource} resizeMode="contain" style={{ maxHeight: size }} />
+      <Image
+        source={AboutSelectedSource}
+        resizeMode="contain"
+        style={{ maxHeight: size }}
+      />
     );
   },
 };
@@ -66,14 +90,22 @@ const TabNavigator: React.FC = () => {
           screenOptions={{
             headerShown: false,
             tabBarLabelStyle: {
-              fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+              fontFamily: AppFontFamily.INTER_SEMI_BOLD,
             },
           }}
         >
           <Tab.Screen name="Home" component={Home} options={homeTabOptions} />
-          <Tab.Screen name="Dialer" component={Dialer} options={dialerTabOptions} />
+          <Tab.Screen
+            name="Dialer"
+            component={Dialer}
+            options={dialerTabOptions}
+          />
           {isAboutPageEnabled && (
-            <Tab.Screen name="About" component={About} options={aboutTabOptions} />
+            <Tab.Screen
+              name="About"
+              component={About}
+              options={aboutTabOptions}
+            />
           )}
         </Tab.Navigator>
       </View>

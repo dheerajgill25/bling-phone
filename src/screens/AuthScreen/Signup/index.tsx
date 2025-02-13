@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     color: AppColor.textPrimary,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
     marginBottom: 20,
   },
   footerSingin: {
@@ -259,13 +259,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   forgetText: {
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
     color: AppColor.primary,
     textDecorationLine: "underline",
     fontSize: 14,
   },
   signUp: {
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
     color: AppColor.primary,
   },
 });

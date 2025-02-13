@@ -8,7 +8,6 @@ import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import QueueDialog from "./components/QueueDialog";
 import useVoIP from "./hooks/useVoIP";
-import { OneSignal } from "react-native-onesignal";
 import { defaultStore } from "./store/app";
 import {
   bootstrapUser,
@@ -20,11 +19,13 @@ import {
 import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
-import { PERMISSIONS, request } from "react-native-permissions";
+import TrackPlayerService from "./service/TrackPlayerService";
 
 const deviceAPiLevel = Platform.Version;
 
 const App = () => {
+  useVoIP();
+
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -41,22 +42,14 @@ const App = () => {
       }
     };
 
-    const setupNotifications = () => {
-      OneSignal.initialize("861eca4f-c15f-429a-ae70-63a9b18e161f");
-
-      if (Platform.OS === "android" && Number(deviceAPiLevel) >= 33) {
-        request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
-      }
-    };
-
+    const trackPlayer = new TrackPlayerService();
+    trackPlayer.setupPlayer();
     bootstrap();
-    setupNotifications();
 
     return () => {
       loaderService.hideLoader();
     };
   }, []);
-  useVoIP();
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

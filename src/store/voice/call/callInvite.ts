@@ -30,6 +30,7 @@ import { resetDigits, setDigits, setQueueDialog, setRequestId } from "../../appU
 import { showAlert } from "../../../components/Alert";
 import { logout } from "../../user";
 import RNCallKeep from "react-native-callkeep";
+import { getAccessToken } from "../accessToken";
 
 const sliceName = "callInvite" as const;
 
@@ -213,9 +214,9 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const callInfo = getCallInfo(call);
     callMap.set(id, call);
 
-    call.on(TwilioCall.Event.ConnectFailure, (error: any) => {
+    call.on(TwilioCall.Event.ConnectFailure, async (error: any) => {
       console.error("ConnectFailure:", error)
-      showAlert({ message: "Token expired,Please relogin", buttons: [{ onPress: () => { dispatch(logout()); RNCallKeep.endAllCalls(); dispatch(removeCallInvite(id)) }, title: "Okay" }] })
+      await dispatch(getAccessToken());
     }
     );
     call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))

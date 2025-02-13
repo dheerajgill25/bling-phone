@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     color: colors.textPrimary,
     flex: 1,
     textAlign: "center",
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
     marginBottom: 10,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   subtitle: {
     fontSize: 14,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   cancelText: {
     color: colors.primary,
     fontSize: 16,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
   },
   saveButton: {
     flex: 1,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   saveText: {
     color: colors.background,
     fontSize: 16,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
   },
 });
 

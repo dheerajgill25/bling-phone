@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+  BackHandler,
+  Platform,
+} from "react-native";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
 import { useSelector } from "react-redux";
-import { defaultStore, State } from "../../store/app";
+import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
@@ -16,6 +24,10 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
+import RNRestart from "react-native-restart";
+import { auth } from "../../util/auth";
+import { setFirstTimeLoad } from "../../store/appUser";
+
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
@@ -23,10 +35,42 @@ const Dialer: React.FC = () => {
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();
+  const firstTimeLoad = useSelector(
+    (state: State) => state.appUser.firstTimeLoad
+  );
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
+    if (firstTimeLoad) {
+      setLoading(true);
+      setTimeout(() => {
+        setLoading(false);
+        showAlert({
+          message:
+            "Your profile is being set up. Please restart the app to continue without interruption.",
+          buttons: [
+            {
+              title: "Okay",
+              onPress: handleRestartApp,
+            },
+          ],
+        });
+      }, 2000); // Show loader for 2 seconds
+    }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
     defaultStore.dispatch(getProfile());
-  }, [isFocus]);
+    if(Platform.OS=="ios"){
+      auth.saveIosToken();
+    }else{
+      auth.verifyPlayerId()
+    }
+  }, [isFocus, firstTimeLoad]);
+
+  // Handle back button press to exit the app when the restart button is clicked
+  const handleRestartApp = () => {
+    appDispatch(setFirstTimeLoad(false));
+    RNRestart.restart();
+  };
 
   const backspaceButton = React.useMemo(
     () =>
@@ -41,6 +85,7 @@ const Dialer: React.FC = () => {
       ),
     [dialpad.backspace.isDisabled, dialpad.backspace.handle]
   );
+
   const handleDoCall = () => {
     if (!subscriptionExpired) {
       if (user && user?.worker) {
@@ -55,6 +100,7 @@ const Dialer: React.FC = () => {
       });
     }
   };
+
   const doPaste = async () => {
     const text = await Clipboard.getString();
     const containsAlphabets = /[a-zA-Z]/.test(text);
@@ -69,40 +115,48 @@ const Dialer: React.FC = () => {
 
   return (
     <View style={styles.container} testID="dialer">
-      <View style={styles.spacer} />
-      <View style={styles.remoteParticipant}>
-        <OutgoingRemoteParticipant
-          outgoingIdentity={outgoing.client.value}
-          outgoingNumber={outgoing.number.value}
-          recipientType={recipientToggle.type}
-          setOutgoingIdentity={outgoing.client.setValue}
-          onLongPress={() => Clipboard.setString(outgoing.number.value)}
-          onPaste={doPaste}
-        />
-        <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
-          <Image source={PasteIcon} style={styles.pasteIcon} />
-          <AppText style={styles.pasteText}>Paste</AppText>
-        </TouchableOpacity>
-      </View>
-      <Dialpad
-        disabled={dialpad.input.isDisabled}
-        onPress={dialpad.input.handle}
-      />
-      <View style={styles.buttons}>
-        {/* <ToggleClientInputButton
-          disabled={recipientToggle.isDisabled}
-          onPress={recipientToggle.handle}
-          recipientType={recipientToggle.type}
-        /> */}
-        <MakeCallButton
-          disabled={
-            isDisabled || makeCall.isDisabled || !(user && user?.worker)
-          }
-          onPress={handleDoCall}
-        />
-        {backspaceButton}
-      </View>
-      <View style={styles.spacer} />
+      {loading && (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={AppColor.primary} />
+          <AppText style={styles.loaderText}>
+            We are setting up your profile...
+          </AppText>
+        </View>
+      )}
+      {!loading && (
+        <>
+          <View style={styles.spacer} />
+          <View style={styles.remoteParticipant}>
+            <OutgoingRemoteParticipant
+              outgoingIdentity={outgoing.client.value?.replace("+1", "")}
+              outgoingNumber={outgoing.number.value}
+              recipientType={recipientToggle.type}
+              setOutgoingIdentity={outgoing.client.setValue}
+              onLongPress={() => Clipboard.setString(outgoing.number.value)}
+              onPaste={doPaste}
+            />
+            {!outgoing.number.value && (
+              <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
+                <AppText style={styles.pasteText}>Paste</AppText>
+              </TouchableOpacity>
+            )}
+          </View>
+          <Dialpad
+            disabled={dialpad.input.isDisabled}
+            onPress={dialpad.input.handle}
+          />
+          <View style={styles.buttons}>
+            <MakeCallButton
+              disabled={
+                isDisabled || makeCall.isDisabled || !(user && user?.worker)
+              }
+              onPress={handleDoCall}
+            />
+            {backspaceButton}
+          </View>
+          <View style={styles.spacer} />
+        </>
+      )}
     </View>
   );
 };
@@ -135,24 +189,46 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    top: 65,
+    top: 0,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 4,
-    borderWidth: 1,
-    borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderColor: "#D0D5DD",
-    marginHorizontal: 150,
+    marginHorizontal: 100,
   },
-  pasteIcon: {},
   pasteText: {
-    color: "#344054",
-    fontSize: 12,
-    textTransform: "uppercase",
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    color: "#714AF6",
+    fontSize: 18,
+  },
+  loaderContainer: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: [{ translateX: -100 }, { translateY: -50 }],
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loaderText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: AppColor.primary,
+  },
+  restartButton: {
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: AppColor.primary,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: AppColor.primary,
+  },
+  restartButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
   },
 });
 

@@ -13,6 +13,9 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { showAlert } from "../components/Alert";
 import { auth } from "../util/auth";
+import { formatPhoneNumber } from "../util/behavior";
+import { getProfileData } from "../util/profile";
+import { navigationRef } from "../util/navigation";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
@@ -22,6 +25,8 @@ export default function DrawerContent(
   const phoneNumber = useSelector(
     (state: State) => state.callHistory.phoneNumber
   );
+  const [image, setImage] = useState("");
+
   const style = useStyle();
 
   const BlingLogo = require("../../assets/icons/Logowrap.png");
@@ -41,6 +46,7 @@ export default function DrawerContent(
   useEffect(() => {
     if (user && user.status == "fulfilled" && user?.userId) {
       auth.getClientPhone(user?.userId);
+      getProfile();
     }
   }, [user]);
 
@@ -53,6 +59,18 @@ export default function DrawerContent(
       ],
     });
   };
+  const getProfile = async () => {
+    try {
+      const response = await getProfileData();
+
+      if (response?.data?.client) {
+        const client = response.data.client;
+        setImage(response.data?.image);
+      }
+    } catch (error) {
+      console.error("Failed to fetch profile data:", error);
+    }
+  };
 
   return (
     <View style={[style.fill, style.container]}>
@@ -61,46 +79,41 @@ export default function DrawerContent(
       </View>
 
       <View style={style.wrapper}>
-        <View style={style.userSection}>
-          <View style={style.nameWrapper}>
-            <AppText style={style.nameIcon}>
-              {userInitials.first}
-              {userInitials.last}
-            </AppText>
-          </View>
+        <TouchableOpacity onPress={()=>navigationRef.current?.navigate("ProfileContainer")} style={style.userSection}>
+          {image ? (
+            <Image
+              source={{ uri: `data:image/png;base64, ${image}` }}
+              style={style.image}
+            />
+          ) : (
+            <View style={style.nameWrapper}>
+              <AppText style={style.nameIcon}>
+                {userInitials.first}
+                {userInitials.last}
+              </AppText>
+            </View>
+          )}
           <View style={style.detail}>
             <AppText style={style.name}>
               {user.status == "fulfilled" && user?.name}
             </AppText>
             <AppText style={style.email}>
-              +{phoneNumber?.blingPhoneNumber}
+              {formatPhoneNumber(phoneNumber?.blingPhoneNumber)}
             </AppText>
           </View>
-          <TouchableOpacity>
-            <Icon name="chevron-right" size={20} color={"white"} />
-          </TouchableOpacity>
-        </View>
+        </TouchableOpacity>
       </View>
 
       <DrawerContentScrollView {...props}>
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
 
-      <View style={style.view}>
-        <TouchableOpacity
-          style={[style.rowVerticalCenter]}
-          onPress={handleLogout}
-        >
-          <Icon name="logout" size={20} color={"white"} />
-          <AppText style={style.logoutText}>Logout</AppText>
-        </TouchableOpacity>
-      </View>
       <View style={style.notes}>
-        <AppText style={style.versionText}>
+        {/* <AppText style={style.versionText}>
           For best experience, please use Bling on your Desktop or Laptop Chrome
           Browser
-        </AppText>
-        <AppText style={style.versionText}>Version 1.0.14</AppText>
+        </AppText> */}
+        <AppText style={style.versionText}>Version 1.0.18</AppText>
       </View>
     </View>
   );
@@ -123,7 +136,7 @@ function useStyle() {
           borderBottomWidth: 1,
         },
         logoutText: {
-          fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+          fontFamily: AppFontFamily.INTER_MEDIUM,
           color: "white",
           letterSpacing: 0.6,
           marginLeft: 30,
@@ -144,12 +157,14 @@ function useStyle() {
         wrapper: {
           padding: 10,
           marginBottom: 15,
+
+          backgroundColor: "#694e88",
         },
         name: {
           marginBottom: 5,
           fontSize: 15,
           color: "white",
-          fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+          fontFamily: AppFontFamily.INTER_SEMI_BOLD,
         },
         email: {
           color: "white",
@@ -184,7 +199,7 @@ function useStyle() {
           alignItems: "center",
         },
         versionText: {
-          fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+          fontFamily: AppFontFamily.INTER_MEDIUM,
           color: "gray",
           letterSpacing: 0.6,
           textAlign: "center",
@@ -193,6 +208,13 @@ function useStyle() {
         },
         notes: {
           padding: 20,
+        },
+        image: {
+          borderRadius: 50,
+          height: 50,
+          width: 50,
+          justifyContent: "center",
+          alignItems: "center",
         },
       }),
     []

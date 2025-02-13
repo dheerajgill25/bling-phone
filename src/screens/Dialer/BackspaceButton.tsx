@@ -17,6 +17,7 @@ const BackspaceButton: React.FC<Props> = ({
     onLongPress={onLongPress}
     onPress={onPress}
     testID="back_space_button"
+    accessibilityLabel={undefined}
   >
     <View style={styles.backarrow}>
       <Image
@@ -30,19 +31,17 @@ const BackspaceButton: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   backarrow: {
-    borderWidth: 1,
     borderRadius: 50,
     height: 60,
     width: 60,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    borderColor: "#DADADA",
   },
   image: {
     height: 40,
     width: 40,
-    tintColor: "#DADADA",
+    tintColor: "#000000",
   },
 });
 

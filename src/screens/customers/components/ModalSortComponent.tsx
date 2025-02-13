@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   backButton: {},
   title: {
     fontSize: 18,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
     color: colors.textPrimary,
     flex: 1,
     textAlign: "center",

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Image,
 } from "react-native";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import TableComponent from "./components/TableComponent";
@@ -14,6 +15,10 @@ import Pagination from "./components/Pagination";
 import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
 import { useIsFocused } from "@react-navigation/native";
+const TotalCustomer = require("../../../assets/new/total_customer.png");
+const HotLead = require("../../../assets/new/hot_leads.png");
+const WarmLeads = require("../../../assets/new/warm_leads.png");
+const NotSelected = require("../../../assets/new/not_selected.png");
 const colors = {
   background: "#fff",
   headerText: "#000",
@@ -47,7 +52,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   };
 
   const handleSearchInputChange = (text: string) => {
-    setCurrentPage(0)
+    setCurrentPage(0);
     setFirstName(text);
     if (searchTimeout) {
       clearTimeout(searchTimeout);
@@ -66,18 +71,25 @@ const CustomerContainer: React.FC = ({ route }: any) => {
       >
         <View style={styles.statsContainer}>
           <View style={styles.statBox}>
+            <Image source={TotalCustomer} style={styles.icons} />
             <Text style={styles.statLabel}>Total Customers</Text>
             <Text style={styles.statNumber}>{summaryData?.total}</Text>
           </View>
           <View style={styles.statBox}>
+            <Image source={HotLead} style={styles.icons} />
+
             <Text style={styles.statLabel}>Hot Leads</Text>
             <Text style={styles.statNumber}>{summaryData?.hot}</Text>
           </View>
           <View style={styles.statBox}>
+            <Image source={WarmLeads} style={styles.icons} />
+
             <Text style={styles.statLabel}>Warm Leads</Text>
             <Text style={styles.statNumber}>{summaryData?.warm}</Text>
           </View>
           <View style={styles.statBox}>
+            <Image source={NotSelected} style={styles.icons} />
+
             <Text style={styles.statLabel}>Not Selected</Text>
             <Text style={styles.statNumber}>{summaryData?.other}</Text>
           </View>
@@ -99,13 +111,15 @@ const CustomerContainer: React.FC = ({ route }: any) => {
         </View>
         <TableComponent tableData={customerData?.content} />
       </ScrollView>
-      <View style={styles.paginationComponent}>
-        <Pagination
-          totalPages={customerData?.totalPages}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-        />
-      </View>
+      {customerData && customerData?.content &&  customerData?.content?.length > 0 && (
+        <View style={styles.paginationComponent}>
+          <Pagination
+            totalPages={customerData?.totalPages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        </View>
+      )}
     </View>
   );
 };
@@ -147,13 +161,13 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 30,
     color: colors.statNumber,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
     lineHeight: 38,
   },
   statLabel: {
     fontSize: 14,
     color: colors.statLabel,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     lineHeight: 20,
   },
   searchContainer: {
@@ -179,7 +193,7 @@ const styles = StyleSheet.create({
     color: colors.searchButtonText,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   paginationComponent: {
     position: "absolute",
@@ -187,6 +201,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: colors.paginationBackground,
+  },
+  icons: {
+    height: 20,
+    width: 20,
   },
 });
 

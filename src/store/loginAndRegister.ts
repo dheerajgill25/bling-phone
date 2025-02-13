@@ -46,14 +46,12 @@ export const loginAndRegister = createTypedAsyncThunk<
     ;
     const loginActionResult = await dispatch(login(params));
     if (login.rejected.match(loginActionResult)) {
-      ;
       await dispatch(logout());
       return rejectWithValue({ reason: "LOGIN_REJECTED" });
     }
     const getAccessTokenResult = await dispatch(getAccessToken());
     if (getAccessToken.rejected.match(getAccessTokenResult)) {
       await dispatch(logout());
-      ;
       dispatch(
         showToast({
           message: "Server error please wait sometime",

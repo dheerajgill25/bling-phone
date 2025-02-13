@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import AppText from "./UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
+import { AppColor } from "../theme";
 
 interface SelectOption {
   label: string;
@@ -91,7 +92,8 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: 8,
     fontSize: 15,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+    color:AppColor.textPrimary
   },
   selectButton: {
     padding: 12,

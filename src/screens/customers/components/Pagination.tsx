@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
   },
 });
 

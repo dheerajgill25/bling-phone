@@ -467,7 +467,12 @@ const ChatSupport = ({ route }: any) => {
                 placeholder="Type a message"
                 style={[
                   styles.textInputinner,
-                  { height: inputHeight, zIndex: 9999 },
+                  {
+                    minHeight: 40,
+                    zIndex: 9999,
+                    height: inputHeight,
+                    maxHeight: 80,
+                  },
                 ]}
                 placeholderTextColor={AppColor.textSecondary}
                 onChangeText={(text: any) => {

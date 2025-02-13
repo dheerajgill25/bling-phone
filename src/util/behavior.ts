@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export const navigateToCallInviteScreen = true;
 
 
@@ -25,3 +27,36 @@ export function generateUUID(): string {
       });
       return uuid;
 }
+
+export const formatPhoneNumber = (number: string) => {
+      const cleaned = ('' + number).replace(/\D/g, '');
+      const normalized = cleaned.length === 11 && cleaned.startsWith('1') ? cleaned.slice(1) : cleaned;
+
+      if (normalized.length !== 10) {
+            return number;
+      }
+
+      const match = normalized.match(/^(\d{3})(\d{3})(\d{4})$/);
+      if (match) {
+            return `(${match[1]}) ${match[2]}-${match[3]}`;
+      }
+
+      return number;
+};
+
+export const formatCallHistoryTime = (startTime: string) => {
+      const now = moment();
+      const start = moment(startTime);
+
+      if (now.isSame(start, "day")) {
+            return start.format("h:mm A");
+      } else if (now.subtract(1, "day").isSame(start, "day")) {
+            return "Yesterday";
+      } else if (now.subtract(6, "days").isBefore(start)) {
+            return start.format("dddd");
+      } else if (now.isSame(start, "year")) {
+            return start.format("D MMM h:mm A");
+      } else {
+            return start.format("D MMM YYYY h:mm A");
+      }
+};

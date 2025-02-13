@@ -3,14 +3,17 @@ import { useIsFocused } from "@react-navigation/native";
 import { useCallInvite } from "./CallInvite/hooks";
 import moment from "moment";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { View, Text, ActivityIndicator } from "react-native";
+import { View, Text, ActivityIndicator, AppState } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { showAlert } from "../components/Alert";
 import RNCallKeep from "react-native-callkeep";
 import useUUID from "../hooks/useUUID";
+import { useSelector } from "react-redux";
+import { State } from "../store/app";
 
 const VoipIncoming = () => {
   const { uuid } = useUUID();
+  const timestamp = useSelector((state: State) => state.appUser.timestamp);
 
   const { handleAccept } = useCallInvite();
   const isfocus = useIsFocused();
@@ -23,27 +26,30 @@ const VoipIncoming = () => {
   const [currentMessage, setCurrentMessage] = useState(messages[0]);
   useEffect(() => {
     if (isfocus) {
-      const initiateCall = async () => {
-        const duration = await getTimestamp();
-        if (duration < 60) {
-          setShowLoader(true);
-          if (uuid) {
-            const isActive = await RNCallKeep.isCallActive(uuid);
-          }
-          const timer = setTimeout(() => {
-            setShowLoader(false);
-            handleCall();
-          }, 5000);
-
-          return () => clearTimeout(timer);
-        } else {
-          showAlert({ message: "Call Ended" });
-        }
-      };
-
-      initiateCall();
+      initiateCallForAndroid();
     }
   }, [isfocus]);
+
+  const initiateCallForAndroid = async () => {
+    const duration = moment.duration(moment().diff(timestamp)).asSeconds();
+
+    if (duration < 60) {
+      setShowLoader(true);
+      const appState = AppState.currentState;
+      const timeoutDuration =
+        appState === "active" || appState === "background" ? 2000 : 5000;
+
+      const timer = setTimeout(() => {
+        setShowLoader(false);
+        handleCall();
+      }, timeoutDuration);
+
+      return () => clearTimeout(timer);
+    } else {
+      showAlert({ message: "Call Ended" });
+    }
+  };
+
   useEffect(() => {
     let index = 0;
     const interval = setInterval(() => {

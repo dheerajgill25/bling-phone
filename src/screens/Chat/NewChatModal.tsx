@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Modal,
   View,
@@ -23,7 +23,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface NewChatModalProps {
   visible: boolean;
-  onClose: () => void;
+  onClose: (matchedProfile?: string) => void;
   cQuery?: string;
 }
 
@@ -67,48 +67,35 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
         const _suggestion = resultArray.join(",").split(",");
         setSuggestions(_suggestion);
       } else {
-        setSuggestions([text]);
+        setSuggestions(text.length > 0 ? [text] : []);
       }
     }, 1000);
     setQuery(text);
     setPhoneNumber(text);
   };
 
-  const extractNumber = (input: string): string | null => {
-    const match = input?.match(/\d+/);
-    if (match) {
-      const number = match[0];
-      if (/^\d{10,15}$/.test(number)) {
-        return number; // Return the valid number
-      }
-    }
-    return null; // Return null if no valid number is found
+  const extractNumbers = (input: string): string[] => {
+    const matches = input?.match(/\d+/g);
+    return matches?.filter((num) => /^\d{10,15}$/.test(num)) || [];
   };
 
   const handleSelectSuggestion = (item: any) => {
-    const extractedNumber = extractNumber(item);
+    const extractedNumbers = extractNumbers(item);
+    for (const number of extractedNumbers) {
+      const matchedProfile = chatList?.find(
+        (element: any) => element?.profileIds === number
+      );
 
-    if (
-      chatList &&
-      chatList.some((element: any) => element?.profileIds == extractedNumber)
-    ) {
-      onClose();
-      //@ts-ignore
-      navigationRef.navigate("ChatSupport");
-    } else {
-      setIsSelected(true);
-      setPhoneNumber(String(extractedNumber));
-      setQuery(item);
-      // setSuggestions([]);
-      // let request = {
-      //   profileIds: `${extractedNumber}`,
-      //   //@ts-ignore
-      //   clientId: user?.userId as any,
-      // };
-      // onClose();
-      // //@ts-ignore
-      // navigationRef.navigate("ChatDetails", { data: request });
+      if (matchedProfile) {
+        const profileId = matchedProfile.profileIds;
+        onClose(profileId);
+        navigationRef.navigate("ChatSupport", { data: { profileId } });
+        return;
+      }
     }
+    setIsSelected(true);
+    setPhoneNumber(extractedNumbers[0] || "");
+    setQuery(item);
   };
 
   const renderItem = ({ item }: { item: string }) => (
@@ -129,19 +116,22 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
     navigationRef.current?.dispatch(DrawerActions.openDrawer());
   }, [onClose]);
 
-  const Header = memo(() => {
+  const Header = useMemo(() => {
     return (
       <View style={styles.row}>
+        <TouchableOpacity
+          style={[styles.fill, { maxWidth: 20 }]}
+          onPress={handlePress}
+        >
+          <Icon name="menu" size={20} />
+        </TouchableOpacity>
         <Image
           source={require("../../../assets/icons/logo.png")}
           style={styles.logo}
         />
-        <TouchableOpacity onPress={handlePress}>
-          <Icon name="ellipsis-vertical-sharp" size={20} />
-        </TouchableOpacity>
       </View>
     );
-  });
+  }, [handlePress]);
   const handleSend = () => {
     let _phone = `+${phoneNumber}`;
     if (_phone && _phone.length >= 10 && message) {
@@ -170,15 +160,15 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
       animationType="slide"
       transparent={false}
       visible={visible}
-      onRequestClose={onClose}
+      onRequestClose={() => onClose()}
     >
       <SafeAreaView>
-        <Header />
+        {Header}
         <View style={styles.modalHeader}>
-          <TouchableOpacity onPress={onClose}>
+          <Text style={styles.modalTitle}>New Message</Text>
+          <TouchableOpacity onPress={() => onClose()}>
             <Text style={styles.cancelButton}>Cancel</Text>
           </TouchableOpacity>
-          <Text style={styles.modalTitle}>New Message</Text>
         </View>
 
         <TextInput
@@ -187,6 +177,9 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           placeholderTextColor="#ccc"
           value={query}
           onChangeText={handleInputChange}
+          onFocus={() => {
+            setIsSelected(false);
+          }}
         />
         {!isSelected && (
           <FlatList
@@ -200,7 +193,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           <>
             <View style={styles.messageContainer}>
               <TextInput
-                style={[styles.input]}
+                style={[styles.input, { minHeight: 120 }]}
                 value={message}
                 onChangeText={setMessage}
                 placeholder="Message..."
@@ -304,6 +297,7 @@ const styles = StyleSheet.create({
     height: 42,
     width: 142,
     resizeMode: "contain",
+    flex: 1,
   },
   messageContainer: {
     marginVertical: 10,
@@ -320,11 +314,15 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
     color: AppColor.primary,
-    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
   buttonContainer: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 20,
+    marginTop:90
+  },
+  fill: {
+    flex: 1,
   },
 });

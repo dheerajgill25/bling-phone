@@ -49,6 +49,7 @@ const AddContact = ({ route }: any) => {
     state: "",
     zipcode: "",
     labels: "",
+    location: ""
   });
 
   const [errors, setErrors] = useState<any>({
@@ -77,6 +78,7 @@ const AddContact = ({ route }: any) => {
   }, [isView]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
+      console.log(crmDetails);
       data.name = data?.fullName;
       setCrmDetails(data);
     });
@@ -107,6 +109,8 @@ const AddContact = ({ route }: any) => {
       let _details: any = { ...crmDetails };
       _details.name = `${_details.firstName} ${_details.lastName}`;
       _details.crmId = _details?.id;
+      _details.location = `${_details.country}, ${_details.state}, ${_details.zipcode}`;
+      console.log(_details);
       doAddNewCustomer(_details, () => {
         navigation.goBack();
       });
@@ -146,7 +150,20 @@ const AddContact = ({ route }: any) => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
-
+ const handleLocationChange = (text: string) => {
+   const [country, state, zipcode] = text.split(",").map((item) => item.trim());
+   setCrmDetails({
+     ...crmDetails,
+     location: text, // Combined text for location
+     country: country || "",
+     state: state || "",
+     zipcode: zipcode || "",
+   });
+   setErrors((prevErrors: any) => ({
+     ...prevErrors,
+     location: text ? "" : prevErrors.location,
+   }));
+ };
   const basicInfoInputs = [
     <>
       <AppTextInput
@@ -253,9 +270,9 @@ const AddContact = ({ route }: any) => {
   const addressInfoInputs = [
     <>
       <AppTextInput
-        key="street"
-        label="Street"
-        placeholder="Street"
+        key="address"
+        label="Address"
+        placeholder="Address"
         placeholderTextColor={AppColor.textSecondary}
         defaultValue={crmDetails?.address}
         onChangeText={(text) => setCrmDetails({ ...crmDetails, address: text })}
@@ -266,52 +283,15 @@ const AddContact = ({ route }: any) => {
     </>,
     <>
       <AppTextInput
-        key="city"
-        label="City"
-        placeholder="City"
+        key="location"
+        label=""
+        placeholder="Country, State, and Zip Code"
         placeholderTextColor={AppColor.textSecondary}
-        defaultValue={crmDetails?.city}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, city: text })}
+        value={crmDetails?.location}
+        onChangeText={handleLocationChange}
       />
-      {errors.city ? <Text style={style.errorText}>{errors.city}</Text> : null}
-    </>,
-    <>
-      <AppTextInput
-        key="country"
-        label="Country"
-        placeholder="Country"
-        placeholderTextColor={AppColor.textSecondary}
-        defaultValue={crmDetails?.country}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, country: text })}
-      />
-      {errors.country ? (
-        <Text style={style.errorText}>{errors.country}</Text>
-      ) : null}
-    </>,
-    <>
-      <AppTextInput
-        key="state"
-        label="State"
-        placeholder="State"
-        placeholderTextColor={AppColor.textSecondary}
-        defaultValue={crmDetails?.state}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, state: text })}
-      />
-      {errors.state ? (
-        <Text style={style.errorText}>{errors.state}</Text>
-      ) : null}
-    </>,
-    <>
-      <AppTextInput
-        key="zipcode"
-        label="Zipcode"
-        placeholder="Zipcode"
-        placeholderTextColor={AppColor.textSecondary}
-        defaultValue={crmDetails?.zipcode}
-        onChangeText={(text) => setCrmDetails({ ...crmDetails, zipcode: text })}
-      />
-      {errors.zipcode ? (
-        <Text style={style.errorText}>{errors.zipcode}</Text>
+      {errors.location ? (
+        <Text style={style.errorText}>{errors.location}</Text>
       ) : null}
     </>,
   ];
@@ -407,7 +387,7 @@ function useStyle() {
     },
     title: {
       fontSize: 18,
-      fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+      fontFamily: AppFontFamily.INTER_REGULAR,
       color: AppColor.textPrimary,
       flex: 1,
       textAlign: "center",
@@ -442,7 +422,7 @@ function useStyle() {
     cancelText: {
       color: colors.primary,
       fontSize: 16,
-      fontFamily: AppFontFamily.JOSEFIN_BOLD,
+      fontFamily: AppFontFamily.INTER_BOLD,
     },
     saveButton: {
       flex: 1,
@@ -455,7 +435,7 @@ function useStyle() {
     saveText: {
       color: colors.background,
       fontSize: 16,
-      fontFamily: AppFontFamily.JOSEFIN_BOLD,
+      fontFamily: AppFontFamily.INTER_BOLD,
     },
     buttonCall: {
       flexDirection: "row",

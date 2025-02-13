@@ -6,6 +6,7 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { navigationRef } from "../../../util/navigation";
 import ModalSortComponent from "../components/ModalSortComponent";
 import AppText from "../../../components/UI/AppText";
+import AppHeader from "../../../components/AppHeader";
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
 const Upload = require("../../../../assets/icons/Upload.png");
@@ -41,21 +42,14 @@ const FiltersContainer = () => {
   useLayoutEffect(() => {
     setOptions({
       headerShown: true,
-      header: () => (
-        <View style={styles.header}>
-          <TouchableOpacity onPress={goBack} style={styles.backButton}>
-            <Icon name="arrow-back" size={24} color="#000000" />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Options</Text>
-        </View>
-      ),
+      header: (props) => <AppHeader {...props} />,
     });
   }, []);
   return (
     <View style={styles.container}>
       <View style={styles.optionsContainer}>
         <TouchableOpacity
-          onPress={() => navigationRef.navigate("AddContact", {})}
+          onPress={() => navigationRef.navigate("AddNewContact")}
           style={styles.option}
         >
           <Image source={userAdd} style={styles.icon} />
@@ -68,13 +62,7 @@ const FiltersContainer = () => {
           <Image source={Calendar} style={styles.icon} />
           <AppText style={styles.optionText}>Add calendar link</AppText>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigationRef.navigate("Download", {})}
-          style={styles.option}
-        >
-          <Image source={Download} style={styles.icon} />
-          <AppText style={styles.optionText}>Download this file</AppText>
-        </TouchableOpacity>
+
         {/* <TouchableOpacity
           onPress={() => navigationRef.navigate("UploadFile", {})}
           style={styles.option}
@@ -139,7 +127,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     color: "#000000",
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
   },
   optionsContainer: {
     marginBottom: 16,
@@ -181,7 +169,7 @@ const styles = StyleSheet.create({
     color: "#7C54F7",
     fontSize: 16,
     textAlign: "center",
-    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
 });
 

@@ -13,7 +13,6 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { doAddNewCLink, getClientSummary } from "../../../util/customers";
-import { P } from "ts-pattern";
 import { useSelector } from "react-redux";
 import { State } from "../../../store/app";
 import Busy from "../../../components/Busy";
@@ -24,7 +23,7 @@ const colors = {
   textPrimary: "#000000",
   textSecondary: "#344054",
   inputBorder: "#D0D5DD",
-  linkColor: "#2E90FA",
+  linkColor: "#714AF6",
   borderColor: "#EAECF0",
   placeholderText: "gray",
   iconColor: "gray",
@@ -36,12 +35,11 @@ const CalendlyLinkScreen = () => {
   const isFocused = useIsFocused();
   const [url, setUrl] = useState("");
   const [isValidUrl, setIsValidUrl] = useState(true);
+  const [success, setSuccess] = useState(false);
   const isLoading = useSelector((state: State) => state.loader.isLoading);
   const validateUrl = (text: string) => {
-    const urlPattern = new RegExp(
-      /[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi
-    );
-    setIsValidUrl(!!text.match(urlPattern));
+    const calendlyPattern = /^https:\/\/calendly\.com\/[\w-]+(\/[\w-]+)?$/;
+    setIsValidUrl(calendlyPattern.test(text));
   };
 
   useEffect(() => {
@@ -49,7 +47,7 @@ const CalendlyLinkScreen = () => {
   }, [isFocused]);
 
   const getCustomerSummary = () => {
-    getClientSummary().then(({ data }) => {      
+    getClientSummary().then(({ data }) => {
       setClientDetails(data?.client);
     });
   };
@@ -63,7 +61,7 @@ const CalendlyLinkScreen = () => {
             onPress={navigation.goBack}
             style={styles.backButton}
           >
-            <Icon name="arrow-back" size={24} color={colors.textPrimary} />
+            <Icon name="arrow-back" size={15} color={colors.textPrimary} />
           </TouchableOpacity>
           <Text style={styles.title}>Calendly Link</Text>
         </View>
@@ -76,7 +74,7 @@ const CalendlyLinkScreen = () => {
       doAddNewCLink(url, (success) => {
         if (success) {
           getCustomerSummary();
-          setUrl("");
+          setSuccess(true);
         }
       });
   };
@@ -119,6 +117,9 @@ const CalendlyLinkScreen = () => {
         {!isValidUrl && (
           <Text style={styles.errorText}>Please enter a valid URL.</Text>
         )}
+        {success && (
+          <Text style={styles.successText}>Link Successfully Added</Text>
+        )}
       </View>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
@@ -151,10 +152,18 @@ const styles = StyleSheet.create({
   backButton: {
     flex: 1,
     maxWidth: 20,
+    borderWidth: 1,
+    borderColor: colors.textSecondary,
+    borderRadius: 50,
+    height: 20,
+    width: 20,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
   },
   title: {
     fontSize: 18,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     color: colors.textPrimary,
     flex: 1,
     textAlign: "center",
@@ -163,7 +172,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
     marginBottom: 10,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   row: {
     flexDirection: "row",
@@ -190,6 +199,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     borderColor: colors.inputBorder,
+    fontFamily: AppFontFamily.INTER_REGULAR,
   },
   currentLinkInput: {
     borderWidth: 0,
@@ -219,7 +229,7 @@ const styles = StyleSheet.create({
   cancelText: {
     color: colors.primary,
     fontSize: 16,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
   },
   saveButton: {
     flex: 1,
@@ -232,11 +242,17 @@ const styles = StyleSheet.create({
   saveText: {
     color: colors.background,
     fontSize: 16,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
   },
   errorText: {
     color: "red",
     marginTop: 5,
+  },
+  successText: {
+    color: "#17B26A",
+    marginTop: 5,
+    fontSize: 10,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
 });
 

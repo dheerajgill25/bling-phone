@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
     color: AppColor.primary,
-    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
   buttonContainer: {
     flexDirection: "row",

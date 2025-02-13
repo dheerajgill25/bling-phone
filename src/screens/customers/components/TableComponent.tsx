@@ -10,6 +10,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import moment from "moment";
 import { navigationRef } from "../../../util/navigation";
+import AppText from "../../../components/UI/AppText";
 type ClientData = {
   additionalColumns?: any;
   city?: string | null;
@@ -105,12 +106,19 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
           size={16}
         />
       </TouchableOpacity>
-      <View style={[styles.headerCell, { maxWidth: 20 }]}></View>
     </View>
   );
 
   const renderItem = ({ item }: { item: ClientData }) => (
-    <View style={styles.rowContainer}>
+    <TouchableOpacity
+      onPress={() =>
+        navigationRef.navigate("AddNewContact", {
+          req: { isView: true, ...item },
+        })
+      }
+      activeOpacity={0.6}
+      style={styles.rowContainer}
+    >
       <View style={styles.cell}>
         <Text style={styles.name}>
           {item?.firstName || `~ unsaved contact ~`}
@@ -119,17 +127,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
       <View style={styles.cell}>
         <Text style={styles.name}>{item?.phone}</Text>
       </View>
-      <TouchableOpacity
-        onPress={() =>
-          navigationRef.navigate("AddContact", {
-            req: { isView: true, ...item },
-          })
-        }
-        style={[styles.cell, { maxWidth: 20 }]}
-      >
-        <Icon name="eye" size={16} color="#98A2B3" />
-      </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -140,6 +138,16 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
         keyExtractor={(item) => item?.id.toString()}
         renderItem={renderItem}
         nestedScrollEnabled={true}
+        ListEmptyComponent={
+          <>
+            <View style={styles.noResult}>
+              <AppText style={styles.noResultText}>No Results</AppText>
+              <AppText style={styles.noResultTextDescription}>
+                There were no results found.
+              </AppText>
+            </View>
+          </>
+        }
       />
     </View>
   );
@@ -156,17 +164,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     backgroundColor: "#F9FAFB",
+    justifyContent: "space-between",
   },
   headerCell: {
     flexDirection: "row",
     alignItems: "center",
-    flex: 1,
-    maxWidth: 175,
   },
   headerText: {
     fontSize: 12,
     lineHeight: 18,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     color: "#475467",
   },
   rowContainer: {
@@ -175,15 +182,29 @@ const styles = StyleSheet.create({
     padding: 12,
     borderBottomWidth: 1,
     borderColor: "#EAECF0",
+    justifyContent: "space-between",
   },
-  cell: {
-    flex: 1,
-  },
+  cell: {},
   name: {
     fontSize: 14,
-    fontFamily: AppFontFamily.JOSEFIN_REGULAR,
+    fontFamily: AppFontFamily.INTER_REGULAR,
     lineHeight: 20,
     color: "#475467",
+  },
+  noResult: {
+    flex: 1,
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 5,
+  },
+  noResultText: {
+    fontSize: 16,
+    color: "#344054",
+  },
+  noResultTextDescription: {
+    fontSize: 13,
+    color: "#344054",
   },
 });
 

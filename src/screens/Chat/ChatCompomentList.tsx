@@ -1,17 +1,16 @@
-import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { View, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
 import { StackNavigationProp } from "../types";
 import { useNavigation } from "@react-navigation/native";
-import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { navigationRef } from "../../util/navigation";
+import UserIcon from "../../components/Icons/User.icon";
 
-const ChatCompoment = ({ data }: any) => {
+const ChatCompoment = ({ data, isAlready, selected }: any) => {
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
 
-  // Extract first and last name initials from the username
   const getInitials = (name: string) => {
     const nameParts = name.split(" ");
     const firstNameInitial = nameParts[0]?.[0] || "";
@@ -27,6 +26,33 @@ const ChatCompoment = ({ data }: any) => {
     hour12: true,
   });
 
+  // Animated value for border
+  const borderColor = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isAlready) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(borderColor, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: false,
+          }),
+          Animated.timing(borderColor, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: false,
+          }),
+        ])
+      ).start();
+    }
+  }, [isAlready, borderColor]);
+
+  const borderAnimation = borderColor.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["#D7D7D7", AppColor.primary],
+  });
+
   return (
     <TouchableOpacity
       onPress={() => {
@@ -35,11 +61,23 @@ const ChatCompoment = ({ data }: any) => {
       }}
     >
       <View style={styles.row}>
-        <View style={styles.userThumbnail}>
-          <AppText style={styles.initialsText}>
-            {data?.userId ? getInitials(data?.userId) : "~"}
-          </AppText>
-        </View>
+        <Animated.View
+          style={[
+            styles.userThumbnail,
+            {
+              borderColor: borderAnimation,
+              borderWidth: isAlready && selected === data?.profileIds ? 2 : 0,
+            },
+          ]}
+        >
+          {data?.userId?.trim() ? (
+            <AppText style={styles.initialsText}>
+              {data?.userId?.trim() ? getInitials(data?.userId) : "~"}
+            </AppText>
+          ) : (
+            <UserIcon size={30} />
+          )}
+        </Animated.View>
         <View style={styles.messageBox}>
           {data?.userId ? (
             <AppText style={styles.numberText}>{data?.userId}</AppText>
@@ -91,7 +129,7 @@ const styles = StyleSheet.create({
   initialsText: {
     fontSize: 12,
     color: AppColor.primary,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   messageBox: {
     flexDirection: "column",
@@ -101,7 +139,7 @@ const styles = StyleSheet.create({
   numberText: {
     color: "#101828",
     fontSize: 18,
-    fontFamily: AppFontFamily.JOSEFIN_SEMI_BOLD,
+    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
     marginBottom: 5,
   },
   message_details: {

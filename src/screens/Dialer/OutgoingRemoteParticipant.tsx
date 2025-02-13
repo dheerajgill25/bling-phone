@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { type RecipientType } from "../../store/voice/call";
 import AppText from "../../components/UI/AppText";
+import { formatPhoneNumber } from "../../util/behavior";
 
 export type Props = {
   outgoingNumber: string;
@@ -21,11 +22,13 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
   onPaste,
 }) => {
   const formattedNumber = React.useMemo(() => {
-    return outgoingNumber.length > 0
-      ? outgoingNumber.charAt(0) === "+"
-        ? outgoingNumber
-        : `+1${outgoingNumber}`
-      : "";
+    if (outgoingNumber.length === 0) {
+      return "";
+    }
+
+    return outgoingNumber.charAt(0) === "+"
+      ? outgoingNumber.slice(1)
+      : outgoingNumber;
   }, [outgoingNumber]);
 
   return (
@@ -41,7 +44,7 @@ const OutgoingRemoteParticipant: React.FC<Props> = ({
       ) : (
         <TouchableOpacity onLongPress={onLongPress}>
           <AppText style={numberStyle} testID="formatted_number">
-            {formattedNumber}
+            {formatPhoneNumber(formattedNumber)}
           </AppText>
         </TouchableOpacity>
       )}

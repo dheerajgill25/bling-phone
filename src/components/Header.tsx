@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import {
   Image,
   StyleSheet,
@@ -14,9 +14,9 @@ import { Dispatch } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
 import Icon from "react-native-vector-icons/Ionicons";
-import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { navigationRef } from "../util/navigation";
 import { AppFontFamily } from "../theme/AppFontFamily";
+import UserIcon from "./Icons/User.icon";
 const ChatHeader = () => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
@@ -69,9 +69,13 @@ const ChatHeader = () => {
         <View style={styles.row}>
           <View style={styles.middle}>
             <View style={styles.userThumbanil}>
-              <AppText style={styles.initialsText}>
-                {data?.userId ? getInitials(data?.userId) : "~"}
-              </AppText>
+              {data?.userId ? (
+                <AppText style={styles.initialsText}>
+                  {data?.userId ? getInitials(data?.userId) : "~"}
+                </AppText>
+              ) : (
+                <UserIcon size={30} />
+              )}
               {data && data.username == "WEB CHAT" && (
                 <Icon
                   name="chatbubbles-outline"
@@ -109,7 +113,7 @@ const ChatHeader = () => {
   );
 };
 
-export default ChatHeader;
+export default memo(ChatHeader);
 
 const styles = StyleSheet.create({
   container: {
@@ -142,7 +146,7 @@ const styles = StyleSheet.create({
   initialsText: {
     fontSize: 12,
     color: AppColor.primary,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   middle: {
     display: "flex",
@@ -157,12 +161,12 @@ const styles = StyleSheet.create({
   userName: {
     color: "#101828",
     fontSize: 15,
-    fontFamily: AppFontFamily.JOSEFIN_BOLD,
+    fontFamily: AppFontFamily.INTER_BOLD,
   },
   number: {
     color: "#101828",
     fontSize: 18,
-    fontFamily: AppFontFamily.JOSEFIN_MEDIUM,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   userDetails: {
     paddingLeft: 15,

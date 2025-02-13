@@ -31,6 +31,9 @@ export type StackParamList = {
   AddContact: { req?: any };
   SelectColumnsScreen: { req?: any };
   VoipIncoming: { type?: string; uuid?: string };
+  ProfileContainer: undefined;
+  AddNewContact: { req?: any };
+
 };
 export type DrawerParamList = {
   "Incoming Call": undefined;
@@ -41,6 +44,8 @@ export type DrawerParamList = {
   Customers: undefined;
   ChatSupport: { data: any };
   ChatDetails: { data: any };
+  Contacts: undefined;
+  AddNewContact: undefined;
 };
 
 export type StackScreenProps<T extends keyof StackParamList> = NativeStackScreenProps<

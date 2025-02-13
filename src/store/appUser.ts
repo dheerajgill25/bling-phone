@@ -24,6 +24,8 @@ interface IInitialState {
   callInvites: any[]
   uuid: string;
   requestId: string;
+  firstTimeLoad: boolean
+  timestamp: number
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -38,9 +40,10 @@ const initialState: IInitialState = {
   hasAccept: false,
   incomingCount: 0,
   callInvites: [],
-  uuid: '', requestId: ''
-
-
+  uuid: '',
+  requestId: '',
+  firstTimeLoad: false,
+  timestamp: 0
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -50,6 +53,7 @@ const appUserSlice = createSlice({
       state.appUser.token = action.payload;
     },
     setCallReceipt(state, action: PayloadAction<ICallReceipt>) {
+      console.log('callReceipt', action.payload)
       state.callReceipt = action.payload;
     },
     setCallHold(state, action: PayloadAction<boolean>) {
@@ -97,13 +101,17 @@ const appUserSlice = createSlice({
       state.callInvites = _calls;
     },
     setUUId(state, action: PayloadAction<string>) {
-
       state.uuid = action.payload;
     },
     setRequestId(state, action: PayloadAction<string>) {
-
       state.requestId = action.payload;
-    }
+    },
+    setFirstTimeLoad(state, action: PayloadAction<boolean>) {
+      state.firstTimeLoad = action.payload
+    },
+    setTimeStamp(state, action: PayloadAction<number>) {
+      state.timestamp = action.payload
+    },
   },
 });
 export const {
@@ -123,7 +131,9 @@ export const {
   setUUId,
   setRequestId,
   resetDigits,
-  setMuteCall
+  setMuteCall,
+  setFirstTimeLoad,
+  setTimeStamp
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
