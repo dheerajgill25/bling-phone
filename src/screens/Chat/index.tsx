@@ -5,6 +5,7 @@ import {
   RefreshControl,
   SafeAreaView,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -19,12 +20,14 @@ import { Button, Searchbar } from "react-native-paper";
 import { AppColor } from "../../theme/AppColor";
 import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
+import { setMessageModal } from "../../store/appUser";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
+  let messageModal = useSelector((state: State) => state?.appUser.messageModal);
   const { params }: any = useRoute();
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredChatList, setFilteredChatList] = useState(chatList || []);
@@ -32,18 +35,16 @@ const Chat = () => {
   const [isAlready, setIsAlready] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState("");
   const isFocus = useIsFocused();
-  const [showModal, setShowModal] = useState(
-    params?.data?.modalVisible || false
-  );
+  const [showModal, setShowModal] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
   useEffect(() => {
-    if (params?.data?.modalVisible) {
+    if (messageModal && messageModal.show) {
       setShowModal(true);
     } else {
       setShowModal(false);
     }
-  }, [params?.data?.modalVisible]);
+  }, [messageModal]);
 
   useEffect(() => {
     if (selectedNumber && filteredChatList?.length > 0) {
@@ -76,7 +77,6 @@ const Chat = () => {
 
   // Search function to filter chat list
   const onChangeSearch = (query: string) => {
-    setSearchQuery(query);
     if (query.length > 2) {
       const filteredData = chatList?.filter(
         (chat: any) =>
@@ -88,6 +88,7 @@ const Chat = () => {
     } else {
       setFilteredChatList(chatList);
     }
+    setSearchQuery(query);
   };
 
   useEffect(() => {
@@ -128,20 +129,12 @@ const Chat = () => {
             <Icon name="chatbox-outline" size={20} color="white" />
             <AppText style={styles.buttonText}>Send A New Messsage</AppText>
           </TouchableOpacity>
-          <Searchbar
-            showDivider
-            placeholder="Search"
+          <TextInput
+            placeholder={"Search"}
             onChangeText={onChangeSearch}
             value={searchQuery}
-            style={styles.textInput}
-            placeholderTextColor={"#ddd"}
-            elevation={0}
-            inputStyle={{
-              color: "black",
-              lineHeight: 0,
-              padding: 0,
-              minHeight: 0,
-            }}
+            style={[styles.textInput, { color: "#000" }]}
+            placeholderTextColor={"#000"}
           />
         </View>
         <FlatList
@@ -175,12 +168,18 @@ const Chat = () => {
           <NewChatModal
             visible={showModal}
             onClose={(number) => {
+              appDispatch(
+                setMessageModal({
+                  show: false,
+                  customerNo: "",
+                })
+              );
               setShowModal(false);
               if (number) {
                 setSelectedNumber(number);
               }
             }}
-            cQuery={params?.data?.phoneNumber}
+            cQuery={messageModal?.customerNo}
           />
         )}
       </SafeAreaView>
@@ -240,6 +239,8 @@ const styles = StyleSheet.create({
     elevation: 0,
     paddingVertical: 0,
     height: 40,
+    color: "#000000",
+    paddingLeft: 10,
   },
   noResult: {
     flex: 1,

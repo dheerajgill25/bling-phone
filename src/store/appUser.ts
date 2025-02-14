@@ -25,7 +25,11 @@ interface IInitialState {
   uuid: string;
   requestId: string;
   firstTimeLoad: boolean
-  timestamp: number
+  timestamp: number,
+  messageModal: {
+    show: boolean;
+    customerNo: ""
+  }
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -43,7 +47,11 @@ const initialState: IInitialState = {
   uuid: '',
   requestId: '',
   firstTimeLoad: false,
-  timestamp: 0
+  timestamp: 0,
+  messageModal: {
+    show: false,
+    customerNo: ""
+  }
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -112,6 +120,12 @@ const appUserSlice = createSlice({
     setTimeStamp(state, action: PayloadAction<number>) {
       state.timestamp = action.payload
     },
+    setMessageModal(state, action: PayloadAction<{
+      show: boolean;
+      customerNo: ""
+    }>) {
+      state.messageModal = action.payload
+    },
   },
 });
 export const {
@@ -133,7 +147,8 @@ export const {
   resetDigits,
   setMuteCall,
   setFirstTimeLoad,
-  setTimeStamp
+  setTimeStamp,
+  setMessageModal
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;

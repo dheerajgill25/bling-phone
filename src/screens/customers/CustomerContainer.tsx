@@ -42,10 +42,14 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const [searchTimeout, setSearchTimeout] = useState<any>(null);
   useEffect(() => {
     getTableData();
-  }, [isFocused, currentPage, sort, firstName]);
+  }, [isFocused, currentPage, sort]);
 
   const getTableData = async () => {
-    const _data = await getCustomerTableData(currentPage, firstName, sort);
+    const _data = await getCustomerTableData(
+      currentPage,
+      firstName.length > 1 ? firstName : "",
+      sort
+    );
     const _summary = await getCrmSummary();
     setSummaryData(_summary?.data);
     setCustomerData(_data);
@@ -101,6 +105,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
             placeholder="Search Name"
             value={firstName}
             onChangeText={handleSearchInputChange}
+            placeholderTextColor={"gray"}
           />
           <TouchableOpacity
             onPress={() => navigationRef.navigate("Filters")}
@@ -111,15 +116,17 @@ const CustomerContainer: React.FC = ({ route }: any) => {
         </View>
         <TableComponent tableData={customerData?.content} />
       </ScrollView>
-      {customerData && customerData?.content &&  customerData?.content?.length > 0 && (
-        <View style={styles.paginationComponent}>
-          <Pagination
-            totalPages={customerData?.totalPages}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-        </View>
-      )}
+      {customerData &&
+        customerData?.content &&
+        customerData?.content?.length > 0 && (
+          <View style={styles.paginationComponent}>
+            <Pagination
+              totalPages={customerData?.totalPages}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+            />
+          </View>
+        )}
     </View>
   );
 };
@@ -183,6 +190,7 @@ const styles = StyleSheet.create({
     borderColor: colors.searchInputBorder,
     borderRadius: 8,
     marginRight: 8,
+    color: colors.headerText,
   },
   searchButton: {
     backgroundColor: colors.searchButtonBackground,

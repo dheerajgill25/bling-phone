@@ -24,11 +24,22 @@ import { formatPhoneNumber } from "../../util/behavior";
 import NotesComponent from "../customers/components/NotesComponent";
 import Select from "../../components/Select";
 import AppTextInputWithChips from "./AppTextInputWithChips";
+import CallMessageButton from "../CallHistory/Components/CallMessageButton";
+import { RecipientType } from "../../store/voice/call";
+import { getAccessToken } from "../../store/voice/accessToken";
+import { useDispatch } from "react-redux";
+import { Dispatch } from "../../store/app";
+import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
+import { setMessageModal } from "../../store/appUser";
+import { navigationRef } from "../../util/navigation";
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
   const navigation = useNavigation();
   const isView = route?.params?.req?.isView;
+  const [isDisabled, setIsDisabled] = useState(false);
+  const dispatch = useDispatch<Dispatch>();
+
   const [crmDetails, setCrmDetails] = useState<any>({
     firstName: "",
     name: "",
@@ -128,9 +139,46 @@ const AddNewContact = ({ route }: any) => {
         navigation.goBack();
       });
     } else {
-      Alert.alert("Error", "Please fill out all required fields.");
+      Alert.alert("Error", "Name and Phone are required fields.");
     }
   };
+  const handlePress = async ({
+    to,
+    recipientType,
+  }: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    if (isDisabled) return;
+    setIsDisabled(true);
+    await initiateCall({ to, recipientType });
+    setIsDisabled(false);
+  };
+
+  const initiateCall = async ({
+    to,
+    recipientType,
+  }: {
+    to: string;
+    recipientType: RecipientType;
+  }) => {
+    try {
+      const tokenAction = await dispatch(getAccessToken());
+      if (getAccessToken.rejected.match(tokenAction)) throw tokenAction.error;
+
+      const callAction = await dispatch(
+        makeOutgoingCallAction({ to, recipientType })
+      );
+      if (makeOutgoingCallAction.rejected.match(callAction))
+        throw callAction.error;
+      //@ts-ignore
+      navigation.navigate("Call", {});
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  console.log("isView", isView);
 
   return (
     <>
@@ -151,6 +199,28 @@ const AddNewContact = ({ route }: any) => {
             </AppText>
             <AppText style={style.textSubtitle}>{crmDetails?.email}</AppText>
           </View>
+          {isView && (
+            <CallMessageButton
+              onPressCall={() =>
+                handlePress({
+                  to: crmDetails?.customerNumber || "",
+                  recipientType: "number",
+                })
+              }
+              onPressMessage={() => {
+                dispatch(
+                  setMessageModal({
+                    show: true,
+                    customerNo: crmDetails.phone,
+                  })
+                );
+                navigationRef.current?.navigate("ChatSupport", {
+                  data: {},
+                });
+              }}
+            />
+          )}
+
           <Text style={style.topHeadTitle}>Basic Information:</Text>
           <View style={style.inputContainer}>
             <View style={style.inputLayout}>
@@ -388,11 +458,13 @@ const AddNewContact = ({ route }: any) => {
               ) : null}
             </View>
           </View>
-          <NotesComponent
-            request={route?.params?.req}
-            notes={crmDetails?.crmNotes}
-            onRefresh={() => getCustomerSummary()}
-          />
+          {isView && (
+            <NotesComponent
+              request={route?.params?.req}
+              notes={crmDetails?.crmNotes}
+              onRefresh={() => getCustomerSummary()}
+            />
+          )}
         </ScrollView>
         <View style={style.buttonContainer}>
           <TouchableOpacity

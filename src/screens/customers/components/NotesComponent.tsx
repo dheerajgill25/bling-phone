@@ -156,6 +156,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     marginBottom: 10,
+    color:AppColor.textPrimary
   },
   addButton: {
     marginLeft: 10,

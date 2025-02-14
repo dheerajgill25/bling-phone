@@ -50,6 +50,7 @@ const ProfileContainer: React.FC = () => {
   const [showChangePassword, setShowChangePassword] = useState<boolean>(false);
   const [image, setImage] = useState("");
   const profile = useSelector((state: State) => state.profile.data);
+  const [loading, setLoading] = useState(false);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -92,36 +93,68 @@ const ProfileContainer: React.FC = () => {
   };
 
   const handleImageUpload = () => {
-    ImagePicker.launchImageLibrary({ mediaType: "photo" }, (response) => {
-      if (response.didCancel) return;
+    Alert.alert("Upload Image", "Choose an option", [
+      {
+        text: "Camera",
+        onPress: () => {
+          ImagePicker.launchCamera({ mediaType: "photo" }, (response) => {
+            if (response.didCancel) return;
 
-      if (response.assets && response.assets.length > 0) {
-        const asset = response.assets[0];
+            if (response.assets && response.assets.length > 0) {
+              const asset = response.assets[0];
 
-        if (asset.fileSize && asset.fileSize > 2 * 1024 * 1024) {
-          Alert.alert("Error", "File size must be less than 2MB.");
-          return;
-        }
+              if (asset.fileSize && asset.fileSize > 2 * 1024 * 1024) {
+                Alert.alert("Error", "File size must be less than 2MB.");
+                return;
+              }
 
-        // Show confirmation before setting the image
-        Alert.alert(
-          "Confirm Selection",
-          "Are you sure you want to use this image?",
-          [
-            {
-              text: "Cancel",
-              style: "cancel",
-            },
-            {
-              text: "Yes, Use This",
-              onPress: () => setProfileImage(asset.uri as any),
-            },
-          ]
-        );
-      }
-    });
+              Alert.alert(
+                "Confirm Selection",
+                "Are you sure you want to use this image?",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Yes, Use This",
+                    onPress: () => setProfileImage(asset.uri as any),
+                  },
+                ]
+              );
+            }
+          });
+        },
+      },
+      {
+        text: "Gallery",
+        onPress: () => {
+          ImagePicker.launchImageLibrary({ mediaType: "photo" }, (response) => {
+            if (response.didCancel) return;
+
+            if (response.assets && response.assets.length > 0) {
+              const asset = response.assets[0];
+
+              if (asset.fileSize && asset.fileSize > 2 * 1024 * 1024) {
+                Alert.alert("Error", "File size must be less than 2MB.");
+                return;
+              }
+
+              Alert.alert(
+                "Confirm Selection",
+                "Are you sure you want to use this image?",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Yes, Use This",
+                    onPress: () => setProfileImage(asset.uri as any),
+                  },
+                ]
+              );
+            }
+          });
+        },
+      },
+      { text: "Cancel", style: "cancel" },
+    ]);
   };
-
   const prepareFile = (uri: string) => {
     const fileName = uri.split("/").pop();
     const fileType = fileName?.split(".").pop();
@@ -146,6 +179,7 @@ const ProfileContainer: React.FC = () => {
   };
   const updateProfileSave = async () => {
     try {
+      setLoading(true);
       const file = profileImage ? prepareFile(profileImage) : null;
       const response = await updateProfile({
         fullName: name,
@@ -154,7 +188,9 @@ const ProfileContainer: React.FC = () => {
         businessName: businessName,
       });
       Alert.alert("Success", "Profile updated successfully!");
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       console.error("Error updating profile:", error);
       Alert.alert("Error", "Failed to update profile. Please try again.");
     }
@@ -265,6 +301,7 @@ const ProfileContainer: React.FC = () => {
           label="Save"
           buttonStyle={style.primaryBtn}
           onPress={handleSave}
+          loading={loading}
         />
       </View>
     </>

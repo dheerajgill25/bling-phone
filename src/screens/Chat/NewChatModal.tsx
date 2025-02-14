@@ -123,7 +123,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           style={[styles.fill, { maxWidth: 20 }]}
           onPress={handlePress}
         >
-          <Icon name="menu" size={20} />
+          <Icon name="menu" size={20} color={AppColor.primary} />
         </TouchableOpacity>
         <Image
           source={require("../../../assets/icons/logo.png")}
@@ -245,6 +245,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
+    color: AppColor.textPrimary,
   },
   input: {
     margin: 15,
@@ -253,6 +254,7 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     borderWidth: 1,
     borderRadius: 8,
+    color: AppColor.textPrimary,
   },
   contactItem: {
     flexDirection: "row",
@@ -320,7 +322,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 20,
-    marginTop:90
+    marginTop: 90,
   },
   fill: {
     flex: 1,

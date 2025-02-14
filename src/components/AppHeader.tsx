@@ -21,6 +21,7 @@ import { showAlert } from "./Alert";
 import { logout } from "../store/user";
 import { appDispatch } from "../store/app";
 import { navigationRef } from "../util/navigation";
+import { setMessageModal } from "../store/appUser";
 
 const { width } = Dimensions.get("screen");
 
@@ -99,10 +100,6 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     ],
     [navigationRef.getCurrentRoute()?.name]
   );
-  console.log(
-    "navigationRef.getCurrentRoute()?.name",
-    navigationRef.getCurrentRoute()?.name
-  );
   return (
     <View style={style.row}>
       <TouchableOpacity
@@ -110,6 +107,12 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
         onPress={() => {
           const currentRoute = navigationRef.getCurrentRoute()?.name;
           if (drawerRoutes.includes(String(currentRoute))) {
+            appDispatch(
+              setMessageModal({
+                show: false,
+                customerNo: "",
+              })
+            );
             props.navigation.dispatch(DrawerActions.toggleDrawer());
             return;
           }

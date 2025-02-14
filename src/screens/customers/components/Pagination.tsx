@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
+import { AppColor } from "../../../theme";
 
 type PaginationProps = {
   totalPages: number;
@@ -70,6 +71,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontFamily: AppFontFamily.INTER_REGULAR,
+    color: AppColor.textPrimary,
   },
 });
 

@@ -40,7 +40,6 @@ const AppTextInputWithChips: React.FC<Props> = ({
       labels: prev.labels.filter((_, i) => i !== index),
     }));
   };
-  console.log("crmDetails?.labels", crmDetails?.labels);
   return (
     <View style={styles.container}>
       {/* TextInput for adding labels */}

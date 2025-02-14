@@ -20,6 +20,8 @@ import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
+import { OneSignal } from "react-native-onesignal";
+import { PERMISSIONS, request } from "react-native-permissions";
 
 const deviceAPiLevel = Platform.Version;
 
@@ -41,11 +43,17 @@ const App = () => {
         console.error("Error in bootstrap:", error);
       }
     };
+    const setupNotifications = () => {
+      OneSignal.initialize("861eca4f-c15f-429a-ae70-63a9b18e161f");
 
+      if (Platform.OS === "android" && Number(deviceAPiLevel) >= 33) {
+        request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS);
+      }
+    };
     const trackPlayer = new TrackPlayerService();
     trackPlayer.setupPlayer();
     bootstrap();
-
+    setupNotifications();
     return () => {
       loaderService.hideLoader();
     };

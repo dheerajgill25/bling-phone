@@ -35,6 +35,7 @@ import MatIcon from "react-native-vector-icons/MaterialIcons";
 import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { getCallTypeColor } from ".";
 import moment from "moment";
+import { setMessageModal } from "../../store/appUser";
 type RouteParams = {
   params?: {
     data?: {
@@ -244,11 +245,17 @@ const CallDetails: React.FC = () => {
               recipientType: "number",
             })
           }
-          onPressMessage={() =>
+          onPressMessage={() => {
+            dispatch(
+              setMessageModal({
+                show: true,
+                customerNo: data?.customerNumber,
+              })
+            );
             navigationRef.current?.navigate("ChatSupport", {
-              data: { phoneNumber: data?.customerNumber, modalVisible: true },
-            })
-          }
+              data: {},
+            });
+          }}
         />
 
         <AppText style={styles.callHistoryText}>Call History</AppText>

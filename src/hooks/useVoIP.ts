@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Platform, NativeEventEmitter, NativeModules, PermissionsAndroid, InteractionManager } from "react-native";
+import { Platform, NativeEventEmitter, NativeModules, PermissionsAndroid, InteractionManager, AppState } from "react-native";
 import {
       NotificationWillDisplayEvent,
       OneSignal,
@@ -50,6 +50,7 @@ import { useSelector } from "react-redux";
 import { loaderService } from "../service/LoaderService";
 import useUUID from "./useUUID";
 import messaging from '@react-native-firebase/messaging';
+import { voice } from "../util/voice";
 
 let timeout: any;
 
@@ -130,6 +131,7 @@ const handleVoipNotificationForAndroid = async (
       AsyncStorage.setItem("payload", JSON.stringify(payload));
 };
 const useVoIP = () => {
+      const [appState, setAppState] = useState<string>(AppState.currentState);
       const { uuid } = useUUID();
       const user = defaultStore.getState().user;
       const isMute = useSelector((state: State) => state.appUser.isMute)
@@ -225,15 +227,17 @@ const useVoIP = () => {
             }
       };
 
-      const handleTextMessage = (meta: NotificationMeta, foreground: boolean
+      const handleTextMessage = async (meta: NotificationMeta, foreground: boolean
       ) => {
             const chat = meta.chat;
             const userId =
                   user && user.status == "fulfilled" ? user?.userId as string : null;
             const currentRoute = navigationRef.getCurrentRoute()?.params?.data;
-            auth.getChat(String(userId));
+            const userData = await getUserData()
+            console.log('currentRoute?.parentId', userData?.userId)
+            auth.getChat(String(userData?.userId));
             if (currentRoute?.parentId === chat?.parentId) {
-                  auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+                  auth.getChatDetails(chat?.clientId, chat.profileIds, chat.id, 0);
             } else {
                   if (!foreground) {
                         setTimeout(() => {
@@ -355,6 +359,7 @@ const useVoIP = () => {
             const _user = await AsyncStorage.getItem("loggedInUser");
             const userData = _user ? JSON.parse(_user) : null;
             const _uuid = generateUUID()
+            appDispatch(showToast({ message: remoteMessage?.notification?.body, visible: true }))
             const phoneNumberResult = await settlePromise(
                   auth.getPhone(String(userData?.userId as any))
             );
@@ -386,10 +391,13 @@ const useVoIP = () => {
                   handleIncomingCallAndroid(callDetails)
             } else {
                   const callType = (remoteMessage?.notification?.body?.split(" ")[0] || "").toLowerCase();
-                  console.log("callllll",callType)
+                  console.log("callllll", callType, _uuid)
                   if (callType == "missed") {
-                        RNCallKeep.endCall(_uuid)
                         handleMissedCall(data)
+                        RNCallKeep.reportEndCallWithUUID(_uuid, 6)
+                        RNCallKeep.endCall(_uuid)
+                        RNCallKeep.endAllCalls()
+
                   } else if (data && data?.name === "TEXT_MESSAGE") {
                         handleTextMessage(data, foreground);
                   } else if (data && data?.type === "queue") {
@@ -401,6 +409,21 @@ const useVoIP = () => {
                   }
             }
       };
+      useEffect(() => {
+            const handleAppStateChange = (nextAppState: string) => {
+                  setAppState(nextAppState);
+                  if (nextAppState == "background") {
+
+                  }
+                  console.log('App State Changed to:', nextAppState); // Log for debugging
+            };
+            const appState = AppState.addEventListener('change', handleAppStateChange);
+
+            // Cleanup the listener when the component unmounts
+            return () => {
+                  appState.remove()
+            };
+      }, []);
       useEffect(() => {
             let unsubscribeForeground: () => void;
             let unsubscribeBackground: () => void;
@@ -429,7 +452,7 @@ const useVoIP = () => {
             RNCallKeep.addEventListener("answerCall", handleAnswerCall);
 
             unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
-                  console.log("remooooo",remoteMessage)
+                  console.log("remooooo", remoteMessage)
                   handleNotification(remoteMessage, true)
             });
 
