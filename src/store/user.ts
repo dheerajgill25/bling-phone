@@ -127,6 +127,7 @@ export const logout = createTypedAsyncThunk<
     await AsyncStorage.removeItem("accessToken");
     await AsyncStorage.removeItem("loggedInUser");
     await AsyncStorage.removeItem("oneSignalId");
+    await AsyncStorage.removeItem("profileData");
     await AsyncStorage.clear;
     dispatch(setAppUserToken(undefined));
     dispatch(resetProfile());

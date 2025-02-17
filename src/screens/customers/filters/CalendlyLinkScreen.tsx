@@ -61,7 +61,7 @@ const CalendlyLinkScreen = () => {
             onPress={navigation.goBack}
             style={styles.backButton}
           >
-            <Icon name="arrow-back" size={15} color={colors.textPrimary} />
+            <Icon name="arrow-back" size={24} color={colors.textPrimary} />
           </TouchableOpacity>
           <Text style={styles.title}>Calendly Link</Text>
         </View>
@@ -152,11 +152,7 @@ const styles = StyleSheet.create({
   backButton: {
     flex: 1,
     maxWidth: 20,
-    borderWidth: 1,
-    borderColor: colors.textSecondary,
-    borderRadius: 50,
-    height: 20,
-    width: 20,
+
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",

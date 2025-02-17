@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import DeleteIcon from "./DeleteIcon";
 import EditIcon from "./EditIcon";
 import { deleteNote, doAddNotes } from "../../../util/customers";
 import DeleteNoteModal from "./DeleteModal";
+import AppText from "../../../components/UI/AppText";
 
 interface Note {
   clientId?: string;
@@ -25,10 +26,15 @@ const NotesComponent: React.FC<{
   request: any;
   notes: any[];
   onRefresh: () => void;
-}> = ({ request, notes: defaultNotes, onRefresh }) => {
+  scrollToEnd: () => void;
+}> = ({ request, notes: defaultNotes, onRefresh, scrollToEnd }) => {
   const [deleteModalShow, setDeleteModal] = useState(false);
   const [noteId, setNoteId] = useState<string>("");
   const [notes, setNotes] = useState<Note[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [isFocused, setIsFocused] = useState(false); // To track focus
+  const inputRef = useRef<TextInput>(null);
   useEffect(() => {
     if (defaultNotes) {
       setNotes(
@@ -42,8 +48,6 @@ const NotesComponent: React.FC<{
       );
     }
   }, [defaultNotes]);
-  const [inputText, setInputText] = useState("");
-  const [editingNote, setEditingNote] = useState<Note | null>(null);
 
   const handleAddNote = () => {
     if (inputText.trim() === "") return;
@@ -70,6 +74,11 @@ const NotesComponent: React.FC<{
   const handleEditNote = (note: Note) => {
     setInputText(note.text);
     setEditingNote(note);
+    setIsFocused(true);
+    inputRef.current?.focus();
+    setTimeout(() => {
+      scrollToEnd();
+    }, 300);
   };
 
   const handleDeleteNote = (id: string) => {
@@ -83,15 +92,35 @@ const NotesComponent: React.FC<{
       <View style={styles.inputContainer}>
         <Text style={styles.title}>Notes</Text>
         <TouchableOpacity onPress={handleAddNote} style={styles.addButton}>
-          <Feather name="plus-circle" size={24} color="blue" />
+          {isFocused ? (
+            <AppText style={{color:AppColor.primary}}>
+              Save Notes <Feather name={"save"} size={18} color={AppColor.primary} />
+            </AppText>
+          ) : (
+            <Feather name={"plus-circle"} size={18} color={AppColor.primary} />
+          )}
         </TouchableOpacity>
       </View>
       <View>
         <TextInput
+          ref={inputRef}
           value={inputText}
           onChangeText={setInputText}
           placeholder="Type your note here"
-          style={styles.input}
+          style={[
+            styles.input,
+            { minHeight: Math.max(35, inputText.split("\n").length * 20) },
+          ]}
+          multiline
+          numberOfLines={5}
+          onFocus={() => {
+            setIsFocused(true);
+            setTimeout(() => {
+              scrollToEnd();
+            }, 300);
+          }} // Set focus
+          onBlur={() => setIsFocused(false)} // Remove focus
+          autoFocus={isFocused}
         />
       </View>
       <FlatList
@@ -156,7 +185,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     marginBottom: 10,
-    color:AppColor.textPrimary
+    color: AppColor.textPrimary,
   },
   addButton: {
     marginLeft: 10,

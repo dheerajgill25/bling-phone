@@ -5,11 +5,12 @@ import {
   Modal,
   StyleSheet,
   TouchableWithoutFeedback,
+  ScrollView,
 } from "react-native";
 import AppText from "./UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme";
-
+import Icon from "react-native-vector-icons/Ionicons";
 interface SelectOption {
   label: string;
   value: any;
@@ -21,6 +22,7 @@ interface SelectProps {
   onSelect: (value: any) => void;
   disabled?: boolean;
   value?: string;
+  empty?: boolean;
 }
 
 const Select: React.FC<SelectProps> = ({
@@ -29,6 +31,7 @@ const Select: React.FC<SelectProps> = ({
   onSelect,
   disabled,
   value,
+  empty,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState<SelectOption | null>(
@@ -68,15 +71,28 @@ const Select: React.FC<SelectProps> = ({
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
-              {options.map((option) => (
-                <TouchableOpacity
-                  key={option.value}
-                  onPress={() => handleSelectOption(option)}
-                  style={styles.option}
-                >
-                  <AppText>{option.label}</AppText>
-                </TouchableOpacity>
-              ))}
+              <TouchableOpacity onPress={closeModal} style={{alignSelf:'flex-end'}}>
+                <Icon name="close" size={24} color={AppColor.primary} />
+              </TouchableOpacity>
+              <ScrollView>
+                {empty ? (
+                  <>
+                    <AppText style={{textAlign:'center',color:'red'}}>Add status from web portal first</AppText>
+                  </>
+                ) : (
+                  <>
+                    {options.map((option) => (
+                      <TouchableOpacity
+                        key={option.value}
+                        onPress={() => handleSelectOption(option)}
+                        style={styles.option}
+                      >
+                        <AppText>{option.label}</AppText>
+                      </TouchableOpacity>
+                    ))}
+                  </>
+                )}
+              </ScrollView>
             </View>
           </View>
         </TouchableWithoutFeedback>
@@ -93,7 +109,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     fontSize: 15,
     fontFamily: AppFontFamily.INTER_MEDIUM,
-    color:AppColor.textPrimary
+    color: AppColor.textPrimary,
   },
   selectButton: {
     padding: 12,
@@ -115,6 +131,7 @@ const styles = StyleSheet.create({
     elevation: 5,
     width: "95%",
     marginHorizontal: 15,
+    maxHeight: 350,
   },
   option: {
     paddingVertical: 10,

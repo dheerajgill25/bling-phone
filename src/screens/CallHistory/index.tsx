@@ -23,6 +23,7 @@ import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import moment from "moment";
+import AppTextInput from "../../components/UI/AppTextInput";
 export const getCallTypeColor = (callType: string) => {
   if (callType === "Missed Call" || callType === "reject_incoming_call") {
     return "#B42318";
@@ -190,7 +191,16 @@ const CallHistoryScreen = () => {
   return (
     <View style={style.container}>
       <Fragment>
-        <Searchbar
+        <AppTextInput
+          placeholder={"Search"}
+          onChangeText={onChangeSearch}
+          value={searchQuery}
+          inputStyle={style.textInput}
+          placeholderTextColor={"#000"}
+          label=""
+          containerStyle={{ marginBottom: 10 }}
+        />
+        {/* <Searchbar
           placeholder="Search"
           onChangeText={onChangeSearch}
           value={searchQuery}
@@ -198,7 +208,7 @@ const CallHistoryScreen = () => {
           placeholderTextColor="#ddd"
           elevation={0}
           inputStyle={style.searchInputStyle}
-        />
+        /> */}
         <FlatList
           data={callList}
           keyExtractor={(item) => item.id.toString()}
@@ -231,12 +241,7 @@ const style = StyleSheet.create({
     backgroundColor: AppColor.white,
   },
   textInput: {
-    backgroundColor: AppColor.white,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    borderRadius: 10,
-    marginBottom: 18,
-    height: 40,
+    color:"#000000"
   },
   searchInputStyle: {
     color: "black",

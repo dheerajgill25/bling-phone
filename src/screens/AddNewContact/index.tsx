@@ -9,7 +9,7 @@ import {
   Alert,
   Image,
 } from "react-native";
-import React, { useEffect, useLayoutEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
@@ -39,7 +39,7 @@ const AddNewContact = ({ route }: any) => {
   const isView = route?.params?.req?.isView;
   const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
-
+  const scrollRef = useRef<ScrollView>(null);
   const [crmDetails, setCrmDetails] = useState<any>({
     firstName: "",
     name: "",
@@ -177,8 +177,11 @@ const AddNewContact = ({ route }: any) => {
       console.error(error);
     }
   };
-
-  console.log("isView", isView);
+  const scrollToEnd = () => {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 1000);
+  };
 
   return (
     <>
@@ -191,14 +194,19 @@ const AddNewContact = ({ route }: any) => {
           style={style.scrollContainer}
           bounces={false}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          ref={scrollRef}
         >
-          <View style={style.imageContainer}>
-            <AppText style={style.textTitle}>{crmDetails?.firstName}</AppText>
-            <AppText style={style.textSubtitle}>
-              {formatPhoneNumber(crmDetails?.phone)}
-            </AppText>
-            <AppText style={style.textSubtitle}>{crmDetails?.email}</AppText>
-          </View>
+          {crmDetails?.firstName && crmDetails?.phone ? (
+            <View style={style.imageContainer}>
+              <AppText style={style.textTitle}>{crmDetails?.firstName}</AppText>
+              <AppText style={style.textSubtitle}>
+                {formatPhoneNumber(crmDetails?.phone)}
+              </AppText>
+              <AppText style={style.textSubtitle}>{crmDetails?.email}</AppText>
+            </View>
+          ) : null}
+
           {isView && (
             <CallMessageButton
               onPressCall={() =>
@@ -287,6 +295,7 @@ const AddNewContact = ({ route }: any) => {
                   value: item.name,
                 }))}
                 value={crmDetails?.status}
+                empty={crmStatus?.length==0}
               />
             </View>
             <View style={style.inputLayout}>
@@ -463,6 +472,7 @@ const AddNewContact = ({ route }: any) => {
               request={route?.params?.req}
               notes={crmDetails?.crmNotes}
               onRefresh={() => getCustomerSummary()}
+              scrollToEnd={scrollToEnd}
             />
           )}
         </ScrollView>
@@ -500,11 +510,6 @@ function useStyle() {
       paddingVertical: 10,
     },
     backButton: {
-      width: 30,
-      height: 30,
-      borderColor: AppColor.textPrimary,
-      borderWidth: 1,
-      borderRadius: 100,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -535,7 +540,7 @@ function useStyle() {
       justifyContent: "space-between",
       alignItems: "center",
       backgroundColor: AppColor.white,
-      paddingTop: 20,
+      paddingVertical: 20,
       borderTopWidth: 1,
       borderColor: AppColor.border,
       gap: 10,

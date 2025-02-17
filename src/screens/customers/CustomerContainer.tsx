@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   FlatList,
   TouchableOpacity,
   StyleSheet,
@@ -15,6 +14,7 @@ import Pagination from "./components/Pagination";
 import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
 import { useIsFocused } from "@react-navigation/native";
+import AppTextInput from "../../components/UI/AppTextInput";
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
 const WarmLeads = require("../../../assets/new/warm_leads.png");
@@ -100,12 +100,14 @@ const CustomerContainer: React.FC = ({ route }: any) => {
         </View>
 
         <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
+          <AppTextInput
+            inputStyle={styles.searchInput}
             placeholder="Search Name"
             value={firstName}
             onChangeText={handleSearchInputChange}
             placeholderTextColor={"gray"}
+            label={""}
+            containerStyle={{ flex: 1,marginBottom:0 }}
           />
           <TouchableOpacity
             onPress={() => navigationRef.navigate("Filters")}
@@ -180,23 +182,26 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
     paddingHorizontal: 16,
+    width: "100%",
+    gap:10
   },
   searchInput: {
-    flex: 1,
-    padding: 8,
-    borderWidth: 1,
-    borderColor: colors.searchInputBorder,
-    borderRadius: 8,
+    paddingVertical: 5,
+    // borderWidth: 1,
+    // borderColor: colors.searchInputBorder,
+    // borderRadius: 8,
     marginRight: 8,
     color: colors.headerText,
+    fontFamily: AppFontFamily.INTER_REGULAR,
   },
   searchButton: {
     backgroundColor: colors.searchButtonBackground,
     padding: 8,
     borderRadius: 8,
+    
   },
+
   searchButtonText: {
     color: colors.searchButtonText,
     fontSize: 14,

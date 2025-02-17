@@ -22,6 +22,7 @@ import { logout } from "../store/user";
 import { appDispatch } from "../store/app";
 import { navigationRef } from "../util/navigation";
 import { setMessageModal } from "../store/appUser";
+import useUserData from "../hooks/useUserData";
 
 const { width } = Dimensions.get("screen");
 
@@ -35,6 +36,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const [isMenuVisible, setMenuVisible] = useState(false);
   const modalRef = useRef<View>(null);
   const style = useStyle();
+  useUserData();
   const icons = useMemo(
     () => ({
       logo: require("../../assets/icons/logo.png"),

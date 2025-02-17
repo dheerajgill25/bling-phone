@@ -104,15 +104,14 @@ export const getCrmDetail = async (request: any) => {
 };
 export const getCrmStatus = async (request: any) => {
       const params = {
-            combineCrm: request.combineCrm,
-            agentCombineCrm: request.agentCombineCrm,
-            agentCombineIds: request.agentCombineIds,
-            crmLeadAssigned: request.crmLeadAssigned,
-            clientId: request.clientId,
+            combineCrm: request?.combineCrm,
+            agentCombineCrm: request?.agentCombineCrm,
+            agentCombineIds: request?.agentCombineIds,
+            crmLeadAssigned: request?.crmLeadAssigned,
+            clientId: request?.clientId,
       };
 
       const url = createURLWithParams("/crm/status/clientStatus", params);
-      console.log('url', url)
       const data = await handleRequest(url);
       return data?.data?.clintStatus;
 };

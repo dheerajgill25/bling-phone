@@ -54,7 +54,6 @@ export const getProfile = createTypedAsyncThunk<
       if (!profileResult.value) {
         throw new Error("Profile data is undefined");
       }
-
       if (phoneNumberResult.status === "rejected") {
         const errorReason = typeof phoneNumberResult.reason === "string"
           ? phoneNumberResult.reason
@@ -68,7 +67,8 @@ export const getProfile = createTypedAsyncThunk<
       const profileImage = profileResult.value.image;
       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
       const playerId = (await AsyncStorage.getItem("oneSignalId")) || null;
-
+      const profileData = { ...profileResult.value, phoneNumber: phoneNumberResult.value.blingPhoneNumber };
+      AsyncStorage.setItem("profileData", JSON.stringify(profileData))
       return {
         clientId,
         phone: phoneNumber,

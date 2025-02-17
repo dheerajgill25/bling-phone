@@ -21,6 +21,7 @@ import { AppColor } from "../../theme/AppColor";
 import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
+import AppTextInput from "../../components/UI/AppTextInput";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -80,9 +81,9 @@ const Chat = () => {
     if (query.length > 2) {
       const filteredData = chatList?.filter(
         (chat: any) =>
-          chat?.profileIds?.includes(query) ||
+          chat?.profileIds?.toLowerCase()?.includes(query?.toLowerCase()) ||
           chat?.messageId?.toLowerCase().includes(query?.toLowerCase()) ||
-          chat?.userId?.includes(query)
+          chat?.userId?.toLowerCase()?.includes(query?.toLowerCase())
       );
       setFilteredChatList(filteredData);
     } else {
@@ -129,12 +130,14 @@ const Chat = () => {
             <Icon name="chatbox-outline" size={20} color="white" />
             <AppText style={styles.buttonText}>Send A New Messsage</AppText>
           </TouchableOpacity>
-          <TextInput
+          <AppTextInput
             placeholder={"Search"}
             onChangeText={onChangeSearch}
             value={searchQuery}
-            style={[styles.textInput, { color: "#000" }]}
+            inputStyle={styles.textInput}
             placeholderTextColor={"#000"}
+            label=""
+            containerStyle={{ marginBottom: 10 }}
           />
         </View>
         <FlatList
@@ -230,17 +233,7 @@ const styles = StyleSheet.create({
     color: AppColor.white,
   },
   textInput: {
-    backgroundColor: AppColor.white,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    borderRadius: 10,
-    marginBottom: 18,
-    lineHeight: 0,
-    elevation: 0,
-    paddingVertical: 0,
-    height: 40,
     color: "#000000",
-    paddingLeft: 10,
   },
   noResult: {
     flex: 1,

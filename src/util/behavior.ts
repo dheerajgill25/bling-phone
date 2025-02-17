@@ -60,3 +60,8 @@ export const formatCallHistoryTime = (startTime: string) => {
             return start.format("D MMM YYYY h:mm A");
       }
 };
+export const isSame = (startTime: string) => {
+      const now = moment();
+      const start = moment(startTime);
+      return now.isSame(start, "day")
+}

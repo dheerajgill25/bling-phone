@@ -22,12 +22,13 @@ import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
+import useUserData from "./hooks/useUserData";
 
 const deviceAPiLevel = Platform.Version;
 
 const App = () => {
   useVoIP();
-
+  useUserData()
   useEffect(() => {
     const bootstrap = async () => {
       try {

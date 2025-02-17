@@ -149,6 +149,7 @@ export function initializeAuth() {
         clientId: data.client.id,
         image: data.image,
         planEndDate: data.client.planEndDate,
+        ...data
       } as getProfileResType;
     } catch (error: any) {
       loaderService.hideLoader()
@@ -355,7 +356,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
-    urlWithParams.searchParams.append("phoneDevice", Platform.OS);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.19`);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -460,7 +461,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", Platform.OS);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.19`);
     console.log('urlWithParams', urlWithParams);
 
     fetch(urlWithParams, {

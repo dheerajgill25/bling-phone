@@ -19,12 +19,8 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import AppButton from "../../components/UI/AppButton";
 import * as ImagePicker from "react-native-image-picker";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
-import {
-  getProfileData,
-  updateProfile,
-  updateUserPassword,
-} from "../../util/profile";
+import { defaultStore, State } from "../../store/app";
+import { updateProfile } from "../../util/profile";
 import { formatPhoneNumber } from "../../util/behavior";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
@@ -35,7 +31,9 @@ import {
 } from "react-native-permissions";
 import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import UploadIcon from "../../components/Icons/Upload.icon";
+import { getProfile } from "../../store/profile";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setUserData } from "../../store/appUser";
 const ProfileContainer: React.FC = () => {
   const navigation = useNavigation();
   const isFocus = useIsFocused();
@@ -44,14 +42,10 @@ const ProfileContainer: React.FC = () => {
   const [name, setName] = useState<string>("");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
-  const [newPassword, setNewPassword] = useState<string>("");
-  const [confirmPassword, setConfirmPassword] = useState<string>("");
-  const [showChangePassword, setShowChangePassword] = useState<boolean>(false);
   const [image, setImage] = useState("");
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
-
+  const userData = useSelector((state: State) => state.appUser.userData);
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
@@ -64,7 +58,7 @@ const ProfileContainer: React.FC = () => {
 
   useEffect(() => {
     if (isFocus) {
-      getProfile();
+      getProfileData();
       requestMultiple([
         PERMISSIONS.IOS.CAMERA,
         PERMISSIONS.IOS.PHOTO_LIBRARY,
@@ -75,16 +69,14 @@ const ProfileContainer: React.FC = () => {
     }
   }, [isFocus]);
 
-  const getProfile = async () => {
+  const getProfileData = async () => {
     try {
-      const response = await getProfileData();
-
-      if (response?.data?.client) {
-        const client = response.data.client;
-        setName(client.fullName || "");
+      if (userData) {
+        const client = userData?.client;
+        setName(client?.fullName || "");
         setPhoneNumber(formatPhoneNumber(profile?.phone as any) || "");
         setBusinessName(client.businessName || "");
-        setImage(response.data?.image);
+        setImage(userData?.image);
       }
     } catch (error) {
       console.error("Failed to fetch profile data:", error);
@@ -108,17 +100,7 @@ const ProfileContainer: React.FC = () => {
                 return;
               }
 
-              Alert.alert(
-                "Confirm Selection",
-                "Are you sure you want to use this image?",
-                [
-                  { text: "Cancel", style: "cancel" },
-                  {
-                    text: "Yes, Use This",
-                    onPress: () => setProfileImage(asset.uri as any),
-                  },
-                ]
-              );
+              setProfileImage(asset.uri as any);
             }
           });
         },
@@ -137,17 +119,7 @@ const ProfileContainer: React.FC = () => {
                 return;
               }
 
-              Alert.alert(
-                "Confirm Selection",
-                "Are you sure you want to use this image?",
-                [
-                  { text: "Cancel", style: "cancel" },
-                  {
-                    text: "Yes, Use This",
-                    onPress: () => setProfileImage(asset.uri as any),
-                  },
-                ]
-              );
+              setProfileImage(asset.uri as any);
             }
           });
         },
@@ -167,15 +139,7 @@ const ProfileContainer: React.FC = () => {
   };
 
   const handleSave = async () => {
-    if (showChangePassword && newPassword !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match. Please try again.");
-      return;
-    }
-    if (showChangePassword) {
-      updatePassword();
-    } else {
-      updateProfileSave();
-    }
+    updateProfileSave();
   };
   const updateProfileSave = async () => {
     try {
@@ -187,7 +151,16 @@ const ProfileContainer: React.FC = () => {
         file,
         businessName: businessName,
       });
-      Alert.alert("Success", "Profile updated successfully!");
+      Alert.alert("Success", "Profile updated successfully!", [
+        {
+          text: "Okay",
+          onPress: () => {
+            defaultStore.dispatch(setUserData({ userData: null }));
+            AsyncStorage.removeItem("profileData");
+            defaultStore.dispatch(getProfile());
+          },
+        },
+      ]);
       setLoading(false);
     } catch (error) {
       setLoading(false);
@@ -195,16 +168,7 @@ const ProfileContainer: React.FC = () => {
       Alert.alert("Error", "Failed to update profile. Please try again.");
     }
   };
-  const updatePassword = async () => {
-    try {
-      const response = await updateUserPassword({
-        password: newPassword,
-      });
-      console.log(response);
-    } catch (error) {
-      console.error("Error updating profile:", error);
-    }
-  };
+
   const style = useStyle();
   return (
     <>

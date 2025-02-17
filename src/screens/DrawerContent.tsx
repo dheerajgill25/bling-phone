@@ -5,27 +5,18 @@ import {
   DrawerContentScrollView,
   DrawerItemList,
 } from "@react-navigation/drawer";
-import { useSelector, useDispatch } from "react-redux";
-import { logout } from "../store/user";
-import { type Dispatch, type State } from "../store/app";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { useSelector } from "react-redux";
+import { type State } from "../store/app";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
-import { showAlert } from "../components/Alert";
-import { auth } from "../util/auth";
 import { formatPhoneNumber } from "../util/behavior";
-import { getProfileData } from "../util/profile";
 import { navigationRef } from "../util/navigation";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
-  const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
-  const phoneNumber = useSelector(
-    (state: State) => state.callHistory.phoneNumber
-  );
-  const [image, setImage] = useState("");
+  const userData = useSelector((state: State) => state.appUser.userData);
 
   const style = useStyle();
 
@@ -42,36 +33,6 @@ export default function DrawerContent(
       });
     }
   }, [user]);
-
-  useEffect(() => {
-    if (user && user.status == "fulfilled" && user?.userId) {
-      auth.getClientPhone(user?.userId);
-      getProfile();
-    }
-  }, [user]);
-
-  const handleLogout = () => {
-    showAlert({
-      message: "Are you sure you want to logout?",
-      buttons: [
-        { title: "Okay", onPress: () => dispatch(logout()) },
-        { title: "Cancel", style: "cancel" },
-      ],
-    });
-  };
-  const getProfile = async () => {
-    try {
-      const response = await getProfileData();
-
-      if (response?.data?.client) {
-        const client = response.data.client;
-        setImage(response.data?.image);
-      }
-    } catch (error) {
-      console.error("Failed to fetch profile data:", error);
-    }
-  };
-
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -79,10 +40,13 @@ export default function DrawerContent(
       </View>
 
       <View style={style.wrapper}>
-        <TouchableOpacity onPress={()=>navigationRef.current?.navigate("ProfileContainer")} style={style.userSection}>
-          {image ? (
+        <TouchableOpacity
+          onPress={() => navigationRef.current?.navigate("ProfileContainer")}
+          style={style.userSection}
+        >
+          {userData?.image ? (
             <Image
-              source={{ uri: `data:image/png;base64, ${image}` }}
+              source={{ uri: `data:image/png;base64, ${userData?.image}` }}
               style={style.image}
             />
           ) : (
@@ -98,7 +62,7 @@ export default function DrawerContent(
               {user.status == "fulfilled" && user?.name}
             </AppText>
             <AppText style={style.email}>
-              {formatPhoneNumber(phoneNumber?.blingPhoneNumber)}
+              {formatPhoneNumber(userData?.phoneNumber)}
             </AppText>
           </View>
         </TouchableOpacity>
@@ -113,7 +77,7 @@ export default function DrawerContent(
           For best experience, please use Bling on your Desktop or Laptop Chrome
           Browser
         </AppText> */}
-        <AppText style={style.versionText}>Version 1.0.18</AppText>
+        <AppText style={style.versionText}>Version 1.0.19</AppText>
       </View>
     </View>
   );

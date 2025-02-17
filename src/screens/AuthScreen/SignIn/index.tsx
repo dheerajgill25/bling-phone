@@ -8,6 +8,8 @@ import {
   ScrollView,
   Platform,
   TouchableOpacity,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
@@ -46,69 +48,71 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const [isSecureEntry, setIsSecureEntry] = useState(false);
   const height = useHeaderHeight();
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContainer}
-        keyboardShouldPersistTaps="always"
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          keyboardVerticalOffset={height + 47}
-          style={styles.innerContainer}
+    <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
+      <View style={styles.container}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          keyboardShouldPersistTaps="always"
         >
-          <View style={styles.logoContainer}>
-            <Image
-              source={BlingLogo}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          </View>
-          <AppText style={styles.heading}>Log in to your account</AppText>
-          <AppText style={styles.description}>
-            Welcome back! Please enter your details.
-          </AppText>
-          <AppTextInput
-            label="Email Address"
-            leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
-            placeholder="user@email.com"
-            placeholderTextColor={AppColor.textSecondary}
-            keyboardType="email-address"
-            onChangeText={setUsername}
-            value={username}
-          />
-          <AppTextInput
-            label="Password"
-            leftIcon={
-              <Icon
-                name="lock-closed-outline"
-                size={20}
-                color={AppColor.primary}
-              />
-            }
-            rightIcon={
-              <Icon
-                name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
-                size={20}
-                color={AppColor.primary}
-                onPress={() => setIsSecureEntry(!isSecureEntry)}
-              />
-            }
-            placeholder="Password"
-            placeholderTextColor={AppColor.textSecondary}
-            secureTextEntry={!isSecureEntry}
-            onChangeText={setPassword}
-            value={password}
-          />
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Forgot")}
-            style={{ alignSelf: "flex-start", marginBottom: 10 }}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            keyboardVerticalOffset={height + 47}
+            style={styles.innerContainer}
           >
-            <AppText style={styles.forgetText}>Forgot Password</AppText>
-          </TouchableOpacity>
-          <AppButton label="Sign In" onPress={handleSignIn} />
-        </KeyboardAvoidingView>
-      </ScrollView>
-    </View>
+            <View style={styles.logoContainer}>
+              <Image
+                source={BlingLogo}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View>
+            <AppText style={styles.heading}>Log in to your account</AppText>
+            <AppText style={styles.description}>
+              Welcome back! Please enter your details.
+            </AppText>
+            <AppTextInput
+              label="Email Address"
+              leftIcon={<Icon name="at" size={20} color={AppColor.primary} />}
+              placeholder="user@email.com"
+              placeholderTextColor={AppColor.textSecondary}
+              keyboardType="email-address"
+              onChangeText={setUsername}
+              value={username}
+            />
+            <AppTextInput
+              label="Password"
+              leftIcon={
+                <Icon
+                  name="lock-closed-outline"
+                  size={20}
+                  color={AppColor.primary}
+                />
+              }
+              rightIcon={
+                <Icon
+                  name={isSecureEntry ? "eye-sharp" : "eye-off-sharp"}
+                  size={20}
+                  color={AppColor.primary}
+                  onPress={() => setIsSecureEntry(!isSecureEntry)}
+                />
+              }
+              placeholder="Password"
+              placeholderTextColor={AppColor.textSecondary}
+              secureTextEntry={!isSecureEntry}
+              onChangeText={setPassword}
+              value={password}
+            />
+            <TouchableOpacity
+              onPress={() => navigation.navigate("Forgot")}
+              style={{ alignSelf: "flex-start", marginBottom: 10 }}
+            >
+              <AppText style={styles.forgetText}>Forgot Password</AppText>
+            </TouchableOpacity>
+            <AppButton label="Sign In" onPress={handleSignIn} />
+          </KeyboardAvoidingView>
+        </ScrollView>
+      </View>
+    </TouchableWithoutFeedback>
   );
 };
 

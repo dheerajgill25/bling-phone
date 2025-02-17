@@ -20,7 +20,11 @@ import CallMessageButton from "./Components/CallMessageButton";
 import InboundIcon from "../../components/Icons/InboundIcon";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-import { formatCallHistoryTime, formatPhoneNumber } from "../../util/behavior";
+import {
+  formatCallHistoryTime,
+  formatPhoneNumber,
+  isSame,
+} from "../../util/behavior";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
 import { Dispatch } from "../../store/app";
@@ -134,9 +138,12 @@ const CallDetails: React.FC = () => {
   const RecordingWrapper: React.FC = () => (
     <View style={[styles.rowContainer, styles.recordingWrapper]}>
       <View style={{ flex: 1, gap: 4 }}>
-        <AppText style={styles.timing}>
-          {formatCallHistoryTime(String(data?.startTime))}
-        </AppText>
+        {!isSame(String(data?.startTime)) && (
+          <AppText style={styles.timing}>
+            {formatCallHistoryTime(String(data?.startTime))}
+          </AppText>
+        )}
+
         <AppText style={styles.timing}>
           {moment(String(data?.startTime)).format("hh:mm A")}
         </AppText>

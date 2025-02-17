@@ -29,7 +29,8 @@ interface IInitialState {
   messageModal: {
     show: boolean;
     customerNo: ""
-  }
+  },
+  userData: any
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -51,7 +52,8 @@ const initialState: IInitialState = {
   messageModal: {
     show: false,
     customerNo: ""
-  }
+  },
+  userData: null
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -61,7 +63,6 @@ const appUserSlice = createSlice({
       state.appUser.token = action.payload;
     },
     setCallReceipt(state, action: PayloadAction<ICallReceipt>) {
-      console.log('callReceipt', action.payload)
       state.callReceipt = action.payload;
     },
     setCallHold(state, action: PayloadAction<boolean>) {
@@ -126,6 +127,9 @@ const appUserSlice = createSlice({
     }>) {
       state.messageModal = action.payload
     },
+    setUserData(state, action: PayloadAction<{ userData: any }>) {
+      state.userData = action.payload
+    }
   },
 });
 export const {
@@ -148,7 +152,8 @@ export const {
   setMuteCall,
   setFirstTimeLoad,
   setTimeStamp,
-  setMessageModal
+  setMessageModal,
+  setUserData
 } =
   appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
