@@ -198,8 +198,9 @@ export function initializeAuth() {
     appDispatch(setPhoneNumber(data));
   };
 
-  const getCallLogs = async (userId: string) => {
+  const getCallLogs = async (userId: string, setIsLoading: (value: boolean) => void) => {
     loaderService.showLoader()
+    setIsLoading(true)
     try {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
@@ -222,8 +223,10 @@ export function initializeAuth() {
         const top10CallLogs = sortedCallLogs.slice(0, 100);
         appDispatch(setCallHistory(top10CallLogs));
         loaderService.hideLoader()
+        setIsLoading(false)
         return top10CallLogs
       } else {
+        setIsLoading(false)
         appDispatch(setCallHistory([]));
       }
 
@@ -275,8 +278,11 @@ export function initializeAuth() {
     navigationRef.current?.goBack()
   };
 
-  const getChat = async (userId: string) => {
+  const getChat = async (userId: string, setIsLoading: (value: boolean) => void) => {
     loaderService.showLoader()
+    if (setIsLoading) {
+      setIsLoading(true)
+    }
     const textMessage = "TEXT_MESSAGE";
     try {
       const res = await fetch(
@@ -295,10 +301,18 @@ export function initializeAuth() {
         appDispatch(setChatList([]));
       }
       loaderService.hideLoader()
+      if (setIsLoading) {
+        setIsLoading(false)
+      }
+
     } catch (e) {
       await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
       loaderService.hideLoader()
-      throw new Error("Request Failed");
+      if (setIsLoading) {
+        setIsLoading(true)
+      }
+      console.log("Request Failed");
+
     }
   };
   const getChatDetails = async (
@@ -356,7 +370,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.19`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.20`);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -461,7 +475,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.19`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.20`);
     console.log('urlWithParams', urlWithParams);
 
     fetch(urlWithParams, {
@@ -553,6 +567,7 @@ export function initializeAuth() {
       }, 1000);
     }
   };
+
   const endCall = async (confId: string, Caller: string) => {
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/endcall/update`
@@ -564,6 +579,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("Caller", Caller);
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
     urlWithParams.searchParams.append("operatorName", _userData?.name);
+    console.log("urlWithParams------", urlWithParams)
     const data = await fetch(urlWithParams, {
       method: "POST",
       headers: {

@@ -138,15 +138,16 @@ const CallDetails: React.FC = () => {
   const RecordingWrapper: React.FC = () => (
     <View style={[styles.rowContainer, styles.recordingWrapper]}>
       <View style={{ flex: 1, gap: 4 }}>
-        {!isSame(String(data?.startTime)) && (
+        {!isSame(String(data?.startTime)) ? (
           <AppText style={styles.timing}>
             {formatCallHistoryTime(String(data?.startTime))}
           </AppText>
+        ) : (
+          <AppText style={styles.timing}>
+            {moment(String(data?.startTime)).format("hh:mm A")}
+          </AppText>
         )}
 
-        <AppText style={styles.timing}>
-          {moment(String(data?.startTime)).format("hh:mm A")}
-        </AppText>
         <View style={[styles.rowContainer, styles.iconTextWrapper]}>
           {data.callType === "Missed Call" && (
             <MatIcon

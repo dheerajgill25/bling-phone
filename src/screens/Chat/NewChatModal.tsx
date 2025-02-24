@@ -44,6 +44,8 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
+  const userData = useSelector((state: State) => state.appUser.userData);
+
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
@@ -137,7 +139,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
     if (_phone && _phone.length >= 10 && message) {
       auth.sendMessage(
         _phone,
-        phoneBling?.blingPhoneNumber,
+        userData?.phoneNumber,
         message,
         //@ts-ignore
         user?.userId,

@@ -16,7 +16,7 @@ import { useIsFocused, useRoute } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-import { Button, Searchbar } from "react-native-paper";
+import { ActivityIndicator, Button, Searchbar } from "react-native-paper";
 import { AppColor } from "../../theme/AppColor";
 import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
@@ -38,7 +38,7 @@ const Chat = () => {
   const isFocus = useIsFocused();
   const [showModal, setShowModal] = useState(false);
   const flatListRef = useRef<FlatList>(null);
-
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   useEffect(() => {
     if (messageModal && messageModal.show) {
       setShowModal(true);
@@ -95,7 +95,7 @@ const Chat = () => {
   useEffect(() => {
     if (user && user.status == "fulfilled") {
       setSearchQuery("");
-      auth.getChat(String(user?.userId));
+      auth.getChat(String(user?.userId), setIsLoading);
     }
   }, [isFocus]);
 
@@ -117,7 +117,14 @@ const Chat = () => {
       flatListRef.current.scrollToIndex({ index, animated: true });
     }
   };
-
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator />
+        <AppText style={{ color: AppColor.textPrimary }}>Loading</AppText>
+      </View>
+    );
+  }
   return (
     <>
       <SafeAreaView style={styles.container}>

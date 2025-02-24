@@ -11,7 +11,7 @@ import Feather from "react-native-vector-icons/Feather";
 import { AppColor, AppFontFamily } from "../../../theme";
 import DeleteIcon from "./DeleteIcon";
 import EditIcon from "./EditIcon";
-import { deleteNote, doAddNotes } from "../../../util/customers";
+import { deleteNote, doAddNotes, doUpdateNotes } from "../../../util/customers";
 import DeleteNoteModal from "./DeleteModal";
 import AppText from "../../../components/UI/AppText";
 
@@ -38,13 +38,16 @@ const NotesComponent: React.FC<{
   useEffect(() => {
     if (defaultNotes) {
       setNotes(
-        defaultNotes.map((note) => ({
-          id: note.id?.toString() || Date.now().toString(),
-          text: note.note || "",
-          date: note.createdDate
-            ? new Date(note.createdDate).toLocaleDateString()
-            : "",
-        }))
+        defaultNotes
+          //@ts-ignore
+          .sort((a, b) => new Date(b?.createdDate) - new Date(a?.createdDate)) // Sorting the notes based on createdDate
+          .map((note) => ({
+            id: note.id?.toString() || Date.now().toString(),
+            text: note.note || "",
+            date: note.createdDate
+              ? new Date(note.createdDate).toLocaleDateString()
+              : "",
+          }))
       );
     }
   }, [defaultNotes]);
@@ -59,20 +62,25 @@ const NotesComponent: React.FC<{
         )
       );
       setEditingNote(null);
+      doUpdateNotes(inputText, request.id, noteId, () => {
+        onRefresh();
+      });
     } else {
       const newNote: Note = {
         id: Date.now().toString(),
         text: inputText,
         date: new Date().toLocaleDateString(),
       };
-      doAddNotes(inputText, request.id, () => {});
-      setNotes([...notes, newNote]);
+      doAddNotes(inputText, request.id, () => {
+        onRefresh();
+      });
     }
     setInputText("");
   };
 
   const handleEditNote = (note: Note) => {
     setInputText(note.text);
+    setNoteId(note.id);
     setEditingNote(note);
     setIsFocused(true);
     inputRef.current?.focus();
@@ -93,8 +101,9 @@ const NotesComponent: React.FC<{
         <Text style={styles.title}>Notes</Text>
         <TouchableOpacity onPress={handleAddNote} style={styles.addButton}>
           {isFocused ? (
-            <AppText style={{color:AppColor.primary}}>
-              Save Notes <Feather name={"save"} size={18} color={AppColor.primary} />
+            <AppText style={{ color: AppColor.primary }}>
+              Save Notes{" "}
+              <Feather name={"save"} size={18} color={AppColor.primary} />
             </AppText>
           ) : (
             <Feather name={"plus-circle"} size={18} color={AppColor.primary} />
@@ -124,6 +133,7 @@ const NotesComponent: React.FC<{
         />
       </View>
       <FlatList
+        keyboardShouldPersistTaps="always"
         data={notes}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (

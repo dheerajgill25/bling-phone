@@ -81,7 +81,7 @@ const Select: React.FC<SelectProps> = ({
                   </>
                 ) : (
                   <>
-                    {options.map((option) => (
+                    {options?.map((option) => (
                       <TouchableOpacity
                         key={option.value}
                         onPress={() => handleSelectOption(option)}

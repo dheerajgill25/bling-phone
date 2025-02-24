@@ -11,13 +11,14 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
+import useUserData from "../hooks/useUserData";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
-
+  useUserData();
   const style = useStyle();
 
   const BlingLogo = require("../../assets/icons/Logowrap.png");
@@ -77,7 +78,7 @@ export default function DrawerContent(
           For best experience, please use Bling on your Desktop or Laptop Chrome
           Browser
         </AppText> */}
-        <AppText style={style.versionText}>Version 1.0.19</AppText>
+        <AppText style={style.versionText}>Version 1.0.20</AppText>
       </View>
     </View>
   );

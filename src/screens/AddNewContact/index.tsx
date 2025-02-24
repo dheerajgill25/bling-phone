@@ -182,7 +182,6 @@ const AddNewContact = ({ route }: any) => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
-
   return (
     <>
       <KeyboardAvoidingView
@@ -295,7 +294,7 @@ const AddNewContact = ({ route }: any) => {
                   value: item.name,
                 }))}
                 value={crmDetails?.status}
-                empty={crmStatus?.length==0}
+                empty={crmStatus?.length == 0}
               />
             </View>
             <View style={style.inputLayout}>

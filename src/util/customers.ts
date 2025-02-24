@@ -8,6 +8,12 @@ export const getUserData = async () => {
       return _user ? JSON.parse(_user) : null;
 };
 
+
+export const getUserProfileData = async () => {
+      const _user = await AsyncStorage.getItem("profileData");
+      return _user ? JSON.parse(_user) : null;
+};
+
 export const createURLWithParams = (endpoint: string, params: Record<string, any>) => {
       const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
       Object.entries(params).forEach(([key, value]) => {
@@ -47,7 +53,7 @@ export const handleRequest = async (url: URL, options: RequestInit = {}) => {
 export const getCustomerTableData = async (page: number, firstName?: string, sort?: string, setIsLoading?: (load: boolean) => void) => {
       const _userData = await getUserData();
       if (!_userData) return;
-
+      if (setIsLoading) setIsLoading(true)
       const params = {
             clientId: _userData.userId,
             combineCrm: _userData.combineCrm,
@@ -103,17 +109,18 @@ export const getCrmDetail = async (request: any) => {
       return data?.data?.crm;
 };
 export const getCrmStatus = async (request: any) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
       const params = {
             combineCrm: request?.combineCrm,
             agentCombineCrm: request?.agentCombineCrm,
             agentCombineIds: request?.agentCombineIds,
             crmLeadAssigned: request?.crmLeadAssigned,
-            clientId: request?.clientId,
+            clientId: request?.clientId || _userData.userId,
       };
-
       const url = createURLWithParams("/crm/status/clientStatus", params);
       const data = await handleRequest(url);
-      return data?.data?.clintStatus;
+      return data?.data?.clintStatus || [];
 };
 
 export const doAddNewCLink = async (link: string, callBack: (success: boolean) => void) => {
@@ -142,19 +149,11 @@ export const getLimit = async () => {
 export const doAddNewCustomer = async (req: any, callBack: (success: boolean) => void) => {
       const _userData = await getUserData();
       if (!_userData) return;
-      const params = {
-            clientId: _userData.userId,
-            modifiedById: _userData.userId,
-            modifiedBy: _userData.name,
-            combineCrm: _userData.combineCrm,
-            agentCombineCrm: _userData.agentCombineCrm,
-            agentCombineIds: _userData.userId,
-            crmLeadAssigned: _userData.crmLeadAssigned,
-            operatorId: _userData.operatorId,
-      };
 
       const formData = new FormData();
-      formData.append("crmId", req?.crmId)
+      if (req?.crmId) {
+            formData.append("crmId", req?.crmId || "")
+      }
       formData.append("clientId", _userData.userId)
       formData.append("phone", req?.phone)
       formData.append("name", req?.name)
@@ -166,22 +165,20 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
       formData.append("country", req?.country)
       formData.append("website", req?.website)
       formData.append("linkedin", req?.linkedin)
-      formData.append("tag", req?.tag)
+      formData.append("tag", req?.tag || "")
       formData.append("labels", req?.labels)
-      formData.append("status", req?.status)
-      formData.append("operatorId", "")
-      formData.append("operatorName", _userData.name)
+      formData.append("status", req?.status || "")
       formData.append("createdDate", new Date())
       formData.append("updatedDate", new Date())
       formData.append("lastContactDate", new Date())
       formData.append("lastContactSource", "gmail")
-      formData.append("lastSource", req?.lastSource)
+      formData.append("lastSource", req?.lastSource || "")
       formData.append("lastDate", new Date())
       formData.append("combineCrm", false)
       formData.append("agentCombineCrm", _userData.agentCombineCrm)
       formData.append("agentCombineIds", _userData.userId)
-      formData.append("modifiedById", _userData.userId)
-      formData.append("modifiedBy", _userData.name)
+      formData.append("modifiedById", _userData?.agentId)
+      formData.append("modifiedBy", _userData?.agentName)
       formData.append("externalSource", "")
       const url = new URL(`${defaultUrl}/crm/details`);
       await fetch(url, {
@@ -190,14 +187,18 @@ export const doAddNewCustomer = async (req: any, callBack: (success: boolean) =>
             headers: {
                   "content-type": "multipart/form-data"
             }
-      }).then((res) => {
-            console.log("ressss", res)
+      }).then(async (res) => {
+            const response = await res.json()
+            if (response?.data) {
+                  callBack(true);
+
+            }
       }).catch((errror) => {
+            callBack(false);
             console.log("error", errror)
       })
-      callBack(true);
-};
 
+};
 
 export const doAddNotes = async (notes: string, crmId: string, callBack: (success: boolean) => void) => {
       const _userData = await getUserData();
@@ -206,9 +207,10 @@ export const doAddNotes = async (notes: string, crmId: string, callBack: (succes
       const formData = new FormData();
       formData.append("crmId", crmId);
       formData.append("clientId", _userData.userId);
-      formData.append("starred", false);
-      formData.append("notes", notes);
+      formData.append("starred", true);
+      formData.append("note", notes);
       formData.append("operatorName", _userData?.operatorName || "");
+      formData.append("operatorId", _userData?.agentId || "");
       formData.append("ownerId", null);
       console.log(formData)
       const url = new URL(`${defaultUrl}/crm/notes`);
@@ -217,6 +219,27 @@ export const doAddNotes = async (notes: string, crmId: string, callBack: (succes
 
       callBack(true);
 };
+
+export const doUpdateNotes = async (notes: string, crmId: string, noteId: string, callBack: (success: boolean) => void) => {
+      const _userData = await getUserData();
+      if (!_userData) return;
+      console.log("_userData", _userData)
+      const formData = new FormData();
+      formData.append("crmId", crmId);
+      formData.append("clientId", _userData.userId);
+      formData.append("starred", true);
+      formData.append("note", notes);
+      formData.append("operatorName", _userData?.operatorName || "");
+      formData.append("operatorId", _userData?.agentId || "");
+      formData.append("ownerId", null);
+      console.log(formData)
+      const url = new URL(`${defaultUrl}/crm/notes/${noteId}`);
+      console.log(url)
+      const res = await handleRequest(url, { method: "POST", body: formData });
+      console.log(res);
+
+      callBack(true);
+}
 
 export const deleteNote = async (crmId: string, callBack: (success: boolean) => void) => {
       const _userData = await getUserData();
@@ -233,3 +256,4 @@ export const deleteNote = async (crmId: string, callBack: (success: boolean) => 
 
       callBack(true);
 };
+

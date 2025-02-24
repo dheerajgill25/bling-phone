@@ -59,10 +59,10 @@ const Dialer: React.FC = () => {
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
     defaultStore.dispatch(getProfile());
-    if(Platform.OS=="ios"){
+    if (Platform.OS == "ios") {
       auth.saveIosToken();
-    }else{
-      auth.verifyPlayerId()
+    } else {
+      auth.verifyPlayerId();
     }
   }, [isFocus, firstTimeLoad]);
 
@@ -206,8 +206,8 @@ const styles = StyleSheet.create({
   loaderContainer: {
     position: "absolute",
     top: "50%",
-    left: "50%",
-    transform: [{ translateX: -100 }, { translateY: -50 }],
+    // left: "50%",
+    // transform: [{ translateX: -100 }, { translateY: -50 }],
     justifyContent: "center",
     alignItems: "center",
   },

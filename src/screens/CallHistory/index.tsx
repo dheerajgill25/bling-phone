@@ -7,7 +7,7 @@ import {
   Platform,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { Searchbar } from "react-native-paper";
+import { ActivityIndicator, Searchbar } from "react-native-paper";
 import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
@@ -39,6 +39,7 @@ const CallHistoryScreen = () => {
   const user = useSelector((state: State) => state.user);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const isFocused = useIsFocused();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [callList, setCallList] = useState<CallLog[]>([]);
@@ -48,7 +49,7 @@ const CallHistoryScreen = () => {
   const fetchCallLogs = async () => {
     if (user?.status === "fulfilled" && user?.userId) {
       try {
-        const data = await auth.getCallLogs(user.userId);
+        const data = await auth.getCallLogs(user.userId, setIsLoading);
         if (data) setCallList(data);
       } catch (error) {
         console.error(error);
@@ -187,7 +188,14 @@ const CallHistoryScreen = () => {
       </View>
     </View>
   );
-
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator />
+        <AppText style={{ color: AppColor.textPrimary }}>Loading</AppText>
+      </View>
+    );
+  }
   return (
     <View style={style.container}>
       <Fragment>
@@ -241,7 +249,7 @@ const style = StyleSheet.create({
     backgroundColor: AppColor.white,
   },
   textInput: {
-    color:"#000000"
+    color: "#000000",
   },
   searchInputStyle: {
     color: "black",

@@ -40,9 +40,7 @@ const ChatSupport = ({ route }: any) => {
   const isChatLoader = useSelector(
     (state: State) => state?.chatListSlice?.isChatLoader
   );
-  const phoneNumber = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
+  const userData = useSelector((state: State) => state.appUser.userData);
 
   const flatListRef = useRef<FlatList>(null);
   let data = route.params.data;
@@ -165,7 +163,7 @@ const ChatSupport = ({ route }: any) => {
     setLoading(true);
     auth.sendFile(
       data?.profileIds,
-      phoneNumber?.blingPhoneNumber,
+      userData?.phoneNumber,
       file,
       data?.clientId,
       userName,
@@ -500,7 +498,7 @@ const ChatSupport = ({ route }: any) => {
                 if (text) {
                   auth.sendMessage(
                     data?.profileIds,
-                    phoneNumber?.blingPhoneNumber,
+                    userData?.phoneNumber,
                     text,
                     data?.clientId,
                     userName,

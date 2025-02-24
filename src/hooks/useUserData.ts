@@ -5,21 +5,21 @@ import { setUserData } from '../store/appUser';
 
 const useUserData = () => {
       const dispatch = useDispatch();
-      useEffect(() => {
-            const fetchUserData = async () => {
-                  try {
-                        const profileData = await AsyncStorage.getItem('profileData');
-                        if (profileData) {
-                              const parsedData = JSON.parse(profileData);
-                              dispatch(setUserData(parsedData));
-                        }
-                  } catch (error) {
-                        console.error('Error loading profileData from AsyncStorage', error);
-                  }
-            };
 
+      const fetchUserData = async () => {
+            try {
+                  const profileData = await AsyncStorage.getItem('profileData');
+                  if (profileData) {
+                        const parsedData = JSON.parse(profileData);
+                        dispatch(setUserData(parsedData));
+                  }
+            } catch (error) {
+                  console.error('Error loading profileData from AsyncStorage', error);
+            }
+      };
+      useEffect(() => {
             fetchUserData();
-      }, [dispatch]);
+      }, [dispatch, fetchUserData]);
 };
 
 export default useUserData;

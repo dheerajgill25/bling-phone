@@ -11,6 +11,8 @@ import TrackPlayer, {
 import { AppColor } from "../theme/AppColor";
 import { showAlert } from "./Alert";
 import TrackPlayerService from "../service/TrackPlayerService";
+import { ActivityIndicator } from "react-native-paper";
+import AppText from "./UI/AppText";
 
 interface PlayerProps {
   recordingUrl: string;
@@ -21,10 +23,10 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
   const { position } = useProgress();
   const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const trackPlayer = new TrackPlayerService();
   useEffect(() => {
     setupPlayer();
-
     return () => {
       TrackPlayer.stop();
     };
@@ -47,7 +49,18 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
       console.log("Error setting up player:", error);
     }
   };
-
+  useEffect(() => {
+    if (recordingUrl) {
+      setIsLoading(true);
+      const timeout = setTimeout(() => {
+        setIsLoading(false);
+      }, 2400);
+      return () => {
+        clearTimeout(timeout);
+        setIsLoading(false);
+      };
+    }
+  }, [recordingUrl]);
   useEffect(() => {
     if (position >= duration && duration > 0) {
       setIsPlaying(false);
@@ -72,30 +85,42 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
       console.error("Playback error:", error);
     }
   };
-
   return (
     <View style={styles.container}>
-      {recordingUrl && duration > 0 ? (
-        <View style={styles.rowContainer}>
-          <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
-            <Icon
-              name={isPlaying ? "pause" : "play-outline"}
-              color="white"
-              size={18}
-            />
-          </TouchableOpacity>
-          <Slider
-            style={styles.slider}
-            maximumValue={duration || 1}
-            value={position}
-            onSlidingComplete={async (value) => {
-              await TrackPlayer.seekTo(value);
-            }}
-          />
-          <Text style={styles.timeText}>{formatTime(duration - position)}</Text>
-        </View>
+      {isLoading ? (
+        <>
+          <ActivityIndicator />
+          <AppText style={{ color: AppColor.textPrimary, fontSize: 12 }}>
+            Please wait while your recording is loading
+          </AppText>
+        </>
       ) : (
-        <Text style={styles.trackTitle}>Recording is not available</Text>
+        <>
+          {recordingUrl && duration > 0 ? (
+            <View style={styles.rowContainer}>
+              <TouchableOpacity onPress={togglePlay} style={styles.playButton}>
+                <Icon
+                  name={isPlaying ? "pause" : "play-outline"}
+                  color="white"
+                  size={18}
+                />
+              </TouchableOpacity>
+              <Slider
+                style={styles.slider}
+                maximumValue={duration || 1}
+                value={position}
+                onSlidingComplete={async (value) => {
+                  await TrackPlayer.seekTo(value);
+                }}
+              />
+              <Text style={styles.timeText}>
+                {formatTime(duration - position)}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.trackTitle}>Recording is not available</Text>
+          )}
+        </>
       )}
     </View>
   );

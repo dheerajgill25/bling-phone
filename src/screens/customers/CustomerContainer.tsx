@@ -15,6 +15,9 @@ import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
 import { useIsFocused } from "@react-navigation/native";
 import AppTextInput from "../../components/UI/AppTextInput";
+import { ActivityIndicator } from "react-native-paper";
+import AppText from "../../components/UI/AppText";
+import { AppColor } from "../../theme";
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
 const WarmLeads = require("../../../assets/new/warm_leads.png");
@@ -40,6 +43,8 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [searchTimeout, setSearchTimeout] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
   useEffect(() => {
     getTableData();
   }, [isFocused, currentPage, sort]);
@@ -53,6 +58,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     const _summary = await getCrmSummary();
     setSummaryData(_summary?.data);
     setCustomerData(_data);
+    setIsLoading(false);
   };
 
   const handleSearchInputChange = (text: string) => {
@@ -66,7 +72,14 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }, 1000); // 500ms delay
     setSearchTimeout(timeout);
   };
-
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator />
+        <AppText style={{ color: AppColor.textPrimary }}>Loading</AppText>
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
       <ScrollView
@@ -107,7 +120,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
             onChangeText={handleSearchInputChange}
             placeholderTextColor={"gray"}
             label={""}
-            containerStyle={{ flex: 1,marginBottom:0 }}
+            containerStyle={{ flex: 1, marginBottom: 0 }}
           />
           <TouchableOpacity
             onPress={() => navigationRef.navigate("Filters")}
@@ -184,7 +197,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 16,
     width: "100%",
-    gap:10
+    gap: 10,
   },
   searchInput: {
     paddingVertical: 5,
@@ -199,7 +212,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.searchButtonBackground,
     padding: 8,
     borderRadius: 8,
-    
   },
 
   searchButtonText: {
