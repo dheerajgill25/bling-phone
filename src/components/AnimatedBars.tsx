@@ -1,11 +1,11 @@
-import React from 'react';
-import {View} from 'react-native';
-import Svg, {Path} from 'react-native-svg';
+import React from "react";
+import { View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import Animated, {
   useSharedValue,
   useAnimatedProps,
   withTiming,
-} from 'react-native-reanimated';
+} from "react-native-reanimated";
 
 type AnimatedBarsProps = {
   values: number[];
@@ -13,18 +13,18 @@ type AnimatedBarsProps = {
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const AnimatedBars: React.FC<AnimatedBarsProps> = ({values}) => {
-  const barHeights = values.map(value => useSharedValue(value));
+const AnimatedBars: React.FC<AnimatedBarsProps> = ({ values }) => {
+  const barHeights = values.map((value) => useSharedValue(value));
 
   const animatedProps = barHeights.map((barHeight, index) =>
     useAnimatedProps(() => ({
       d: `M${1 + index * 4.29138} ${20 - barHeight.value}V${barHeight.value}`,
-    })),
+    }))
   );
 
   React.useEffect(() => {
     values.forEach((value, index) => {
-      barHeights[index].value = withTiming(value, {duration: 500});
+      barHeights[index].value = withTiming(value, { duration: 500 });
     });
   }, [values, barHeights]);
 

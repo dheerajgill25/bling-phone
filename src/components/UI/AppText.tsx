@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import { Text, TextStyle, StyleSheet, TextProps } from "react-native";
-import { AppFontFamily } from "../../theme/AppFontFamily";
+
+import { AppFontFamily } from "../../theme";
 
 interface AppTextProps extends TextProps {
   children: ReactNode;

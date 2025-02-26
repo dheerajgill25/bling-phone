@@ -1,10 +1,16 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import { AppColor } from "../theme/AppColor";
+
 import Icon from "react-native-vector-icons/Ionicons";
+
+// components
 import AppText from "./UI/AppText";
-const CallDetailHeader = ({ route, navigation }: NativeStackHeaderProps) => {
+
+const CallDetailHeader = ({
+  route,
+  navigation,
+}: NativeStackHeaderProps): React.JSX.Element => {
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -19,8 +25,6 @@ const CallDetailHeader = ({ route, navigation }: NativeStackHeaderProps) => {
     </View>
   );
 };
-
-export default CallDetailHeader;
 
 const styles = StyleSheet.create({
   container: {
@@ -37,3 +41,5 @@ const styles = StyleSheet.create({
     color: "black",
   },
 });
+
+export default CallDetailHeader;

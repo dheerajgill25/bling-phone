@@ -4,6 +4,9 @@ import {
   type SerializedError,
 } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
+import { OneSignal } from "react-native-onesignal";
+
+//
 import { defaultStore, type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { auth, loginResponse } from "../util/auth";
@@ -15,7 +18,6 @@ import { setTimeout } from "../util/setTimeout";
 import { showToast } from "./toast";
 import { resetCallLogs } from "./callLogs";
 import { getProfile, resetProfile } from "./profile";
-import { OneSignal } from "react-native-onesignal";
 
 export const sliceName = "user" as const;
 
@@ -35,18 +37,17 @@ export const loginActionTypes = generateThunkActionTypes(`${sliceName}/login`);
 export const signupActionTypes = generateThunkActionTypes(
   `${sliceName}/signup`
 );
+
 export const login = createTypedAsyncThunk<
   loginResponse,
   { username: string; password: string },
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
-  ;
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
     dispatch(
       showToast({ message: String(loginResult?.reason), visible: true })
     );
-    ;
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(loginResult.reason),
@@ -71,10 +72,8 @@ export const login = createTypedAsyncThunk<
       );
       AsyncStorage.setItem("oneSignalId", playerId || "");
     }
-    dispatch(setFirstTimeLoad(true))
+    dispatch(setFirstTimeLoad(true));
   }
-  ;
-
   return loginResult.value;
 });
 
@@ -119,10 +118,6 @@ export const logout = createTypedAsyncThunk<
 >(
   logoutActionTypes.prefix,
   async (_, { rejectWithValue, dispatch, getState }) => {
-    const _user = await AsyncStorage.getItem("loggedInUser");
-    const userData = JSON.parse(String(_user));
-    const userId = userData?.userId as string;
-    const verifyDevice = await settlePromise(auth.verifyPlayerIdLogout());
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
     await AsyncStorage.removeItem("loggedInUser");

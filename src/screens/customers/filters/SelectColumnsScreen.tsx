@@ -1,14 +1,18 @@
 import React, { useLayoutEffect, useState } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import CustomDropdown from "../components/CustomDropdown";
-import Button from "../../../components/Button";
+
 import AppText from "../../../components/UI/AppText";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
-const SelectColumnsScreen = () => {
+
+const SelectColumnsScreen = (): React.JSX.Element => {
+  //
+
   const navigation = useNavigation();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -31,11 +35,6 @@ const SelectColumnsScreen = () => {
     { label: "Column 2", value: "column2", iconName: "email" },
     { label: "Column 3", value: "column3", iconName: "person" },
   ];
-
-  const handleUpload = () => {
-    console.log("Selected:", selectedValue);
-    // Add your upload logic here
-  };
 
   return (
     <View style={styles.container}>
@@ -74,6 +73,7 @@ const SelectColumnsScreen = () => {
     </View>
   );
 };
+
 const colors = {
   primary: "#7C54F7",
   white: "#FFFFFF",

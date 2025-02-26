@@ -1,9 +1,11 @@
-import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
+import { TouchableOpacity } from "react-native";
+
 import Icon from "react-native-vector-icons/Ionicons";
+
 import { navigationRef } from "../util/navigation";
 
-const BackButton = () => {
+const BackButton = (): React.JSX.Element => {
   return (
     <TouchableOpacity
       onPress={() =>

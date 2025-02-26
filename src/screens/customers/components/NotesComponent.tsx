@@ -8,12 +8,16 @@ import {
   StyleSheet,
 } from "react-native";
 import Feather from "react-native-vector-icons/Feather";
-import { AppColor, AppFontFamily } from "../../../theme";
+
+// components
+import { AppText } from "../../../components";
 import DeleteIcon from "./DeleteIcon";
 import EditIcon from "./EditIcon";
-import { deleteNote, doAddNotes, doUpdateNotes } from "../../../util/customers";
 import DeleteNoteModal from "./DeleteModal";
-import AppText from "../../../components/UI/AppText";
+
+// helpers
+import { AppColor, AppFontFamily } from "../../../theme";
+import { deleteNote, doAddNotes, doUpdateNotes } from "../../../util";
 
 interface Note {
   clientId?: string;
@@ -22,19 +26,29 @@ interface Note {
   date: string;
 }
 
-const NotesComponent: React.FC<{
+type NotesComponentProp = {
   request: any;
   notes: any[];
   onRefresh: () => void;
   scrollToEnd: () => void;
-}> = ({ request, notes: defaultNotes, onRefresh, scrollToEnd }) => {
-  const [deleteModalShow, setDeleteModal] = useState(false);
+};
+
+const NotesComponent = ({
+  request,
+  notes: defaultNotes,
+  onRefresh,
+  scrollToEnd,
+}: NotesComponentProp): React.JSX.Element => {
+  //
+
+  const [deleteModalShow, setDeleteModal] = useState<boolean>(false);
   const [noteId, setNoteId] = useState<string>("");
   const [notes, setNotes] = useState<Note[]>([]);
-  const [inputText, setInputText] = useState("");
+  const [inputText, setInputText] = useState<string>("");
   const [editingNote, setEditingNote] = useState<Note | null>(null);
-  const [isFocused, setIsFocused] = useState(false); // To track focus
+  const [isFocused, setIsFocused] = useState<boolean>(false);
   const inputRef = useRef<TextInput>(null);
+
   useEffect(() => {
     if (defaultNotes) {
       setNotes(
@@ -52,7 +66,7 @@ const NotesComponent: React.FC<{
     }
   }, [defaultNotes]);
 
-  const handleAddNote = () => {
+  const handleAddNote = (): void => {
     if (inputText.trim() === "") return;
 
     if (editingNote) {
@@ -66,11 +80,6 @@ const NotesComponent: React.FC<{
         onRefresh();
       });
     } else {
-      const newNote: Note = {
-        id: Date.now().toString(),
-        text: inputText,
-        date: new Date().toLocaleDateString(),
-      };
       doAddNotes(inputText, request.id, () => {
         onRefresh();
       });
@@ -78,7 +87,7 @@ const NotesComponent: React.FC<{
     setInputText("");
   };
 
-  const handleEditNote = (note: Note) => {
+  const handleEditNote = (note: Note): void => {
     setInputText(note.text);
     setNoteId(note.id);
     setEditingNote(note);
@@ -89,7 +98,7 @@ const NotesComponent: React.FC<{
     }, 300);
   };
 
-  const handleDeleteNote = (id: string) => {
+  const handleDeleteNote = (id: string): void => {
     setDeleteModal(true);
     setNoteId(id);
     setNotes(notes.filter((note) => note.id !== id));
@@ -110,6 +119,7 @@ const NotesComponent: React.FC<{
           )}
         </TouchableOpacity>
       </View>
+
       <View>
         <TextInput
           ref={inputRef}
@@ -127,11 +137,12 @@ const NotesComponent: React.FC<{
             setTimeout(() => {
               scrollToEnd();
             }, 300);
-          }} // Set focus
-          onBlur={() => setIsFocused(false)} // Remove focus
+          }}
+          onBlur={() => setIsFocused(false)}
           autoFocus={isFocused}
         />
       </View>
+
       <FlatList
         keyboardShouldPersistTaps="always"
         data={notes}
@@ -157,6 +168,7 @@ const NotesComponent: React.FC<{
           </View>
         )}
       />
+
       <DeleteNoteModal
         isVisible={deleteModalShow}
         onClose={() => setDeleteModal(false)}

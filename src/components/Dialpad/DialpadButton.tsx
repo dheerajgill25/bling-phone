@@ -1,6 +1,8 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Button, { type Props as ButtonProps } from "../Button";
+
+// compoments
 import AppText from "../UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 

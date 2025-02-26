@@ -1,11 +1,17 @@
-import { View, StyleSheet, Image } from "react-native";
 import React, { useEffect } from "react";
+import { View, StyleSheet, Image, FlatList } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { State, defaultStore } from "../../store/app";
-import { FlatList } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// icons
 import Icon from "react-native-vector-icons/FontAwesome";
-import { AppColor } from "../../theme/AppColor";
-import Button from "../../components/Button";
+
+// components
+import { Button, AppText } from "../../components";
+
+// helpers
+import { AppColor } from "../../theme";
+import { State, defaultStore } from "../../store/app";
 import {
   CallInviteEntity,
   acceptCallInvite,
@@ -18,25 +24,24 @@ import {
   resetDigits,
   setCallReceipt,
   setDescreseIncomingCount,
-  setDigits,
   setHasAccept,
   setQueueDialog,
   setRemoveMultipleCallInvity,
 } from "../../store/appUser";
-import { navigationRef } from "../../util/navigation";
-import { settlePromise } from "../../util/settlePromise";
-import { auth } from "../../util/auth";
-import AppText from "../../components/UI/AppText";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { navigationRef, settlePromise, auth } from "../../util";
+
 import { sendDigitsActiveCall } from "../../store/voice/call/activeCall";
 const MakeOutgoingCallSource = require("../../../assets/icons/make-call.png");
 const HangupSource = require("../../../assets/icons/end-call.png");
+
 interface UserItemProps {
   phoneNumber: string;
   onAccept?: () => void;
   onReject?: () => void;
   type?: string;
 }
+
 const UserItem: React.FC<UserItemProps> = ({
   phoneNumber,
   onAccept,
@@ -87,24 +92,29 @@ const UserItem: React.FC<UserItemProps> = ({
   );
 };
 
-const MultipleCallInvite = () => {
+const MultipleCallInvite = (): React.JSX.Element => {
+  //
+
   const dispatch = useDispatch();
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
 
   const {
     button: { hangup },
   } = useActiveCallScreen();
+
   useEffect(() => {
     if (callInvites && callInvites.length == 0) {
       navigationRef.current?.navigate("App");
     }
   }, [callInvites]);
+
   useEffect(() => {
     dispatch(resetDigits());
     //@ts-ignore
     dispatch(sendDigitsActiveCall({ id: "", digits: "" }));
   }, []);
-  const handleAccept = async (item: any) => {
+
+  const handleAccept = async (item: any): Promise<void> => {
     if (item.type === "queue") {
       hangup.handle();
       setTimeout(() => getCurrentCall(item), 500);
@@ -112,7 +122,8 @@ const MultipleCallInvite = () => {
       setTimeout(() => getCurrentCall(item), 500);
     }
   };
-  const getCurrentCall = (item: any) => {
+
+  const getCurrentCall = (item: any): void => {
     const callSid = item?.confId;
     const callInviteEntities =
       defaultStore.getState().voice.call.callInvite.entities;
@@ -130,6 +141,7 @@ const MultipleCallInvite = () => {
 
     handleAcceptCall(item?.customerNumber, callInviteEntity);
   };
+
   const handleAcceptCall = React.useCallback(
     async (
       phoneNumber: string,
@@ -155,7 +167,8 @@ const MultipleCallInvite = () => {
     },
     [dispatch]
   );
-  const handleReject = (item: any) => {
+
+  const handleReject = (item: any): void => {
     const callSid = item?.confId;
 
     const callInviteEntities =
@@ -175,6 +188,7 @@ const MultipleCallInvite = () => {
     dispatch(setDescreseIncomingCount(1));
     handleRejectCall(item?.customerNumber, callInviteEntity);
   };
+
   const handleRejectCall = React.useCallback(
     async (
       phoneNumber: string,
@@ -183,10 +197,11 @@ const MultipleCallInvite = () => {
       if (callInviteEntity?.id) {
         const _user = await AsyncStorage.getItem("loggedInUser");
         const _userData = JSON.parse(String(_user));
-        const userId = _userData.userId as string;
+
         const response = await settlePromise(
           auth.rejectCall(callInviteEntity.info.callSid)
         );
+
         dispatch(setRemoveMultipleCallInvity(phoneNumber));
         dispatch(setHasAccept(false));
         dispatch(setQueueDialog(false));
@@ -219,8 +234,6 @@ const MultipleCallInvite = () => {
     </View>
   );
 };
-
-export default MultipleCallInvite;
 
 const styles = StyleSheet.create({
   buttonContainer: {
@@ -277,3 +290,5 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
 });
+
+export default MultipleCallInvite;

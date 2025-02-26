@@ -1,8 +1,9 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+
 import Icon from "react-native-vector-icons/Ionicons";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
-import { AppColor } from "../../../theme";
+
+import { AppFontFamily, AppColor } from "../../../theme";
 
 type PaginationProps = {
   totalPages: number;

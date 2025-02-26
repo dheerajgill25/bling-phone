@@ -1,9 +1,11 @@
-import { View, Text, Platform } from "react-native";
 import React from "react";
+import { View, Text, Platform } from "react-native";
+
+// components
 import BackButton from "./BackButton";
 import AppText from "./UI/AppText";
 
-const MultipleCallHeader = () => {
+const MultipleCallHeader = (): React.JSX.Element => {
   return (
     <View
       style={{

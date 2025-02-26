@@ -8,8 +8,10 @@ import {
   FlatList,
   SafeAreaView,
 } from "react-native";
+
 import Icon from "react-native-vector-icons/MaterialIcons";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
+
+import { AppFontFamily } from "../../../theme";
 
 const colors = {
   primary: "#7C54F7",

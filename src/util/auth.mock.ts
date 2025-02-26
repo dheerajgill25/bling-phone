@@ -1,8 +1,8 @@
-import Config from 'react-native-config';
+import Config from "react-native-config";
 
 export function initializeAuth() {
-  const grant_type = 'password';
-  const scope = 'openid profile email';
+  const grant_type = "password";
+  const scope = "openid profile email";
 
   const url = Config.AUTH0_URL;
   const username = Config.AUTH0_USERNAME;
@@ -18,20 +18,20 @@ export function initializeAuth() {
     audience,
     client_id,
     client_secret,
-  ].filter((v) => typeof v === 'undefined');
+  ].filter((v) => typeof v === "undefined");
 
   if (undefinedConfigs.length) {
-    throw new Error('Undefined config value(s).');
+    throw new Error("Undefined config value(s).");
   }
 
   const checkLoginStatus = async () => {
-    throw new Error('Not logged in.');
+    throw new Error("Not logged in.");
   };
 
   const login = async () => {
     const response = await fetch(url!, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      method: "POST",
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({
         grant_type,
         username,
@@ -43,17 +43,17 @@ export function initializeAuth() {
       }),
     });
     if (!response.ok) {
-      throw new Error('AUTH0_TOKEN_RESPONSE_NOT_OK');
+      throw new Error("AUTH0_TOKEN_RESPONSE_NOT_OK");
     }
     const auth0Token = await response.json();
     return {
       accessToken: auth0Token.access_token,
-      email: 'test_email@twilio.com',
+      email: "test_email@twilio.com",
     };
   };
 
   const logout = async () => {
-    return { accessToken: '', email: '' };
+    return { accessToken: "", email: "" };
   };
 
   return {

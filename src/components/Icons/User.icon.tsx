@@ -1,7 +1,7 @@
 import React from "react";
 import Svg, { Path } from "react-native-svg";
 
-const UserIcon = ({size}:{size:number}) => {
+const UserIcon = ({ size }: { size: number }): React.JSX.Element => {
   return (
     <Svg width={size || 70} height={size || 70} viewBox="0 0 18 18">
       <Path

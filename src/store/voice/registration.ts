@@ -4,6 +4,8 @@ import {
   type SerializedError,
 } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
+
+//
 import { type AsyncStoreSlice } from "../app";
 import { createTypedAsyncThunk } from "../common";
 import { settlePromise } from "../../util/settlePromise";
@@ -11,15 +13,15 @@ import { voice } from "../../util/voice";
 
 export type RegisterRejectValue =
   | {
-    reason: "ACCESS_TOKEN_NOT_FULFILLED";
-  }
+      reason: "ACCESS_TOKEN_NOT_FULFILLED";
+    }
   | {
-    reason: "NO_ACCESS_TOKEN";
-  }
+      reason: "NO_ACCESS_TOKEN";
+    }
   | {
-    reason: "NATIVE_MODULE_REJECTED";
-    error: SerializedError;
-  };
+      reason: "NATIVE_MODULE_REJECTED";
+      error: SerializedError;
+    };
 
 export const register = createTypedAsyncThunk<
   void,

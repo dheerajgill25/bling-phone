@@ -6,11 +6,14 @@ import {
   FlatList,
   StyleSheet,
 } from "react-native";
+
 import Icon from "react-native-vector-icons/Ionicons";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
-import moment from "moment";
-import { navigationRef } from "../../../util/navigation";
-import AppText from "../../../components/UI/AppText";
+
+//
+import { AppFontFamily } from "../../../theme";
+import { navigationRef } from "../../../util";
+import { AppText } from "../../../components";
+
 type ClientData = {
   additionalColumns?: any;
   city?: string | null;
@@ -51,13 +54,17 @@ type ClientData = {
 const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
   tableData,
 }) => {
+  //
+
   const [data, setData] = useState<ClientData[]>([]);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
   const [sortColumn, setSortColumn] = useState<string>("phone");
+
   useEffect(() => {
     setData(tableData || []);
   }, [tableData]);
-  const sortData = (column: string) => {
+
+  const sortData = (column: string): void => {
     const newData = [...data];
     const order = sortOrder === "asc" ? "desc" : "asc";
     setSortOrder(order);

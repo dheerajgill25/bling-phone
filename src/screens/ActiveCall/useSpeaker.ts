@@ -1,6 +1,7 @@
-import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import { useCallback, useState } from "react";
-import { voice } from "../../util/voice";
+import { AudioDevice } from "@twilio/voice-react-native-sdk";
+
+import { voice } from "../../util";
 
 function useSpeaker(
   setSelectedDevice: (value: boolean) => void,
@@ -11,19 +12,19 @@ function useSpeaker(
     try {
       const { audioDevices } = await voice.getAudioDevices();
       if (audioDevices.length === 0) {
-        console.error('No available audio devices.');
+        console.error("No available audio devices.");
         return;
       }
 
       const idx = audioDeviceIdx + 1;
       const dev = audioDevices[idx % audioDevices.length];
       const { type } = dev;
-      let _isSpeaker = type == AudioDevice.Type.Speaker
+      let _isSpeaker = type == AudioDevice.Type.Speaker;
       setSelectedDevice(_isSpeaker);
       setAudioDeviceIdx(idx);
       await dev.select();
     } catch (error) {
-      console.error('Error selecting audio device:', error);
+      console.error("Error selecting audio device:", error);
     }
   }, [voice, audioDeviceIdx, setAudioDeviceIdx, setSelectedDevice]);
 

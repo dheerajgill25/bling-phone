@@ -1,5 +1,6 @@
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
+
 import Button, { type Props as ButtonProps } from "../../components/Button";
 
 const BackspaceSource = require("../../../assets/icons/backspace.png");

@@ -8,20 +8,22 @@ import {
   ScrollView,
   Image,
 } from "react-native";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import TableComponent from "./components/TableComponent";
-import Pagination from "./components/Pagination";
-import { navigationRef } from "../../util/navigation";
-import { getCrmSummary, getCustomerTableData } from "../../util/customers";
 import { useIsFocused } from "@react-navigation/native";
-import AppTextInput from "../../components/UI/AppTextInput";
 import { ActivityIndicator } from "react-native-paper";
-import AppText from "../../components/UI/AppText";
-import { AppColor } from "../../theme";
+
+// components
+import { AppText, AppTextInput } from "../../components";
+import { TableComponent, Pagination } from "./components";
+
+// helpers
+import { AppFontFamily, AppColor } from "../../theme";
+import { getCrmSummary, getCustomerTableData, navigationRef } from "../../util";
+
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
 const WarmLeads = require("../../../assets/new/warm_leads.png");
 const NotSelected = require("../../../assets/new/not_selected.png");
+
 const colors = {
   background: "#fff",
   headerText: "#000",
@@ -35,13 +37,16 @@ const colors = {
   paginationBackground: "#fff",
 };
 
-const CustomerContainer: React.FC = ({ route }: any) => {
+const CustomerContainer = ({ route }: any): React.JSX.Element => {
+  //
+
   const sort = route?.params?.filter;
+  const isFocused = useIsFocused();
+
   const [customerData, setCustomerData] = useState<any>({});
   const [summaryData, setSummaryData] = useState<any>({});
-  const isFocused = useIsFocused();
-  const [currentPage, setCurrentPage] = useState(0);
-  const [firstName, setFirstName] = useState("");
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [firstName, setFirstName] = useState<string>("");
   const [searchTimeout, setSearchTimeout] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -49,7 +54,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     getTableData();
   }, [isFocused, currentPage, sort]);
 
-  const getTableData = async () => {
+  const getTableData = async (): Promise<void> => {
     const _data = await getCustomerTableData(
       currentPage,
       firstName.length > 1 ? firstName : "",
@@ -61,7 +66,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     setIsLoading(false);
   };
 
-  const handleSearchInputChange = (text: string) => {
+  const handleSearchInputChange = (text: string): void => {
     setCurrentPage(0);
     setFirstName(text);
     if (searchTimeout) {
@@ -72,6 +77,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }, 1000); // 500ms delay
     setSearchTimeout(timeout);
   };
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
@@ -80,6 +86,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
       </View>
     );
   }
+
   return (
     <View style={styles.container}>
       <ScrollView

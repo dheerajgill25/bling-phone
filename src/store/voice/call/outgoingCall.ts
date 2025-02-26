@@ -1,27 +1,27 @@
 import { miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
 import { Call as TwilioCall } from "@twilio/voice-react-native-sdk";
-import { voice, callMap } from "../../../util/voice";
-import { settlePromise } from "../../../util/settlePromise";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// helpers
+import { settlePromise, voice, callMap, auth } from "../../../util";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
 import { type CallInfo, getCallInfo, type RecipientType } from "./";
 import { connectEvent, setActiveCallInfo, setConfId } from "./activeCall";
-import { auth } from "../../../util/auth";
 import { defaultUrl } from "../../../util/fetch";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../../app";
 import { showToast } from "../../toast";
 
 export type MakeOutgoingCallRejectValue =
   | {
-    reason: "TOKEN_UNFULFILLED";
-  }
+      reason: "TOKEN_UNFULFILLED";
+    }
   | {
-    reason: "NATIVE_MODULE_REJECTED";
-    error: SerializedError;
-  }
+      reason: "NATIVE_MODULE_REJECTED";
+      error: SerializedError;
+    }
   | {
-    reason: "PROFILE_NOT_SETUP";
-  };
+      reason: "PROFILE_NOT_SETUP";
+    };
 export const makeOutgoingCallActionTypes =
   generateThunkActionTypes("call/makeOutgoing");
 export const makeOutgoingCall = createTypedAsyncThunk<
@@ -35,7 +35,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     { getState, dispatch, rejectWithValue, requestId }
   ) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const _userData = JSON.parse(String(_user))
+    const _userData = JSON.parse(String(_user));
 
     const token = getState().voice.accessToken;
     const userData = getState().user;
@@ -51,30 +51,28 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     }
     const phone = profile.status == "fulfilled" && profile.data?.phone;
     try {
-      const response = await fetch(
-        defaultUrl + "/platform/twilio/outgoing",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-          },
-          body: `To=${to}&customer=${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
-        }
-      );
+      const response = await fetch(defaultUrl + "/platform/twilio/outgoing", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        },
+        body: `To=${to}&customer=${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
+      });
       if (!response.ok) {
         throw new Error(`HTTP error ${response.status}`);
-
       }
       if (response && response.status !== 200) {
         const { data } = await response.json();
         await auth.doPostError({ message: `OUTGOING_CALL ${data?.status}` });
-        return
+        return;
       }
     } catch (error: any) {
       await auth.doPostError({
         message: `OUTGOING_CALL ${miniSerializeError(error)}`,
       });
-      appDispatch(showToast({ message: error?.response?.data?.message, visible: true }))
+      appDispatch(
+        showToast({ message: error?.response?.data?.message, visible: true })
+      );
       return rejectWithValue({
         reason: "API_CALL_FAILED",
         error: miniSerializeError(error),
@@ -94,9 +92,8 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           blingNumber: `+${phone}`,
           From: `+${phone}`,
           session: _userData?.token,
-          id: _userData?.agentId
+          id: _userData?.agentId,
         },
-
       })
     );
 
@@ -106,8 +103,6 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       await auth.doPostError({
         message: `OUTGOING_CALL REJECT METHOD ${outgoingCallResult?.status}`,
       });
-      app;
-
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",
         error: miniSerializeError(outgoingCallResult.reason),

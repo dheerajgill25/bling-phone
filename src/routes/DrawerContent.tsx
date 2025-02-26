@@ -6,16 +6,19 @@ import {
   DrawerItemList,
 } from "@react-navigation/drawer";
 import { useSelector } from "react-redux";
+
+// components
+import { AppText } from "../components";
+
+//
 import { type State } from "../store/app";
-import AppText from "../components/UI/AppText";
-import { AppFontFamily } from "../theme/AppFontFamily";
-import { formatPhoneNumber } from "../util/behavior";
-import { navigationRef } from "../util/navigation";
+import { AppFontFamily } from "../theme";
+import { formatPhoneNumber, navigationRef } from "../util";
 import useUserData from "../hooks/useUserData";
 
-export default function DrawerContent(
-  props: DrawerContentComponentProps
-): React.ReactNode {
+function DrawerContent(props: DrawerContentComponentProps): React.ReactNode {
+  //
+
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
   useUserData();
@@ -34,6 +37,7 @@ export default function DrawerContent(
       });
     }
   }, [user]);
+
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -74,10 +78,6 @@ export default function DrawerContent(
       </DrawerContentScrollView>
 
       <View style={style.notes}>
-        {/* <AppText style={style.versionText}>
-          For best experience, please use Bling on your Desktop or Laptop Chrome
-          Browser
-        </AppText> */}
         <AppText style={style.versionText}>Version 1.0.20</AppText>
       </View>
     </View>
@@ -185,3 +185,5 @@ function useStyle() {
     []
   );
 }
+
+export default DrawerContent;

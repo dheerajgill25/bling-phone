@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import messaging, {
   FirebaseMessagingTypes,
 } from "@react-native-firebase/messaging";
 import inAppMessaging from "@react-native-firebase/in-app-messaging";
 import { requestNotifications } from "react-native-permissions";
 import PushNotification from "react-native-push-notification";
-import { Platform } from "react-native";
 
 interface NotificationWatcherProps {}
 

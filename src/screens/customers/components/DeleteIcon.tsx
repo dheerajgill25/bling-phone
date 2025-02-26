@@ -1,7 +1,7 @@
 import React from "react";
 import Svg, { Path } from "react-native-svg";
 
-const DeleteIcon = () => (
+const DeleteIcon = (): React.JSX.Element => (
   <Svg width="20" height="19" viewBox="0 0 12 13" fill="none">
     <Path
       d="M4.44458 5.88892V9.55558"

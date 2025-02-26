@@ -10,26 +10,35 @@ import {
   type CallInvite as TwilioCallInvite,
 } from "@twilio/voice-react-native-sdk";
 import { match } from "ts-pattern";
+
+// helpers
+
 import {
   getCallInfo,
   getCallInviteInfo,
   type CallInfo,
   type CallInviteInfo,
 } from "./";
-import { connectEvent, sendDigitsActiveCall, setActiveCallInfo, setConfId } from "./activeCall";
+import {
+  connectEvent,
+  sendDigitsActiveCall,
+  setActiveCallInfo,
+  setConfId,
+} from "./activeCall";
 import { appDispatch, type AsyncStoreSlice } from "../../app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "../../common";
-import { navigateToCallInviteScreen } from "../../../util/behavior";
-import { callMap, callInviteMap, voice } from "../../../util/voice";
-import { settlePromise } from "../../../util/settlePromise";
-import { getNavigate } from "../../../util/navigation";
-import { auth } from "../../../util/auth";
-import { showloader } from "../../loader";
+
+import {
+  auth,
+  getNavigate,
+  settlePromise,
+  callMap,
+  callInviteMap,
+  voice,
+  navigateToCallInviteScreen,
+} from "../../../util";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { resetDigits, setDigits, setQueueDialog, setRequestId } from "../../appUser";
-import { showAlert } from "../../../components/Alert";
-import { logout } from "../../user";
-import RNCallKeep from "react-native-callkeep";
+import { resetDigits, setQueueDialog, setRequestId } from "../../appUser";
 import { getAccessToken } from "../accessToken";
 
 const sliceName = "callInvite" as const;
@@ -69,18 +78,21 @@ export const receiveQueueActionTypes = generateThunkActionTypes(
 export const receiveQueueCallInvite = createTypedAsyncThunk<
   string,
   TwilioCallInvite
->(receiveQueueActionTypes.prefix, async (callInvite, { dispatch, requestId }) => {
-  callInviteMap.set(requestId, callInvite);
-  dispatch(
-    setCallInvite({
-      id: requestId,
-      info: getCallInviteInfo(callInvite),
-      status: "idle",
-    })
-  );
-  dispatch(setQueueDialog(false))
-  return requestId;
-});
+>(
+  receiveQueueActionTypes.prefix,
+  async (callInvite, { dispatch, requestId }) => {
+    callInviteMap.set(requestId, callInvite);
+    dispatch(
+      setCallInvite({
+        id: requestId,
+        info: getCallInviteInfo(callInvite),
+        status: "idle",
+      })
+    );
+    dispatch(setQueueDialog(false));
+    return requestId;
+  }
+);
 
 export const receiveMultipleCallActionTypes = generateThunkActionTypes(
   `${sliceName}/receive`
@@ -88,53 +100,59 @@ export const receiveMultipleCallActionTypes = generateThunkActionTypes(
 export const receiveMultipleCallInvite = createTypedAsyncThunk<
   string,
   TwilioCallInvite
->(receiveMultipleCallActionTypes.prefix, async (callInvite, { dispatch, requestId }) => {
-  callInviteMap.set(requestId, callInvite);
-  dispatch(
-    setCallInvite({
-      id: requestId,
-      info: getCallInviteInfo(callInvite),
-      status: "idle",
-    })
-  );
-  return requestId;
-});
+>(
+  receiveMultipleCallActionTypes.prefix,
+  async (callInvite, { dispatch, requestId }) => {
+    callInviteMap.set(requestId, callInvite);
+    dispatch(
+      setCallInvite({
+        id: requestId,
+        info: getCallInviteInfo(callInvite),
+        status: "idle",
+      })
+    );
+    return requestId;
+  }
+);
 export const receiveCallFromVOIPType = generateThunkActionTypes(
   `${sliceName}/receive`
 );
 export const receiveCallFromVOIP = createTypedAsyncThunk<
   string,
   TwilioCallInvite
->(receiveCallFromVOIPType.prefix, async (callInvite, { dispatch, requestId }) => {
-  callInviteMap.set(requestId, callInvite);
-  dispatch(
-    setCallInvite({
-      id: requestId,
-      info: getCallInviteInfo(callInvite),
-      status: "idle",
-    })
-  );
-  dispatch(setRequestId(requestId))
-  return requestId;
-});
+>(
+  receiveCallFromVOIPType.prefix,
+  async (callInvite, { dispatch, requestId }) => {
+    callInviteMap.set(requestId, callInvite);
+    dispatch(
+      setCallInvite({
+        id: requestId,
+        info: getCallInviteInfo(callInvite),
+        status: "idle",
+      })
+    );
+    dispatch(setRequestId(requestId));
+    return requestId;
+  }
+);
 
 /**
  * Accept call invite action.
  */
 export type AcceptCallInviteRejectValue =
   | {
-    reason: "ID_NOT_FOUND_MAP";
-  }
+      reason: "ID_NOT_FOUND_MAP";
+    }
   | {
-    reason: "ID_NOT_FOUND_STATE";
-  }
+      reason: "ID_NOT_FOUND_STATE";
+    }
   | {
-    reason: "STATUS_NOT_IDLE";
-  }
+      reason: "STATUS_NOT_IDLE";
+    }
   | {
-    reason: "NATIVE_MODULE_REJECTED";
-    error: SerializedError;
-  };
+      reason: "NATIVE_MODULE_REJECTED";
+      error: SerializedError;
+    };
 export const acceptActionTypes = generateThunkActionTypes(
   `${sliceName}/accept`
 );
@@ -172,9 +190,9 @@ export const acceptCallInvite = createTypedAsyncThunk<
     const _payload = await AsyncStorage.getItem("payload");
     const tokenV = await AsyncStorage.getItem("accessToken");
 
-    const _userData = JSON.parse(String(_user))
-    const payload = JSON.parse(String(_payload))
-    const accessToken: any = JSON.parse(String(tokenV))
+    const _userData = JSON.parse(String(_user));
+    const payload = JSON.parse(String(_payload));
+    const accessToken: any = JSON.parse(String(tokenV));
     const acceptResult = await settlePromise(
       voice.connect(token.value || accessToken?.value, {
         params: {
@@ -187,7 +205,7 @@ export const acceptCallInvite = createTypedAsyncThunk<
           accept: "true",
           callNotFromCampaign: "true",
           operatorName: _userData?.name,
-          session: _userData?.token
+          session: _userData?.token,
         },
       })
     );
@@ -215,11 +233,9 @@ export const acceptCallInvite = createTypedAsyncThunk<
     callMap.set(id, call);
 
     call.on(TwilioCall.Event.ConnectFailure, async (error: any) => {
-      console.error("ConnectFailure:", error)
       await dispatch(getAccessToken());
-    }
-    );
-    call.on(TwilioCall.Event.Ringing, () => console.log('ringing'))
+    });
+    call.on(TwilioCall.Event.Ringing, () => console.log("ringing"));
     call.on(TwilioCall.Event.Reconnecting, (error: any) =>
       console.log("Reconnecting:", error)
     );
@@ -249,18 +265,18 @@ export const acceptCallInvite = createTypedAsyncThunk<
  */
 export type RejectCallInviteRejectValue =
   | {
-    reason: "ID_NOT_FOUND_MAP";
-  }
+      reason: "ID_NOT_FOUND_MAP";
+    }
   | {
-    reason: "ID_NOT_FOUND_STATE";
-  }
+      reason: "ID_NOT_FOUND_STATE";
+    }
   | {
-    reason: "STATUS_NOT_IDLE";
-  }
+      reason: "STATUS_NOT_IDLE";
+    }
   | {
-    reason: "NATIVE_MODULE_REJECTED";
-    error: SerializedError;
-  };
+      reason: "NATIVE_MODULE_REJECTED";
+      error: SerializedError;
+    };
 export const rejectActionTypes = generateThunkActionTypes(
   `${sliceName}/reject`
 );
@@ -370,7 +386,7 @@ export const callInviteSlice = createSlice({
             status: action.meta.requestStatus,
           });
         })
-        .otherwise(() => { });
+        .otherwise(() => {});
     });
 
     builder.addCase(acceptCallInvite.rejected, (state, action) => {
@@ -384,7 +400,7 @@ export const callInviteSlice = createSlice({
             ...(action.payload || { error: action.error }),
           });
         })
-        .otherwise(() => { });
+        .otherwise(() => {});
     });
 
     /**
@@ -400,7 +416,7 @@ export const callInviteSlice = createSlice({
             status: action.meta.requestStatus,
           });
         })
-        .otherwise(() => { });
+        .otherwise(() => {});
     });
 
     builder.addCase(rejectCallInvite.rejected, (state, action) => {
@@ -414,7 +430,7 @@ export const callInviteSlice = createSlice({
             ...(action.payload || { error: action.error }),
           });
         })
-        .otherwise(() => { });
+        .otherwise(() => {});
     });
   },
 });

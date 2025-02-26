@@ -11,5 +11,5 @@
  */
 export const setTimeout = globalThis.setTimeout as unknown as (
   handler: () => void,
-  timeout: number,
+  timeout: number
 ) => number;

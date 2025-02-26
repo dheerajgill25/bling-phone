@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import Icon from "react-native-vector-icons/Ionicons";
 import Slider from "@react-native-community/slider";
 import TrackPlayer, {
-  Capability,
   State,
   usePlaybackState,
   useProgress,
 } from "react-native-track-player";
+import { ActivityIndicator } from "react-native-paper";
+
+// icons
+import Icon from "react-native-vector-icons/Ionicons";
+
+// components
 import { AppColor } from "../theme/AppColor";
 import { showAlert } from "./Alert";
 import TrackPlayerService from "../service/TrackPlayerService";
-import { ActivityIndicator } from "react-native-paper";
 import AppText from "./UI/AppText";
 
 interface PlayerProps {
@@ -19,12 +22,16 @@ interface PlayerProps {
 }
 
 const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
+  //
+
   const playbackState = usePlaybackState();
   const { position } = useProgress();
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [duration, setDuration] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   const trackPlayer = new TrackPlayerService();
+
   useEffect(() => {
     setupPlayer();
     return () => {
@@ -49,6 +56,7 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
       console.log("Error setting up player:", error);
     }
   };
+
   useEffect(() => {
     if (recordingUrl) {
       setIsLoading(true);
@@ -61,6 +69,7 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
       };
     }
   }, [recordingUrl]);
+
   useEffect(() => {
     if (position >= duration && duration > 0) {
       setIsPlaying(false);
@@ -85,6 +94,7 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
       console.error("Playback error:", error);
     }
   };
+
   return (
     <View style={styles.container}>
       {isLoading ? (
@@ -125,6 +135,7 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
     </View>
   );
 };
+
 const formatTime = (time: number) => {
   if (isNaN(time) || time < 0) return "00:00";
   const minutes = Math.floor(time / 60);

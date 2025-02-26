@@ -1,3 +1,4 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -7,40 +8,44 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-  Image,
 } from "react-native";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
+import { useDispatch } from "react-redux";
+
 import Icon from "react-native-vector-icons/MaterialIcons";
+
+// components
+import { AppText, AppTextInput, Select } from "../../components";
 import { AppColor, AppFontFamily } from "./../../theme";
-import AppTextInput from "../../components/UI/AppTextInput";
 import {
   doAddNewCustomer,
   getCrmDetail,
   getCrmStatus,
 } from "./../../util/customers";
-import AppText from "../../components/UI/AppText";
 import { formatPhoneNumber } from "../../util/behavior";
 import NotesComponent from "../customers/components/NotesComponent";
-import Select from "../../components/Select";
 import AppTextInputWithChips from "./AppTextInputWithChips";
 import CallMessageButton from "../CallHistory/Components/CallMessageButton";
 import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
-import { useDispatch } from "react-redux";
 import { Dispatch } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
+import { CrmDetailProp } from "./types";
 
-const AddNewContact = ({ route }: any) => {
+const AddNewContact = ({ route }: any): React.JSX.Element => {
+  //
+
   const style = useStyle();
   const navigation = useNavigation();
+
   const isView = route?.params?.req?.isView;
-  const [isDisabled, setIsDisabled] = useState(false);
+  const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const dispatch = useDispatch<Dispatch>();
-  const scrollRef = useRef<ScrollView>(null);
-  const [crmDetails, setCrmDetails] = useState<any>({
+  const scrollRef = useRef<ScrollView | null>(null);
+
+  const [crmDetails, setCrmDetails] = useState<CrmDetailProp>({
     firstName: "",
     name: "",
     phone: "",
@@ -48,18 +53,20 @@ const AddNewContact = ({ route }: any) => {
     website: "",
     linkedin: "",
     labels: "",
-    address: "", // Merged "street and city"
-    location: "", // Merged "zip, state, and country"
+    address: "",
+    location: "",
     country: "",
     state: "",
     zipcode: "",
     city: "",
+    status: "",
   });
   const [errors, setErrors] = useState<any>({
     name: "",
     phone: "",
   });
   const [crmStatus, setCrmStatus] = useState<any[]>([]);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -78,13 +85,16 @@ const AddNewContact = ({ route }: any) => {
       ),
     });
   }, [navigation]);
+
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
+
   useEffect(() => {
     getCrmStatusforSelect();
   }, []);
-  const getCustomerSummary = () => {
+
+  const getCustomerSummary = (): void => {
     getCrmDetail(route?.params?.req).then((data) => {
       data.name = data?.fullName;
       data.labels =
@@ -97,13 +107,13 @@ const AddNewContact = ({ route }: any) => {
     });
   };
 
-  const getCrmStatusforSelect = () => {
+  const getCrmStatusforSelect = (): void => {
     getCrmStatus(route?.params?.req).then((respnse) => {
       setCrmStatus(respnse);
     });
   };
 
-  const validateInputs = () => {
+  const validateInputs = (): boolean => {
     const newErrors = {
       firstName: "",
       phone: "",
@@ -124,7 +134,7 @@ const AddNewContact = ({ route }: any) => {
     return isValid;
   };
 
-  const handleSave = () => {
+  const handleSave = (): void => {
     if (validateInputs()) {
       let _details: any = { ...crmDetails };
       _details.name = `${_details.firstName}`;
@@ -142,13 +152,14 @@ const AddNewContact = ({ route }: any) => {
       Alert.alert("Error", "Name and Phone are required fields.");
     }
   };
+
   const handlePress = async ({
     to,
     recipientType,
   }: {
     to: string;
     recipientType: RecipientType;
-  }) => {
+  }): Promise<void> => {
     if (isDisabled) return;
     setIsDisabled(true);
     await initiateCall({ to, recipientType });
@@ -161,7 +172,7 @@ const AddNewContact = ({ route }: any) => {
   }: {
     to: string;
     recipientType: RecipientType;
-  }) => {
+  }): Promise<void> => {
     try {
       const tokenAction = await dispatch(getAccessToken());
       if (getAccessToken.rejected.match(tokenAction)) throw tokenAction.error;
@@ -177,11 +188,13 @@ const AddNewContact = ({ route }: any) => {
       console.error(error);
     }
   };
-  const scrollToEnd = () => {
+
+  const scrollToEnd = (): void => {
     setTimeout(() => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
+
   return (
     <>
       <KeyboardAvoidingView
@@ -322,16 +335,7 @@ const AddNewContact = ({ route }: any) => {
                 setCrmDetails={setCrmDetails}
                 crmDetails={crmDetails}
               />
-              {/* <AppTextInput
-                key="labels"
-                label="Labels"
-                placeholder="Search or Add Label"
-                placeholderTextColor={AppColor.textSecondary}
-                defaultValue={crmDetails?.labels}
-                onChangeText={(text) =>
-                  setCrmDetails({ ...crmDetails, labels: text })
-                }
-              /> */}
+
               {errors.email ? (
                 <Text style={style.errorText}>{errors.labels}</Text>
               ) : null}
@@ -339,6 +343,7 @@ const AddNewContact = ({ route }: any) => {
                 Type and Press Enter to add Label OR Select from the list below
               </Text>
             </View>
+
             <View style={style.inputLayout}>
               <AppTextInput
                 key="website"
@@ -354,6 +359,7 @@ const AddNewContact = ({ route }: any) => {
                 <Text style={style.errorText}>{errors.website}</Text>
               ) : null}
             </View>
+
             <View style={style.inputLayout}>
               <AppTextInput
                 key="linkedin"
@@ -369,6 +375,7 @@ const AddNewContact = ({ route }: any) => {
                 <Text style={style.errorText}>{errors.linkedin}</Text>
               ) : null}
             </View>
+
             <View style={style.inputLayout}>
               <AppTextInput
                 key="address"
@@ -388,6 +395,7 @@ const AddNewContact = ({ route }: any) => {
                 <Text style={style.errorText}>{errors.address}</Text>
               ) : null}
             </View>
+
             <View style={style.inputLayout}>
               <AppTextInput
                 key="City"

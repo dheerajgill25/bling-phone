@@ -3,7 +3,7 @@ import {
   type Call,
   type CallInvite,
   type AudioDevice,
-} from '@twilio/voice-react-native-sdk';
+} from "@twilio/voice-react-native-sdk";
 
 export const voice = new Voice();
 

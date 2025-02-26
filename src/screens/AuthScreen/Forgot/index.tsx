@@ -1,34 +1,38 @@
 import {
   View,
-  Text,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   Image,
   TouchableOpacity,
 } from "react-native";
-import React from "react";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { StackParamList } from "../../types";
+import React, { useState } from "react";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { styles } from "../SignIn";
-import AppText from "../../../components/UI/AppText";
-import AppTextInput from "../../../components/UI/AppTextInput";
-import { AppColor } from "../../../theme/AppColor";
-import AppButton from "../../../components/UI/AppButton";
+
+// icons
 import Icon from "react-native-vector-icons/Ionicons";
+
+// components
+import { AppButton, AppTextInput, AppText } from "../../../components";
+import { styles } from "../SignIn";
+import { AppColor } from "../../../theme";
 import { auth } from "../../../util/auth";
 import { navigationRef } from "../../../util/navigation";
+
 const BlingLogo = require("../../../../assets/icons/key-01.png");
-type forgotProp = NativeStackScreenProps<StackParamList, "Forgot">;
-const Forgot = ({ navigation }: forgotProp) => {
-  const [username, setUsername] = React.useState("");
+
+const Forgot = ({}): React.JSX.Element => {
+  //
+
+  const [username, setUsername] = useState<string>("");
   const height = useHeaderHeight();
+
   const handleSubmit = () => {
     if (!!username) {
       auth.forgotPassword(username);
     }
   };
+
   return (
     <View style={styles.container}>
       <ScrollView

@@ -1,7 +1,7 @@
-import React from 'react'
-import Svg, { Path } from 'react-native-svg';
+import React from "react";
+import Svg, { Path } from "react-native-svg";
 
-const InboundIcon = () => {
+const InboundIcon = (): React.JSX.Element => {
   return (
     <Svg width="10" height="10" viewBox="0 0 10 10" fill="none">
       <Path
@@ -16,6 +16,6 @@ const InboundIcon = () => {
       />
     </Svg>
   );
-}
+};
 
-export default InboundIcon
+export default InboundIcon;

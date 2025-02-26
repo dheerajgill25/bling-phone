@@ -1,24 +1,27 @@
-import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import Button, { type Props as ButtonProps } from '../../components/Button';
+import React from "react";
+import { Image, StyleSheet } from "react-native";
+import Button, { type Props as ButtonProps } from "../../components/Button";
 
-const BluetoothSource = require('../../../assets/icons/bluetooth.png');
-const ActiveBluetoothSource = require('../../../assets/icons/bluetooth-active.png');
+const BluetoothSource = require("../../../assets/icons/bluetooth.png");
+const ActiveBluetoothSource = require("../../../assets/icons/bluetooth-active.png");
 
-export type Props = {
+export type SelectAudioOutputDeviceButtonProps = {
   active?: boolean;
-} & Pick<ButtonProps, 'disabled' | 'onPress'>;
+} & Pick<ButtonProps, "disabled" | "onPress">;
 
-const SelectAudioOutputDeviceButton: React.FC<Props> = ({
+const SelectAudioOutputDeviceButton = ({
   active,
   disabled,
   onPress,
-}) => (
+}: SelectAudioOutputDeviceButtonProps): React.JSX.Element => (
   <Button
     size={96}
     disabled={disabled}
     onPress={onPress}
-    testID="bluetooth_button">
+    testID="bluetooth_button"
+    accessibilityLabel={undefined}
+    onLongPress={undefined}
+  >
     {active ? (
       <Image
         source={ActiveBluetoothSource}
@@ -37,7 +40,7 @@ const SelectAudioOutputDeviceButton: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: '50%',
+    maxHeight: "50%",
   },
 });
 

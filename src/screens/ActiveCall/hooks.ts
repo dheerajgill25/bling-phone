@@ -1,7 +1,9 @@
+import React from "react";
 import { useNavigation } from "@react-navigation/native";
 import { AudioDevice as TwilioAudioDevice } from "@twilio/voice-react-native-sdk";
-import React from "react";
 import { match, P } from "ts-pattern";
+import { useSelector } from "react-redux";
+
 import { State, type Dispatch } from "../../store/app";
 import { useTypedDispatch } from "../../store/common";
 import {
@@ -16,7 +18,7 @@ import {
   getAudioDevices,
   selectAudioDevice,
 } from "../../store/voice/audioDevices";
-import { StackNavigationProp } from "../types";
+import { StackNavigationProp } from "../../routes/types";
 import {
   useActiveCall,
   useActiveCallRemoteParticipant,
@@ -24,7 +26,6 @@ import {
 } from "../../hooks/activeCall";
 import { useAudioDevices } from "../../hooks/audioDevices";
 import { setDigits } from "../../store/appUser";
-import { useSelector } from "react-redux";
 
 /**
  * Hook for dialpad handlers and state.
@@ -43,12 +44,12 @@ const useDialpad = (
       match<typeof activeCall, [(s: string) => void, boolean]>(activeCall)
         .with({ info: { state: "connected" } }, (c) => [
           (dialpadInput: string) => {
-            dispatch(setDigits(dialpadInput))
+            dispatch(setDigits(dialpadInput));
             dispatch(sendDigitsActiveCall({ id: c.id, digits: dialpadInput }));
           },
           false,
         ])
-        .otherwise(() => [() => { }, true]),
+        .otherwise(() => [() => {}, true]),
     [dispatch, activeCall]
   );
 
@@ -78,7 +79,7 @@ const useMute = (
             isMuted,
           ];
         })
-        .otherwise(() => [() => { }, true, false]),
+        .otherwise(() => [() => {}, true, false]),
     [dispatch, activeCall]
   );
 
@@ -104,7 +105,7 @@ export const useHangup = (
           },
           false,
         ])
-        .otherwise(() => [() => { }, true]),
+        .otherwise(() => [() => {}, true]),
     [dispatch, activeCall]
   );
 
@@ -150,7 +151,7 @@ const matchOnAudioDevices = (
         false,
       ]
     )
-    .otherwise(() => [() => { }, true, false]);
+    .otherwise(() => [() => {}, true, false]);
 };
 
 /**
@@ -176,7 +177,7 @@ const useSelectAudioOutputDevice = (
           ([_, au]) =>
             matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
-        .otherwise(() => [() => { }, false, false]),
+        .otherwise(() => [() => {}, false, false]),
     [dispatch, audioDevices, activeCall]
   );
 
@@ -196,7 +197,7 @@ const useActiveCallScreen = (callSid?: string) => {
   const activeCall = useActiveCall(callSid);
   const remoteParticipant = useActiveCallRemoteParticipant(activeCall);
   const callStatus = useActiveCallDuration(activeCall);
-  const callInvites = useSelector((state: State) => state.appUser.callInvites)
+  const callInvites = useSelector((state: State) => state.appUser.callInvites);
   /**
    * Refresh the list of audio devices when the call screen is mounted.
    */
@@ -224,7 +225,7 @@ const useActiveCallScreen = (callSid?: string) => {
       timeoutId = setTimeout(() => {
         if (callInvites?.length > 0) {
           navigation.navigate("Multiple Incoming Call");
-          return
+          return;
         }
         navigation.navigate("App");
       }, 1000);
@@ -235,6 +236,7 @@ const useActiveCallScreen = (callSid?: string) => {
       }
     };
   }, [activeCall, navigation]);
+
   return {
     button: {
       dialpad: useDialpad(activeCall, dispatch),

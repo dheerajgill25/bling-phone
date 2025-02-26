@@ -1,6 +1,7 @@
-import { View, Text, ButtonProps } from "react-native";
 import React from "react";
-import Button from "../../components/Button";
+import { ButtonProps } from "react-native";
+
+import { Button } from "../../components";
 import Icon from "react-native-vector-icons/Ionicons";
 
 export type Props = {

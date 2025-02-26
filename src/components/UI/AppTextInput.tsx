@@ -37,9 +37,7 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
-      {label ?
-        <AppText style={styles.label}>{label}</AppText> : ''
-      }
+      {label ? <AppText style={styles.label}>{label}</AppText> : ""}
       <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput

@@ -1,30 +1,31 @@
 import React, { useEffect, useState } from "react";
 import {
-  Image,
   StyleSheet,
   TouchableOpacity,
   View,
   ActivityIndicator,
-  BackHandler,
   Platform,
 } from "react-native";
+import Clipboard from "@react-native-clipboard/clipboard";
+import { useIsFocused } from "@react-navigation/native";
+import RNRestart from "react-native-restart";
+
+// components
+import { AppText, } from "../../components";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
+
+
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
 import { useSelector } from "react-redux";
 import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
-import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
 import { showAlert } from "../../components/Alert";
-import AppText from "../../components/UI/AppText";
-import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
-import { useIsFocused } from "@react-navigation/native";
-import RNRestart from "react-native-restart";
 import { auth } from "../../util/auth";
 import { setFirstTimeLoad } from "../../store/appUser";
 

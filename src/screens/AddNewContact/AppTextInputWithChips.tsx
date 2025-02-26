@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
-import { TextInput, Chip } from "react-native-paper";
-import AppTextInput from "../../components/UI/AppTextInput";
+import { Chip } from "react-native-paper";
+
+import { AppTextInput } from "../../components";
 
 interface CrmDetails {
   labels: string[];
@@ -18,8 +19,8 @@ const AppTextInputWithChips: React.FC<Props> = ({
 }) => {
   const [text, setText] = useState<string>("");
 
-  const handleAddLabels = () => {
-    if (!text.trim()) return; // Prevent adding empty values
+  const handleAddLabels = (): void => {
+    if (!text.trim()) return;
 
     const newLabels = text
       .split(",")
@@ -31,7 +32,7 @@ const AppTextInputWithChips: React.FC<Props> = ({
       labels: [...(prev.labels || []), ...newLabels],
     }));
 
-    setText(""); // Clear input
+    setText("");
   };
 
   const handleRemoveLabel = (index: number) => {
@@ -40,9 +41,9 @@ const AppTextInputWithChips: React.FC<Props> = ({
       labels: prev.labels.filter((_, i) => i !== index),
     }));
   };
+
   return (
     <View style={styles.container}>
-      {/* TextInput for adding labels */}
       <AppTextInput
         label="Labels"
         placeholder="Search or Add Label"

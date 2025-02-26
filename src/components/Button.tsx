@@ -1,15 +1,15 @@
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
-
-type InheritedTouchableOpacityProps = Pick<
-  TouchableOpacity["props"],
-  "disabled" | "onPress" | "accessibilityLabel" | "testID" | "onLongPress"
->;
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  TouchableOpacityProps,
+} from "react-native";
 
 export type Props = React.PropsWithChildren<
   {
     size: number;
-  } & InheritedTouchableOpacityProps
+  } & TouchableOpacityProps
 >;
 
 const Button: React.FC<Props> = ({
@@ -20,6 +20,7 @@ const Button: React.FC<Props> = ({
   size,
   testID,
   onLongPress,
+  ...props
 }) => {
   const containerStyle = React.useMemo(
     () => ({
@@ -38,8 +39,8 @@ const Button: React.FC<Props> = ({
       disabled={disabled}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
-      testID={testID}
       onLongPress={onLongPress}
+      {...props}
     >
       <View style={containerStyle}>{children}</View>
     </TouchableOpacity>

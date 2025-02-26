@@ -1,16 +1,20 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
+import Sound from "react-native-sound";
+
 import DialpadButton, {
   type Props as DialpadButtonProps,
 } from "./DialpadButton";
-import Sound from "react-native-sound";
+
 let sound: Sound | null = null;
+
 Sound.setCategory("Playback", true);
 sound = new Sound("effecttick.mp3", Sound.MAIN_BUNDLE, (error) => {
   if (error) {
     console.error("Error loading sound:", error);
   }
 });
+
 const DIALPAD_DATA: [string, string][][] = [
   [
     ["1", ""],
@@ -34,7 +38,7 @@ const DIALPAD_DATA: [string, string][][] = [
   ],
 ];
 
-export type Props = {
+type Props = {
   data?: [string, string][][];
   onPress?: (value: string) => void;
 } & Pick<DialpadButtonProps, "disabled">;

@@ -1,7 +1,7 @@
-import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from "react";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const ActiveCallSource = require('../../../assets/icons/active-call.png');
+const ActiveCallSource = require("../../../assets/icons/active-call.png");
 
 export type Props = {
   callDuration: string;
@@ -33,35 +33,35 @@ const ActiveCallBanner: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    backgroundColor: 'rgb(235, 255, 235)',
-    borderBottomColor: 'green',
+    alignItems: "center",
+    backgroundColor: "rgb(235, 255, 235)",
+    borderBottomColor: "green",
     borderBottomWidth: 2,
-    display: 'flex',
-    flexDirection: 'row',
+    display: "flex",
+    flexDirection: "row",
     paddingRight: 4,
     paddingLeft: 4,
   },
   callDuration: {
     fontSize: 14,
-    fontWeight: '300',
+    fontWeight: "300",
     padding: 4,
   },
   spacer: {
     flexGrow: 1,
   },
   participant: {
-    alignItems: 'center',
-    display: 'flex',
-    flexDirection: 'row',
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "row",
     padding: 4,
   },
   participantImage: {
-    maxHeight: '50%',
-    maxWidth: '50%',
+    maxHeight: "50%",
+    maxWidth: "50%",
   },
   participantText: {
-    color: 'black',
+    color: "black",
     fontSize: 16,
   },
 });

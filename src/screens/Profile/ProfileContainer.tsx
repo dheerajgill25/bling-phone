@@ -7,42 +7,46 @@ import {
   Alert,
   ScrollView,
   Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import AppHeader from "../../components/AppHeader";
-import AppTextInput from "../../components/UI/AppTextInput";
-import { AppColor } from "../../theme/AppColor";
-import AppText from "../../components/UI/AppText";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import AppButton from "../../components/UI/AppButton";
 import * as ImagePicker from "react-native-image-picker";
-import { useDispatch, useSelector } from "react-redux";
-import { State } from "../../store/app";
-import { updateProfile } from "../../util/profile";
-import { formatPhoneNumber } from "../../util/behavior";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
+import { requestMultiple, PERMISSIONS } from "react-native-permissions";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import {
-  requestMultiple,
-  PERMISSIONS,
-} from "react-native-permissions";
-import { KeyboardAvoidingView } from "react-native";
-import Ionicons from "react-native-vector-icons/Ionicons";
-import { getProfile } from "../../store/profile";
+import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// icons
+import Ionicons from "react-native-vector-icons/Ionicons";
+
+// components
+import { AppHeader, AppTextInput, AppText, AppButton } from "../../components";
+import { AppColor, AppFontFamily } from "../../theme";
+
+import { State } from "../../store/app";
+import { formatPhoneNumber, updateProfile } from "../../util";
+
+import { getProfile } from "../../store/profile";
 import { setUserData } from "../../store/appUser";
+
 const ProfileContainer: React.FC = () => {
+  //
+
   const navigation = useNavigation();
   const isFocus = useIsFocused();
   const dispatch = useDispatch();
+
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
   const [businessName, setBusinessName] = useState<string>("");
-  const [image, setImage] = useState("");
+  const [image, setImage] = useState<string>("");
+
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
@@ -66,7 +70,7 @@ const ProfileContainer: React.FC = () => {
     }
   }, [isFocus]);
 
-  const getProfileData = async () => {
+  const getProfileData = async (): Promise<void> => {
     try {
       if (userData) {
         const client = userData?.client;
@@ -81,7 +85,7 @@ const ProfileContainer: React.FC = () => {
     }
   };
 
-  const handleImageUpload = () => {
+  const handleImageUpload = (): void => {
     Alert.alert("Upload Image", "Choose an option", [
       {
         text: "Camera",
@@ -124,6 +128,7 @@ const ProfileContainer: React.FC = () => {
       { text: "Cancel", style: "cancel" },
     ]);
   };
+
   const prepareFile = (uri: string) => {
     const fileName = uri.split("/").pop();
     const fileType = fileName?.split(".").pop();
@@ -135,9 +140,10 @@ const ProfileContainer: React.FC = () => {
     };
   };
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<void> => {
     updateProfileSave();
   };
+
   const updateProfileSave = async () => {
     try {
       setLoading(true);
@@ -172,6 +178,7 @@ const ProfileContainer: React.FC = () => {
   };
 
   const style = useStyle();
+
   return (
     <>
       <KeyboardAvoidingView
@@ -224,38 +231,11 @@ const ProfileContainer: React.FC = () => {
                 value={businessName}
                 onChangeText={setBusinessName}
               />
-              {/* {showChangePassword ? (
-                <>
-                  <AppTextInput
-                    label="New Password"
-                    secureTextEntry
-                    value={newPassword}
-                    onChangeText={setNewPassword}
-                  />
-                  <AppTextInput
-                    label="Confirm Password"
-                    secureTextEntry
-                    value={confirmPassword}
-                    onChangeText={setConfirmPassword}
-                  />
-                </>
-              ) : (
-                <AppTextInput
-                  label="Password"
-                  secureTextEntry
-                  value={password}
-                  onChangeText={setPassword}
-                />
-              )}
-              <Pressable
-                onPress={() => setShowChangePassword(!showChangePassword)}
-              >
-                <AppText style={style.changeText}>Change Password</AppText>
-              </Pressable> */}
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
       <View style={style.buttonContainer}>
         <AppButton
           label="Cancel"
@@ -273,8 +253,6 @@ const ProfileContainer: React.FC = () => {
     </>
   );
 };
-
-export default ProfileContainer;
 
 const useStyle = () =>
   useMemo(
@@ -360,3 +338,5 @@ const useStyle = () =>
       }),
     []
   );
+
+export default ProfileContainer;

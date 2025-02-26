@@ -1,15 +1,10 @@
 import React, { memo } from "react";
-import {
-  Image,
-  StyleSheet,
-  View,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
+import { StyleSheet, View, TouchableOpacity } from "react-native";
+import { useDispatch } from "react-redux";
+
 import { AppColor } from "../theme/AppColor";
 import AppText from "./UI/AppText";
 import { RecipientType } from "../store/voice/call";
-import { useDispatch } from "react-redux";
 import { Dispatch } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
@@ -17,7 +12,8 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../util/navigation";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import UserIcon from "./Icons/User.icon";
-const ChatHeader = () => {
+
+const ChatHeader = (): React.JSX.Element => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
   //@ts-ignore

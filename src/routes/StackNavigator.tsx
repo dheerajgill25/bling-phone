@@ -8,39 +8,44 @@ import {
   DrawerHeaderProps,
   DrawerNavigationOptions,
 } from "@react-navigation/drawer";
-import ActiveCall from "./ActiveCall";
-import CallInvite from "./CallInvite";
-import SignIn from "./AuthScreen/SignIn";
-import SignUp from "./AuthScreen/Signup";
-import CallHistoryScreen from "./CallHistory";
+
+// icons
+import MatIcon from "react-native-vector-icons/MaterialIcons";
+
+// components
+import { AppText, NetworkInfo, AppHeader } from "../components";
 import DrawerContent from "./DrawerContent";
-import Chat from "./Chat";
-import CustomerContainer from "./customers/CustomerContainer";
-import NetworkInfo from "../components/NetInfo";
-import { AppFontFamily } from "../theme/AppFontFamily";
-import AppText from "../components/UI/AppText";
-import { AppColor } from "../theme/AppColor";
-import ChatSupport from "./Chat/ChatSupport";
-import CallDetails from "./CallHistory/CallDetails";
+
+// helpers
+import { AppFontFamily, AppColor } from "../theme";
+
+// screens
+import ActiveCall from "../screens/ActiveCall";
+import CallInvite from "../screens/CallInvite";
+import SignIn from "../screens/AuthScreen/SignIn";
+import SignUp from "../screens/AuthScreen/Signup";
+import CallHistoryScreen from "../screens/CallHistory";
+import Chat from "../screens/Chat";
+import CustomerContainer from "../screens/customers/CustomerContainer";
+import ChatSupport from "../screens/Chat/ChatSupport";
+import CallDetails from "../screens/CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
-import Forgot from "./AuthScreen/Forgot";
-import MultipleCallInvite from "./MultipleCallInvite";
+import Forgot from "../screens/AuthScreen/Forgot";
+import MultipleCallInvite from "../screens/MultipleCallInvite";
 import MultipleCallHeader from "../components/MultipleCallHeader";
-import FiltersContainer from "./customers/filters/FiltersContainer";
-import CalendlyLinkScreen from "./customers/filters/CalendlyLinkScreen";
-import DownloadScreen from "./customers/filters/DownloadFile";
-import UploadFileScreen from "./customers/filters/UploadFileScreen";
-import AddContact from "./customers/filters/AddContact";
-import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
-import VoipIncoming from "./VoipIncoming";
+import FiltersContainer from "../screens/customers/filters/FiltersContainer";
+import CalendlyLinkScreen from "../screens/customers/filters/CalendlyLinkScreen";
+import DownloadScreen from "../screens/customers/filters/DownloadFile";
+import UploadFileScreen from "../screens/customers/filters/UploadFileScreen";
+import AddContact from "../screens/customers/filters/AddContact";
+import SelectColumnsScreen from "../screens/customers/filters/SelectColumnsScreen";
+import VoipIncoming from "../screens/VoipIncoming";
 import { type StackParamList, type DrawerParamList } from "./types";
 import { type State } from "../store/app";
-import Dialer from "./Dialer";
-import MatIcon from "react-native-vector-icons/MaterialIcons";
-import Contacts from "./Contacts";
-import AppHeader from "../components/AppHeader";
-import ProfileContainer from "./Profile/ProfileContainer";
-import AddNewContact from "./AddNewContact";
+import Dialer from "../screens/Dialer";
+import Contacts from "../screens/Contacts";
+import ProfileContainer from "../screens/Profile/ProfileContainer";
+import AddNewContact from "../screens/AddNewContact";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -56,9 +61,11 @@ const DrawerContainer = () => {
     }),
     []
   );
+
   const Header = memo((props: DrawerHeaderProps) => {
     return <AppHeader {...props} />;
   });
+
   const style = useStyle();
 
   const drawerOptions = {
@@ -207,7 +214,9 @@ const DrawerContainer = () => {
   );
 };
 
-const StackNavigator = () => {
+const StackNavigator = (): React.JSX.Element => {
+  //
+
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
 
@@ -308,8 +317,6 @@ const StackNavigator = () => {
   );
 };
 
-export default StackNavigator;
-
 const useStyle = () =>
   useMemo(
     () =>
@@ -349,3 +356,5 @@ const styles = StyleSheet.create({
     width: 20,
   },
 });
+
+export default StackNavigator;

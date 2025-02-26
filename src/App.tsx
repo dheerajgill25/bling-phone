@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { AppState, PermissionsAndroid, Platform } from "react-native";
-import StackNavigator from "./screens/StackNavigator";
+import React, { useEffect } from "react";
+import { Platform, SafeAreaView } from "react-native";
 import { PaperProvider } from "react-native-paper";
-import Toaster from "./components/Toaster";
-import Busy from "./components/Busy";
-import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import QueueDialog from "./components/QueueDialog";
+import { PERMISSIONS, request } from "react-native-permissions";
+import { OneSignal } from "react-native-onesignal";
+
+import StackNavigator from "./routes/StackNavigator";
+import { Toaster, QueueDialog } from "./components";
+
 import useVoIP from "./hooks/useVoIP";
 import { defaultStore } from "./store/app";
 import {
@@ -20,15 +21,16 @@ import { getProfile } from "./store/profile";
 import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
-import { OneSignal } from "react-native-onesignal";
-import { PERMISSIONS, request } from "react-native-permissions";
 import useUserData from "./hooks/useUserData";
 
 const deviceAPiLevel = Platform.Version;
 
-const App = () => {
+const App = (): React.JSX.Element => {
+  //
+
   useVoIP();
-  useUserData()
+  useUserData();
+
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -59,6 +61,7 @@ const App = () => {
       loaderService.hideLoader();
     };
   }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

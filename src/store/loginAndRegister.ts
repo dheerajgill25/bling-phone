@@ -10,25 +10,25 @@ const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
   | {
-    reason: "SIGNUP_REJECTED";
-  }
+      reason: "SIGNUP_REJECTED";
+    }
   | {
-    reason: "GET_ACCESS_TOKEN_REJECTED";
-  }
+      reason: "GET_ACCESS_TOKEN_REJECTED";
+    }
   | {
-    reason: "REGISTER_REJECTED";
-  };
+      reason: "REGISTER_REJECTED";
+    };
 
 export type LoginAndRegisterRejectValue =
   | {
-    reason: "LOGIN_REJECTED";
-  }
+      reason: "LOGIN_REJECTED";
+    }
   | {
-    reason: "GET_ACCESS_TOKEN_REJECTED";
-  }
+      reason: "GET_ACCESS_TOKEN_REJECTED";
+    }
   | {
-    reason: "REGISTER_REJECTED";
-  };
+      reason: "REGISTER_REJECTED";
+    };
 
 const loginAndRegisterActionTypes = generateThunkActionTypes(
   `${sliceName}/loginAndRegister`
@@ -43,7 +43,6 @@ export const loginAndRegister = createTypedAsyncThunk<
 >(
   loginAndRegisterActionTypes.prefix,
   async (params, { dispatch, rejectWithValue }) => {
-    ;
     const loginActionResult = await dispatch(login(params));
     if (login.rejected.match(loginActionResult)) {
       await dispatch(logout());
@@ -62,7 +61,6 @@ export const loginAndRegister = createTypedAsyncThunk<
         reason: "GET_ACCESS_TOKEN_REJECTED",
       });
     }
-    ;
   }
 );
 

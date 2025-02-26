@@ -11,16 +11,20 @@ import {
 } from "react-native";
 import Contacts from "react-native-contacts";
 import { Icon } from "react-native-paper";
-import { AppColor } from "../theme/AppColor";
-import { getAccessToken } from "../store/voice/accessToken";
+import { useNavigation } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
+
+// components
+import AppText from "./UI/AppText";
+
+// helpers
 import { Dispatch } from "../store/app";
+import { getAccessToken } from "../store/voice/accessToken";
+import { AppColor } from "../theme/AppColor";
 import { type RecipientType } from "../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
-import { StackNavigationProp } from "../screens/types";
-import { useNavigation } from "@react-navigation/native";
+import { StackNavigationProp } from "../routes/types";
 import { showAlert } from "./Alert";
-import AppText from "./UI/AppText";
 
 const ContactItem = ({ contact, onPress }: any) => {
   return (
@@ -43,12 +47,14 @@ const ContactItem = ({ contact, onPress }: any) => {
   );
 };
 
-const ContactsScreen = () => {
+const ContactsScreen = (): React.JSX.Element => {
+  //
+
   const [contacts, setContacts] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredContacts, setFilteredContacts] = useState<any[]>([]);
   const dispatch = useDispatch<Dispatch>();
-  const [isDisabled, setIsDisabled] = useState(false);
+  const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
 
   useEffect(() => {
@@ -170,12 +176,12 @@ const ContactsScreen = () => {
 
       <FlatList
         data={filteredContacts}
-        extraData={filteredContacts} 
+        extraData={filteredContacts}
         renderItem={({ item }) => (
           <ContactItem contact={item} onPress={toggleSelectContact} />
         )}
         keyExtractor={(item) => item?.recordID || Math.random().toString()}
-        windowSize={10} 
+        windowSize={10}
         ListEmptyComponent={
           <View>
             <AppText style={styles.noContactsText}>No contacts found</AppText>

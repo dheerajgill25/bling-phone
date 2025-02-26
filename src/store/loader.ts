@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export const sliceName = "loader" as const;
 
@@ -23,8 +23,9 @@ const loaderSlice = createSlice({
   },
 });
 
-
 export const { showloader, hideLoader } = loaderSlice.actions;
 export const loaderSliceName = loaderSlice.name;
 
 export { loaderSlice };
+
+export default loaderSlice;

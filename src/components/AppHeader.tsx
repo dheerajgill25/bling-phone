@@ -10,17 +10,21 @@ import {
   Linking,
 } from "react-native";
 import React, { useMemo, useRef, useState } from "react";
-import { AppFontFamily } from "../theme/AppFontFamily";
-import { AppColor } from "../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { DrawerActions } from "@react-navigation/native";
+
+// components
 import AppText from "./UI/AppText";
 import { showAlert } from "./Alert";
+
+// helpers
+import { AppColor } from "../theme/AppColor";
 import { logout } from "../store/user";
 import { appDispatch } from "../store/app";
 import { navigationRef } from "../util/navigation";
+import { AppFontFamily } from "../theme/AppFontFamily";
 import { setMessageModal } from "../store/appUser";
 import useUserData from "../hooks/useUserData";
 
@@ -32,9 +36,13 @@ interface MenuItem {
   onPress: () => void;
 }
 
-const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
-  const [isMenuVisible, setMenuVisible] = useState(false);
-  const modalRef = useRef<View>(null);
+const AppHeader = (
+  props: DrawerHeaderProps | NativeStackHeaderProps
+): React.JSX.Element => {
+  //
+
+  const [isMenuVisible, setMenuVisible] = useState<boolean>(false);
+  const modalRef = useRef<View | null>(null);
   const style = useStyle();
   useUserData();
   const icons = useMemo(
@@ -102,6 +110,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     ],
     [navigationRef.getCurrentRoute()?.name]
   );
+
   return (
     <View style={style.row}>
       <TouchableOpacity

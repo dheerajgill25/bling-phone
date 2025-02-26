@@ -1,13 +1,21 @@
-import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import Button, { type Props as ButtonProps } from '../../components/Button';
+import React from "react";
+import { Image, StyleSheet } from "react-native";
 
-const HideDialpadSource = require('../../../assets/icons/hide-dialpad.png');
+import Button, { type Props as ButtonProps } from "../../components/Button";
 
-export type Props = Pick<ButtonProps, 'disabled' | 'onPress'>;
+const HideDialpadSource = require("../../../assets/icons/hide-dialpad.png");
 
-const HideDialpadButton: React.FC<Props> = ({ disabled, onPress }) => (
-  <Button size={96} disabled={disabled} onPress={onPress}>
+export type Props = Pick<ButtonProps, "disabled" | "onPress">;
+
+const HideDialpadButton = ({ disabled, onPress }: Props): React.JSX.Element => (
+  <Button
+    size={96}
+    disabled={disabled}
+    onPress={onPress}
+    accessibilityLabel={undefined}
+    testID={undefined}
+    onLongPress={undefined}
+  >
     <Image
       source={HideDialpadSource}
       resizeMode="contain"
@@ -18,7 +26,7 @@ const HideDialpadButton: React.FC<Props> = ({ disabled, onPress }) => (
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: '50%',
+    maxHeight: "50%",
   },
 });
 

@@ -1,5 +1,11 @@
 import React, { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View, StyleSheet } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+  StyleSheet,
+} from "react-native";
 
 interface KeyboardAvoidingWrapperProps {
   children: ReactNode;
@@ -17,7 +23,12 @@ const KeyboardAvoidingWrapper: React.FC<KeyboardAvoidingWrapperProps> = ({
       enabled
     >
       {scrollable ? (
-        <ScrollView bounces={false} contentContainerStyle={styles.scrollContainer}>{children}</ScrollView>
+        <ScrollView
+          bounces={false}
+          contentContainerStyle={styles.scrollContainer}
+        >
+          {children}
+        </ScrollView>
       ) : (
         <View style={styles.nonScrollContainer}>{children}</View>
       )}

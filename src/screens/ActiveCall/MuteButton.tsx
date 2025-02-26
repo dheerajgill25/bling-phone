@@ -1,9 +1,9 @@
 import React from "react";
 import { Image, StyleSheet } from "react-native";
+
 import Button, { type Props as ButtonProps } from "../../components/Button";
 
 const MuteSource = require("../../../assets/icons/mute.png");
-const MuteActiveSource = require("../../../assets/icons/mute-active.png");
 
 export type Props = {
   active?: boolean;
@@ -17,21 +17,6 @@ const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
       resizeMode="contain"
       style={[styles.image, { tintColor: active ? "blue" : "black" }]}
     />
-    {/* {active ? (
-      <Image
-        accessibilityLabel="mute_active"
-        source={MuteActiveSource}
-        resizeMode="contain"
-        style={styles.image}
-      />
-    ) : (
-      <Image
-        accessibilityLabel="mute_passive"
-        source={MuteSource}
-        resizeMode="contain"
-        style={styles.image}
-      />
-    )} */}
   </Button>
 );
 

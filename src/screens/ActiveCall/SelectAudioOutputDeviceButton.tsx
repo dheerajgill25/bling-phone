@@ -1,17 +1,20 @@
 import React from "react";
 import { Image, StyleSheet } from "react-native";
-import Button from "../../components/Button";
+
+import { Button } from "../../components";
 
 const SelectAudioDeviceSource = require("../../../assets/icons/speaker.png");
 const ActiveSelectAudioDeviceSource = require("../../../assets/icons/speaker-active.png");
 
+type SelectAudioOutputDeviceButtonProp = {
+  selectedDevice: any;
+  fetchAudioDevices: () => void;
+};
+
 const SelectAudioOutputDeviceButton = ({
   selectedDevice,
   fetchAudioDevices,
-}: {
-  selectedDevice: any;
-  fetchAudioDevices: () => void;
-}) => {
+}: SelectAudioOutputDeviceButtonProp): React.JSX.Element => {
   return (
     <Button size={96} onPress={fetchAudioDevices}>
       {selectedDevice ? (

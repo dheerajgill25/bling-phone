@@ -6,4 +6,5 @@ class AppUser {
     return JSON.parse(String(token));
   };
 }
+
 export default new AppUser();

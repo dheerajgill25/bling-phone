@@ -1,11 +1,10 @@
-import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
-import CallIcon from "../../../components/Icons/CallIcon";
-import AppText from "../../../components/UI/AppText";
-import MessageIcon from "../../../components/Icons/MessageIcon";
-import { StyleSheet } from "react-native";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
-import { AppColor } from "../../../theme";
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+
+// components
+import { CallIcon, AppText, MessageIcon } from "../../../components";
+
+import { AppFontFamily, AppColor } from "../../../theme";
 
 interface CallMessageButtonProps {
   onPressCall?: () => void;
@@ -31,8 +30,6 @@ const CallMessageButton: React.FC<CallMessageButtonProps> = ({
     </View>
   );
 };
-
-export default CallMessageButton;
 
 function useStyle() {
   return StyleSheet.create({
@@ -60,3 +57,5 @@ function useStyle() {
     },
   });
 }
+
+export default CallMessageButton;

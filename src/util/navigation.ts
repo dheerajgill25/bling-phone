@@ -1,5 +1,5 @@
-import { createNavigationContainerRef } from '@react-navigation/native';
-import { type StackParamList } from '../screens/types';
+import { createNavigationContainerRef } from "@react-navigation/native";
+import { type StackParamList } from "../routes/types";
 
 export const navigationRef = createNavigationContainerRef<StackParamList>();
 

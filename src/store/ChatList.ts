@@ -1,17 +1,19 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { CallLog } from "../util/auth";
 
 export const sliceName = "chatListSlice" as const;
+
 interface PersonChatData {
   personChatList: any[];
   totalRows: number;
   currentPage: number;
 }
+
 interface IInitialState {
   chatListSlice: any;
   personChatData: PersonChatData;
   isChatLoader: boolean;
 }
+
 const initialState: IInitialState = {
   chatListSlice: [],
   personChatData: {
@@ -21,13 +23,15 @@ const initialState: IInitialState = {
   },
   isChatLoader: false,
 };
+
 const chatListSlice = createSlice({
   name: sliceName,
   initialState,
   reducers: {
     setChatList(state, action: PayloadAction<any>) {
-      const _data = action.payload?.sort((a: any, b: any) =>
-        (new Date(a.date) as any) - (new Date(b.date) as any)
+      const _data = action.payload?.sort(
+        (a: any, b: any) =>
+          (new Date(a.date) as any) - (new Date(b.date) as any)
       );
       state.chatListSlice = _data;
     },
@@ -49,8 +53,12 @@ const chatListSlice = createSlice({
     },
   },
 });
+
 export const { setChatList, setPersonChatList, chatloader } =
   chatListSlice.actions;
+
 export const chatListSliceName = chatListSlice.name;
 
 export { chatListSlice };
+
+export default chatListSlice;

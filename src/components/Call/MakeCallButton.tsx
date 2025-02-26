@@ -1,5 +1,5 @@
 import React from "react";
-import { Image, StyleSheet, View, Text } from "react-native";
+import { Image, StyleSheet } from "react-native";
 import Button, { type Props as ButtonProps } from "../../components/Button";
 
 const MakeOutgoingCallSource = require("../../../assets/icons/make-call.png");

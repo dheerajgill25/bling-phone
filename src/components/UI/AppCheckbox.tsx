@@ -9,7 +9,11 @@ interface AppCheckboxProps {
   label: string;
 }
 
-const AppCheckbox: React.FC<AppCheckboxProps> = ({ checked, onChange, label }) => {
+const AppCheckbox: React.FC<AppCheckboxProps> = ({
+  checked,
+  onChange,
+  label,
+}) => {
   const handleCheckboxPress = () => {
     onChange(!checked);
   };
@@ -19,7 +23,12 @@ const AppCheckbox: React.FC<AppCheckboxProps> = ({ checked, onChange, label }) =
   return (
     <TouchableOpacity onPress={handleCheckboxPress}>
       <View style={styles.checkboxContainer}>
-        <View style={[styles.checkbox, { backgroundColor: checkboxBackgroundColor }]}>
+        <View
+          style={[
+            styles.checkbox,
+            { backgroundColor: checkboxBackgroundColor },
+          ]}
+        >
           {checked && <View style={styles.checkmark} />}
         </View>
         <AppText style={styles.label}>{label}</AppText>

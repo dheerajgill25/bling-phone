@@ -8,8 +8,9 @@ import {
   TouchableOpacityProps,
   ActivityIndicator,
 } from "react-native";
+
 import AppText from "./AppText";
-import { AppColor } from "../../theme/AppColor";
+import { AppColor } from "../../theme";
 
 interface AppButtonProps extends TouchableOpacityProps {
   label: string;
@@ -37,7 +38,7 @@ const AppButton: React.FC<AppButtonProps> = ({
       {...props}
       style={[styles.button, { backgroundColor: buttonColor }, buttonStyle]}
       onPress={() => (onPress && !loading ? onPress() : null)}
-      disabled={loading} // Disable button when loading
+      disabled={loading}
     >
       {loading ? (
         <ActivityIndicator size="small" color={textColor} />

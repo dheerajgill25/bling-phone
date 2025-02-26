@@ -9,29 +9,35 @@ import {
   Platform,
 } from "react-native";
 import React, { useEffect, useLayoutEffect, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { useDispatch, useSelector } from "react-redux";
+import { Button } from "react-native-paper";
+
+// icons
+import Icon from "react-native-vector-icons/MaterialIcons";
+
+// components
 import AppTextInput from "../../../components/UI/AppTextInput";
 import { AppColor } from "../../../theme/AppColor";
 import AppText from "../../../components/UI/AppText";
 import AccordionList from "../components/AccordionList";
-import { useNavigation } from "@react-navigation/native";
-import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { doAddNewCustomer, getCrmDetail } from "../../../util/customers";
 import Busy from "../../../components/Busy";
-import { useDispatch, useSelector } from "react-redux";
 import { Dispatch, State } from "../../../store/app";
-import { Button } from "react-native-paper";
 import { RecipientType } from "../../../store/voice/call";
 import { getAccessToken } from "../../../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../../store/voice/call/outgoingCall";
 import { navigationRef } from "../../../util/navigation";
 
-const AddContact = ({ route }: any) => {
+const AddContact = ({ route }: any): React.JSX.Element => {
+  //
+
   const style = useStyle();
   const navigation = useNavigation();
   const isView = route?.params?.req?.isView;
   const isLoading = useSelector((state: State) => state.loader.isLoading);
-  const [isDisabled, setIsDisabled] = React.useState(false);
+  const [isDisabled, setIsDisabled] = React.useState<boolean>(false);
   const dispatch = useDispatch<Dispatch>();
 
   const [crmDetails, setCrmDetails] = useState({
@@ -49,7 +55,7 @@ const AddContact = ({ route }: any) => {
     state: "",
     zipcode: "",
     labels: "",
-    location: ""
+    location: "",
   });
 
   const [errors, setErrors] = useState<any>({
@@ -150,20 +156,24 @@ const AddContact = ({ route }: any) => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
- const handleLocationChange = (text: string) => {
-   const [country, state, zipcode] = text.split(",").map((item) => item.trim());
-   setCrmDetails({
-     ...crmDetails,
-     location: text, // Combined text for location
-     country: country || "",
-     state: state || "",
-     zipcode: zipcode || "",
-   });
-   setErrors((prevErrors: any) => ({
-     ...prevErrors,
-     location: text ? "" : prevErrors.location,
-   }));
- };
+
+  const handleLocationChange = (text: string) => {
+    const [country, state, zipcode] = text
+      .split(",")
+      .map((item) => item.trim());
+    setCrmDetails({
+      ...crmDetails,
+      location: text, // Combined text for location
+      country: country || "",
+      state: state || "",
+      zipcode: zipcode || "",
+    });
+    setErrors((prevErrors: any) => ({
+      ...prevErrors,
+      location: text ? "" : prevErrors.location,
+    }));
+  };
+
   const basicInfoInputs = [
     <>
       <AppTextInput
@@ -357,11 +367,11 @@ const AddContact = ({ route }: any) => {
   );
 };
 
-export default AddContact;
 const colors = {
   primary: "#7C54F7",
   background: "#FFFFFF",
 };
+
 function useStyle() {
   return StyleSheet.create({
     container: {
@@ -448,3 +458,5 @@ function useStyle() {
     },
   });
 }
+
+export default AddContact;

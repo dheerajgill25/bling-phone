@@ -11,14 +11,20 @@ import {
   Image,
 } from "react-native";
 import { useSelector } from "react-redux";
+import { DrawerActions } from "@react-navigation/native";
+
+// icons
+import Icon from "react-native-vector-icons/Ionicons";
+
+// components
+import { AppButton } from "../../components";
+import { showAlert } from "../../components/Alert";
+
+// helpers
 import { State } from "../../store/app";
 import { auth } from "../../util/auth";
-import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
-import { DrawerActions } from "@react-navigation/native";
-import AppButton from "../../components/UI/AppButton";
 import { AppColor } from "../../theme/AppColor";
-import { showAlert } from "../../components/Alert";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface NewChatModalProps {

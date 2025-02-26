@@ -5,6 +5,8 @@ import {
   type SerializedError,
 } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
+
+//
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { CallLog, auth } from "../util/auth";
@@ -16,6 +18,7 @@ export type CallLogsRejected = {
   reason: "LOGS_REJECTED";
   error: SerializedError;
 };
+
 export const resetCallLogs = createAction("RESET_CALL");
 const userCallLogType = generateThunkActionTypes(`${sliceName}/getLogs`);
 

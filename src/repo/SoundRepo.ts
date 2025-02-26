@@ -1,6 +1,5 @@
 import Sound from "react-native-sound";
 
-// Define a variable to store the sound instance.
 let sound: Sound | null = null;
 
 class SoundRepo {

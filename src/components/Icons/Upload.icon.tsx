@@ -1,7 +1,7 @@
 import React from "react";
 import Svg, { Path } from "react-native-svg";
 
-const UploadIcon = () => {
+const UploadIcon = (): React.JSX.Element => {
   return (
     <Svg width="17" height="17" viewBox="0 0 17 17" fill="none">
       <Path

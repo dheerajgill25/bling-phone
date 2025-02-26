@@ -15,25 +15,33 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
-import { AppColor } from "../../theme/AppColor";
-import AppText from "../../components/UI/AppText";
-import { auth } from "../../util/auth";
 import { useSelector } from "react-redux";
-import { State, appDispatch } from "../../store/app";
 import DocumentPicker from "react-native-document-picker";
-import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
-import Icon from "react-native-vector-icons/Ionicons";
-import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useIsFocused } from "@react-navigation/native";
-import { setPersonChatList } from "../../store/ChatList";
+import EmojiSelector from "react-native-emoji-selector";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
-import ChatHeader from "../../components/Header";
+import { useIsFocused } from "@react-navigation/native";
+
+// icons
+import Icon from "react-native-vector-icons/Ionicons";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+
+// components
+import { AppText, Header as ChatHeader } from "../../components";
+
+// helpers
+import { State, appDispatch } from "../../store/app";
+import { AppColor } from "../../theme/AppColor";
+import { auth } from "../../util/auth";
+import { setPersonChatList } from "../../store/ChatList";
+
 import { showToast } from "../../store/toast";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const ChatSupport = ({ route }: any) => {
+const ChatSupport = ({ route }: any): React.JSX.Element => {
+  //
+
   let { personChatList, totalRows } = useSelector(
     (state: State) => state?.chatListSlice?.personChatData
   );
@@ -44,17 +52,18 @@ const ChatSupport = ({ route }: any) => {
 
   const flatListRef = useRef<FlatList>(null);
   let data = route.params.data;
-  const [currentPage, setCurrentPage] = useState(0);
-  const onEndReachedCalledDuringMomentum = useRef(true);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showImageModal, setShowImageModal] = useState(false);
-  const [showFileModal, setShowFileModal] = useState(false);
-  const [selectedImage, setSelectImage] = useState("");
-  const [chooseType, setChooseType] = useState(false);
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const onEndReachedCalledDuringMomentum = useRef<boolean>(true);
+  const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
+  const [showImageModal, setShowImageModal] = useState<boolean>(false);
+  const [showFileModal, setShowFileModal] = useState<boolean>(false);
+  const [selectedImage, setSelectImage] = useState<string>("");
+  const [chooseType, setChooseType] = useState<boolean>(false);
   const [file, setFile] = useState<any>(null);
-  const [imageLoading, setImageLoading] = useState(true);
+  const [imageLoading, setImageLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
+
   const isFocus = useIsFocused();
-  const [loading, setLoading] = useState(false);
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
   useEffect(() => {
@@ -71,6 +80,7 @@ const ChatSupport = ({ route }: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]);
+
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
       auth.getChatDetails(
@@ -81,14 +91,17 @@ const ChatSupport = ({ route }: any) => {
       );
     }
   };
+
   useEffect(() => {
     if (data && data?.newMsgCount > 0 && !data?.seen) {
       auth.doSeenMessage(data?.id);
     }
   }, [data]);
+
   useEffect(() => {
     setCurrentPage(0);
   }, []);
+
   const userName = data?.userId;
 
   const pickDocument = async () => {
@@ -128,7 +141,8 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
-  const pickImage = async () => {
+
+  const pickImage = async (): Promise<void> => {
     setChooseType(false);
     const result = await ImagePicker.launchImageLibrary({
       mediaType: "photo",
@@ -159,7 +173,8 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
-  const sendFile = () => {
+
+  const sendFile = (): void => {
     setLoading(true);
     auth.sendFile(
       data?.profileIds,
@@ -182,7 +197,8 @@ const ChatSupport = ({ route }: any) => {
     setFile(null);
     setShowFileModal(false);
   };
-  const onEndReachedHandler = ({}) => {
+
+  const onEndReachedHandler = ({}): void => {
     if (!onEndReachedCalledDuringMomentum.current) {
       let _currentPage = currentPage;
       if (_currentPage < totalRows) {
@@ -208,12 +224,13 @@ const ChatSupport = ({ route }: any) => {
     const extension = filename.slice(lastDotIndex + 1);
     return extension.toLowerCase();
   }
+
   function isPDF(filename: string): boolean {
     const extension = getFileExtension(filename);
     return extension === "pdf";
   }
 
-  const downloadFile = async (url: string, fileName: string) => {
+  const downloadFile = async (url: string, fileName: string): Promise<void> => {
     try {
       setImageLoading(true);
       const dirs = RNFetchBlob.fs.dirs;

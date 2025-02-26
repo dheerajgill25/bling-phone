@@ -7,10 +7,15 @@ import {
   TouchableWithoutFeedback,
   ScrollView,
 } from "react-native";
+
+// icons
+import Icon from "react-native-vector-icons/Ionicons";
+
+// components
 import AppText from "./UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme";
-import Icon from "react-native-vector-icons/Ionicons";
+
 interface SelectOption {
   label: string;
   value: any;
@@ -33,25 +38,27 @@ const Select: React.FC<SelectProps> = ({
   value,
   empty,
 }) => {
-  const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<SelectOption | null>(
     null
   );
 
-  const handleSelectOption = (option: SelectOption) => {
+  const handleSelectOption = (option: SelectOption): void => {
     setSelectedOption(option);
     setModalVisible(false);
     onSelect(option.value);
   };
 
-  const closeModal = () => {
+  const closeModal = (): void => {
     setModalVisible(false);
   };
+
   useEffect(() => {
     if (value) {
       setSelectedOption({ value, label: value });
     }
   }, [value]);
+
   return (
     <View style={styles.container}>
       <AppText style={styles.label}>{label}</AppText>
@@ -62,6 +69,7 @@ const Select: React.FC<SelectProps> = ({
       >
         <AppText>{selectedOption && selectedOption.label}</AppText>
       </TouchableOpacity>
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -71,13 +79,18 @@ const Select: React.FC<SelectProps> = ({
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
-              <TouchableOpacity onPress={closeModal} style={{alignSelf:'flex-end'}}>
+              <TouchableOpacity
+                onPress={closeModal}
+                style={{ alignSelf: "flex-end" }}
+              >
                 <Icon name="close" size={24} color={AppColor.primary} />
               </TouchableOpacity>
               <ScrollView>
                 {empty ? (
                   <>
-                    <AppText style={{textAlign:'center',color:'red'}}>Add status from web portal first</AppText>
+                    <AppText style={{ textAlign: "center", color: "red" }}>
+                      Add status from web portal first
+                    </AppText>
                   </>
                 ) : (
                   <>

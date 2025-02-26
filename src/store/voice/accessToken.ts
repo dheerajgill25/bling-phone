@@ -1,28 +1,32 @@
-import { createSlice, miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
-import { fetch, defaultUrl } from "../../util/fetch";
-import { settlePromise } from "../../util/settlePromise";
+import {
+  createSlice,
+  miniSerializeError,
+  type SerializedError,
+} from "@reduxjs/toolkit";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { fetch, defaultUrl, settlePromise } from "../../util";
 import { type AsyncStoreSlice } from "../app";
 import { createTypedAsyncThunk } from "../common";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setAppUserToken } from "../appUser";
 
 export type GetAccessTokenRejectValue =
   | {
-    reason: "USER_NOT_FULFILLED";
-  }
+      reason: "USER_NOT_FULFILLED";
+    }
   | {
-    reason: "FETCH_ERROR";
-    error: SerializedError;
-  }
+      reason: "FETCH_ERROR";
+      error: SerializedError;
+    }
   | {
-    reason: "TOKEN_RESPONSE_NOT_OK";
-    statusCode: number;
-    error: SerializedError;
-  }
+      reason: "TOKEN_RESPONSE_NOT_OK";
+      statusCode: number;
+      error: SerializedError;
+    }
   | {
-    reason: "FETCH_TEXT_ERROR";
-    error: SerializedError;
-  };
+      reason: "FETCH_TEXT_ERROR";
+      error: SerializedError;
+    };
 
 export const getAccessToken = createTypedAsyncThunk<
   string,
@@ -30,55 +34,57 @@ export const getAccessToken = createTypedAsyncThunk<
   {
     rejectValue: GetAccessTokenRejectValue;
   }
->("voice/getAccessToken", async (params, { getState, rejectWithValue, dispatch }) => {
-  const user = getState().user;
+>(
+  "voice/getAccessToken",
+  async (params, { getState, rejectWithValue, dispatch }) => {
+    const user = getState().user;
 
-  if (user?.status !== "fulfilled") {
-    return rejectWithValue({
-      reason: "USER_NOT_FULFILLED",
-    });
+    if (user?.status !== "fulfilled") {
+      return rejectWithValue({
+        reason: "USER_NOT_FULFILLED",
+      });
+    }
+    const fetchResult = await settlePromise(
+      fetch(`${defaultUrl}/token/generate/${user.userId}`, {
+        method: "POST",
+      })
+    );
+    if (fetchResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "FETCH_ERROR",
+        error: miniSerializeError(fetchResult.reason),
+      });
+    }
+
+    const tokenResponse = fetchResult.value;
+
+    const tokenTextResult = await settlePromise(tokenResponse.text());
+    await AsyncStorage.setItem("accessToken", JSON.stringify(tokenTextResult));
+
+    if (!tokenResponse.ok) {
+      const error =
+        tokenTextResult.status === "fulfilled"
+          ? new Error(tokenTextResult.value)
+          : tokenTextResult.reason;
+      return rejectWithValue({
+        reason: "TOKEN_RESPONSE_NOT_OK",
+        statusCode: tokenResponse.status,
+        error: miniSerializeError(error),
+      });
+    }
+
+    if (tokenTextResult.status === "rejected") {
+      return rejectWithValue({
+        reason: "FETCH_TEXT_ERROR",
+        error: miniSerializeError(tokenTextResult.reason),
+      });
+    }
+
+    const token = tokenTextResult.value;
+    dispatch(setAppUserToken(token));
+    return token;
   }
-  const fetchResult = await settlePromise(
-    fetch(`${defaultUrl}/token/generate/${user.userId}`, {
-      method: "POST",
-    })
-  );
-  if (fetchResult.status === "rejected") {
-    return rejectWithValue({
-      reason: "FETCH_ERROR",
-      error: miniSerializeError(fetchResult.reason),
-    });
-  }
-
-  const tokenResponse = fetchResult.value;
-
-  const tokenTextResult = await settlePromise(tokenResponse.text());
-  await AsyncStorage.setItem("accessToken", JSON.stringify(tokenTextResult));
-
-  if (!tokenResponse.ok) {
-    const error =
-      tokenTextResult.status === "fulfilled"
-        ? new Error(tokenTextResult.value)
-        : tokenTextResult.reason;
-    return rejectWithValue({
-      reason: "TOKEN_RESPONSE_NOT_OK",
-      statusCode: tokenResponse.status,
-      error: miniSerializeError(error),
-    });
-  }
-
-  if (tokenTextResult.status === "rejected") {
-    return rejectWithValue({
-      reason: "FETCH_TEXT_ERROR",
-      error: miniSerializeError(tokenTextResult.reason),
-    });
-  }
-
-  const token = tokenTextResult.value;
-  dispatch(setAppUserToken(token));
-  ;
-  return token;
-});
+);
 
 export type AccessTokenState = AsyncStoreSlice<
   { value: string },

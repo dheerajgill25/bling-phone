@@ -1,7 +1,11 @@
 import React from "react";
-import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
-import { type RecipientType } from "../../store/voice/call";
+import { StyleSheet, TextInput, TouchableOpacity } from "react-native";
+
+// components
 import AppText from "../../components/UI/AppText";
+
+// helpers
+import { type RecipientType } from "../../store/voice/call";
 import { formatPhoneNumber } from "../../util/behavior";
 
 export type Props = {

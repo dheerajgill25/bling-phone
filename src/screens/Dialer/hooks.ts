@@ -1,16 +1,20 @@
-import { AudioDevice, Call as TwilioCall } from "@twilio/voice-react-native-sdk";
-import { useNavigation } from "@react-navigation/native";
 import React from "react";
+import {
+  AudioDevice,
+  Call as TwilioCall,
+} from "@twilio/voice-react-native-sdk";
+import { useNavigation } from "@react-navigation/native";
 import { match } from "ts-pattern";
+
 import { useTypedDispatch } from "../../store/common";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { type RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
-import { type StackNavigationProp } from "../types";
+import { type StackNavigationProp } from "../../routes/types";
 import { useActiveCall } from "../../hooks/activeCall";
 import { showToast } from "../../store/toast";
 import { voice } from "../../util/voice";
-import { resetDigits, setDigits } from "../../store/appUser";
+import { resetDigits } from "../../store/appUser";
 
 /**
  * Hook for the dialpad.
@@ -130,10 +134,10 @@ const useMakeOutgoingCall = (
       const idx = 0;
       const dev = audioDevices[idx % audioDevices.length];
       const { type } = dev;
-      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase()
+      type?.toLowerCase() === AudioDevice.Type.Earpiece?.toLocaleLowerCase();
       await dev.select();
       setOutgoingNumber("");
-      dispatch(resetDigits())
+      dispatch(resetDigits());
       navigation.navigate("Call", {});
     } else {
       dispatch(

@@ -1,59 +1,24 @@
-import React from 'react';
+import React from "react";
 import {
   StyleSheet,
   Text,
   View,
   Linking,
   TouchableHighlight,
-} from 'react-native';
-import { getEnvVariable } from '../../util/env';
-import packageJson from '../../../package.json';
+} from "react-native";
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#F4F4F6',
-    height: '100%',
-    display: 'flex',
-    flex: 1,
-    alignContent: 'center',
-    marginTop: 100,
-    marginHorizontal: 40,
-  },
-  header: {
-    color: '#121C2D',
-    fontSize: 24,
-    fontWeight: '700',
-    marginBottom: 10,
-  },
-  body: { flex: 1 },
-  section: {
-    marginBottom: 50,
-  },
-  highlight: {
-    color: '#0263E0',
-  },
-  channel: {
-    color: '#0263E0',
-    textDecorationLine: 'underline',
-  },
-  issueDescription: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  label: {
-    fontWeight: '700',
-  },
-  footer: {
-    height: 50,
-  },
-});
+import { getEnvVariable } from "../../util/env";
+import packageJson from "../../../package.json";
 
 const About: React.FC = () => {
+  //
+
   const slackURL = React.useMemo(() => {
-    return getEnvVariable('SLACK_URL');
+    return getEnvVariable("SLACK_URL");
   }, []);
+
   const slackChannelName = React.useMemo(() => {
-    return `#${getEnvVariable('SLACK_CHANNEL_NAME')}`;
+    return `#${getEnvVariable("SLACK_CHANNEL_NAME")}`;
   }, []);
 
   const handlePress = async () => {
@@ -87,5 +52,44 @@ const About: React.FC = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "#F4F4F6",
+    height: "100%",
+    display: "flex",
+    flex: 1,
+    alignContent: "center",
+    marginTop: 100,
+    marginHorizontal: 40,
+  },
+  header: {
+    color: "#121C2D",
+    fontSize: 24,
+    fontWeight: "700",
+    marginBottom: 10,
+  },
+  body: { flex: 1 },
+  section: {
+    marginBottom: 50,
+  },
+  highlight: {
+    color: "#0263E0",
+  },
+  channel: {
+    color: "#0263E0",
+    textDecorationLine: "underline",
+  },
+  issueDescription: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  label: {
+    fontWeight: "700",
+  },
+  footer: {
+    height: 50,
+  },
+});
 
 export default About;

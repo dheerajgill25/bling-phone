@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+
+// components
 import Dialpad from "../../components/Dialpad";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
 import EndCallButton from "../../components/Call/EndCallButton";
@@ -11,7 +13,7 @@ import useActiveCallScreen from "./hooks";
 import { callMap, voice } from "../../util/voice";
 import { useDispatch, useSelector } from "react-redux";
 import { State, appDispatch } from "../../store/app";
-import { StackScreenProps } from "../types";
+import { StackScreenProps } from "../../routes/types";
 import HoldButton from "./HoldButton";
 import { auth } from "../../util/auth";
 import { getCallInfo } from "../../store/voice/call";
@@ -25,18 +27,15 @@ import {
   setCallDisConnect,
   setCallHold,
   setCallReceipt,
-  setDigits,
   setHasAccept,
   setMuteCall,
   setRemoveMultipleCallInvity,
 } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
-import RNCallKeep from "react-native-callkeep";
 import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
-import DeviceInfo from "react-native-device-info";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;

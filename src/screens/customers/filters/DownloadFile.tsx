@@ -10,13 +10,20 @@ import {
   KeyboardAvoidingView,
   Linking,
 } from "react-native";
-import Icon from "react-native-vector-icons/MaterialIcons";
 import Share from "react-native-share";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
-import { useNavigation } from "@react-navigation/native";
-import AppText from "../../../components/UI/AppText";
-import { getCustomerTableData } from "../../../util/customers";
 import RNFS from "react-native-fs";
+import { useNavigation } from "@react-navigation/native";
+
+// icons
+import Icon from "react-native-vector-icons/MaterialIcons";
+
+// components
+import { AppText } from "../../../components";
+
+// helpers
+import { AppFontFamily } from "../../../theme";
+import { getCustomerTableData } from "../../../util";
+
 const colors = {
   primary: "#7C54F7",
   background: "#FFFFFF",
@@ -30,8 +37,11 @@ const colors = {
   subtitle: "#475467",
 };
 
-const DownloadScreen = () => {
+const DownloadScreen = (): React.JSX.Element => {
+  //
+
   const navigation = useNavigation();
+
   const [customerData, setCustomerData] = useState<any>({});
   const [filters, setFilters] = useState({
     currentPage: "0",
@@ -42,7 +52,7 @@ const DownloadScreen = () => {
     getTableData();
   }, []);
 
-  const getTableData = async () => {
+  const getTableData = async (): Promise<void> => {
     const _data = await getCustomerTableData(Number(filters.currentPage));
     setCustomerData(_data);
   };
@@ -51,13 +61,12 @@ const DownloadScreen = () => {
     if (!data || data.length === 0) {
       return "";
     }
-
     const headers = Object.keys(data[0]).join(",") + "\n";
     const rows = data.map((row) => Object.values(row).join(",")).join("\n");
-
     return headers + rows;
   };
-  const downloadCSV = async () => {
+
+  const downloadCSV = async (): Promise<void> => {
     const csvData = convertToCSV(customerData?.content || []);
     if (!csvData) {
       Alert.alert("Error", "No data available to download.");
@@ -87,10 +96,10 @@ const DownloadScreen = () => {
         await Share.open(options);
       }
     } catch (error) {
-      console.error("Error writing file: ", error);
       Alert.alert("Error", "Failed to save or open the file.");
     }
   };
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -135,6 +144,7 @@ const DownloadScreen = () => {
           </AppText>
         </View>
       </View>
+
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}

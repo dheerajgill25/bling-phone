@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
-import { StackParamList } from "../../types";
+import { StackParamList } from "../../../routes/types";
 import { type Dispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
 import AppText from "../../../components/UI/AppText";

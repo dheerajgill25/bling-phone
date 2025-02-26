@@ -4,7 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { State } from "../store/app";
 import { showToast } from "../store/toast";
 
-const Toaster = () => {
+const Toaster = (): React.JSX.Element => {
+  //
+
   const { visible, message } = useSelector((state: State) => state.toast.toast);
   const dispatch = useDispatch();
   return (

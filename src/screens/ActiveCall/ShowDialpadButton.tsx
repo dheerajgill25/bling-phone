@@ -1,10 +1,10 @@
-import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import Button, { type Props as ButtonProps } from '../../components/Button';
+import React from "react";
+import { Image, StyleSheet } from "react-native";
+import Button, { type Props as ButtonProps } from "../../components/Button";
 
-const ShowDialpadSource = require('../../../assets/icons/dialpad-dark.png');
+const ShowDialpadSource = require("../../../assets/icons/dialpad-dark.png");
 
-export type Props = Pick<ButtonProps, 'disabled' | 'onPress'>;
+export type Props = Pick<ButtonProps, "disabled" | "onPress">;
 
 const ShowDialpadButton: React.FC<Props> = ({ disabled, onPress }) => (
   <Button size={96} disabled={disabled} onPress={onPress}>
@@ -18,7 +18,7 @@ const ShowDialpadButton: React.FC<Props> = ({ disabled, onPress }) => (
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: '50%',
+    maxHeight: "50%",
   },
 });
 

@@ -7,7 +7,6 @@ import {
   type BottomTabScreenProps,
   type BottomTabNavigationProp,
 } from "@react-navigation/bottom-tabs";
-import React from "react";
 
 export type StackParamList = {
   Call: { callSid?: string };
@@ -15,7 +14,7 @@ export type StackParamList = {
   "Sign In": undefined;
   "Incoming Call": undefined;
   "Multiple Incoming Call": undefined;
-  "Forgot": undefined;
+  Forgot: undefined;
   Auth: undefined;
   SignIn: undefined;
   SignUp: undefined;
@@ -24,7 +23,7 @@ export type StackParamList = {
   Messages: undefined;
   Filters: undefined;
   ChatSupport: { data: any };
-  CallDetails: { data: any }
+  CallDetails: { data: any };
   Calendly: { req?: any };
   Download: { req?: any };
   UploadFile: { req?: any };
@@ -33,8 +32,8 @@ export type StackParamList = {
   VoipIncoming: { type?: string; uuid?: string };
   ProfileContainer: undefined;
   AddNewContact: { req?: any };
-
 };
+
 export type DrawerParamList = {
   "Incoming Call": undefined;
   Call: { callSid?: string };
@@ -48,10 +47,8 @@ export type DrawerParamList = {
   AddNewContact: undefined;
 };
 
-export type StackScreenProps<T extends keyof StackParamList> = NativeStackScreenProps<
-  StackParamList,
-  T
->;
+export type StackScreenProps<T extends keyof StackParamList> =
+  NativeStackScreenProps<StackParamList, T>;
 
 export type TabParamList = {
   Home: undefined;
@@ -59,9 +56,11 @@ export type TabParamList = {
   About: undefined;
 };
 
-export type TabNavScreenProps<T extends keyof TabParamList> = BottomTabScreenProps<TabParamList, T>;
+export type TabNavScreenProps<T extends keyof TabParamList> =
+  BottomTabScreenProps<TabParamList, T>;
 
-export type StackNavigationProp<T extends keyof StackParamList> = CompositeNavigationProp<
-  NativeStackNavigationProp<StackParamList, T>,
-  BottomTabNavigationProp<TabParamList>
->;
+export type StackNavigationProp<T extends keyof StackParamList> =
+  CompositeNavigationProp<
+    NativeStackNavigationProp<StackParamList, T>,
+    BottomTabNavigationProp<TabParamList>
+  >;

@@ -13,7 +13,7 @@ import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { StackNavigationProp } from "../types";
+import { StackNavigationProp } from "../../routes/types";
 import { formatCallHistoryTime, formatPhoneNumber } from "../../util/behavior";
 import Icon from "react-native-vector-icons/Ionicons";
 import MatIcon from "react-native-vector-icons/MaterialIcons";

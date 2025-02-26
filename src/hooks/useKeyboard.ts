@@ -7,13 +7,16 @@ const emptyCoordinates = Object.freeze({
   width: 0,
   height: 0,
 });
+
 const initialValue = {
   start: emptyCoordinates,
   end: emptyCoordinates,
 };
 
 export function useKeyboard() {
-  const [shown, setShown] = useState(false);
+  //
+
+  const [shown, setShown] = useState<boolean>(false);
   const [coordinates, setCoordinates] = useState<{
     start: any;
     end: any;
@@ -23,15 +26,18 @@ export function useKeyboard() {
   const handleKeyboardWillShow: KeyboardEventListener = (e) => {
     setCoordinates({ start: e.startCoordinates, end: e.endCoordinates });
   };
+
   const handleKeyboardDidShow: KeyboardEventListener = (e) => {
     setShown(true);
     setCoordinates({ start: e.startCoordinates, end: e.endCoordinates });
     setKeyboardHeight(e.endCoordinates.height);
   };
+
   const handleKeyboardWillHide: KeyboardEventListener = (e) => {
     setCoordinates({ start: e.startCoordinates, end: e.endCoordinates });
     setKeyboardHeight(0);
   };
+
   const handleKeyboardDidHide: KeyboardEventListener = (e) => {
     setShown(false);
     if (e) {

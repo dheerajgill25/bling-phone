@@ -1,14 +1,20 @@
 import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, TouchableOpacity, Animated } from "react-native";
-import { AppColor } from "../../theme/AppColor";
-import AppText from "../../components/UI/AppText";
-import { StackNavigationProp } from "../types";
 import { useNavigation } from "@react-navigation/native";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import { navigationRef } from "../../util/navigation";
-import UserIcon from "../../components/Icons/User.icon";
 
-const ChatCompoment = ({ data, isAlready, selected }: any) => {
+// components
+import { AppText, UserIcon } from "../../components";
+import { AppColor, AppFontFamily } from "../../theme";
+import { StackNavigationProp } from "../../routes/types";
+import { navigationRef } from "../../util";
+
+const ChatCompoment = ({
+  data,
+  isAlready,
+  selected,
+}: any): React.JSX.Element => {
+  //
+
   const navigation = useNavigation<StackNavigationProp<"Messages">>();
 
   const getInitials = (name: string) => {
@@ -102,8 +108,6 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
   );
 };
 
-export default ChatCompoment;
-
 const styles = StyleSheet.create({
   row: {
     display: "flex",
@@ -172,3 +176,5 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 });
+
+export default ChatCompoment;

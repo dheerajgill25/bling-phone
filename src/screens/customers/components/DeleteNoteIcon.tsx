@@ -1,13 +1,8 @@
 import React from "react";
 import Svg, { Circle, G, Path } from "react-native-svg";
 
-const DeleteNoteIcon = () => (
-  <Svg
-    width="51"
-    height="50"
-    viewBox="0 0 51 50"
-    fill="none"
-  >
+const DeleteNoteIcon = (): React.JSX.Element => (
+  <Svg width="51" height="50" viewBox="0 0 51 50" fill="none">
     <Circle cx="25.09" cy="25" r="25" fill="#B42318" fillOpacity="0.3" />
     <Circle
       cx="25.09"

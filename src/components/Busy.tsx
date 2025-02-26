@@ -4,7 +4,7 @@ import { loaderService } from "../service/LoaderService";
 
 export type Props = { delayMs?: number };
 
-const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
+const Busy: React.FC<Props> = ({}) => {
   const [isLoading, setIsLoading] = useState(loaderService.getLoaderState());
 
   useEffect(() => {

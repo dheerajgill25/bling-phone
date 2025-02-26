@@ -1,26 +1,32 @@
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
-import RemoteParticipant from "../../components/Call/RemoteParticipant";
-import MakeCallButton from "../../components/Call/MakeCallButton";
-import EndCallButton from "../../components/Call/EndCallButton";
-import { useCallInvite } from "./hooks";
 import { useSelector } from "react-redux";
+
+// components
+import {
+  RemoteParticipant,
+  MakeOutgoingCallButton,
+  HangupButton,
+} from "../../components";
+
+import { useCallInvite } from "./hooks";
 import { State } from "../../store/app";
 import { navigationRef } from "../../util/navigation";
 
 const TwilioLogo = require("../../../assets/icons/bling_logo.png");
 
-const CallInvite: React.FC = () => {
+const CallInvite = (): React.JSX.Element => {
   const { callInviteEntity, handleAccept, handleReject } = useCallInvite();
   const { incomingCount, hasAccept } = useSelector(
     (state: State) => state.appUser
   );
+
   if (callInviteEntity && incomingCount > 1 && !hasAccept) {
     navigationRef.current?.navigate("Multiple Incoming Call");
-    return;
+    return <></>;
   }
   if (!callInviteEntity) {
-    return null;
+    return <></>;
   }
 
   return (
@@ -32,8 +38,8 @@ const CallInvite: React.FC = () => {
       />
       <View />
       <View style={styles.buttonContainer}>
-        <MakeCallButton onPress={handleAccept} disabled={undefined} />
-        <EndCallButton onPress={handleReject} disabled={undefined} />
+        <MakeOutgoingCallButton onPress={handleAccept} disabled={undefined} />
+        <HangupButton onPress={handleReject} disabled={undefined} />
       </View>
     </View>
   );

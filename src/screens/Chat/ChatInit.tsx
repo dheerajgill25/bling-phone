@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import {
   View,
   StyleSheet,
@@ -7,37 +8,45 @@ import {
   Platform,
   Keyboard,
 } from "react-native";
-import React, { useState } from "react";
-import { Modal, TextInput, Dialog } from "react-native-paper";
-import { auth } from "../../util/auth";
+import { TextInput, Dialog } from "react-native-paper";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
-import AppText from "../../components/UI/AppText";
-import AppButton from "../../components/UI/AppButton";
-import { AppColor } from "../../theme/AppColor";
-import Icon from "react-native-vector-icons/Ionicons";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import { useKeyboard } from "../../hooks/useKeyboard";
-import { showAlert } from "../../components/Alert";
 import { useHeaderHeight } from "@react-navigation/elements";
-const ChatInit = ({
-  isVisble,
-  onClose,
-}: {
+
+import Icon from "react-native-vector-icons/Ionicons";
+
+// components
+import { AppText, AppButton } from "../../components";
+import { showAlert } from "../../components/Alert";
+
+// helpers
+import { auth } from "../../util/auth";
+import { State } from "../../store/app";
+import { AppColor, AppFontFamily } from "../../theme";
+import { useKeyboard } from "../../hooks";
+
+type ChatInitProp = {
   isVisble: boolean;
   onClose: () => void;
-}) => {
-  const [query, setQuery] = useState("");
-  const user = useSelector((state: State) => state.user);
+};
+
+const ChatInit = ({ isVisble, onClose }: ChatInitProp): React.JSX.Element => {
+  //
+
+  const [query, setQuery] = useState<string>("");
+
   const [suggestions, setSuggestions] = useState<any>([]);
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [message, setMessage] = useState("");
-  const [bottom, setBottom] = React.useState(0);
-  const { keyboardHeight, keyboardShown } = useKeyboard();
+  const [phoneNumber, setPhoneNumber] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+  const [bottom, setBottom] = useState<number>(0);
+  const [inputFocus, setInputFocus] = useState<boolean>(false);
+
+  const user = useSelector((state: State) => state.user);
+
+  const { keyboardHeight } = useKeyboard();
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-  const [inputFocus, setInputFocus] = useState(false);
+
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
@@ -58,16 +67,19 @@ const ChatInit = ({
     setQuery(text);
     setPhoneNumber(text);
   };
+
   const extractNumber = (input: string): string | null => {
     const match = input?.match(/\((\d+)\)/);
     return match ? match[1] : input;
   };
+
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
     setPhoneNumber(String(extractedNumber));
     setQuery(item);
     setSuggestions([]);
   };
+
   const handleSend = () => {
     let _phone = `+${phoneNumber}`;
     if (_phone && _phone.length >= 10 && message) {
@@ -113,8 +125,10 @@ const ChatInit = ({
     ];
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
+
   const height = useHeaderHeight();
   const _keyboardHeight = bottom > 0 ? bottom : keyboardHeight / 2;
+
   return (
     <Dialog
       style={{
@@ -135,6 +149,7 @@ const ChatInit = ({
             />
           </TouchableOpacity>
         </View>
+
         <View style={{ padding: 20 }}>
           <TextInput
             style={styles.searchInput}
@@ -160,6 +175,7 @@ const ChatInit = ({
               keyboardShouldPersistTaps="always"
             />
           )}
+
           <View style={styles.messageContainer}>
             <TextInput
               style={[styles.input]}
@@ -176,6 +192,7 @@ const ChatInit = ({
               textColor="black"
             />
           </View>
+
           <View style={styles.buttonContainer}>
             <AppButton
               onPress={onClose}

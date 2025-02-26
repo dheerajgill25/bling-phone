@@ -1,22 +1,31 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useLayoutEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
-import Icon from "react-native-vector-icons/Ionicons";
+
+//
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { navigationRef } from "../../../util/navigation";
+
 import ModalSortComponent from "../components/ModalSortComponent";
 import AppText from "../../../components/UI/AppText";
 import AppHeader from "../../../components/AppHeader";
+
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
-const Upload = require("../../../../assets/icons/Upload.png");
 const DescendingSorting = require("../../../../assets/icons/DescendingSorting.png");
-const Download = require("../../../../assets/icons/Download.png");
 
-const FiltersContainer = () => {
-  const { setOptions, goBack } = useNavigation();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [sortOptions, setSortOptions] = useState([
+const FiltersContainer = (): React.JSX.Element => {
+  //
+
+  const { setOptions } = useNavigation();
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [sortOptions, setSortOptions] = useState<
+    Array<{
+      label: string;
+      value: string;
+      selected: boolean;
+    }>
+  >([
     { label: "Updated date", value: "updateddate", selected: false },
     { label: "Name", value: "firstName", selected: false },
     { label: "Last Contact", value: "lastContactDate", selected: false },
@@ -24,7 +33,7 @@ const FiltersContainer = () => {
     { label: "Email Address", value: "email", selected: false },
   ]);
 
-  const handleSelect = (index: number) => {
+  const handleSelect = (index: number): void => {
     const updatedOptions = sortOptions.map((option, i) => ({
       ...option,
       selected: i === index,
@@ -32,7 +41,7 @@ const FiltersContainer = () => {
     setSortOptions(updatedOptions);
   };
 
-  const handleSave = () => {
+  const handleSave = (): void => {
     setModalVisible(false);
     const _sortOption = sortOptions.find((element) => element.selected);
     //@ts-ignore
@@ -45,6 +54,7 @@ const FiltersContainer = () => {
       header: (props) => <AppHeader {...props} />,
     });
   }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.optionsContainer}>
@@ -63,13 +73,6 @@ const FiltersContainer = () => {
           <AppText style={styles.optionText}>Add calendar link</AppText>
         </TouchableOpacity>
 
-        {/* <TouchableOpacity
-          onPress={() => navigationRef.navigate("UploadFile", {})}
-          style={styles.option}
-        >
-          <Image source={Upload} style={styles.icon} />
-          <AppText style={styles.optionText}>Upload file</AppText>
-        </TouchableOpacity> */}
         <TouchableOpacity
           onPress={() => setModalVisible(true)}
           style={styles.option}

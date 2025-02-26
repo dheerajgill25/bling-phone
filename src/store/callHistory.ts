@@ -7,10 +7,12 @@ interface IInitialState {
   callHistory: CallLog[];
   phoneNumber: any;
 }
+
 const initialState: IInitialState = {
   callHistory: [],
   phoneNumber: null,
 };
+
 const callHistorySlice = createSlice({
   name: sliceName,
   initialState,
@@ -23,6 +25,7 @@ const callHistorySlice = createSlice({
     },
   },
 });
+
 export const { setCallHistory, setPhoneNumber } = callHistorySlice.actions;
 export const callHistorySliceName = callHistorySlice.name;
 

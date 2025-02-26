@@ -1,14 +1,16 @@
+import React from "react";
+import { Image, StyleSheet, View } from "react-native";
 import {
   createBottomTabNavigator,
   type BottomTabNavigationOptions,
 } from "@react-navigation/bottom-tabs";
-import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+
+// components
 import ActiveCallBanner from "../components/ActiveCallBanner";
 import { useConnectedActiveCallBanner } from "../components/ActiveCallBanner/hooks";
-import Home from "./Home";
-import Dialer from "./Dialer";
-import About from "./About";
+import Home from "../screens/Home";
+import Dialer from "../screens/Dialer";
+import About from "../screens/About";
 import { type TabParamList } from "./types";
 import { getEnvVariable } from "../util/env";
 import { AppFontFamily } from "../theme/AppFontFamily";

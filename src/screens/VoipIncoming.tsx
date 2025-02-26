@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from "react";
+import { Text, ActivityIndicator, AppState } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
-import { useCallInvite } from "./CallInvite/hooks";
 import moment from "moment";
+import { useSelector } from "react-redux";
+
+//
+import { useCallInvite } from "./CallInvite/hooks";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { View, Text, ActivityIndicator, AppState } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { showAlert } from "../components/Alert";
-import RNCallKeep from "react-native-callkeep";
-import useUUID from "../hooks/useUUID";
-import { useSelector } from "react-redux";
+
 import { State } from "../store/app";
 
-const VoipIncoming = () => {
-  const { uuid } = useUUID();
+const VoipIncoming = (): React.JSX.Element => {
+  //
+
   const timestamp = useSelector((state: State) => state.appUser.timestamp);
 
   const { handleAccept } = useCallInvite();
@@ -23,7 +25,9 @@ const VoipIncoming = () => {
     "Establishing connection",
     "Connecting call",
   ];
-  const [currentMessage, setCurrentMessage] = useState(messages[0]);
+
+  const [currentMessage, setCurrentMessage] = useState<string>(messages[0]);
+
   useEffect(() => {
     if (isfocus) {
       initiateCallForAndroid();
@@ -72,24 +76,26 @@ const VoipIncoming = () => {
     }
   };
 
-  const handleCall = async () => {
+  const handleCall = async (): Promise<void> => {
     handleAccept();
   };
 
   return (
-    showLoader && (
-      <LinearGradient
-        colors={["#7e66cf", "#9281c2", "#8b63d3"]}
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <ActivityIndicator size="large" color="#fff" />
-        <Text style={{ color: "#fff", marginTop: 10 }}>{currentMessage}</Text>
-      </LinearGradient>
-    )
+    <React.Fragment>
+      {showLoader && (
+        <LinearGradient
+          colors={["#7e66cf", "#9281c2", "#8b63d3"]}
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <ActivityIndicator size="large" color="#fff" />
+          <Text style={{ color: "#fff", marginTop: 10 }}>{currentMessage}</Text>
+        </LinearGradient>
+      )}
+    </React.Fragment>
   );
 };
 

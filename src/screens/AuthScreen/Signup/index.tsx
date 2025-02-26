@@ -7,7 +7,7 @@ import {
   KeyboardAvoidingView,
   Image,
 } from "react-native";
-import { StackParamList } from "../../types";
+import { StackParamList } from "../../../routes/types";
 const BlingLogo = require("../../../../assets/icons/logo.png");
 import { useDispatch, useSelector } from "react-redux";
 import { type Dispatch, type State } from "../../../store/app";

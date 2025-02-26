@@ -9,13 +9,18 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import Icon from "react-native-vector-icons/MaterialIcons";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { doAddNewCLink, getClientSummary } from "../../../util/customers";
 import { useSelector } from "react-redux";
+
+import Icon from "react-native-vector-icons/MaterialIcons";
+
+// components
+import { Busy } from "../../../components";
+
+// helpers
+import { AppFontFamily } from "../../../theme";
+import { doAddNewCLink, getClientSummary } from "../../../util";
 import { State } from "../../../store/app";
-import Busy from "../../../components/Busy";
 
 const colors = {
   primary: "#7C54F7",
@@ -29,14 +34,19 @@ const colors = {
   iconColor: "gray",
 };
 
-const CalendlyLinkScreen = () => {
+const CalendlyLinkScreen = (): React.JSX.Element => {
+  //
+
   const navigation = useNavigation();
-  const [clientDetails, setClientDetails] = useState<any>({});
   const isFocused = useIsFocused();
-  const [url, setUrl] = useState("");
-  const [isValidUrl, setIsValidUrl] = useState(true);
-  const [success, setSuccess] = useState(false);
+
+  const [clientDetails, setClientDetails] = useState<any>({});
+  const [url, setUrl] = useState<string>("");
+  const [isValidUrl, setIsValidUrl] = useState<boolean>(true);
+  const [success, setSuccess] = useState<boolean>(false);
+
   const isLoading = useSelector((state: State) => state.loader.isLoading);
+
   const validateUrl = (text: string) => {
     const calendlyPattern = /^https:\/\/calendly\.com\/[\w-]+(\/[\w-]+)?$/;
     setIsValidUrl(calendlyPattern.test(text));
@@ -46,7 +56,7 @@ const CalendlyLinkScreen = () => {
     getCustomerSummary();
   }, [isFocused]);
 
-  const getCustomerSummary = () => {
+  const getCustomerSummary = (): void => {
     getClientSummary().then(({ data }) => {
       setClientDetails(data?.client);
     });
@@ -69,7 +79,7 @@ const CalendlyLinkScreen = () => {
     });
   }, [navigation]);
 
-  const handleSubmit = () => {
+  const handleSubmit = (): void => {
     if (url)
       doAddNewCLink(url, (success) => {
         if (success) {

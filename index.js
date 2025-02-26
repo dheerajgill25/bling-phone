@@ -1,19 +1,22 @@
-import { AppRegistry, LogBox, Platform } from "react-native";
+import React, { useEffect } from "react";
+import { AppRegistry, LogBox } from "react-native";
+import RNBootSplash from "react-native-bootsplash";
+import { NavigationContainer } from "@react-navigation/native";
+import { Provider } from "react-redux";
+import messaging from "@react-native-firebase/messaging";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// components
 import App from "./src/App";
 import { name as appName } from "./app.json";
 import "./src/util/voice";
-import RNBootSplash from "react-native-bootsplash";
-import { Provider } from "react-redux";
 import { defaultStore } from "./src/store/app";
-import { NavigationContainer } from "@react-navigation/native";
-import { navigationRef } from "./src/util/navigation";
+import { navigationRef } from "./src/util";
+
 RNBootSplash.hide({ fade: true });
 LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
-
-import messaging from "@react-native-firebase/messaging";
-import { useEffect } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { configureNotificationsWithCallKeep } from "./src/hooks/useVoIP";
+
 configureNotificationsWithCallKeep();
 
 const BlingApp = () => {
@@ -24,11 +27,10 @@ const BlingApp = () => {
     const enabled =
       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
       authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-    console.log("Authorization enabled status:", enabled);
+
     if (enabled) {
       const token = await messaging().getToken();
       AsyncStorage.setItem("firebaseToken", token);
-      console.log("Authorization asdadadadada status:", token);
     }
   }
 
@@ -44,4 +46,5 @@ const BlingApp = () => {
     </NavigationContainer>
   );
 };
+
 AppRegistry.registerComponent(appName, () => BlingApp);

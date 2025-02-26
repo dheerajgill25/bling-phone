@@ -9,36 +9,45 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { ActivityIndicator, Button, Searchbar } from "react-native-paper";
+import { useIsFocused, useRoute } from "@react-navigation/native";
 import { useSelector } from "react-redux";
+
+// icons
+import Icon from "react-native-vector-icons/Ionicons";
+
+// components
+import { AppText, AppTextInput } from "../../components";
+import NewChatModal from "./NewChatModal";
+
+// helpers
+import { AppFontFamily, AppColor } from "../../theme";
 import { auth } from "../../util/auth";
 import { appDispatch, State } from "../../store/app";
-import { useIsFocused, useRoute } from "@react-navigation/native";
-import Icon from "react-native-vector-icons/Ionicons";
-import AppText from "../../components/UI/AppText";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import { ActivityIndicator, Button, Searchbar } from "react-native-paper";
-import { AppColor } from "../../theme/AppColor";
-import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
-import AppTextInput from "../../components/UI/AppTextInput";
 
-const Chat = () => {
+const Chat = (): React.JSX.Element => {
+  //
+
   const user = useSelector((state: State) => state.user);
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
+
   let messageModal = useSelector((state: State) => state?.appUser.messageModal);
   const { params }: any = useRoute();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [filteredChatList, setFilteredChatList] = useState(chatList || []);
-  const [refreshing, setRefreshing] = useState(false);
-  const [isAlready, setIsAlready] = useState(false);
-  const [selectedNumber, setSelectedNumber] = useState("");
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [isAlready, setIsAlready] = useState<boolean>(false);
+  const [selectedNumber, setSelectedNumber] = useState<string>("");
   const isFocus = useIsFocused();
-  const [showModal, setShowModal] = useState(false);
+
+  const [showModal, setShowModal] = useState<boolean>(false);
   const flatListRef = useRef<FlatList>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
   useEffect(() => {
     if (messageModal && messageModal.show) {
       setShowModal(true);
@@ -117,6 +126,7 @@ const Chat = () => {
       flatListRef.current.scrollToIndex({ index, animated: true });
     }
   };
+
   if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
@@ -197,8 +207,6 @@ const Chat = () => {
   );
 };
 
-export default Chat;
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -258,3 +266,5 @@ const styles = StyleSheet.create({
     color: "#344054",
   },
 });
+
+export default Chat;

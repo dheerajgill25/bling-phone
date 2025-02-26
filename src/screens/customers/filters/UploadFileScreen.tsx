@@ -4,12 +4,14 @@ import Icon from "react-native-vector-icons/Feather";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
-import AppText from "../../../components/UI/AppText";
 import DocumentPicker, {
   DocumentPickerResponse,
   types,
 } from "react-native-document-picker";
 import Papa from "papaparse";
+
+import AppText from "../../../components/UI/AppText";
+
 const colors = {
   primary: "#7C54F7",
   white: "#FFFFFF",
@@ -19,7 +21,9 @@ const colors = {
   textSecondary: "#475467",
 };
 
-const UploadFileScreen = () => {
+const UploadFileScreen = ():React.JSX.Element => {
+  //
+
   const navigation = useNavigation();
   const [csv, setCSV] = useState<DocumentPickerResponse>();
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -131,6 +135,7 @@ const UploadFileScreen = () => {
     </View>
   );
 };
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
