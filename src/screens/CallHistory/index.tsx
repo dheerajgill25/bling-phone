@@ -24,15 +24,16 @@ import { getAccessToken } from "../../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import moment from "moment";
 import AppTextInput from "../../components/UI/AppTextInput";
-export const getCallTypeColor = (callType: string) => {
-  if (callType === "Missed Call" || callType === "reject_incoming_call") {
-    return "#B42318";
-  } else if (callType === "incoming_call") {
-    return "#344054";
-  } else if (callType === "outgoing_call") {
-    return "#344054";
-  }
-  return "#344054";
+
+ const getCallTypeColor = (callType:string) => {
+  const colors:any = {
+    "Missed Call": "#B42318",
+    reject_incoming_call: "#B42318",
+    incoming_call: "#344054",
+    outgoing_call: "#344054",
+    Voicemail: "#344054",
+  };
+  return colors[callType] || "#344054";
 };
 const CallHistoryScreen = () => {
   const callLogs = useSelector((state: State) => state.callHistory.callHistory);
@@ -60,7 +61,7 @@ const CallHistoryScreen = () => {
   useEffect(() => {
     setSearchQuery("");
     fetchCallLogs();
-  }, [isFocused, user]);
+  }, [user]);
 
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);

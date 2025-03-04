@@ -24,7 +24,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { AppHeader, AppTextInput, AppText, AppButton } from "../../components";
 import { AppColor, AppFontFamily } from "../../theme";
 
-import { State } from "../../store/app";
+import { appDispatch, State } from "../../store/app";
 import { formatPhoneNumber, updateProfile } from "../../util";
 
 import { getProfile } from "../../store/profile";
@@ -162,7 +162,7 @@ const ProfileContainer: React.FC = () => {
             {
               text: "Okay",
               onPress: () => {
-                dispatch(getProfile());
+                appDispatch(getProfile());
               },
             },
           ]);

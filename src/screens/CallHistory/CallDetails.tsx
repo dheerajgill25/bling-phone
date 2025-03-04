@@ -134,7 +134,16 @@ const CallDetails: React.FC = () => {
       console.error(error);
     }
   };
-
+  const getCallTypeColor = (callType: string) => {
+    const colors: any = {
+      "Missed Call": "#B42318",
+      reject_incoming_call: "#B42318",
+      incoming_call: "#344054",
+      outgoing_call: "#344054",
+      Voicemail: "#344054",
+    };
+    return colors[callType] || "#344054";
+  };
   const RecordingWrapper: React.FC = () => (
     <View style={[styles.rowContainer, styles.recordingWrapper]}>
       <View style={{ flex: 1, gap: 4 }}>
@@ -149,39 +158,38 @@ const CallDetails: React.FC = () => {
         )}
 
         <View style={[styles.rowContainer, styles.iconTextWrapper]}>
-          {data.callType === "Missed Call" && (
+          {data?.callType === "Missed Call" && (
             <MatIcon
               name="call-missed"
-              color={getCallTypeColor(data.callType)}
+              color={getCallTypeColor(data?.callType)}
               size={15}
             />
           )}
 
-          {data.callType === "incoming_call" && (
+          {data?.callType === "incoming_call" && (
             <MatCIcon
               name="phone-incoming"
-              color={getCallTypeColor(data.callType)}
+              color={getCallTypeColor(data?.callType)}
               size={15}
             />
           )}
 
-          {data.callType === "outgoing_call" && (
+          {data?.callType === "outgoing_call" && (
             <MatCIcon
               name="phone-outgoing"
-              color={getCallTypeColor(data.callType)}
+              color={getCallTypeColor(data?.callType)}
               size={15}
             />
           )}
-          {data.callType === "Voicemail" && (
+          {data?.callType === "Voicemail" && (
             <MatIcon
               name="voicemail"
-              color={getCallTypeColor(data.callType)}
+              color={getCallTypeColor(data?.callType)}
               size={15}
             />
           )}
-          {/* <InboundIcon /> */}
           <AppText style={styles.inboundText}>
-            {data.callType?.replace("_", " ")}
+            {data?.callType?.replace("_", " ")}
           </AppText>
         </View>
       </View>

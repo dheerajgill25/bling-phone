@@ -36,7 +36,6 @@ const VoipIncoming = (): React.JSX.Element => {
 
   const initiateCallForAndroid = async () => {
     const duration = moment.duration(moment().diff(timestamp)).asSeconds();
-
     if (duration < 60) {
       setShowLoader(true);
       const appState = AppState.currentState;

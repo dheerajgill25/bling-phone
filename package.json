@@ -14,7 +14,7 @@
     "ios:clean": "cd ios  && rm -rf ~/Library/Caches/CocoaPods && rm -rf Pods && rm -rf ~/Library/Developer/Xcode/DerivedData/* && pod cache clean --all && pod deintegrate && pod setup && cd .. && npm install --force &&  pod install && cd ..",
     "android:debug": "cd android && ENVFILE=.env ./gradlew clean assembleDebug  && cd ..",
     "bundle": "export ENVFILE=.env.production &&react-native bundle --platform android --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --dev false --reset-cache --assets-dest android/app/src/main/res/",
-    "android:build:release": "export ENVFILE=.env.production && cd android && ./gradlew clean assembleRelease && cd ..",
+    "android:build:release": "export ENVFILE=.env.production && cd android && gradlew clean assembleRelease && cd ..",
     "android:build:bundle": "export ENVFILE=.env.production && cd android && ./gradlew clean bundleRelease && cd ..",
     "detox:test": "detox test",
     "postinstall": "patch-package",

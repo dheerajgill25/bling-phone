@@ -7,6 +7,7 @@ import { AppText, UserIcon } from "../../components";
 import { AppColor, AppFontFamily } from "../../theme";
 import { StackNavigationProp } from "../../routes/types";
 import { navigationRef } from "../../util";
+import moment from "moment";
 
 const ChatCompoment = ({
   data,
@@ -23,14 +24,7 @@ const ChatCompoment = ({
     const lastNameInitial = nameParts[1]?.[0] || "";
     return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
   };
-
-  const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "numeric",
-    hour12: true,
-  });
+  const messageTime = moment(data?.messageTime).format("MMM D, h:mm A");
 
   // Animated value for border
   const borderColor = useRef(new Animated.Value(0)).current;
@@ -158,7 +152,6 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 12,
-    textTransform: "capitalize",
     marginBottom: 2,
     color: "#475467",
   },

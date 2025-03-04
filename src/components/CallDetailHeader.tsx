@@ -6,6 +6,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 
 // components
 import AppText from "./UI/AppText";
+import { AppColor } from "../theme/AppColor";
 
 const CallDetailHeader = ({
   route,
@@ -17,9 +18,9 @@ const CallDetailHeader = ({
         onPress={() => {
           navigation.goBack();
         }}
-        style={{ flex: 0.6 }}
+        style={{ flex: 0.5 }}
       >
-        <Icon name="arrow-back" size={20} color={"#4e3896"} />
+        <Icon name="arrow-back" size={20} color={AppColor.primary} />
       </TouchableOpacity>
       <AppText style={styles.crmDetail}>Customers Details</AppText>
     </View>
@@ -30,14 +31,12 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
+    padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: "#EAECF0",
   },
   crmDetail: {
-    flex: 1,
     color: "black",
   },
 });

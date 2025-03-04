@@ -226,7 +226,6 @@ export function initializeAuth() {
     userId: string,
     setIsLoading: (value: boolean) => void
   ) => {
-    loaderService.showLoader();
     setIsLoading(true);
     try {
       const res = await fetch(
@@ -247,7 +246,7 @@ export function initializeAuth() {
             new Date(a.createdDate).getTime()
           );
         });
-        const top10CallLogs = sortedCallLogs.slice(0, 100);
+        const top10CallLogs = sortedCallLogs.slice(0, 30);
         appDispatch(setCallHistory(top10CallLogs));
         loaderService.hideLoader();
         setIsLoading(false);
@@ -311,7 +310,7 @@ export function initializeAuth() {
 
   const getChat = async (
     userId: string,
-    setIsLoading: (value: boolean) => void
+    setIsLoading?: (value: boolean) => void
   ) => {
     loaderService.showLoader();
     if (setIsLoading) {
@@ -504,6 +503,7 @@ export function initializeAuth() {
       },
     })
       .then(async (response) => {
+        console.log("Checked")
         if (response.status == 200) {
           await AsyncStorage.setItem("oneSignalId", String(_playerId));
         }

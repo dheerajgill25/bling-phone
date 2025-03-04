@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Platform, NativeModules, AppState } from "react-native";
-import RNCallKeep from "react-native-callkeep";
+import RNCallKeep, { IOptions } from "react-native-callkeep";
 import {
   CallInvite as TwilioCallInvite,
   CallInvite,
@@ -56,6 +56,7 @@ const getUserData = async () => {
 export const configureNotificationsWithCallKeep = () => {
   messaging().setBackgroundMessageHandler(async (remoteMessage) => {
     if (remoteMessage && remoteMessage.data) {
+      RNCallKeep.backToForeground();
       const _user = await AsyncStorage.getItem("loggedInUser");
       const userData = _user ? JSON.parse(_user) : null;
       const _uuid = generateUUID();
@@ -235,7 +236,9 @@ const useVoIP = () => {
       clearTimeout(timeout);
     }
     if (Platform.OS === "android") {
-      RNCallKeep.endCall(callUUID);
+      RNCallKeep.backToForeground();
+      RNCallKeep.setCurrentCallActive(callUUID);
+
       if (navigationRef.current?.isReady()) {
         timeout = setTimeout(() => {
           navigationRef?.current?.navigate("VoipIncoming", { type: "accept" });

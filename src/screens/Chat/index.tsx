@@ -106,7 +106,7 @@ const Chat = (): React.JSX.Element => {
       setSearchQuery("");
       auth.getChat(String(user?.userId), setIsLoading);
     }
-  }, [isFocus]);
+  }, []);
 
   const onRefresh = () => {
     setRefreshing(true);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   StyleSheet,
   TouchableOpacity,
@@ -9,19 +9,18 @@ import {
 import Clipboard from "@react-native-clipboard/clipboard";
 import { useIsFocused } from "@react-navigation/native";
 import RNRestart from "react-native-restart";
+import { useSelector } from "react-redux";
 
-// components
-import { AppText, } from "../../components";
+// Components
+import { AppText } from "../../components";
 import BackspaceButton from "./BackspaceButton";
 import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
-
-
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
+
+// Hooks & Store
 import useDialer from "./hooks";
-import { useSelector } from "react-redux";
 import { appDispatch, defaultStore, State } from "../../store/app";
-import { AppColor } from "../../theme/AppColor";
 import { setTimeout } from "../../util/setTimeout";
 import { showAlert } from "../../components/Alert";
 import { getLimit } from "../../util/customers";
@@ -29,17 +28,20 @@ import { getProfile } from "../../store/profile";
 import { auth } from "../../util/auth";
 import { setFirstTimeLoad } from "../../store/appUser";
 
+// Constants
+import { AppColor } from "../../theme/AppColor";
+
 const Dialer: React.FC = () => {
-  const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
-  const [isDisabled, setIsDisabled] = useState<boolean>(false);
-  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
-  const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
-  const [loading, setLoading] = useState(false);
+  const isFocused = useIsFocused();
+
+  const [loading, setLoading] = useState(firstTimeLoad);
+  const [isDisabled, setIsDisabled] = useState(false);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
 
   useEffect(() => {
     if (firstTimeLoad) {
@@ -49,31 +51,49 @@ const Dialer: React.FC = () => {
         showAlert({
           message:
             "Your profile is being set up. Please restart the app to continue without interruption.",
-          buttons: [
-            {
-              title: "Okay",
-              onPress: handleRestartApp,
-            },
-          ],
+          buttons: [{ title: "Okay", onPress: handleRestartApp }],
         });
-      }, 2000); // Show loader for 2 seconds
+      }, 2000);
     }
+
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
     defaultStore.dispatch(getProfile());
-    if (Platform.OS == "ios") {
-      auth.saveIosToken();
-    } else {
-      auth.verifyPlayerId();
-    }
-  }, [isFocus, firstTimeLoad]);
 
-  // Handle back button press to exit the app when the restart button is clicked
-  const handleRestartApp = () => {
+    Platform.OS === "ios" ? auth.saveIosToken() : auth.verifyPlayerId();
+  }, [firstTimeLoad]);
+
+  const handleRestartApp = useCallback(() => {
     appDispatch(setFirstTimeLoad(false));
     RNRestart.restart();
-  };
+  }, []);
 
-  const backspaceButton = React.useMemo(
+  const handleDoCall = useCallback(() => {
+    if (subscriptionExpired) {
+      return showAlert({
+        message:
+          "Your subscription has ended. Please log in to your account from Bling’s browser application and upgrade to Bling Gold.",
+      });
+    }
+
+    if (user?.worker) {
+      setIsDisabled(true);
+      makeCall.handle();
+      setTimeout(() => setIsDisabled(false), 1000);
+    }
+  }, [subscriptionExpired, user, makeCall]);
+
+  const doPaste = useCallback(async () => {
+    const text = await Clipboard.getString();
+    const cleanedText = text.replace(/\D/g, ""); // Remove non-numeric characters
+
+    if (!cleanedText) {
+      showAlert({ message: "Invalid input. Please enter a valid number." });
+    } else {
+      outgoing.number.setValue(cleanedText);
+    }
+  }, [outgoing]);
+
+  const backspaceButton = useMemo(
     () =>
       dialpad.backspace.isDisabled ? (
         <View style={styles.emptyButton} />
@@ -87,44 +107,16 @@ const Dialer: React.FC = () => {
     [dialpad.backspace.isDisabled, dialpad.backspace.handle]
   );
 
-  const handleDoCall = () => {
-    if (!subscriptionExpired) {
-      if (user && user?.worker) {
-        setIsDisabled(true);
-        makeCall.handle();
-        setTimeout(() => setIsDisabled(false), 1000);
-      }
-    } else {
-      showAlert({
-        message:
-          "Your subscription has ended, please login to your account from Bling’s browser application and upgrade to Bling Gold.",
-      });
-    }
-  };
-
-  const doPaste = async () => {
-    const text = await Clipboard.getString();
-    const containsAlphabets = /[a-zA-Z]/.test(text);
-
-    if (containsAlphabets) {
-      showAlert({ message: "Invalid input. Please enter a valid number." });
-    } else {
-      const cleanedText = text.replace(/\s/g, "").replace(/[()\-]/g, "");
-      outgoing.number.setValue(cleanedText);
-    }
-  };
-
   return (
     <View style={styles.container} testID="dialer">
-      {loading && (
+      {loading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={AppColor.primary} />
           <AppText style={styles.loaderText}>
             We are setting up your profile...
           </AppText>
         </View>
-      )}
-      {!loading && (
+      ) : (
         <>
           <View style={styles.spacer} />
           <View style={styles.remoteParticipant}>
@@ -149,7 +141,7 @@ const Dialer: React.FC = () => {
           <View style={styles.buttons}>
             <MakeCallButton
               disabled={
-                isDisabled || makeCall.isDisabled || !(user && user?.worker)
+                isDisabled || makeCall.isDisabled || !(user && user.worker)
               }
               onPress={handleDoCall}
             />
@@ -165,9 +157,7 @@ const Dialer: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
+    flex: 1,
     backgroundColor: AppColor.white,
   },
   spacer: {
@@ -179,7 +169,6 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   buttons: {
-    display: "flex",
     flexDirection: "row",
     paddingLeft: 100,
   },
@@ -194,7 +183,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderColor: "#D0D5DD",
@@ -205,10 +193,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   loaderContainer: {
-    position: "absolute",
-    top: "50%",
-    // left: "50%",
-    // transform: [{ translateX: -100 }, { translateY: -50 }],
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -216,20 +201,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 16,
     color: AppColor.primary,
-  },
-  restartButton: {
-    marginTop: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: AppColor.primary,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: AppColor.primary,
-  },
-  restartButtonText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
   },
 });
 
