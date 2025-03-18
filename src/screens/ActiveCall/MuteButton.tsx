@@ -10,7 +10,7 @@ export type Props = {
 } & Pick<ButtonProps, "disabled" | "onPress">;
 
 const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
-  <Button size={96} disabled={disabled} onPress={onPress} testID="mute_button">
+  <Button outline disabled={disabled} onPress={onPress} testID="mute_button">
     <Image
       accessibilityLabel="mute_passive"
       source={MuteSource}
@@ -37,7 +37,8 @@ const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: "50%",
+    height: 30,
+    width: 30,
   },
 });
 

@@ -13,7 +13,7 @@ const SelectAudioOutputDeviceButton = ({
   fetchAudioDevices: () => void;
 }) => {
   return (
-    <Button size={96} onPress={fetchAudioDevices}>
+    <Button size={96} outline onPress={fetchAudioDevices}>
       {selectedDevice ? (
         <Image
           source={ActiveSelectAudioDeviceSource}
@@ -33,7 +33,8 @@ const SelectAudioOutputDeviceButton = ({
 
 const styles = StyleSheet.create({
   image: {
-    maxHeight: "50%",
+    height: 30,
+    width: 30,
   },
 });
 

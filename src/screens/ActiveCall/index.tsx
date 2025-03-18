@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import Dialpad from "../../components/Dialpad";
 import RemoteParticipant from "../../components/Call/RemoteParticipant";
 import EndCallButton from "../../components/Call/EndCallButton";
@@ -37,6 +37,8 @@ import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
 import DeviceInfo from "react-native-device-info";
+import TransferButton from "./TransferButton";
+import EndCallModal from "../Transfer-Call/components/EndCallModal";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -56,6 +58,9 @@ const ActiveCall: React.FC<Props> = ({
   const dispatch = useDispatch();
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
+  const transferCallInfo = useSelector(
+    (state: State) => state.transferListSlice.transferCallInfo
+  );
   const incomingCount = useSelector(
     (state: State) => state.appUser.incomingCount
   );
@@ -64,6 +69,8 @@ const ActiveCall: React.FC<Props> = ({
   const isHold = useSelector((state: State) => state.appUser.isHold);
   const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
   const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
+  const [openEndTransferModal, setOpenEndTransferModal] =
+    useState<boolean>(false);
   const currentCall = useSelector(
     (state: State) => state.voice.call.activeCall
   );
@@ -190,6 +197,7 @@ const ActiveCall: React.FC<Props> = ({
             dialpad={dialpad}
             hangup={hangup}
             handleEndCall={handleEndCall}
+            setOpenEndTransferModal={setOpenEndTransferModal}
           />
         </React.Fragment>
       ) : (
@@ -203,9 +211,17 @@ const ActiveCall: React.FC<Props> = ({
           selectedDevice={selectedDevice}
           fetchAudioDevices={fetchAudioDevices}
           handleEndCall={handleEndCall}
+          transferCallInfo={transferCallInfo}
+          setOpenEndTransferModal={setOpenEndTransferModal}
         />
       )}
       <View style={styles.containerSpacer} />
+      {openEndTransferModal && (
+        <EndCallModal
+          modalVisible={openEndTransferModal}
+          setModalVisible={() => setOpenEndTransferModal(false)}
+        />
+      )}
     </View>
   );
 };
@@ -214,6 +230,7 @@ const DialpadView = ({
   dialpad,
   hangup,
   handleEndCall,
+  setOpenEndTransferModal,
 }: {
   dialpad: {
     isDisabled: boolean;
@@ -222,6 +239,7 @@ const DialpadView = ({
   };
   hangup: { isDisabled: boolean; handle: () => void };
   handleEndCall: () => void;
+  setOpenEndTransferModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) => (
   <>
     <Dialpad disabled={dialpad.isDisabled} onPress={dialpad.handle} />
@@ -246,6 +264,8 @@ const CallControlView = ({
   selectedDevice,
   fetchAudioDevices,
   handleEndCall,
+  transferCallInfo,
+  setOpenEndTransferModal,
 }: {
   isMuted: boolean;
   isHold: boolean;
@@ -256,6 +276,8 @@ const CallControlView = ({
   selectedDevice: any;
   fetchAudioDevices: () => void;
   handleEndCall: () => void;
+  transferCallInfo: any[];
+  setOpenEndTransferModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   return (
     <>
@@ -273,9 +295,26 @@ const CallControlView = ({
           selectedDevice={selectedDevice}
           fetchAudioDevices={fetchAudioDevices}
         />
-        <HoldButton active={isHold} onPress={handleHold} />
       </View>
-      <EndCallButton disabled={hangup.isDisabled} onPress={handleEndCall} />
+      <View style={styles.buttonBox}>
+        <HoldButton active={isHold} onPress={handleHold} />
+        <TransferButton
+          isTransferred={transferCallInfo && transferCallInfo.length > 0}
+          disabled={false}
+          onPress={() =>
+            navigationRef.current?.navigate("TransferCallContainer")
+          }
+        />
+      </View>
+
+      <EndCallButton
+        disabled={hangup.isDisabled}
+        onPress={() =>
+          transferCallInfo && transferCallInfo.length > 0
+            ? setOpenEndTransferModal(true)
+            : handleEndCall()
+        }
+      />
     </>
   );
 };
@@ -298,6 +337,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    columnGap: 30,
+    rowGap: 30,
+    marginBottom: 20,
   },
   buttonSpacer: {
     width: 96,
@@ -307,6 +349,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginVertical: 10,
     color: "black",
+  },
+  transferEndButton: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 40,
+  },
+  endText: {
+    textAlign: "center",
+    fontSize: 15,
+    color: "red",
+    textDecorationLine: "underline",
   },
 });
 

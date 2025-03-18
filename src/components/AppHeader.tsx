@@ -1,6 +1,5 @@
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Image,
@@ -8,6 +7,7 @@ import {
   Modal,
   Pressable,
   Linking,
+  Platform,
 } from "react-native";
 import React, { useMemo, useRef, useState } from "react";
 import { AppFontFamily } from "../theme/AppFontFamily";
@@ -144,31 +144,33 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       >
         <Icon name="ellipsis-vertical-sharp" size={20} color="black" />
       </TouchableOpacity>
-      <Modal
-        transparent={true}
-        visible={isMenuVisible}
-        onRequestClose={() => setMenuVisible(false)}
-        animationType="fade"
-      >
-        <Pressable
-          style={style.overlay}
-          onPress={() => setMenuVisible(false)}
-        />
-        <View style={style.menuContainer}>
-          <View style={style.menu} ref={modalRef}>
-            {menuItems.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                style={style.menuItem}
-                onPress={item.onPress}
-              >
-                {item.icon}
-                <AppText style={style.menuLabel}>{item.label}</AppText>
-              </TouchableOpacity>
-            ))}
+      {isMenuVisible && (
+        <Modal
+          transparent={true}
+          visible={isMenuVisible}
+          onRequestClose={() => setMenuVisible(false)}
+          animationType="fade"
+        >
+          <Pressable
+            style={style.overlay}
+            onPress={() => setMenuVisible(false)}
+          />
+          <View style={style.menuContainer}>
+            <View style={style.menu} ref={modalRef}>
+              {menuItems.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={style.menuItem}
+                  onPress={item.onPress}
+                >
+                  {item.icon}
+                  <AppText style={style.menuLabel}>{item.label}</AppText>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
+      )}
     </View>
   );
 };
@@ -208,7 +210,7 @@ const useStyle = () =>
         },
         menuContainer: {
           position: "absolute",
-          top: 120,
+          top: Platform.OS === "ios" ? 120 : 50,
           right: 16,
           width: width * 0.5,
           backgroundColor: "#fff",

@@ -1,27 +1,34 @@
-import React, { useEffect, useState } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import {
   View,
   Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
   ScrollView,
   Image,
+  TouchableOpacity,
+  StyleSheet,
 } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
+import { ActivityIndicator } from "react-native-paper";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { AppColor } from "../../theme";
 import TableComponent from "./components/TableComponent";
 import Pagination from "./components/Pagination";
+import AppTextInput from "../../components/UI/AppTextInput";
+import AppText from "../../components/UI/AppText";
 import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
-import { useIsFocused } from "@react-navigation/native";
-import AppTextInput from "../../components/UI/AppTextInput";
-import { ActivityIndicator } from "react-native-paper";
-import AppText from "../../components/UI/AppText";
-import { AppColor } from "../../theme";
+
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
 const WarmLeads = require("../../../assets/new/warm_leads.png");
 const NotSelected = require("../../../assets/new/not_selected.png");
+
 const colors = {
   background: "#fff",
   headerText: "#000",
@@ -37,81 +44,117 @@ const colors = {
 
 const CustomerContainer: React.FC = ({ route }: any) => {
   const sort = route?.params?.filter;
-  const [customerData, setCustomerData] = useState<any>({});
-  const [summaryData, setSummaryData] = useState<any>({});
   const isFocused = useIsFocused();
+
+  // State variables
+  const [customerData, setCustomerData] = useState<any>(null);
+  const [summaryData, setSummaryData] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
-  const [searchTimeout, setSearchTimeout] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  // Memoized Data to Prevent Unnecessary API Calls
+  const dataCache = useRef<{ tableData: any; summaryData: any }>({
+    tableData: null,
+    summaryData: null,
+  });
+
+  // Fetch Data
+  const getTableData = useCallback(async () => {
+    if (dataCache.current.tableData && dataCache.current.summaryData) {
+      setCustomerData(dataCache.current.tableData);
+      setSummaryData(dataCache.current.summaryData);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const [tableResponse, summaryResponse] = await Promise.all([
+        getCustomerTableData(
+          currentPage,
+          firstName.length > 1 ? firstName : "",
+          sort
+        ),
+        getCrmSummary(),
+      ]);
+
+      setCustomerData(tableResponse);
+      setSummaryData(summaryResponse?.data);
+
+      // Cache Data
+      dataCache.current.tableData = tableResponse;
+      dataCache.current.summaryData = summaryResponse?.data;
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentPage, firstName, sort]);
+
+  // Fetch Data on Focus or Parameter Change
   useEffect(() => {
-    getTableData();
-  }, [isFocused, currentPage, sort]);
+    if (isFocused) {
+      getTableData();
+    }
+  }, [isFocused, getTableData]);
 
-  const getTableData = async () => {
-    const _data = await getCustomerTableData(
-      currentPage,
-      firstName.length > 1 ? firstName : "",
-      sort
-    );
-    const _summary = await getCrmSummary();
-    setSummaryData(_summary?.data);
-    setCustomerData(_data);
-    setIsLoading(false);
-  };
-
+  // Handle Search with Debounce
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);
-    if (searchTimeout) {
-      clearTimeout(searchTimeout);
-    }
-    const timeout = setTimeout(() => {
+    setTimeout(() => {
       getTableData();
-    }, 1000); // 500ms delay
-    setSearchTimeout(timeout);
+    }, 800); // 800ms delay
   };
-  if (isLoading) {
+
+  // Memoized Summary Data to Avoid Recalculations
+  const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
+
+  if (isLoading && !customerData) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <View style={styles.loaderContainer}>
         <ActivityIndicator />
         <AppText style={{ color: AppColor.textPrimary }}>Loading</AppText>
       </View>
     );
   }
+
   return (
     <View style={styles.container}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 50 }}
         nestedScrollEnabled={true}
       >
+        {/* Summary Stats */}
         <View style={styles.statsContainer}>
-          <View style={styles.statBox}>
-            <Image source={TotalCustomer} style={styles.icons} />
-            <Text style={styles.statLabel}>Total Customers</Text>
-            <Text style={styles.statNumber}>{summaryData?.total}</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Image source={HotLead} style={styles.icons} />
-
-            <Text style={styles.statLabel}>Hot Leads</Text>
-            <Text style={styles.statNumber}>{summaryData?.hot}</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Image source={WarmLeads} style={styles.icons} />
-
-            <Text style={styles.statLabel}>Warm Leads</Text>
-            <Text style={styles.statNumber}>{summaryData?.warm}</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Image source={NotSelected} style={styles.icons} />
-
-            <Text style={styles.statLabel}>Not Selected</Text>
-            <Text style={styles.statNumber}>{summaryData?.other}</Text>
-          </View>
+          {[
+            {
+              label: "Total Customers",
+              value: memoizedSummary?.total,
+              icon: TotalCustomer,
+            },
+            { label: "Hot Leads", value: memoizedSummary?.hot, icon: HotLead },
+            {
+              label: "Warm Leads",
+              value: memoizedSummary?.warm,
+              icon: WarmLeads,
+            },
+            {
+              label: "Not Selected",
+              value: memoizedSummary?.other,
+              icon: NotSelected,
+            },
+          ].map((item, index) => (
+            <View key={index} style={styles.statBox}>
+              <Image source={item.icon} style={styles.icons} />
+              <Text style={styles.statLabel}>{item.label}</Text>
+              <Text style={styles.statNumber}>{item.value ?? 0}</Text>
+            </View>
+          ))}
         </View>
 
+        {/* Search Bar */}
         <View style={styles.searchContainer}>
           <AppTextInput
             inputStyle={styles.searchInput}
@@ -129,32 +172,28 @@ const CustomerContainer: React.FC = ({ route }: any) => {
             <Text style={styles.searchButtonText}>Options</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Customer Table */}
         <TableComponent tableData={customerData?.content} />
       </ScrollView>
-      {customerData &&
-        customerData?.content &&
-        customerData?.content?.length > 0 && (
-          <View style={styles.paginationComponent}>
-            <Pagination
-              totalPages={customerData?.totalPages}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-            />
-          </View>
-        )}
+
+      {/* Pagination */}
+      {customerData?.content?.length > 0 && (
+        <View style={styles.paginationComponent}>
+          <Pagination
+            totalPages={customerData?.totalPages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  headerText: {
-    fontSize: 18,
-    color: colors.headerText,
-  },
+  container: { flex: 1, backgroundColor: colors.background },
+  loaderContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   statsContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -170,13 +209,6 @@ const styles = StyleSheet.create({
     borderColor: colors.statBoxBorder,
     paddingVertical: 20,
     paddingHorizontal: 16,
-    shadowColor: "#fff",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
     flex: 1,
     elevation: 5,
   },
@@ -184,13 +216,11 @@ const styles = StyleSheet.create({
     fontSize: 30,
     color: colors.statNumber,
     fontFamily: AppFontFamily.INTER_BOLD,
-    lineHeight: 38,
   },
   statLabel: {
     fontSize: 14,
     color: colors.statLabel,
     fontFamily: AppFontFamily.INTER_REGULAR,
-    lineHeight: 20,
   },
   searchContainer: {
     flexDirection: "row",
@@ -200,10 +230,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchInput: {
-    paddingVertical: 5,
-    // borderWidth: 1,
-    // borderColor: colors.searchInputBorder,
-    // borderRadius: 8,
+    paddingVertical: 8,
     marginRight: 8,
     color: colors.headerText,
     fontFamily: AppFontFamily.INTER_REGULAR,
@@ -213,11 +240,9 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
   },
-
   searchButtonText: {
     color: colors.searchButtonText,
     fontSize: 14,
-    lineHeight: 20,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   paginationComponent: {
@@ -227,10 +252,7 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: colors.paginationBackground,
   },
-  icons: {
-    height: 20,
-    width: 20,
-  },
+  icons: { height: 20, width: 20 },
 });
 
 export default CustomerContainer;

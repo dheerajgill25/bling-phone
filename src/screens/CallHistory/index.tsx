@@ -1,13 +1,7 @@
-import React, { useEffect, useState, Fragment } from "react";
-import {
-  View,
-  FlatList,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from "react-native";
+import React, { useEffect, useState, Fragment, useMemo } from "react";
+import { View, FlatList, StyleSheet, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { ActivityIndicator, Searchbar } from "react-native-paper";
+import { ActivityIndicator } from "react-native-paper";
 import { CallLog, auth } from "../../util/auth";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme/AppColor";
@@ -22,30 +16,27 @@ import { Dispatch, State } from "../../store/app";
 import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
-import moment from "moment";
 import AppTextInput from "../../components/UI/AppTextInput";
+
 export const getCallTypeColor = (callType: string) => {
   if (callType === "Missed Call" || callType === "reject_incoming_call") {
     return "#B42318";
-  } else if (callType === "incoming_call") {
-    return "#344054";
-  } else if (callType === "outgoing_call") {
+  } else if (callType === "incoming_call" || callType === "outgoing_call") {
     return "#344054";
   }
   return "#344054";
 };
+
 const CallHistoryScreen = () => {
   const callLogs = useSelector((state: State) => state.callHistory.callHistory);
   const user = useSelector((state: State) => state.user);
   const navigation = useNavigation<StackNavigationProp<"App">>();
-  const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [callList, setCallList] = useState<CallLog[]>([]);
   const dispatch = useDispatch<Dispatch>();
   const [isDisabled, setIsDisabled] = React.useState(false);
-
+  const isFocus = useIsFocused();
   const fetchCallLogs = async () => {
     if (user?.status === "fulfilled" && user?.userId) {
       try {
@@ -58,9 +49,8 @@ const CallHistoryScreen = () => {
   };
 
   useEffect(() => {
-    setSearchQuery("");
     fetchCallLogs();
-  }, [isFocused, user]);
+  }, [user, isFocus]);
 
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
@@ -126,7 +116,6 @@ const CallHistoryScreen = () => {
               size={15}
             />
           )}
-
           {item.callType === "incoming_call" && (
             <MatCIcon
               name="phone-incoming"
@@ -134,7 +123,6 @@ const CallHistoryScreen = () => {
               size={15}
             />
           )}
-
           {item.callType === "outgoing_call" && (
             <MatCIcon
               name="phone-outgoing"
@@ -149,7 +137,6 @@ const CallHistoryScreen = () => {
               size={15}
             />
           )}
-
           <View style={style.callDetailsWrap}>
             {!!item.customerName && (
               <AppText
@@ -161,7 +148,6 @@ const CallHistoryScreen = () => {
                 {item.customerName}
               </AppText>
             )}
-
             <AppText
               style={{
                 ...style.customerName,
@@ -188,7 +174,10 @@ const CallHistoryScreen = () => {
       </View>
     </View>
   );
-  if (isLoading) {
+
+  const memoizedCallList = useMemo(() => callList, [callList]);
+
+  if (isLoading && !memoizedCallList.length) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator />
@@ -196,6 +185,7 @@ const CallHistoryScreen = () => {
       </View>
     );
   }
+
   return (
     <View style={style.container}>
       <Fragment>
@@ -208,30 +198,19 @@ const CallHistoryScreen = () => {
           label=""
           containerStyle={{ marginBottom: 10 }}
         />
-        {/* <Searchbar
-          placeholder="Search"
-          onChangeText={onChangeSearch}
-          value={searchQuery}
-          style={style.textInput}
-          placeholderTextColor="#ddd"
-          elevation={0}
-          inputStyle={style.searchInputStyle}
-        /> */}
         <FlatList
-          data={callList}
+          data={memoizedCallList}
           keyExtractor={(item) => item.id.toString()}
           bounces={false}
           showsVerticalScrollIndicator={false}
           renderItem={renderCallItem}
           ListEmptyComponent={
-            <>
-              <View style={style.noResult}>
-                <AppText style={style.noResultText}>No Results</AppText>
-                <AppText style={style.noResultTextDescription}>
-                  There were no results found.
-                </AppText>
-              </View>
-            </>
+            <View style={style.noResult}>
+              <AppText style={style.noResultText}>No Results</AppText>
+              <AppText style={style.noResultTextDescription}>
+                There were no results found.
+              </AppText>
+            </View>
           }
         />
       </Fragment>
@@ -250,12 +229,6 @@ const style = StyleSheet.create({
   },
   textInput: {
     color: "#000000",
-  },
-  searchInputStyle: {
-    color: "black",
-    lineHeight: 0,
-    padding: 0,
-    minHeight: 0,
   },
   row: {
     flexDirection: "row",

@@ -1,7 +1,7 @@
 import { View, Text, ButtonProps } from "react-native";
 import React from "react";
 import Button from "../../components/Button";
-import Icon from "react-native-vector-icons/Ionicons";
+import Icon from "react-native-vector-icons/SimpleLineIcons";
 
 export type Props = {
   active?: boolean;
@@ -14,11 +14,12 @@ const HoldButton: React.FC<Props> = ({ active, onPress, disabled }) => {
       disabled={disabled}
       onPress={onPress}
       testID="bluetooth_button"
+      outline
     >
       <Icon
-        name={active ? "play" : "pause-outline"}
+        name={active ? "control-play" : "control-pause"}
         color={active ? "blue" : "black"}
-        size={30}
+        size={22}
       />
     </Button>
   );

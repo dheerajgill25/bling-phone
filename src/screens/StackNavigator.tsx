@@ -41,6 +41,7 @@ import Contacts from "./Contacts";
 import AppHeader from "../components/AppHeader";
 import ProfileContainer from "./Profile/ProfileContainer";
 import AddNewContact from "./AddNewContact";
+import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -300,6 +301,11 @@ const StackNavigator = () => {
               name="AddNewContact"
               component={AddNewContact}
               options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="TransferCallContainer"
+              component={TransferCallContainer}
+              options={{ header: (props) => <AppHeader {...props} /> }}
             />
           </Stack.Group>
         )}

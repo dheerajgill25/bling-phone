@@ -4,7 +4,9 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 type InheritedTouchableOpacityProps = Pick<
   TouchableOpacity["props"],
   "disabled" | "onPress" | "accessibilityLabel" | "testID" | "onLongPress"
->;
+> & {
+  outline?: boolean;
+};
 
 export type Props = React.PropsWithChildren<
   {
@@ -20,17 +22,19 @@ const Button: React.FC<Props> = ({
   size,
   testID,
   onLongPress,
+  outline,
 }) => {
   const containerStyle = React.useMemo(
     () => ({
       ...styles.container,
       ...{
-        height: size,
-        width: size,
+        height: outline ? 50 : size,
+        width: outline ? 50 : size,
         opacity: disabled ? 0.2 : 1,
       },
+      ...(outline ? styles.outlineBtn : {}),
     }),
-    [size, disabled]
+    [size, disabled, outline]
   );
 
   return (
@@ -54,6 +58,15 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
+    position: "relative",
+  },
+  outlineBtn: {
+    borderWidth: 1,
+    borderRadius: 50,
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    borderColor: "#AEB3BB3D",
   },
 });
 

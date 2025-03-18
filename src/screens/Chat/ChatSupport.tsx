@@ -40,10 +40,15 @@ const ChatSupport = ({ route }: any) => {
   const isChatLoader = useSelector(
     (state: State) => state?.chatListSlice?.isChatLoader
   );
+  const phoneNumber = useSelector(
+    (state: State) => state.callHistory?.phoneNumber
+  );
   const userData = useSelector((state: State) => state.appUser.userData);
-
+  const headerData = useSelector(
+    (state: State) => state.chatListSlice.headerData
+  );
   const flatListRef = useRef<FlatList>(null);
-  let data = route.params.data;
+  let data = headerData;
   const [currentPage, setCurrentPage] = useState(0);
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);

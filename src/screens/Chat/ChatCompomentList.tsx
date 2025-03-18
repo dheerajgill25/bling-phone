@@ -2,15 +2,13 @@ import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
-import { StackNavigationProp } from "../types";
-import { useNavigation } from "@react-navigation/native";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { navigationRef } from "../../util/navigation";
 import UserIcon from "../../components/Icons/User.icon";
+import { appDispatch } from "../../store/app";
+import { setHeaderData } from "../../store/ChatList";
 
 const ChatCompoment = ({ data, isAlready, selected }: any) => {
-  const navigation = useNavigation<StackNavigationProp<"Messages">>();
-
   const getInitials = (name: string) => {
     const nameParts = name.split(" ");
     const firstNameInitial = nameParts[0]?.[0] || "";
@@ -56,8 +54,8 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
   return (
     <TouchableOpacity
       onPress={() => {
-        //@ts-ignore
-        navigationRef.navigate("ChatDetails", { data });
+        appDispatch(setHeaderData(data));
+        navigationRef.current?.navigate("ChatDetails");
       }}
     >
       <View style={styles.row}>
@@ -70,9 +68,9 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
             },
           ]}
         >
-          {data?.userId?.trim() ? (
+          {data?.userId?.trim() && !/\d/.test(data.userId) ? (
             <AppText style={styles.initialsText}>
-              {data?.userId?.trim() ? getInitials(data?.userId) : "~"}
+              {getInitials(data.userId)}
             </AppText>
           ) : (
             <UserIcon size={30} />
@@ -154,7 +152,6 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 12,
-    textTransform: "capitalize",
     marginBottom: 2,
     color: "#475467",
   },

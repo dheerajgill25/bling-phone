@@ -1,16 +1,10 @@
-import React, { memo } from "react";
-import {
-  Image,
-  StyleSheet,
-  View,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
+import React from "react";
+import { StyleSheet, View, TouchableOpacity } from "react-native";
 import { AppColor } from "../theme/AppColor";
 import AppText from "./UI/AppText";
 import { RecipientType } from "../store/voice/call";
-import { useDispatch } from "react-redux";
-import { Dispatch } from "../store/app";
+import { useDispatch, useSelector } from "react-redux";
+import { Dispatch, State } from "../store/app";
 import { getAccessToken } from "../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -20,9 +14,10 @@ import UserIcon from "./Icons/User.icon";
 const ChatHeader = () => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const dispatch = useDispatch<Dispatch>();
-  //@ts-ignore
-  const data: any = navigationRef.getCurrentRoute()?.params?.data;
-  const user = require("../../assets/icons/profile.png");
+
+  const headerData = useSelector(
+    (state: State) => state.chatListSlice.headerData
+  );
   const doMakeCall = async (item: {
     to: string;
     recipientType: RecipientType;
@@ -55,8 +50,8 @@ const ChatHeader = () => {
     return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
   };
   return (
-    data &&
-    data.profileIds && (
+    headerData &&
+    headerData.profileIds && (
       <View style={styles.container}>
         <TouchableOpacity
           onPress={() => {
@@ -69,14 +64,15 @@ const ChatHeader = () => {
         <View style={styles.row}>
           <View style={styles.middle}>
             <View style={styles.userThumbanil}>
-              {data?.userId ? (
+              {headerData?.userId?.trim() && !/\d/.test(headerData?.userId) ? (
                 <AppText style={styles.initialsText}>
-                  {data?.userId ? getInitials(data?.userId) : "~"}
+                  {getInitials(headerData?.userId)}
                 </AppText>
               ) : (
                 <UserIcon size={30} />
               )}
-              {data && data.username == "WEB CHAT" && (
+
+              {headerData && headerData.username == "WEB CHAT" && (
                 <Icon
                   name="chatbubbles-outline"
                   color={AppColor.primary}
@@ -87,20 +83,25 @@ const ChatHeader = () => {
             </View>
 
             <View style={styles.userDetails}>
-              {data?.userId ? (
-                <AppText style={styles.userName}>{data?.userId}</AppText>
-              ) : data?.profileIds ? (
-                <AppText style={styles.userName}>{data?.profileIds}</AppText>
+              {headerData?.userId ? (
+                <AppText style={styles.userName}>{headerData?.userId}</AppText>
+              ) : headerData?.profileIds ? (
+                <AppText style={styles.userName}>
+                  {headerData?.profileIds}
+                </AppText>
               ) : (
                 <AppText style={styles.userName}>~ unsaved contact ~</AppText>
               )}
 
-              <AppText style={styles.number}>{data.profileIds}</AppText>
+              <AppText style={styles.number}>{headerData.profileIds}</AppText>
             </View>
           </View>
           <TouchableOpacity
             onPress={() => {
-              doMakeCall({ to: data.profileIds, recipientType: "number" });
+              doMakeCall({
+                to: headerData.profileIds,
+                recipientType: "number",
+              });
               setIsDisabled(true);
             }}
             disabled={isDisabled}
@@ -113,7 +114,7 @@ const ChatHeader = () => {
   );
 };
 
-export default memo(ChatHeader);
+export default ChatHeader;
 
 const styles = StyleSheet.create({
   container: {

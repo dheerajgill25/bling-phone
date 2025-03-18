@@ -10,7 +10,7 @@ import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
-import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
+import { chatloader, setChatList, setHeaderData, setPersonChatList } from "../store/ChatList";
 import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
 import { showAlert } from "../components/Alert";
@@ -579,7 +579,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("Caller", Caller);
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
     urlWithParams.searchParams.append("operatorName", _userData?.name);
-    console.log("urlWithParams------", urlWithParams)
+
     const data = await fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -629,7 +629,8 @@ export function initializeAuth() {
         if (callback) callback(true)
         getChatDetails(clientId, Caller, socialId, page);
         setTimeout(() => {
-          navigationRef.navigate("ChatDetails", { data: res });
+          appDispatch(setHeaderData(res));
+          navigationRef.navigate("ChatDetails");
         }, 500)
       }
       if (res) {

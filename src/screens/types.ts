@@ -33,6 +33,7 @@ export type StackParamList = {
   VoipIncoming: { type?: string; uuid?: string };
   ProfileContainer: undefined;
   AddNewContact: { req?: any };
+  TransferCallContainer: undefined
 
 };
 export type DrawerParamList = {

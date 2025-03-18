@@ -8,6 +8,7 @@ import { loaderSlice, loaderSliceName } from "./loader"
 import { appUserSlice, appUserSliceName } from "./appUser"
 import { callHistorySlice, callHistorySliceName } from "./callHistory"
 import { chatListSlice, chatListSliceName } from "./ChatList"
+import { transferListSlice, transferListSliceName } from "./transfer"
 
 export const logActionType: Middleware = () => (next) => (action) => {
 	return next(action)
@@ -25,6 +26,8 @@ export const createStore = (...middlewares: Middleware[]) =>
 			[appUserSliceName]: appUserSlice.reducer,
 			[callHistorySliceName]: callHistorySlice.reducer,
 			[chatListSliceName]: chatListSlice.reducer,
+			[transferListSliceName]: transferListSlice.reducer
+
 		},
 		middleware(getDefaultMiddleware) {
 			return getDefaultMiddleware().concat(...middlewares)

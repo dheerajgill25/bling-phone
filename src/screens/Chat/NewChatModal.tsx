@@ -20,6 +20,7 @@ import AppButton from "../../components/UI/AppButton";
 import { AppColor } from "../../theme/AppColor";
 import { showAlert } from "../../components/Alert";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import UserIcon from "../../components/Icons/User.icon";
 
 interface NewChatModalProps {
   visible: boolean;
@@ -41,11 +42,11 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
+  const userData = useSelector((state: State) => state.appUser.userData);
+
   const phoneBling = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-  const userData = useSelector((state: State) => state.appUser.userData);
-
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
@@ -106,7 +107,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
       style={styles.contactItem}
     >
       <View style={styles.circle}>
-        <Text style={styles.circleText}>{"U"}</Text>
+        <UserIcon size={30} />
       </View>
       <View>
         <Text style={styles.contactPhone}>{item}</Text>
@@ -180,6 +181,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           value={query}
           onChangeText={handleInputChange}
           onFocus={() => {
+            setMessage("");
             setIsSelected(false);
           }}
         />
