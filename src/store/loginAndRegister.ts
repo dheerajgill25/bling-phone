@@ -2,10 +2,11 @@ import { createSlice, type SerializedError } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
 import { getAccessToken } from "./voice/accessToken";
 import { register } from "./voice/registration";
-import { type AsyncStoreSlice } from "./app";
+import { defaultStore, type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { login, logout, signup } from "./user";
 import { showToast } from "./toast";
+import { getProfile } from "./profile";
 const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
@@ -50,6 +51,7 @@ export const loginAndRegister = createTypedAsyncThunk<
       return rejectWithValue({ reason: "LOGIN_REJECTED" });
     }
     const getAccessTokenResult = await dispatch(getAccessToken());
+    defaultStore.dispatch(getProfile())
     if (getAccessToken.rejected.match(getAccessTokenResult)) {
       await dispatch(logout());
       dispatch(

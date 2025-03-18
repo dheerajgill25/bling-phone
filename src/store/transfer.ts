@@ -14,11 +14,15 @@ interface IInitialState {
       transferList: ITransferlist[];
       activeTransferCall?: boolean;
       transferCallInfo: any[]
+      showConfirmation: boolean;
+      callFromTable: boolean
 }
 const initialState: IInitialState = {
       transferList: [],
       activeTransferCall: false,
-      transferCallInfo: []
+      transferCallInfo: [],
+      showConfirmation: false,
+      callFromTable: false,
 };
 const transferListSlice = createSlice({
       name: sliceName,
@@ -38,10 +42,16 @@ const transferListSlice = createSlice({
                   const data = state?.transferCallInfo?.filter((element) => element?.response?.uuid !== action?.payload)
                   state.transferCallInfo = data;
             },
+            setConfirmationModal(state, action: PayloadAction<boolean>) {
+                  state.showConfirmation = action.payload;
+            },
+            setCallFromTable(state, action: PayloadAction<boolean>) {
+                  state.callFromTable = action.payload;
+            },
 
       },
 });
-export const { setTransferList, setActiveTransferCall, setTransferCallInfo, removeTransferCallInfo } =
+export const { setTransferList, setActiveTransferCall, setTransferCallInfo, removeTransferCallInfo, setConfirmationModal, setCallFromTable } =
       transferListSlice.actions;
 export const transferListSliceName = transferListSlice.name;
 

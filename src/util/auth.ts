@@ -278,7 +278,7 @@ export function initializeAuth() {
     navigationRef.current?.goBack()
   };
 
-  const getChat = async (userId: string, setIsLoading: (value: boolean) => void) => {
+  const getChat = async (userId: string, setIsLoading?: (value: boolean) => void) => {
     loaderService.showLoader()
     if (setIsLoading) {
       setIsLoading(true)
@@ -370,7 +370,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.20`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.22`);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -475,7 +475,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.20`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.22`);
     console.log('urlWithParams', urlWithParams);
 
     fetch(urlWithParams, {

@@ -30,6 +30,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
   { rejectValue: MakeOutgoingCallRejectValue }
 >(
   makeOutgoingCallActionTypes.prefix,
+  //@ts-ignore
   async (
     { to, recipientType },
     { getState, dispatch, rejectWithValue, requestId }
@@ -58,7 +59,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           headers: {
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
           },
-          body: `To=${to}&customer=${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${userData.userId}`,
+          body: `To=${to}&customer=${to}&confId=${conferenceId}&outbound=true&clientId=${userData?.userId}&name=${userData?.name}&blingNumber=+${phone}&operatorId=${_userData.agentId}`,
         }
       );
       if (!response.ok) {

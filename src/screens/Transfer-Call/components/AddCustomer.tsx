@@ -10,19 +10,28 @@ import {
 import AppText from "../../../components/UI/AppText";
 import { AppColor } from "../../../theme";
 import TransferConfirmActive from "./icons/TransferConfirmActive";
+import { useSelector } from "react-redux";
+import { appDispatch, State } from "../../../store/app";
+import { setConfirmationModal } from "../../../store/transfer";
 
 const AddUserModal = ({
   isVisible,
   onClose,
   onChangeText,
+  makeCall,
 }: {
   isVisible: boolean;
   onClose?: () => void;
   onChangeText: (text: string) => void;
+  makeCall: () => void;
 }) => {
   const [phoneNumber, setPhoneNumber] = useState("");
-
-  const [showConfirmation, setShowConfirmation] = useState(false);
+  const showConfirmation = useSelector(
+    (state: State) => state.transferListSlice.showConfirmation
+  );
+  const callFromTable = useSelector(
+    (state: State) => state.transferListSlice.callFromTable
+  );
   return (
     <Modal
       animationType="slide"
@@ -45,18 +54,27 @@ const AddUserModal = ({
               <View style={styles.buttonRow}>
                 <TouchableOpacity
                   style={styles.cancelButton}
-                  onPress={() =>
+                  onPress={() => {
+                    if (callFromTable) {
+                      onClose && onClose();
+                    }
                     showConfirmation
-                      ? setShowConfirmation(false)
-                      : onClose && onClose()
-                  }
+                      ? appDispatch(setConfirmationModal(false))
+                      : onClose && onClose();
+                  }}
                 >
                   <AppText style={styles.cancelButtonText}>Cancel</AppText>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={styles.addButton}
-                  onPress={() => onChangeText(phoneNumber)}
+                  onPress={() => {
+                    if (callFromTable) {
+                      makeCall();
+                    } else {
+                      onChangeText(phoneNumber);
+                    }
+                  }}
                 >
                   <AppText style={styles.addButtonText}>Confirm</AppText>
                 </TouchableOpacity>
@@ -89,7 +107,7 @@ const AddUserModal = ({
                 style={styles.cancelButton}
                 onPress={() =>
                   showConfirmation
-                    ? setShowConfirmation(false)
+                    ? appDispatch(setConfirmationModal(false))
                     : onClose && onClose()
                 }
               >
@@ -98,7 +116,7 @@ const AddUserModal = ({
 
               <TouchableOpacity
                 style={styles.addButton}
-                onPress={() => setShowConfirmation(true)}
+                onPress={() => appDispatch(setConfirmationModal(true))}
               >
                 <AppText style={styles.addButtonText}>Add to Call</AppText>
               </TouchableOpacity>

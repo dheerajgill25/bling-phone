@@ -135,6 +135,9 @@ const useVoIP = () => {
       const { uuid } = useUUID();
       const user = defaultStore.getState().user;
       const isMute = useSelector((state: State) => state.appUser.isMute)
+      const headerData = useSelector(
+            (state: State) => state.chatListSlice.headerData
+      );
       const handleVoipNotification = async (
             payload: any,
             phoneNumber: any
@@ -227,17 +230,15 @@ const useVoIP = () => {
             }
       };
 
-      const handleTextMessage = async (meta: NotificationMeta, foreground: boolean
-      ) => {
+
+      const handleTextMessage = (meta: NotificationMeta, foreground: boolean) => {
             const chat = meta.chat;
             const userId =
                   user && user.status == "fulfilled" ? user?.userId as string : null;
-            const currentRoute = navigationRef.getCurrentRoute()?.params?.data;
-            const userData = await getUserData()
-            console.log('currentRoute?.parentId', userData?.userId)
-            auth.getChat(String(userData?.userId));
-            if (currentRoute?.parentId === chat?.parentId) {
-                  auth.getChatDetails(chat?.clientId, chat.profileIds, chat.id, 0);
+            const currentRoute = headerData;
+            auth.getChat(String(chat?.clientId));
+            if (Number(currentRoute?.parentId) === Number(chat?.parentId)) {
+                  auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
             } else {
                   if (!foreground) {
                         setTimeout(() => {

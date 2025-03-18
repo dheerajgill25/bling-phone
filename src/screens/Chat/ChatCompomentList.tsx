@@ -7,6 +7,7 @@ import { navigationRef } from "../../util/navigation";
 import UserIcon from "../../components/Icons/User.icon";
 import { appDispatch } from "../../store/app";
 import { setHeaderData } from "../../store/ChatList";
+import Icon from "react-native-vector-icons/Ionicons";
 
 const ChatCompoment = ({ data, isAlready, selected }: any) => {
   const getInitials = (name: string) => {
@@ -74,6 +75,14 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
             </AppText>
           ) : (
             <UserIcon size={30} />
+          )}
+          {data && data.username == "WEB CHAT" && (
+            <Icon
+              name="chatbubbles-outline"
+              color={AppColor.primary}
+              style={styles.bubbleIcon}
+              size={20}
+            />
           )}
         </Animated.View>
         <View style={styles.messageBox}>
@@ -167,5 +176,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     overflow: "hidden",
     marginTop: 5,
+  },
+  bubbleIcon: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
   },
 });

@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import { FlatList, View, StyleSheet, TouchableOpacity } from "react-native";
-import { ITransferlist, setTransferCallInfo } from "../../../store/transfer";
+import {
+  ITransferlist,
+  setCallFromTable,
+  setConfirmationModal,
+  setTransferCallInfo,
+} from "../../../store/transfer";
 import AppText from "../../../components/UI/AppText";
 import { useSelector } from "react-redux";
 import { appDispatch, State } from "../../../store/app";
@@ -17,6 +22,9 @@ import ActiveCallIcon from "./icons/ActiveCallIcon";
 const TransferTable: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const [selectedCallData, setSelectedCallData] = useState<ITransferlist>(
+    {} as ITransferlist
+  );
   const { doTransferCall } = useTransfer();
   const transferList = useSelector(
     (state: State) => state.transferListSlice.transferList
@@ -29,7 +37,8 @@ const TransferTable: React.FC = () => {
     const payload = JSON.parse(String(_payload));
     return payload;
   };
-  const makeCall = async (item: ITransferlist) => {
+  const makeCall = async () => {
+    const item = selectedCallData;
     const user = await getUserData();
     const payload = await getPayload();
     let request = {
@@ -56,6 +65,8 @@ const TransferTable: React.FC = () => {
             transferred: true,
           })
         );
+        appDispatch(setCallFromTable(false));
+
         navigationRef.current?.goBack();
       }
     });
@@ -88,6 +99,7 @@ const TransferTable: React.FC = () => {
             transferred: true,
           })
         );
+        appDispatch(setCallFromTable(false));
         navigationRef.current?.goBack();
       }
     });
@@ -98,7 +110,12 @@ const TransferTable: React.FC = () => {
     );
     return (
       <TouchableOpacity
-        onPress={() => makeCall(item)}
+        onPress={() => {
+          setSelectedCallData(item);
+          appDispatch(setConfirmationModal(true));
+          appDispatch(setCallFromTable(true));
+          setShowModal(true);
+        }}
         activeOpacity={0.6}
         style={styles.row}
       >
@@ -143,6 +160,7 @@ const TransferTable: React.FC = () => {
           isVisible={showModal}
           onClose={() => setShowModal(false)}
           onChangeText={(text) => handleCall(text)}
+          makeCall={() => makeCall()}
         />
       )}
     </View>
