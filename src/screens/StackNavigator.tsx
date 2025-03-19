@@ -214,6 +214,7 @@ const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
   enableScreens(false);
+
   return (
     <NetworkInfo>
       <Stack.Navigator>

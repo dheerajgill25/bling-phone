@@ -114,11 +114,7 @@ export const configureNotificationsWithCallKeep = () => {
 };
 const handleIncomingCallAndroid = (callDetails: any) => {
   const { callerId, callerName, uuid } = callDetails;
-  console.log("callerId, callerName, uuid", callerId, callerName, uuid);
-  RNCallKeep.displayIncomingCall(uuid, callerName, callerId, "number", true, {
-    supportsDTMF: true,
-    supportsHolding: true,
-  });
+  RNCallKeep.displayIncomingCall(uuid, callerName, callerId, "number", true);
 };
 const handleVoipNotificationForAndroid = async (
   payload: any,
@@ -340,6 +336,7 @@ const useVoIP = () => {
   };
 
   const handlePersonCall = (meta: NotificationMeta) => {
+    console.log("meta", meta);
     handleMissedCall(meta);
     defaultStore.dispatch(setCallDisConnect(true));
     defaultStore.dispatch(setCallReceipt({ phoneNumber: "", name: "" }));
@@ -375,6 +372,7 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
+    console.log("data", remoteMessage);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
@@ -417,7 +415,6 @@ const useVoIP = () => {
       const callType = (
         remoteMessage?.notification?.body?.split(" ")[0] || ""
       ).toLowerCase();
-      console.log("callllll", callType, _uuid);
       if (callType == "missed") {
         handleMissedCall(data);
         RNCallKeep.reportEndCallWithUUID(_uuid, 6);
@@ -465,7 +462,6 @@ const useVoIP = () => {
               "This application needs to access your phone accounts",
             cancelButton: "Cancel",
             okButton: "OK",
-            selfManaged: true,
           },
         };
         await RNCallKeep.setAvailable(true);
@@ -481,7 +477,6 @@ const useVoIP = () => {
     RNCallKeep.addEventListener("answerCall", handleAnswerCall);
 
     unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
-      console.log("remooooo", remoteMessage);
       handleNotification(remoteMessage, true);
     });
 
