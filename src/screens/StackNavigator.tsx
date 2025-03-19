@@ -42,6 +42,7 @@ import AppHeader from "../components/AppHeader";
 import ProfileContainer from "./Profile/ProfileContainer";
 import AddNewContact from "./AddNewContact";
 import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
+import { enableScreens } from "react-native-screens";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -80,6 +81,7 @@ const DrawerContainer = () => {
 
   return (
     <Drawer.Navigator
+      detachInactiveScreens={false}
       screenOptions={{
         ...drawerOptions,
         drawerType: "front",
@@ -211,7 +213,7 @@ const DrawerContainer = () => {
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
-
+  enableScreens(false);
   return (
     <NetworkInfo>
       <Stack.Navigator>

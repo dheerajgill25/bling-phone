@@ -11,14 +11,12 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
-import useUserData from "../hooks/useUserData";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
-  useUserData();
   const style = useStyle();
 
   const BlingLogo = require("../../assets/icons/Logowrap.png");

@@ -22,13 +22,12 @@ import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
-import useUserData from "./hooks/useUserData";
+import UserRepo from "./service/UserRepo";
 
 const deviceAPiLevel = Platform.Version;
 
 const App = () => {
   useVoIP();
-  useUserData()
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -40,6 +39,7 @@ const App = () => {
         await defaultStore.dispatch(bootstrapNavigation());
         await defaultStore.dispatch(bootstrapOneSignal());
         loaderService.hideLoader();
+        UserRepo.fetchUserData();
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }

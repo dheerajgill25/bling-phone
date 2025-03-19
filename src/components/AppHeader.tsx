@@ -9,7 +9,13 @@ import {
   Linking,
   Platform,
 } from "react-native";
-import React, { useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -22,7 +28,7 @@ import { logout } from "../store/user";
 import { appDispatch } from "../store/app";
 import { navigationRef } from "../util/navigation";
 import { setMessageModal } from "../store/appUser";
-import useUserData from "../hooks/useUserData";
+import UserRepo from "../service/UserRepo";
 
 const { width } = Dimensions.get("screen");
 
@@ -36,7 +42,6 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const [isMenuVisible, setMenuVisible] = useState(false);
   const modalRef = useRef<View>(null);
   const style = useStyle();
-  useUserData();
   const icons = useMemo(
     () => ({
       logo: require("../../assets/icons/logo.png"),
@@ -100,29 +105,33 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       "Customers",
       "App",
     ],
-    [navigationRef.getCurrentRoute()?.name]
+    []
   );
+  const handlePress = () => {
+    const currentRoute = navigationRef.getCurrentRoute()?.name;
+    if (drawerRoutes.includes(String(currentRoute))) {
+      appDispatch(
+        setMessageModal({
+          show: false,
+          customerNo: "",
+        })
+      );
+      props.navigation.dispatch(DrawerActions.toggleDrawer());
+      return;
+    }
+
+    props.navigation.canGoBack()
+      ? handleBackPress()
+      : props.navigation.dispatch(DrawerActions.toggleDrawer());
+  };
+  useEffect(() => {
+    UserRepo.fetchUserData();
+  }, []);
   return (
     <View style={style.row}>
       <TouchableOpacity
         style={[style.fill, { maxWidth: 20 }]}
-        onPress={() => {
-          const currentRoute = navigationRef.getCurrentRoute()?.name;
-          if (drawerRoutes.includes(String(currentRoute))) {
-            appDispatch(
-              setMessageModal({
-                show: false,
-                customerNo: "",
-              })
-            );
-            props.navigation.dispatch(DrawerActions.toggleDrawer());
-            return;
-          }
-
-          props.navigation.canGoBack()
-            ? handleBackPress()
-            : props.navigation.dispatch(DrawerActions.toggleDrawer());
-        }}
+        onPress={handlePress}
       >
         <Icon
           name={
