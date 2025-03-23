@@ -14,11 +14,16 @@ import { removeTransferCallInfo } from "../../../store/transfer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useTransfer from "../hook/useTransfer";
 import { getUserData } from "../../../util/customers";
+import { ICallReceipt } from "../../../store/appUser";
+import useActiveCallScreen from "../../ActiveCall/hooks";
+import { callMap } from "../../../util/voice";
+import { navigationRef } from "../../../util/navigation";
 
 const EndCallModal: React.FC<{
   setModalVisible: () => void;
   modalVisible: boolean;
-}> = ({ setModalVisible, modalVisible }) => {
+  callReceipt: ICallReceipt;
+}> = ({ setModalVisible, modalVisible, callReceipt }) => {
   const getPayload = async () => {
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(String(_payload));
@@ -27,12 +32,23 @@ const EndCallModal: React.FC<{
   const { endTransferCall, endTransferCallForMe } = useTransfer();
   const userData = useSelector((state: State) => state.appUser.userData);
 
+  const callSid = useSelector(
+    (state: State) => state.transferListSlice.callSid
+  );
+
+  const {
+    button: { hangup },
+    activeCall,
+  } = useActiveCallScreen(undefined);
+
   const transferCallInfo = useSelector(
     (state: State) => state.transferListSlice.transferCallInfo
   );
+  const outgoing = useSelector(
+    (state: State) => state.transferListSlice.outgoing
+  );
   const handleEndCall = async (option: any) => {
     const payload = await getPayload();
-    const user = await getUserData();
     appDispatch(removeTransferCallInfo(option?.response?.uuid));
     let request = {
       confId: payload?.confId,
@@ -44,17 +60,30 @@ const EndCallModal: React.FC<{
     endTransferCall(request);
     setModalVisible();
   };
-  const handleEndCallForMe = async () => {
+  const handleEndCallForMe = async (option: any) => {
     const payload = await getPayload();
     const user = await getUserData();
+    appDispatch(removeTransferCallInfo(option?.response?.uuid));
+    const sid = await AsyncStorage.getItem("callSid");
     let request = {
       clientId: user?.userId,
+      mainClientId: user?.userId,
       operatorId: user?.agentId,
       confId: payload?.confId,
       operatorName: user?.name,
+      email: user?.email,
+      Caller: userData?.phoneNumber,
+      Called: callReceipt.phoneNumber,
+      taskSid: option.response?.uuid,
     };
-    endTransferCallForMe(request);
+    console.log(activeCall?.id);
+    hangup.handle();
+    endTransferCallForMe(request, outgoing);
     setModalVisible();
+    const call = callMap.get(String(activeCall?.id));
+    call?.disconnect();
+
+    navigationRef.current?.navigate("App");
   };
   useEffect(() => {
     if (transferCallInfo && transferCallInfo.length == 0) {
@@ -75,30 +104,37 @@ const EndCallModal: React.FC<{
             <View style={styles.endCallButton}>
               <AppText style={styles.endCallText}>End Call</AppText>
             </View>
-            <TouchableOpacity
-              style={styles.callBtnContainer}
-              onPress={() => handleEndCallForMe()}
-            >
-              <AppText style={styles.optionText}>
-                End Call for me. Others will continue
-              </AppText>
-            </TouchableOpacity>
+
             <FlatList
               data={transferCallInfo}
-              renderItem={({ item }) => {
+              renderItem={({ item, index }) => {
                 return (
-                  <TouchableOpacity
-                    style={styles.callBtnContainer}
-                    key={item?.response?.uuid}
-                    onPress={() => handleEndCall(item)}
-                  >
-                    <AppText style={styles.optionText}>
-                      End Call for {item?.response?.name}
-                    </AppText>
-                  </TouchableOpacity>
+                  <>
+                    {index == 0 && (
+                      <TouchableOpacity
+                        style={styles.callBtnContainer}
+                        key={`me-${index}`}
+                        onPress={() => handleEndCallForMe(item)}
+                      >
+                        <AppText style={styles.optionText}>
+                          End Call for me. Others will continue
+                        </AppText>
+                      </TouchableOpacity>
+                    )}
+
+                    <TouchableOpacity
+                      style={styles.callBtnContainer}
+                      key={`others-${index}`}
+                      onPress={() => handleEndCall(item)}
+                    >
+                      <AppText style={styles.optionText}>
+                        End Call for {item?.response?.name}
+                      </AppText>
+                    </TouchableOpacity>
+                  </>
                 );
               }}
-              keyExtractor={(item) => item?.response?.uuid?.toString()}
+              keyExtractor={(item, index) => index.toString()}
             />
           </View>
         </View>

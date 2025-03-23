@@ -127,6 +127,9 @@ const Chat = () => {
     if (user?.status === "fulfilled") {
       setRefreshing(true);
       auth.getChat(String(user?.userId), setIsLoading);
+      setTimeout(() => {
+        setRefreshing(false);
+      }, 2000);
     }
   };
 

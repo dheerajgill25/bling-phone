@@ -39,6 +39,7 @@ import { useIsFocused } from "@react-navigation/native";
 import DeviceInfo from "react-native-device-info";
 import TransferButton from "./TransferButton";
 import EndCallModal from "../Transfer-Call/components/EndCallModal";
+import { setCallSid } from "../../store/transfer";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -55,6 +56,7 @@ const ActiveCall: React.FC<Props> = ({
     remoteParticipant,
     activeCall,
   } = useActiveCallScreen(callSid);
+
   const dispatch = useDispatch();
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
@@ -78,6 +80,14 @@ const ActiveCall: React.FC<Props> = ({
   const callDisconnect = useSelector(
     (state: State) => state.appUser.callDisconnect
   );
+
+  useEffect(() => {
+    if (activeCall?.id) {
+      const call = callMap.get(String(activeCall?.id));
+      AsyncStorage.setItem("callSid", String(call?.getSid()));
+      dispatch(setCallSid(String(call?.getSid())));
+    }
+  }, [activeCall?.id]);
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
   const isFocused = useIsFocused();
@@ -220,6 +230,7 @@ const ActiveCall: React.FC<Props> = ({
         <EndCallModal
           modalVisible={openEndTransferModal}
           setModalVisible={() => setOpenEndTransferModal(false)}
+          callReceipt={callReceipt}
         />
       )}
     </View>

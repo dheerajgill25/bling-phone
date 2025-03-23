@@ -58,6 +58,7 @@ import { loaderService } from "../service/LoaderService";
 import useUUID from "./useUUID";
 import messaging from "@react-native-firebase/messaging";
 import { voice } from "../util/voice";
+import { setOutgoing } from "../store/transfer";
 
 let timeout: any;
 
@@ -238,8 +239,8 @@ const useVoIP = () => {
     }
   };
 
-  const handleTextMessage = (meta: NotificationMeta, foreground: boolean) => {
-    const chat = meta.chat;
+  const handleTextMessage = (meta: any, foreground: boolean) => {
+    const chat = meta;
     const userId =
       user && user.status == "fulfilled" ? (user?.userId as string) : null;
     const currentRoute = headerData;
@@ -336,7 +337,6 @@ const useVoIP = () => {
   };
 
   const handlePersonCall = (meta: NotificationMeta) => {
-    console.log("meta", meta);
     handleMissedCall(meta);
     defaultStore.dispatch(setCallDisConnect(true));
     defaultStore.dispatch(setCallReceipt({ phoneNumber: "", name: "" }));
@@ -352,6 +352,7 @@ const useVoIP = () => {
       if (navigationRef.current?.isReady()) {
         timeout = setTimeout(() => {
           navigationRef?.current?.navigate("VoipIncoming", { type: "accept" });
+          appDispatch(setOutgoing(false));
         }, 1000);
       } else {
         console.warn("Navigation reference is not ready");
