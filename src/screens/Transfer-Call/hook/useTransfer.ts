@@ -72,9 +72,6 @@ const useTransfer = () => {
         formdata.append("Caller", req?.Caller);
         formdata.append("Called", req?.Called);
         formdata.append("callType", "incoming_call");
-        console.log("====================================");
-        console.log(formdata);
-        console.log("====================================");
         if (userData && userData.status === "fulfilled") {
           const response = await fetch(`${defaultUrl}/platform/complete/task`, {
             method: "POST",

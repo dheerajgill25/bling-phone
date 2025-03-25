@@ -89,9 +89,12 @@ export const makeOutgoingCall = createTypedAsyncThunk<
           recipientType,
           uuId: conferenceId,
           outbound: "true",
-          clientId: userData.userId,
-          name: userData.name,
-          operatorId: userData.userId,
+          clientId:
+            (userData && userData.status == "fulfilled" && userData.userId) ||
+            "",
+          name:
+            (userData && userData.status == "fulfilled" && userData.name) || "",
+          operatorId: _userData.agentId,
           blingNumber: `+${phone}`,
           From: `+${phone}`,
           session: _userData?.token,
