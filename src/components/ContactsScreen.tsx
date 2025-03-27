@@ -22,12 +22,13 @@ import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
 import AppText from "./UI/AppText";
 
-const ContactItem = ({ contact, onPress }: any) => {
+const ContactItem = ({ contact, onPress, isDisabled }: any) => {
   return (
     contact?.phoneNumbers[0]?.number && (
       <TouchableOpacity
         style={styles.rowContainer}
         onPress={() => onPress(contact)}
+        disabled={isDisabled}
       >
         <View style={styles.contactItem}>
           <Text
@@ -170,12 +171,16 @@ const ContactsScreen = () => {
 
       <FlatList
         data={filteredContacts}
-        extraData={filteredContacts} 
+        extraData={filteredContacts}
         renderItem={({ item }) => (
-          <ContactItem contact={item} onPress={toggleSelectContact} />
+          <ContactItem
+            contact={item}
+            onPress={toggleSelectContact}
+            isDisabled={isDisabled}
+          />
         )}
         keyExtractor={(item) => item?.recordID || Math.random().toString()}
-        windowSize={10} 
+        windowSize={10}
         ListEmptyComponent={
           <View>
             <AppText style={styles.noContactsText}>No contacts found</AppText>

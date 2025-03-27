@@ -52,22 +52,22 @@ const CalendlyLinkScreen = () => {
     });
   };
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerShown: true,
-      header: () => (
-        <View style={styles.row}>
-          <TouchableOpacity
-            onPress={navigation.goBack}
-            style={styles.backButton}
-          >
-            <Icon name="arrow-back" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Calendly Link</Text>
-        </View>
-      ),
-    });
-  }, [navigation]);
+  // useLayoutEffect(() => {
+  //   navigation.setOptions({
+  //     headerShown: true,
+  //     header: () => (
+  //       <View style={styles.row}>
+  //         <TouchableOpacity
+  //           onPress={navigation.goBack}
+  //           style={styles.backButton}
+  //         >
+  //           <Icon name="arrow-back" size={24} color={colors.textPrimary} />
+  //         </TouchableOpacity>
+  //         <Text style={styles.title}>Calendly Link</Text>
+  //       </View>
+  //     ),
+  //   });
+  // }, [navigation]);
 
   const handleSubmit = () => {
     if (url)

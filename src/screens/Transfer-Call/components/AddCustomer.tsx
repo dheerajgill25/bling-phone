@@ -13,6 +13,7 @@ import TransferConfirmActive from "./icons/TransferConfirmActive";
 import { useSelector } from "react-redux";
 import { appDispatch, State } from "../../../store/app";
 import { setConfirmationModal } from "../../../store/transfer";
+import { showToast } from "../../../store/toast";
 
 const AddUserModal = ({
   isVisible,
@@ -72,7 +73,15 @@ const AddUserModal = ({
                     if (callFromTable) {
                       makeCall();
                     } else {
-                      onChangeText(phoneNumber);
+                      if (phoneNumber && phoneNumber?.length == 10)
+                        onChangeText(phoneNumber);
+                      else
+                        appDispatch(
+                          showToast({
+                            message: "Enter a valid number",
+                            visible: true,
+                          })
+                        );
                     }
                   }}
                 >
@@ -116,7 +125,17 @@ const AddUserModal = ({
 
               <TouchableOpacity
                 style={styles.addButton}
-                onPress={() => appDispatch(setConfirmationModal(true))}
+                onPress={() => {
+                  if (phoneNumber && phoneNumber?.length == 10)
+                    appDispatch(setConfirmationModal(true));
+                  else
+                    appDispatch(
+                      showToast({
+                        message: "Enter a valid number",
+                        visible: true,
+                      })
+                    );
+                }}
               >
                 <AppText style={styles.addButtonText}>Add to Call</AppText>
               </TouchableOpacity>

@@ -18,16 +18,14 @@ import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { setTimeout } from "../../util/setTimeout";
-import { showAlert } from "../../components/Alert";
 import AppText from "../../components/UI/AppText";
-import { AppFontFamily } from "../../theme/AppFontFamily";
 import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
-import RNRestart from "react-native-restart";
 import { auth } from "../../util/auth";
 import { setFirstTimeLoad } from "../../store/appUser";
-
+import { showAlert } from "../../components/Alert";
+import WelcomeModal from "../../components/WelcomeModal";
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
@@ -39,22 +37,14 @@ const Dialer: React.FC = () => {
     (state: State) => state.appUser.firstTimeLoad
   );
   const [loading, setLoading] = useState(false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
 
   useEffect(() => {
     if (firstTimeLoad) {
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        showAlert({
-          message:
-            "Your profile is being set up. Please restart the app to continue without interruption.",
-          buttons: [
-            {
-              title: "Okay",
-              onPress: handleRestartApp,
-            },
-          ],
-        });
+        setShowWelcomeModal(true); // Show Welcome Modal instead of alert
       }, 2000); // Show loader for 2 seconds
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
@@ -66,10 +56,12 @@ const Dialer: React.FC = () => {
     }
   }, [isFocus, firstTimeLoad]);
 
-  // Handle back button press to exit the app when the restart button is clicked
   const handleRestartApp = () => {
     appDispatch(setFirstTimeLoad(false));
-    RNRestart.restart();
+    if (Platform.OS == "ios") {
+      auth.saveIosToken();
+    }
+    setShowWelcomeModal(false); // Hide Welcome Modal
   };
 
   const backspaceButton = React.useMemo(
@@ -112,7 +104,6 @@ const Dialer: React.FC = () => {
       outgoing.number.setValue(cleanedText);
     }
   };
-
   return (
     <View style={styles.container} testID="dialer">
       {loading && (
@@ -157,6 +148,8 @@ const Dialer: React.FC = () => {
           <View style={styles.spacer} />
         </>
       )}
+
+      <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
     </View>
   );
 };
@@ -206,8 +199,8 @@ const styles = StyleSheet.create({
   loaderContainer: {
     position: "absolute",
     top: "50%",
-    // left: "50%",
-    // transform: [{ translateX: -100 }, { translateY: -50 }],
+    left: "50%",
+    transform: [{ translateX: -100 }, { translateY: -50 }],
     justifyContent: "center",
     alignItems: "center",
   },

@@ -80,12 +80,12 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
     <View style={styles.headerContainer}>
       <TouchableOpacity
         style={styles.headerCell}
-        onPress={() => sortData("firstName")}
+        onPress={() => sortData("fullName")}
       >
         <Text style={styles.headerText}>Name</Text>
         <Icon
           name={
-            sortColumn === "firstName" && sortOrder === "asc"
+            sortColumn === "fullName" && sortOrder === "asc"
               ? "arrow-up"
               : "arrow-down"
           }
@@ -121,7 +121,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
     >
       <View style={styles.cell}>
         <Text style={styles.name}>
-          {item?.firstName || `~ unsaved contact ~`}
+          {item?.fullName || `~ unsaved contact ~`}
         </Text>
       </View>
       <View style={styles.cell}>

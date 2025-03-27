@@ -49,7 +49,7 @@ const AddContact = ({ route }: any) => {
     state: "",
     zipcode: "",
     labels: "",
-    location: ""
+    location: "",
   });
 
   const [errors, setErrors] = useState<any>({
@@ -150,20 +150,22 @@ const AddContact = ({ route }: any) => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
- const handleLocationChange = (text: string) => {
-   const [country, state, zipcode] = text.split(",").map((item) => item.trim());
-   setCrmDetails({
-     ...crmDetails,
-     location: text, // Combined text for location
-     country: country || "",
-     state: state || "",
-     zipcode: zipcode || "",
-   });
-   setErrors((prevErrors: any) => ({
-     ...prevErrors,
-     location: text ? "" : prevErrors.location,
-   }));
- };
+  const handleLocationChange = (text: string) => {
+    const [country, state, zipcode] = text
+      .split(",")
+      .map((item) => item.trim());
+    setCrmDetails({
+      ...crmDetails,
+      location: text, // Combined text for location
+      country: country || "",
+      state: state || "",
+      zipcode: zipcode || "",
+    });
+    setErrors((prevErrors: any) => ({
+      ...prevErrors,
+      location: text ? "" : prevErrors.location,
+    }));
+  };
   const basicInfoInputs = [
     <>
       <AppTextInput

@@ -35,7 +35,7 @@ import { navigationRef } from "../../util/navigation";
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const isView = route?.params?.req?.isView;
   const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
@@ -60,24 +60,24 @@ const AddNewContact = ({ route }: any) => {
     phone: "",
   });
   const [crmStatus, setCrmStatus] = useState<any[]>([]);
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerShown: true,
-      header: () => (
-        <View style={style.row}>
-          <TouchableOpacity
-            onPress={navigation.goBack}
-            style={style.backButton}
-          >
-            <Icon name="arrow-back" size={24} color={AppColor.textPrimary} />
-          </TouchableOpacity>
-          <Text style={style.headerTitle}>
-            {isView ? "Customer Details" : "New Contact"}
-          </Text>
-        </View>
-      ),
-    });
-  }, [navigation]);
+  // useLayoutEffect(() => {
+  //   navigation.setOptions({
+  //     headerShown: true,
+  //     header: () => (
+  //       <View style={style.row}>
+  //         <TouchableOpacity
+  //           onPress={navigation.goBack}
+  //           style={style.backButton}
+  //         >
+  //           <Icon name="arrow-back" size={24} color={AppColor.textPrimary} />
+  //         </TouchableOpacity>
+  //         <Text style={style.headerTitle}>
+  //           {isView ? "Customer Details" : "New Contact"}
+  //         </Text>
+  //       </View>
+  //     ),
+  //   });
+  // }, [navigation]);
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
@@ -136,7 +136,7 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.location;
       _details.labels = _details.labels?.toString();
       doAddNewCustomer(_details, () => {
-        navigation.goBack();
+        navigation.navigate("Customers");
       });
     } else {
       Alert.alert("Error", "Name and Phone are required fields.");
@@ -193,7 +193,7 @@ const AddNewContact = ({ route }: any) => {
           style={style.scrollContainer}
           bounces={false}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="always"
           ref={scrollRef}
         >
           {crmDetails?.firstName && crmDetails?.phone ? (

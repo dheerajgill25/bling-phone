@@ -87,10 +87,13 @@ const ChatSupport = ({ route }: any) => {
     }
   };
   useEffect(() => {
-    if (data && data?.newMsgCount > 0 && !data?.seen) {
+    if (
+      personChatList &&
+      personChatList?.some((element) => element?.newMessage)
+    ) {
       auth.doSeenMessage(data?.id);
     }
-  }, [data]);
+  }, [personChatList]);
   useEffect(() => {
     setCurrentPage(0);
   }, []);

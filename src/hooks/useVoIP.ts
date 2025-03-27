@@ -240,6 +240,7 @@ const useVoIP = () => {
   };
 
   const handleTextMessage = (meta: any, foreground: boolean) => {
+    console.log(meta);
     const chat = meta;
     const userId =
       user && user.status == "fulfilled" ? (user?.userId as string) : null;
@@ -373,7 +374,6 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
-    console.log("data", remoteMessage);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
@@ -423,12 +423,6 @@ const useVoIP = () => {
         RNCallKeep.endAllCalls();
       } else if (data && data?.name === "TEXT_MESSAGE") {
         handleTextMessage(data, foreground);
-      } else if (data && data?.type === "queue") {
-        handleQueueCall(
-          callInvite,
-          data,
-          phoneNumberResult.value.blingPhoneNumber
-        );
       } else if (data?.type === "pullback") {
         handlePullback(data);
       } else if (callType?.includes("person")) {
@@ -491,7 +485,6 @@ const useVoIP = () => {
       .getInitialNotification()
       .then((remoteMessage) => {
         if (remoteMessage) {
-          console.log("hrvkscs", remoteMessage);
           handleNotification(remoteMessage, false);
         }
       });

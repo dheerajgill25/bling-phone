@@ -53,21 +53,12 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Memoized Data to Prevent Unnecessary API Calls
   const dataCache = useRef<{ tableData: any; summaryData: any }>({
     tableData: null,
     summaryData: null,
   });
 
-  // Fetch Data
   const getTableData = useCallback(async () => {
-    if (dataCache.current.tableData && dataCache.current.summaryData) {
-      setCustomerData(dataCache.current.tableData);
-      setSummaryData(dataCache.current.summaryData);
-      setIsLoading(false);
-      return;
-    }
-
     setIsLoading(true);
     try {
       const [tableResponse, summaryResponse] = await Promise.all([
@@ -79,10 +70,11 @@ const CustomerContainer: React.FC = ({ route }: any) => {
         getCrmSummary(),
       ]);
 
-      setCustomerData(tableResponse);
-      setSummaryData(summaryResponse?.data);
+      // Always update state
+      setCustomerData({ ...tableResponse });
+      setSummaryData({ ...summaryResponse?.data });
 
-      // Cache Data
+      // Update cache
       dataCache.current.tableData = tableResponse;
       dataCache.current.summaryData = summaryResponse?.data;
     } catch (error) {
@@ -92,12 +84,11 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }
   }, [currentPage, firstName, sort]);
 
-  // Fetch Data on Focus or Parameter Change
+  // Reset cache when filters change and fetch new data
   useEffect(() => {
-    if (isFocused) {
-      getTableData();
-    }
-  }, [isFocused, getTableData]);
+    dataCache.current = { tableData: null, summaryData: null };
+    getTableData();
+  }, [firstName, currentPage, sort, isFocused]);
 
   // Handle Search with Debounce
   const handleSearchInputChange = (text: string) => {
@@ -108,9 +99,7 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }, 800); // 800ms delay
   };
 
-  // Memoized Summary Data to Avoid Recalculations
   const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
-
   if (isLoading && !customerData) {
     return (
       <View style={styles.loaderContainer}>
@@ -191,6 +180,8 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   );
 };
 
+export default CustomerContainer;
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   loaderContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -254,5 +245,3 @@ const styles = StyleSheet.create({
   },
   icons: { height: 20, width: 20 },
 });
-
-export default CustomerContainer;

@@ -246,11 +246,7 @@ const StackNavigator = () => {
             <Stack.Screen
               name="CallDetails"
               component={CallDetails}
-              options={{
-                header: (props) => <CallDetailHeader {...props} />,
-                title: undefined,
-                headerBackTitleVisible: false,
-              }}
+              options={{ header: (props) => <AppHeader {...props} /> }}
             />
             <Stack.Screen
               name="Multiple Incoming Call"
@@ -268,7 +264,7 @@ const StackNavigator = () => {
             <Stack.Screen
               name="Calendly"
               component={CalendlyLinkScreen}
-              options={{ headerShown: false }}
+              options={{ header: (props) => <AppHeader {...props} /> }}
             />
             <Stack.Screen
               name="Download"
@@ -303,7 +299,7 @@ const StackNavigator = () => {
             <Stack.Screen
               name="AddNewContact"
               component={AddNewContact}
-              options={{ headerShown: false }}
+              options={{ header: (props) => <AppHeader {...props} /> }}
             />
             <Stack.Screen
               name="TransferCallContainer"
