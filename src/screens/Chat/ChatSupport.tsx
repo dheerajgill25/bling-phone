@@ -31,6 +31,10 @@ import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
 import { showToast } from "../../store/toast";
+import {
+  NotificationWillDisplayEvent,
+  OneSignal,
+} from "react-native-onesignal";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
@@ -94,6 +98,19 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
+  useEffect(() => {
+    OneSignal.Notifications.addEventListener(
+      "foregroundWillDisplay",
+      async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
+        const notification = notificationReceivedEvent.getNotification() as any;
+
+        appDispatch(showToast({ message: notification.body, visible: true }));
+        if (notification?.additionalData?.name === "TEXT_MESSAGE") {
+          getChats();
+        }
+      }
+    );
+  }, []);
   useEffect(() => {
     setCurrentPage(0);
   }, []);

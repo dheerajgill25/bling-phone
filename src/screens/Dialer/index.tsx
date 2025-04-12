@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
-  Image,
   StyleSheet,
   TouchableOpacity,
   View,
   ActivityIndicator,
-  BackHandler,
   Platform,
 } from "react-native";
 import BackspaceButton from "./BackspaceButton";
@@ -24,8 +22,11 @@ import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
 import { auth } from "../../util/auth";
 import { setFirstTimeLoad } from "../../store/appUser";
+import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeModal
 import { showAlert } from "../../components/Alert";
-import WelcomeModal from "../../components/WelcomeModal";
+import VoipPushNotification from "react-native-voip-push-notification";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
@@ -57,6 +58,13 @@ const Dialer: React.FC = () => {
   }, [isFocus, firstTimeLoad]);
 
   const handleRestartApp = () => {
+    // VoipPushNotification.registerVoipToken();
+
+    // VoipPushNotification.addEventListener("register", async (token) => {
+    //   if (token) {
+    //     await AsyncStorage.getItem("iosToken");
+    //   }
+    // });
     appDispatch(setFirstTimeLoad(false));
     if (Platform.OS == "ios") {
       auth.saveIosToken();

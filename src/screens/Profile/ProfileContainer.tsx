@@ -1,7 +1,9 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   View,
+  Text,
   StyleSheet,
+  Pressable,
   TouchableOpacity,
   Image,
   Alert,
@@ -17,7 +19,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import AppButton from "../../components/UI/AppButton";
 import * as ImagePicker from "react-native-image-picker";
 import { useDispatch, useSelector } from "react-redux";
-import { State } from "../../store/app";
+import { defaultStore, State } from "../../store/app";
 import { updateProfile } from "../../util/profile";
 import { formatPhoneNumber } from "../../util/behavior";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
@@ -25,6 +27,7 @@ import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import {
   requestMultiple,
   PERMISSIONS,
+  request,
 } from "react-native-permissions";
 import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";

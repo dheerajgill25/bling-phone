@@ -37,9 +37,7 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
-      {label ?
-        <AppText style={styles.label}>{label}</AppText> : ''
-      }
+      {label ? <AppText style={styles.label}>{label}</AppText> : ""}
       <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
@@ -69,8 +67,8 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: AppColor.borderColor,
+    borderWidth: 1,
+    borderColor: AppColor.inputBorder,
     borderRadius: 8,
     paddingLeft: 10,
     paddingRight: 10,
@@ -80,7 +78,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 15,
     color: AppColor.textPrimary,
     fontFamily: AppFontFamily.INTER_REGULAR,
   },

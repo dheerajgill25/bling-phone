@@ -17,6 +17,7 @@ export default function DrawerContent(
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
+
   const style = useStyle();
 
   const BlingLogo = require("../../assets/icons/Logowrap.png");

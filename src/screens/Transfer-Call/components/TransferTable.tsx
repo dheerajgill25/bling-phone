@@ -18,6 +18,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import useTransfer from "../hook/useTransfer";
 import { navigationRef } from "../../../util/navigation";
 import ActiveCallIcon from "./icons/ActiveCallIcon";
+import { showToast } from "../../../store/toast";
 
 const TransferTable: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
@@ -72,6 +73,10 @@ const TransferTable: React.FC = () => {
     });
   };
   const handleCall = async (number: string) => {
+    if (transferCallInfo && transferCallInfo?.length >= 7) {
+      appDispatch(showToast({ visible: true, message: "Call room is full" }));
+      return;
+    }
     const user = await getUserData();
     const payload = await getPayload();
     let request = {

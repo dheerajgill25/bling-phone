@@ -22,6 +22,10 @@ import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
 import { setHeaderData } from "../../store/ChatList";
+import {
+  NotificationWillDisplayEvent,
+  OneSignal,
+} from "react-native-onesignal";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -60,7 +64,20 @@ const Chat = () => {
       auth.getChat(String(user?.userId), setIsLoading);
     }
   }, [isFocus, user]);
+  useEffect(() => {
+    OneSignal.Notifications.addEventListener(
+      "foregroundWillDisplay",
+      async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
+        const notification = notificationReceivedEvent.getNotification() as any;
 
+        appDispatch(showToast({ message: notification.body, visible: true }));
+        if (notification?.additionalData?.name === "TEXT_MESSAGE") {
+          auth.getChat(String(user?.userId), setIsLoading);
+          setIsLoading(false);
+        }
+      }
+    );
+  }, []);
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);

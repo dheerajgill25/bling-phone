@@ -76,7 +76,6 @@ const EndCallModal: React.FC<{
       Called: callReceipt.phoneNumber,
       taskSid: option.response?.uuid,
     };
-    console.log(activeCall?.id);
     hangup.handle();
     endTransferCallForMe(request, outgoing);
     setModalVisible();

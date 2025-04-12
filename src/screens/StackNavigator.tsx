@@ -37,12 +37,15 @@ import { type StackParamList, type DrawerParamList } from "./types";
 import { type State } from "../store/app";
 import Dialer from "./Dialer";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
+import IonIcon from "react-native-vector-icons/Ionicons";
 import Contacts from "./Contacts";
 import AppHeader from "../components/AppHeader";
 import ProfileContainer from "./Profile/ProfileContainer";
 import AddNewContact from "./AddNewContact";
 import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
-import { enableScreens } from "react-native-screens";
+import TicketList from "./TicketList/TicketList";
+import CreateTicket from "./CreateTicket/CreateTicket";
+import EditTicket from "./EditTicket/EditTicket";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -81,7 +84,6 @@ const DrawerContainer = () => {
 
   return (
     <Drawer.Navigator
-      detachInactiveScreens={false}
       screenOptions={{
         ...drawerOptions,
         drawerType: "front",
@@ -206,6 +208,22 @@ const DrawerContainer = () => {
           } as DrawerNavigationOptions
         }
       />
+      <Drawer.Screen
+        name="TicketList"
+        component={TicketList}
+        options={{
+          header: (props) => <Header {...props} />,
+          drawerLabel: () =>
+            (
+              <AppText style={style.logoutText}>Tickets</AppText>
+            ) as React.ReactNode,
+          drawerIcon: () =>
+            (
+              <IonIcon size={20} name="ticket-outline" color="white" />
+            ) as React.ReactNode,
+          headerTitle: "Ticket List",
+        }}
+      />
     </Drawer.Navigator>
   );
 };
@@ -213,7 +231,6 @@ const DrawerContainer = () => {
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
-  enableScreens(false);
 
   return (
     <NetworkInfo>
@@ -246,7 +263,11 @@ const StackNavigator = () => {
             <Stack.Screen
               name="CallDetails"
               component={CallDetails}
-              options={{ header: (props) => <AppHeader {...props} /> }}
+              options={{
+                header: (props) => <CallDetailHeader {...props} />,
+                title: undefined,
+                headerBackTitleVisible: false,
+              }}
             />
             <Stack.Screen
               name="Multiple Incoming Call"
@@ -301,9 +322,25 @@ const StackNavigator = () => {
               component={AddNewContact}
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
+
             <Stack.Screen
               name="TransferCallContainer"
               component={TransferCallContainer}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
+              name="TicketList"
+              component={TicketList}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
+              name="CreateTicket"
+              component={CreateTicket}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
+              name="EditTicket"
+              component={EditTicket}
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
           </Stack.Group>

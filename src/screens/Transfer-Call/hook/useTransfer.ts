@@ -51,12 +51,12 @@ const useTransfer = () => {
         if (!response.ok) {
           throw new Error("Failed to transfer call");
         }
-
+        console.log("ressssss", response);
         const responseText = await response.text();
         return responseText;
       }
     } catch (error: any) {
-      console.error("Error transferring end call single:", error);
+      console.error("Error transferring end call single:", error?.response);
       throw error;
     }
   };
@@ -96,7 +96,6 @@ const useTransfer = () => {
         formdata.append("mainClientId", req?.mainClientId);
         formdata.append("source", "home.js");
         formdata.append("provider", "twilio");
-        console.log("format---------", formdata);
         if (userData && userData.status === "fulfilled") {
           const response = await fetch(`${defaultUrl}/platform/end/update`, {
             method: "POST",

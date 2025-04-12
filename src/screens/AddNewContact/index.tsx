@@ -236,17 +236,17 @@ const AddNewContact = ({ route }: any) => {
                 label="Name"
                 placeholder="Full Name"
                 placeholderTextColor={AppColor.textSecondary}
-                defaultValue={crmDetails?.firstName}
+                defaultValue={crmDetails?.fullName}
                 onChangeText={(text) => {
-                  setCrmDetails({ ...crmDetails, firstName: text });
-                  setErrors((prevErrors: { firstName: any }) => ({
+                  setCrmDetails({ ...crmDetails, fullName: text });
+                  setErrors((prevErrors: { fullName: any }) => ({
                     ...prevErrors,
-                    name: text ? "" : prevErrors.firstName,
+                    name: text ? "" : prevErrors.fullName,
                   }));
                 }}
               />
               {errors.name ? (
-                <Text style={style.errorText}>{errors.firstName}</Text>
+                <Text style={style.errorText}>{errors.fullName}</Text>
               ) : null}
             </View>
             <View style={style.inputLayout}>

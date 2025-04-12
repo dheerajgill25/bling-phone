@@ -53,13 +53,6 @@ type RouteParams = {
   };
 };
 
-type CrmDetails = {
-  email?: string;
-  website?: string;
-  linkedin?: string;
-  address?: string;
-};
-
 const CallDetails: React.FC = () => {
   const styles = useStyles();
   const route = useRoute<RouteParams | any>();
@@ -70,9 +63,7 @@ const CallDetails: React.FC = () => {
   const data = route.params?.data;
   const [crmDetails, setCrmDetails] = useState<any>({});
   const [isDisabled, setIsDisabled] = useState(false);
-  const [sound, setSound] = useState<Sound | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
-  const [selectedValue, setSelectedValue] = useState<any>(null);
 
   useEffect(() => {
     if (isFocused) {
