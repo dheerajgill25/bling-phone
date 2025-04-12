@@ -135,7 +135,7 @@ export const dropdownStyles = StyleSheet.create({
     borderColor: AppColor.inputBorder,
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
   },
   icon: {
     marginRight: 5,
@@ -147,12 +147,12 @@ export const dropdownStyles = StyleSheet.create({
     fontFamily: AppFontFamily.INTER_REGULAR,
   },
   placeholderStyle: {
-    fontSize: 14,
+    fontSize: 12,
     color: AppColor.grey,
     fontFamily: AppFontFamily.INTER_REGULAR,
   },
   selectedTextStyle: {
-    fontSize: 14,
+    fontSize: 12,
     color: AppColor.Charcoal,
     fontFamily: AppFontFamily.INTER_REGULAR,
   },

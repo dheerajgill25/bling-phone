@@ -10,7 +10,12 @@ import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
-import { chatloader, setChatList, setHeaderData, setPersonChatList } from "../store/ChatList";
+import {
+  chatloader,
+  setChatList,
+  setHeaderData,
+  setPersonChatList,
+} from "../store/ChatList";
 import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
 import { showAlert } from "../components/Alert";
@@ -103,104 +108,125 @@ export function initializeAuth() {
       .join("&");
   };
   const login = async (params: loginParam) => {
-    loaderService.showLoader()
+    loaderService.showLoader();
     const _parms = {
       username: params.username,
-      password: encodeURIComponent(params.password)
-    }
+      password: encodeURIComponent(params.password),
+    };
     const authData = _paramsToString(_parms);
     const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
       method: "POST",
     });
     if (res && res.status == 502) {
-      await doPostError({ message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}` });
+      await doPostError({
+        message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+      });
       throw new Error("502 Bad Gateway Error");
     }
     const { data } = await res.json();
     if (data.status !== "success") {
-      await doPostError({ message: `SIGN_IN ERROR ${data?.status} / ${params.username}` });
-      loaderService.hideLoader()
+      await doPostError({
+        message: `SIGN_IN ERROR ${data?.status} / ${params.username}`,
+      });
+      loaderService.hideLoader();
       throw new Error("Failed to Login");
     }
     if (Platform.OS === "ios") {
-      saveIosToken(data?.userId)
+      saveIosToken(data?.userId);
     }
     return data;
   };
 
   //data handling client
   const getProfile = async (userId: string) => {
-    loaderService.showLoader()
+    loaderService.showLoader();
     try {
-      const user_data = await AsyncStorage.getItem('loggedInUser')
-      const _user = JSON.parse(String(user_data))
-      let _userId = userId
+      const user_data = await AsyncStorage.getItem("loggedInUser");
+      const _user = JSON.parse(String(user_data));
+      let _userId = userId;
       if (!_userId) {
-        _userId = _user?.userId
+        _userId = _user?.userId;
       }
       await doPostError({ message: `PROFILE CHECK CLIENT_ID ${_userId}` });
-      const res = await fetch(`${defaultUrl}/client/${_userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
+      const res = await fetch(
+        `${defaultUrl}/client/${_userId}?${getQuery({
+          session: _user?.token,
+          id: _user?.agentId,
+        })}`
+      );
       const { data } = await res.json();
       appDispatch(setPlanEndDate(data?.client?.planEndDate));
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       return {
         phone: data.client.phoneNumber,
         playerId: data.client.playerId,
         clientId: data.client.id,
         image: data.image,
         planEndDate: data.client.planEndDate,
-        ...data
+        ...data,
       } as getProfileResType;
     } catch (error: any) {
-      loaderService.hideLoader()
-      await doPostError({ message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}` });
-      console.log('s', error?.response);
-      appDispatch(Signout())
+      loaderService.hideLoader();
+      await doPostError({
+        message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}`,
+      });
+      console.log("s", error?.response);
+      appDispatch(Signout());
     }
-
   };
   const registerIosToken = async (token: string) => {
-    loaderService.showLoader()
+    loaderService.showLoader();
     try {
-      const user_data = await AsyncStorage.getItem('loggedInUser');
+      const user_data = await AsyncStorage.getItem("loggedInUser");
       const _user = JSON.parse(String(user_data));
       let _userId = _user?.userId;
       const url = `${defaultUrl}/phone/iosToken?userId=${_userId}&iosToken=${token}`;
       const response = await fetch(url, {
         method: "POST",
-
       });
 
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
     } catch (error: any) {
-      loaderService.hideLoader()
-      console.error('Error:', error.message);
+      loaderService.hideLoader();
+      console.error("Error:", error.message);
     }
   };
 
-
   // data handling phone
   const getPhone = async (userId: string) => {
-    const user_data = await AsyncStorage.getItem('loggedInUser')
-    const _user = JSON.parse(String(user_data))
-    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
+    const user_data = await AsyncStorage.getItem("loggedInUser");
+    const _user = JSON.parse(String(user_data));
+    const res = await fetch(
+      `${defaultUrl}/platform/clientPhone/${userId}?${getQuery({
+        session: _user?.token,
+        id: _user?.agentId,
+      })}`
+    );
     const data = await res.json();
     return data as phoneResponseType;
   };
   // data handling phone
   const getClientPhone = async (userId: string) => {
-    const user_data = await AsyncStorage.getItem('loggedInUser')
-    const _user = JSON.parse(String(user_data))
-    const res = await fetch(`${defaultUrl}/platform/clientPhone/${userId}?${getQuery({ session: _user?.token, id: _user?.agentId })}`);
+    const user_data = await AsyncStorage.getItem("loggedInUser");
+    const _user = JSON.parse(String(user_data));
+    const res = await fetch(
+      `${defaultUrl}/platform/clientPhone/${userId}?${getQuery({
+        session: _user?.token,
+        id: _user?.agentId,
+      })}`
+    );
     const data = await res.json();
     appDispatch(setPhoneNumber(data));
   };
 
-  const getCallLogs = async (userId: string, setIsLoading: (value: boolean) => void) => {
-    loaderService.showLoader()
-    setIsLoading(true)
+  const getCallLogs = async (
+    userId: string,
+    setIsLoading: (value: boolean) => void
+  ) => {
+    loaderService.showLoader();
+    setIsLoading(true);
     try {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
@@ -208,7 +234,7 @@ export function initializeAuth() {
       const data: CallLog[] = await res.json();
 
       if (!data) {
-        loaderService.hideLoader()
+        loaderService.hideLoader();
         throw new Error("Request Failed");
       }
       if (data && data && data.length > 0) {
@@ -222,23 +248,22 @@ export function initializeAuth() {
         });
         const top10CallLogs = sortedCallLogs.slice(0, 100);
         appDispatch(setCallHistory(top10CallLogs));
-        loaderService.hideLoader()
-        setIsLoading(false)
-        return top10CallLogs
+        loaderService.hideLoader();
+        setIsLoading(false);
+        return top10CallLogs;
       } else {
-        setIsLoading(false)
+        setIsLoading(false);
         appDispatch(setCallHistory([]));
       }
-
     } catch (e) {
       await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       throw new Error("Request Failed");
     }
   };
 
   const signup = async (params: signupParam) => {
-    loaderService.showLoader()
+    loaderService.showLoader();
     const { ...signupData } = params;
     Object.assign(signupData, {
       plan: "free",
@@ -257,7 +282,7 @@ export function initializeAuth() {
     const { data } = await payload.json();
     if (data && data.status !== "success") {
       await doPostError({ message: `SIGN_UP ${payload?.status}` });
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       throw new Error("Failed to SIGN UP");
     }
 
@@ -265,23 +290,31 @@ export function initializeAuth() {
   };
 
   const forgotPassword = async (email: string) => {
-    loaderService.showLoader()
-    const payload = await fetch(`${defaultUrl}/platform/forgotpassword?email=${email}`, {
-      method: "POST",
-    });
+    loaderService.showLoader();
+    const payload = await fetch(
+      `${defaultUrl}/platform/forgotpassword?email=${email}`,
+      {
+        method: "POST",
+      }
+    );
     if (payload && payload.status == 502) {
       await doPostError({ message: `SIGN_UP 502 Bad Gateway Error` });
       throw new Error("502 Bad Gateway Error");
     }
-    appDispatch(showToast({ message: 'Please check your email', visible: true }));
+    appDispatch(
+      showToast({ message: "Please check your email", visible: true })
+    );
 
-    navigationRef.current?.goBack()
+    navigationRef.current?.goBack();
   };
 
-  const getChat = async (userId: string, setIsLoading?: (value: boolean) => void) => {
-    loaderService.showLoader()
+  const getChat = async (
+    userId: string,
+    setIsLoading?: (value: boolean) => void
+  ) => {
+    loaderService.showLoader();
     if (setIsLoading) {
-      setIsLoading(true)
+      setIsLoading(true);
     }
     const textMessage = "TEXT_MESSAGE";
     try {
@@ -289,9 +322,9 @@ export function initializeAuth() {
         `${defaultUrl}/social/fb/list/chats?chatType=${textMessage}&clientId=${userId}`
       );
       const data: any = await res.json();
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       if (!data) {
-        loaderService.hideLoader()
+        loaderService.hideLoader();
         throw new Error("Request Failed");
       }
       const keys = Object.keys(data?.data);
@@ -300,19 +333,17 @@ export function initializeAuth() {
       } else {
         appDispatch(setChatList([]));
       }
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       if (setIsLoading) {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-
     } catch (e) {
       await doPostError({ message: `CALL LOGS ${JSON.stringify(e)}` });
-      loaderService.hideLoader()
+      loaderService.hideLoader();
       if (setIsLoading) {
-        setIsLoading(true)
+        setIsLoading(true);
       }
       console.log("Request Failed");
-
     }
   };
   const getChatDetails = async (
@@ -331,7 +362,7 @@ export function initializeAuth() {
         throw new Error("Request Failed");
       }
       if (data && data?.data?.data?.content?.length > 0) {
-        const sortedContent = data?.data?.data?.content
+        const sortedContent = data?.data?.data?.content;
         appDispatch(chatloader(false));
         appDispatch(
           setPersonChatList({
@@ -359,18 +390,16 @@ export function initializeAuth() {
 
   const logout = async () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const _userData = JSON.parse(String(_user))
+    const _userData = JSON.parse(String(_user));
 
-    const urlWithParams: any = new URL(
-      `${defaultUrl}/phone/player`
-    );
+    const urlWithParams: any = new URL(`${defaultUrl}/phone/player`);
     if (Platform.OS == "ios") {
-      urlWithParams.searchParams.append("iosToken", null)
+      urlWithParams.searchParams.append("iosToken", null);
     }
     urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.22`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.23`);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -402,27 +431,22 @@ export function initializeAuth() {
     //       }
     //     });
     //   });
-
     //   // Fetch and parse logged-in user data
     //   const [voipToken, loggedInUser] = await Promise.all([
     //     tokenPromise,
     //     AsyncStorage.getItem("loggedInUser"),
     //   ]);
     //   const userData = JSON.parse(String(loggedInUser));
-
     //   // Set the VoIP token in AsyncStorage
     //   await AsyncStorage.setItem("iosToken", voipToken);
-
     //   // Fetch iOS background token and player ID
     //   const [iosBkToken, playerId] = await Promise.all([
     //     OneSignal.User.pushSubscription.getTokenAsync(),
     //     OneSignal.User.pushSubscription.getIdAsync(),
     //   ]);
-
     //   if (!userId) {
     //     userId = userData?.userId;
     //   }
-
     //   // Build URL with query parameters
     //   const urlWithParams = new URL(`${defaultUrl}/phone/player`);
     //   if (Platform.OS === "ios") {
@@ -432,9 +456,7 @@ export function initializeAuth() {
     //   urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     //   urlWithParams.searchParams.append("playerId", String(playerId));
     //   urlWithParams.searchParams.append("phoneDevice", Platform.OS);
-
     //   console.log("urlWithParams", urlWithParams.toString());
-
     //   // Send the POST request
     //   const response = await fetch(urlWithParams.toString(), {
     //     method: "POST",
@@ -459,24 +481,21 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async (
-  ) => {
+  const verifyPlayerId = async () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
-    const _userData = JSON.parse(String(_user))
+    const _userData = JSON.parse(String(_user));
     // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
-    const _playerId = await AsyncStorage.getItem('firebaseToken');
-    const urlWithParams: any = new URL(
-      `${defaultUrl}/phone/player`
-    );
+    const _playerId = await AsyncStorage.getItem("firebaseToken");
+    const urlWithParams: any = new URL(`${defaultUrl}/phone/player`);
     if (Platform.OS == "ios") {
-      urlWithParams.searchParams.append("iosToken", voipToken)
+      urlWithParams.searchParams.append("iosToken", voipToken);
     }
     urlWithParams.searchParams.append("userId", _userData?.userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.22`);
-    console.log('urlWithParams', urlWithParams);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.23`);
+    console.log("urlWithParams", urlWithParams);
 
     fetch(urlWithParams, {
       method: "POST",
@@ -494,8 +513,6 @@ export function initializeAuth() {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
         console.log("Store player Id Error: ", err);
       });
-
-
   };
   const verifyPlayerIdLogout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
@@ -520,7 +537,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("playerId", playerId); // Empty string for playerId
     urlWithParams.searchParams.append("phoneDevice", phoneDevice); // Empty string for phoneDevice
 
-    console.log('urlWithParam.sfsssffsffs', urlWithParams);
+    console.log("urlWithParam.sfsssffsffs", urlWithParams);
 
     fetch(urlWithParams, {
       method: "POST",
@@ -545,14 +562,13 @@ export function initializeAuth() {
       `${defaultUrl}/platform/twilio/rejectCall`
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const _userData = JSON.parse(String(_user))
+    const _userData = JSON.parse(String(_user));
     urlWithParams.searchParams.append("clientId", _userData?.userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
     const data = await fetch(urlWithParams, {
       method: "POST",
-
     });
     if (data && data.status == 502) {
       await doPostError({ message: "REJECT_CALL 502 Bad Gateway Error" });
@@ -569,11 +585,9 @@ export function initializeAuth() {
   };
 
   const endCall = async (confId: string, Caller: string) => {
-    const urlWithParams: any = new URL(
-      `${defaultUrl}/platform/endcall/update`
-    );
+    const urlWithParams: any = new URL(`${defaultUrl}/platform/endcall/update`);
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const _userData = JSON.parse(String(_user))
+    const _userData = JSON.parse(String(_user));
     urlWithParams.searchParams.append("clientId", _userData?.userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("Caller", Caller);
@@ -621,25 +635,30 @@ export function initializeAuth() {
       const res = await data.json();
 
       if (data && data.status == 400 && res && res.messageId) {
-        if (callback) callback(false)
-        showAlert({ message: capitalizeWords(res?.messageId) || "Something went wrong" });
-        return
+        if (callback) callback(false);
+        showAlert({
+          message: capitalizeWords(res?.messageId) || "Something went wrong",
+        });
+        return;
       }
       if (initialPage && res) {
-        if (callback) callback(true)
+        if (callback) callback(true);
         getChatDetails(clientId, Caller, socialId, page);
         setTimeout(() => {
           appDispatch(setHeaderData(res));
           navigationRef.navigate("ChatDetails");
-        }, 500)
+        }, 500);
       }
       if (res) {
-        if (callback) callback(true)
+        if (callback) callback(true);
         getChatDetails(clientId, Caller, socialId, page);
       }
     } catch (error: any) {
-      console.log('errror', error)
-      showAlert({ message: capitalizeWords(error?.response?.message) || "Something went wrong" })
+      console.log("errror", error);
+      showAlert({
+        message:
+          capitalizeWords(error?.response?.message) || "Something went wrong",
+      });
       console.log("error in post error", error);
     }
   };
@@ -654,14 +673,13 @@ export function initializeAuth() {
     callback?: (success: boolean) => void
   ) => {
     try {
-
       const _formdata = new FormData();
       _formdata.append("Caller", String(Caller));
       _formdata.append("Called", String(Called));
       _formdata.append("file", file);
       _formdata.append("clientId", String(clientId));
       _formdata.append("name", "userName");
-      console.log(_formdata)
+      console.log(_formdata);
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {
@@ -672,16 +690,16 @@ export function initializeAuth() {
           },
         }
       );
-      const _res = await data.json()
+      const _res = await data.json();
       if (data && data?.status == 200) {
         getChatDetails(clientId, Caller, socialId, page);
-        callback?.(true)
+        callback?.(true);
       } else {
-        callback?.(false)
+        callback?.(false);
       }
     } catch (error: any) {
-      callback?.(false)
-      console.log(JSON.stringify(error))
+      callback?.(false);
+      console.log(JSON.stringify(error));
       console.log("error in post error", error.response);
     }
   };
@@ -699,7 +717,7 @@ export function initializeAuth() {
     const res = await data.json();
     if (res && res.status !== "success") {
       await doPostError({ message: `CALL_RECEIPT ${res?.status}` });
-      loaderService.hideLoader()
+      loaderService.hideLoader();
     }
     return res;
   };
@@ -745,7 +763,6 @@ export function initializeAuth() {
   };
 
   const doSendDigits = async (req: any) => {
-
     const data = await fetch(
       `${defaultUrl}/platform/twilio/send/digit?${req}`,
       {
@@ -760,13 +777,12 @@ export function initializeAuth() {
       throw new Error("502 Bad Gateway Error");
     }
     if (data && data.status == 200) {
-      loaderService.hideLoader()
+      loaderService.hideLoader();
     } else {
       await doPostError({
         message: "RESUME_HOLD ERROR IN SEND DIGIT API",
       });
     }
-
   };
   const doSeenMessage = async (id: any) => {
     const formdata = new FormData();
@@ -784,13 +800,12 @@ export function initializeAuth() {
       throw new Error("502 Bad Gateway Error");
     }
     if (data && data.status == 200) {
-      loaderService.hideLoader()
+      loaderService.hideLoader();
     } else {
       await doPostError({
         message: "SEEN MESSAGE ERROR",
       });
     }
-
   };
   const getChannel = async () => {
     const data = await fetch(
@@ -807,14 +822,14 @@ export function initializeAuth() {
     return res;
   };
   const getCrmContacts = async (clientId: string, search: string) => {
-    const params = _paramsToString({ clientId, search })
-    console.log(" `${defaultUrl}/crm/searchname?${params}`", `${defaultUrl}/crm/searchname?${params}`)
-    const data = await fetch(
-      `${defaultUrl}/crm/searchname?${params}`,
-      {
-        method: "GET",
-      }
+    const params = _paramsToString({ clientId, search });
+    console.log(
+      " `${defaultUrl}/crm/searchname?${params}`",
+      `${defaultUrl}/crm/searchname?${params}`
     );
+    const data = await fetch(`${defaultUrl}/crm/searchname?${params}`, {
+      method: "GET",
+    });
     if (data && data.status == 502) {
       throw new Error("502 Bad Gateway Error");
     }
@@ -842,22 +857,22 @@ export function initializeAuth() {
       console.log("error in post error", error);
     }
   };
-  const getCrmPhoneDetails = async (clientId: string, phone: string, dataType: string) => {
-    const params = _paramsToString({ clientId, phone, dataType })
-    const data = await fetch(
-      `${defaultUrl}/crm/phone?${params}`,
-      {
-        method: "GET",
-      }
-    );
+  const getCrmPhoneDetails = async (
+    clientId: string,
+    phone: string,
+    dataType: string
+  ) => {
+    const params = _paramsToString({ clientId, phone, dataType });
+    const data = await fetch(`${defaultUrl}/crm/phone?${params}`, {
+      method: "GET",
+    });
     if (data && data.status == 502) {
       throw new Error("502 Bad Gateway Error");
     }
     const res = await data.json();
     return res?.data;
-  }
+  };
   const getRecording = async (clientId: string, confId: string) => {
-
     const data = await fetch(
       `${defaultUrl}/platform/user/recordurl/${confId}/${clientId}`,
       {
@@ -869,7 +884,7 @@ export function initializeAuth() {
     }
     const res = await data.json();
     return res?.recordUrl;
-  }
+  };
   return {
     checkLoginStatus,
     login,
@@ -899,7 +914,7 @@ export function initializeAuth() {
     registerIosToken,
     forgotPassword,
     saveIosToken,
-    verifyPlayerIdLogout
+    verifyPlayerIdLogout,
   };
 }
 

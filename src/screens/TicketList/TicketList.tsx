@@ -95,7 +95,11 @@ const TicketList = () => {
   );
   const renderFooter = () => {
     if (!loadingMore || tickets?.length < 8) return null;
-    return <ActivityIndicator animating size="large" />;
+    return (
+      <View style={{ paddingBottom: 30 }}>
+        <ActivityIndicator animating size="large" />
+      </View>
+    );
   };
 
   const loadMore = () => {

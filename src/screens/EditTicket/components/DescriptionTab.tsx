@@ -178,6 +178,7 @@ const DescriptionTab = () => {
             numberOfLines={10}
             style={{
               height: 200,
+              color: "#000",
               textAlignVertical: "top",
             }}
             onContentSizeChange={handleContentSizeChange}
