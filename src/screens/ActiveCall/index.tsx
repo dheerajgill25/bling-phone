@@ -77,9 +77,8 @@ const ActiveCall: React.FC<Props> = ({
     (state: State) => state.voice.call.activeCall
   );
   const digits = useSelector((state: State) => state.appUser.digits);
-  const callDisconnect = useSelector(
-    (state: State) => state.appUser.callDisconnect
-  );
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const user = useSelector((state: State) => state.user);
 
   useEffect(() => {
     if (activeCall?.id) {
@@ -143,17 +142,20 @@ const ActiveCall: React.FC<Props> = ({
     setIsMuted(Boolean(_isMute));
     dispatch(setMuteCall(Boolean(_isMute)));
   };
+
   const handleHold = async () => {
     const call = callMap.get(String(activeCall?.id));
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(_payload || "{}");
     if (call) {
       const callInfo = getCallInfo(call);
+      console.log("callInfo", callInfo)
+
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
-            customer: profile?.data?.phone,
-            clientId: profile?.data?.clientId,
+            customer: userData?.phoneNumber || profile?.data?.phone,
+            clientId: user.status === "fulfilled" && user.userId || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
             callSid: callInfo?.sid,
           })
@@ -161,8 +163,8 @@ const ActiveCall: React.FC<Props> = ({
       } else {
         auth.doUnhold(
           getQuery({
-            customer: profile?.data?.phone,
-            clientId: profile?.data?.clientId,
+            customer: userData?.phoneNumber || profile?.data?.phone,
+            clientId: user.status === "fulfilled" && user.userId || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
           })
         );

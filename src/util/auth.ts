@@ -399,7 +399,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.23`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -494,7 +494,7 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("userId", _userData?.userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.23`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
     console.log("urlWithParams", urlWithParams);
 
     fetch(urlWithParams, {
@@ -723,6 +723,7 @@ export function initializeAuth() {
   };
 
   const doHoldCall = async (req: any) => {
+    console.log(`${defaultUrl}/platform/twilio/holdCall?${req}`);
     const data = await fetch(`${defaultUrl}/platform/twilio/holdCall?${req}`, {
       method: "POST",
       headers: {
@@ -742,6 +743,7 @@ export function initializeAuth() {
   };
 
   const doUnhold = async (req: any) => {
+    console.log("unhold", `${defaultUrl}/platform/twilio/holdCall?${req}`);
     const data = await fetch(
       `${defaultUrl}/platform/twilio/resumeCall?${req}`,
       {

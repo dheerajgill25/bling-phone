@@ -110,20 +110,23 @@ const EditTicket = ({ route }: editTicketProp) => {
 
               {selectedValue === "Description" && <DescriptionTab />}
               {selectedValue === "Comments" ||
-              selectedValue === "Attachments" ? (
+                selectedValue === "Attachments" ? (
                 <CommentsAndAttachments
                   comment={comment}
                   setComment={setComment}
                   selectedValue={selectedValue}
                   commentAdded={commentAdded}
                   setCommentAdded={setCommentAdded}
+                  setActiveTab={setActiveTab}
+                  activeTab={activeTab}
+
                 />
               ) : null}
             </View>
           </TouchableWithoutFeedback>
         </ScrollView>
         {(selectedValue === "Comments" && activeTab === "Activity") ||
-        selectedValue === "Attachments" ? (
+          selectedValue === "Attachments" ? (
           ""
         ) : selectedValue === "Comments" && activeTab === "Comments" ? (
           <View style={styles.btnGroup}>

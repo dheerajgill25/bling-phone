@@ -331,7 +331,7 @@ const StackNavigator = () => {
             <Stack.Screen
               name="TicketList"
               component={TicketList}
-              options={{ header: (props) => <AppHeader {...props} /> }}
+              options={{ headerShown: false }}
             />
             <Stack.Screen
               name="CreateTicket"

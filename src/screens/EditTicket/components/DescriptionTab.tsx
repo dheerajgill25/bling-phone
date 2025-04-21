@@ -180,6 +180,8 @@ const DescriptionTab = () => {
               height: 200,
               color: "#000",
               textAlignVertical: "top",
+              width: "100%"
+
             }}
             onContentSizeChange={handleContentSizeChange}
             containerStyle={{ flex: 1, marginRight: 10 }}
@@ -346,9 +348,7 @@ const DescriptionTab = () => {
         />
         <DatePickerComponent
           date={
-            moment(ticketData?.dueDate?.replace(/(\+\d{4})$/, "Z")).format(
-              "MM-DD-YYYY"
-            ) as any
+            ticketData?.dueDate as any
           }
           setDate={(date) => {
             //@ts-ignore

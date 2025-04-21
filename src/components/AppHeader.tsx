@@ -104,6 +104,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       "ChatSupport",
       "Customers",
       "App",
+      "TicketList"
     ],
     []
   );
@@ -138,8 +139,8 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             drawerRoutes.includes(String(navigationRef.getCurrentRoute()?.name))
               ? "menu"
               : props.navigation.canGoBack()
-              ? "arrow-back"
-              : "menu"
+                ? "arrow-back"
+                : "menu"
           }
           color="black"
           size={20}

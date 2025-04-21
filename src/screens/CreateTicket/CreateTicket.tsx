@@ -211,9 +211,7 @@ const CreateTicket = (): React.JSX.Element => {
 
                 <DatePickerComponent
                   date={
-                    moment(new Date(createData?.dueDate)).format(
-                      "MM-DD-YYYY"
-                    ) as any
+                    createData?.dueDate
                   }
                   setDate={(date) => {
                     setCreateData({
@@ -221,6 +219,7 @@ const CreateTicket = (): React.JSX.Element => {
                       dueDate: date as any,
                     });
                   }}
+                  placeholder="Due Date"
                   label="Due Date"
                 />
                 {errors.dueDate && (

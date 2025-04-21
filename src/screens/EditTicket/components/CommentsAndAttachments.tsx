@@ -10,7 +10,9 @@ import Attachments from "../../CreateTicket/Attachments";
 interface Props {
   selectedValue: string;
   comment: string;
+  activeTab: string;
   setComment: React.Dispatch<React.SetStateAction<string>>;
+  setActiveTab: React.Dispatch<React.SetStateAction<string>>;
   setCommentAdded: React.Dispatch<React.SetStateAction<boolean>>;
   commentAdded: boolean;
 }
@@ -21,8 +23,9 @@ const CommentsAndAttachments: React.FC<Props> = ({
   setComment,
   commentAdded,
   setCommentAdded,
+  setActiveTab,
+  activeTab
 }) => {
-  const [activeTab, setActiveTab] = useState<string>("Comments");
   const { comments, fetchComments, loading } = useComments(
     activeTab == "Comments" ? "comment" : "activity"
   );
@@ -102,8 +105,11 @@ const CommentsAndAttachments: React.FC<Props> = ({
             inputStyle={{
               verticalAlign: "top",
               minHeight: height,
+              maxHeight: 200
+
             }}
             onContentSizeChange={handleContentSizeChange}
+            multiline
           />
           {/* <DescriptionInput onChangeText={setComment} value={comment} /> */}
           <View style={styles.commentBox}>

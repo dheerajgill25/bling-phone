@@ -75,10 +75,7 @@ interface NotificationData {
   body: string;
   additionalData: NotificationMeta;
 }
-const getUserData = async () => {
-  const _user = await AsyncStorage.getItem("loggedInUser");
-  return _user ? JSON.parse(_user) : null;
-};
+
 export const configureNotificationsWithCallKeep = () => {
   messaging().setBackgroundMessageHandler(async (remoteMessage) => {
     if (remoteMessage && remoteMessage.data) {
@@ -147,98 +144,6 @@ const useVoIP = () => {
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
   );
-  const handleVoipNotification = async (payload: any, phoneNumber: any) => {
-    const uuid = generateUUID();
-    const callInvite = new CallInvite(
-      {
-        uuid: payload?.confId || "",
-        callSid: payload?.confId || "",
-        from: payload?.customerNumber || "",
-        to: phoneNumber,
-      },
-      "pending" as any
-    );
-    defaultStore.dispatch(receiveCallFromVOIP(callInvite));
-    defaultStore.dispatch(
-      setCallReceipt({ phoneNumber: payload?.customerNumber, name: "" })
-    );
-    defaultStore.dispatch(setUUId(uuid));
-
-    AsyncStorage.setItem("payload", JSON.stringify(payload));
-  };
-
-  const handleCallInvite = async (
-    notification: NotificationData,
-    phoneNumber: string
-  ) => {
-    const meta = notification.additionalData;
-    const callInvite = new TwilioCallInvite(
-      {
-        uuid: meta?.confId || "",
-        callSid: meta?.confId || "",
-        from: meta?.customerNumber || "",
-        to: phoneNumber,
-      },
-      "pending" as any
-    );
-
-    const callType = (notification.body.split(" ")[0] || "").toLowerCase();
-
-    if (callType === "incoming") {
-      handleIncomingCall(callInvite, meta, phoneNumber);
-    } else if (meta && meta?.name === "TEXT_MESSAGE") {
-      handleTextMessage(meta);
-    } else if (meta && meta?.type === "queue") {
-      handleQueueCall(callInvite, meta, phoneNumber);
-    } else if (callType == "missed") {
-      meta.confId = "Conference" + meta?.customerNumber;
-      handleMissedCall(meta);
-    } else if (meta?.type === "pullback") {
-      handlePullback(meta);
-    } else if (callType?.includes("person")) {
-      handlePersonCall(meta);
-    }
-  };
-
-  const handleIncomingCall = async (
-    callInvite: TwilioCallInvite,
-    meta: NotificationMeta,
-    phoneNumber: string
-  ) => {
-    defaultStore.dispatch(setConfId(String(meta?.confId)));
-    defaultStore.dispatch(setIncomingCount(1));
-
-    const timestamp = meta?.timestamp ? moment(meta.timestamp) : null;
-    let duration = 0;
-    if (timestamp && timestamp.isValid()) {
-      duration = moment.duration(moment().diff(timestamp)).asSeconds();
-      console.log(duration); // duration in seconds
-    } else {
-      console.error("Invalid timestamp:", meta?.timestamp);
-    }
-
-    if (duration < 60) {
-      defaultStore.dispatch(receiveCallInvite(callInvite));
-      defaultStore.dispatch(
-        setMultipleCallInvity({ ...meta, phoneNumber } as any)
-      );
-      defaultStore.dispatch(
-        setCallReceipt({ phoneNumber: meta?.customerNumber || "", name: "" })
-      );
-      setTimeout(() => {
-        const { hasAccept, incomingCount } = defaultStore.getState().appUser;
-        if (!hasAccept && incomingCount > 1) {
-          defaultStore.dispatch(receiveMultipleCallInvite(callInvite)); // Handle multiple invites
-          navigationRef.current?.navigate("Multiple Incoming Call");
-        } else {
-          navigationRef.current?.navigate("Incoming Call");
-        }
-      }, 3000);
-    } else {
-      showAlert({ message: "Call ended" });
-    }
-  };
-
   const handleTextMessage = (meta: any, foreground: boolean) => {
     console.log(meta);
     const chat = meta;
@@ -256,28 +161,6 @@ const useVoIP = () => {
         }, 3000);
       }
     }
-  };
-
-  const handleQueueCall = async (
-    callInvite: TwilioCallInvite,
-    meta: NotificationMeta,
-    phoneNumber: string
-  ) => {
-    defaultStore.dispatch(receiveQueueCallInvite(callInvite));
-    defaultStore.dispatch(setConfId(meta?.confId as string));
-    defaultStore.dispatch(setIncomingCount(1));
-    defaultStore.dispatch(
-      setMultipleCallInvity({ ...meta, phoneNumber } as any)
-    );
-
-    const { hasAccept, incomingCount } = defaultStore.getState().appUser;
-    setTimeout(() => {
-      if (hasAccept && incomingCount >= 1) {
-        navigationRef.current?.navigate("Multiple Incoming Call");
-      } else {
-        navigationRef.current?.navigate("Incoming Call");
-      }
-    }, 500);
   };
 
   const handleMissedCall = (meta: NotificationMeta) => {
@@ -472,6 +355,7 @@ const useVoIP = () => {
     RNCallKeep.addEventListener("answerCall", handleAnswerCall);
 
     unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
+      console.log("remoge", remoteMessage);
       handleNotification(remoteMessage, true);
     });
 

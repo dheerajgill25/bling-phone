@@ -13,15 +13,16 @@ interface Props {
 }
 
 const DatePickerComponent: React.FC<Props> = ({
-  date,
+  date = new Date(),
   placeholder,
   setDate,
   label,
   labelIcon,
 }) => {
   const [selectedDate, setSelectedDate] = useState<Date>(
-    date ? new Date(date) : new Date()
+    date ? moment(new Date(date), "YYYY-MM-DD", true).toDate() : new Date()
   );
+
   const [dateString, setDateString] = useState<string>(
     moment(new Date(selectedDate)).format("YYYY-MM-DD")
   );
@@ -58,9 +59,9 @@ const DatePickerComponent: React.FC<Props> = ({
         onPress={showDatePicker}
         style={styles.inputContainerStyle}
       >
-        {dateString ? (
+        {dateString !== "Invalid date" ? (
           <Text style={styles.textStyle}>
-            {date?.includes("Invalid") ? "" : date || dateString}
+            {dateString}
           </Text>
         ) : (
           <Text style={styles.placeholderStyle}>{placeholder}</Text>

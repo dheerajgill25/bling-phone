@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   loaderContainer: {
     position: "absolute",
     top: "50%",
-    left: "50%",
+    left: "40%",
     transform: [{ translateX: -100 }, { translateY: -50 }],
     justifyContent: "center",
     alignItems: "center",

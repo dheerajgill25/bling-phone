@@ -7,7 +7,7 @@ import {
   FlatList,
   ActivityIndicator,
 } from "react-native";
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useLayoutEffect } from "react";
 import { AppColor, AppFontFamily } from "../../theme";
 import SearchFilter from "./components/SearchFilter";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -21,6 +21,9 @@ import {
 import useBlingTickets, { UseBlingTicketsParams } from "./hook/useTickets";
 import { appDispatch } from "../../store/app";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import AppHeader from "../../components/AppHeader";
+import { DrawerHeaderProps } from "@react-navigation/drawer";
+import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 
 const TicketList = () => {
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
@@ -123,7 +126,14 @@ const TicketList = () => {
   const fetchTickets = () => {
     fetchBlingTickets(requestPayload);
   };
-
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerShown: true,
+      header: (props: React.JSX.IntrinsicAttributes & (DrawerHeaderProps | NativeStackHeaderProps)) => (
+        <AppHeader {...props} />
+      ),
+    });
+  }, [navigation]);
   if (loading) {
     return (
       <View style={styles.activityIndicatorBox}>
