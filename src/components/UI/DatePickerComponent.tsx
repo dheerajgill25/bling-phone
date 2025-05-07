@@ -20,11 +20,11 @@ const DatePickerComponent: React.FC<Props> = ({
   labelIcon,
 }) => {
   const [selectedDate, setSelectedDate] = useState<Date>(
-    date ? moment(new Date(date), "YYYY-MM-DD", true).toDate() : new Date()
+    date ? moment(new Date(date), "DD-MM-YYYY", true).toDate() : new Date()
   );
 
   const [dateString, setDateString] = useState<string>(
-    moment(new Date(selectedDate)).format("YYYY-MM-DD")
+    moment(new Date(selectedDate)).format("DD-MM-YYYY")
   );
   const [isDatePickerVisible, setDatePickerVisibility] =
     useState<boolean>(false);
@@ -39,10 +39,10 @@ const DatePickerComponent: React.FC<Props> = ({
 
   const handleConfirm = (newDate: Date) => {
     setSelectedDate(newDate);
-    const formattedDate = moment(newDate).format("YYYY-MM-DD");
+    const formattedDate = moment(newDate).format("DD-MM-YYYY");
     setDateString(formattedDate);
     if (setDate) {
-      setDate(formattedDate);
+      setDate(newDate as any);
     }
     hideDatePicker();
   };
@@ -73,6 +73,7 @@ const DatePickerComponent: React.FC<Props> = ({
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
         minimumDate={new Date()}
+        date={new Date(dateString)}
       />
     </View>
   );

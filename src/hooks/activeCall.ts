@@ -1,9 +1,10 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import { match, P } from "ts-pattern";
-import { type State } from "../store/app";
+import { appDispatch, type State } from "../store/app";
 import { type ActiveCall } from "../store/voice/call/activeCall";
 import { setTimeout } from "../util/setTimeout";
+import { setOutgoingNumber } from "../store/appUser";
 
 /**
  * Default time interval for updating the state of the active call time.
@@ -21,7 +22,8 @@ const DEFAULT_TIME_INTERVAL_UPDATE_MS = 250;
  */
 export const useActiveCall = (callSid?: string): ActiveCall | undefined => {
   const activeCall = useSelector<State, ActiveCall | undefined>((store) => {
-    const { entities: callEntities, ids: callIds } = store.voice.call.activeCall;
+    const { entities: callEntities, ids: callIds } =
+      store.voice.call.activeCall;
 
     if (typeof callSid === "undefined") {
       return callEntities[callIds[callIds.length - 1]];
@@ -57,16 +59,19 @@ export const useActiveCallDuration = (
   const callStatus = React.useMemo<string>(
     () =>
       match([activeCall, activeCallTimeMs])
-        .with([{ info: { state: "connected" } }, P.not(P.nullish)], ([_, t]) => {
-          const totalSeconds = Math.floor(t / 1000);
-          const totalMinutes = Math.floor(totalSeconds / 60);
-          const remainderSeconds = Math.floor(totalSeconds % 60);
+        .with(
+          [{ info: { state: "connected" } }, P.not(P.nullish)],
+          ([_, t]) => {
+            const totalSeconds = Math.floor(t / 1000);
+            const totalMinutes = Math.floor(totalSeconds / 60);
+            const remainderSeconds = Math.floor(totalSeconds % 60);
 
-          const minutes = String(totalMinutes).padStart(2, "0");
-          const seconds = String(remainderSeconds).padStart(2, "0");
+            const minutes = String(totalMinutes).padStart(2, "0");
+            const seconds = String(remainderSeconds).padStart(2, "0");
 
-          return `${minutes}:${seconds}`;
-        })
+            return `${minutes}:${seconds}`;
+          }
+        )
         .with([{ info: { state: P.select(P.string) } }, P._], (callState) => {
           return callState;
         })
@@ -82,7 +87,9 @@ export const useActiveCallDuration = (
  * @param activeCall - The active call.
  * @returns - A string representing the remote participant identity.
  */
-export const useActiveCallRemoteParticipant = (activeCall: ActiveCall | undefined) => {
+export const useActiveCallRemoteParticipant = (
+  activeCall: ActiveCall | undefined
+) => {
   const remoteParticipantId = React.useMemo<string>(
     () =>
       match(activeCall)
@@ -90,6 +97,7 @@ export const useActiveCallRemoteParticipant = (activeCall: ActiveCall | undefine
           return c.info.from || "";
         })
         .with({ direction: "outgoing" }, (c) => {
+          appDispatch(setOutgoingNumber(c.to));
           return c.to;
         })
         .otherwise(() => ""),
@@ -112,7 +120,9 @@ export const useActiveCallTime = (
   activeCall: ActiveCall | undefined,
   timeIntervalUpdatesMs: number = DEFAULT_TIME_INTERVAL_UPDATE_MS
 ) => {
-  const [activeCallTimeMs, setActiveCallTimeMs] = React.useState<number | null>(null);
+  const [activeCallTimeMs, setActiveCallTimeMs] = React.useState<number | null>(
+    null
+  );
 
   React.useEffect(() => {
     let timeoutId: number | null = null;
@@ -134,7 +144,7 @@ export const useActiveCallTime = (
               }
             }
           )
-          .otherwise(() => { });
+          .otherwise(() => {});
       });
     };
     animate();

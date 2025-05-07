@@ -11,6 +11,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../../app";
 import { showToast } from "../../toast";
 import { setOutgoing } from "../../transfer";
+import { setConferenceId } from "../../appUser";
 
 export type MakeOutgoingCallRejectValue =
   | {
@@ -82,6 +83,7 @@ export const makeOutgoingCall = createTypedAsyncThunk<
       });
     }
     dispatch(setConfId(conferenceId));
+    dispatch(setConferenceId(conferenceId));
     const outgoingCallResult = await settlePromise(
       voice.connect(token.value, {
         params: {

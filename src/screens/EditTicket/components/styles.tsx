@@ -58,14 +58,13 @@ const styles = StyleSheet.create({
     color: AppColor.Charcoal,
   },
   dropdown: {
-    width: 120,
+    width: 150,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
     borderRadius: 5,
     borderColor: AppColor.greyBlue,
-    height: 24,
     paddingHorizontal: 8,
   },
   dropdownText: {
@@ -101,7 +100,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     color: AppColor.Charcoal,
-    fontSize: 18,
+    fontSize: 15,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   attachmentBlock: {

@@ -9,6 +9,7 @@ export interface ITicketStatus {
   sequence: number;
   createdDate: Date | string;
   updatedDate: Date | string;
+  dueDate: Date | string;
   ticketStatus: string;
   assignee: string;
   priority: string;

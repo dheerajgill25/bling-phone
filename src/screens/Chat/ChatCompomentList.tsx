@@ -86,7 +86,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
           )}
         </Animated.View>
         <View style={styles.messageBox}>
-          {data?.userId ? (
+          {data?.userId?.trim() ? (
             <AppText style={styles.numberText}>{data?.userId}</AppText>
           ) : data?.profileIds ? (
             <AppText style={styles.numberText}>{data?.profileIds}</AppText>

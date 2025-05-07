@@ -416,7 +416,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: AppFontFamily.INTER_REGULAR,
     color: AppColor.Charcoal,
-    height: 40,
     paddingLeft: 40,
   },
   searchIcon: {

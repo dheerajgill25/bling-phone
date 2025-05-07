@@ -16,6 +16,9 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnable
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.twiliovoicereactnative.VoiceActivityProxy
 import com.zoontek.rnbootsplash.RNBootSplash
+import io.wazo.callkeep.RNCallKeepModule // Import CallKeep module
+import androidx.annotation.NonNull // Kotlin equivalent of @NonNull
+
 
 class MainActivity : ReactActivity() {
 
@@ -62,7 +65,16 @@ class MainActivity : ReactActivity() {
             )
         }
     }
-
+     override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == RNCallKeepModule.REQUEST_READ_PHONE_STATE) {
+            RNCallKeepModule.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
     override fun getMainComponentName(): String = "TwilioVoiceReactNativeReferenceApp"
 
     override fun createReactActivityDelegate(): ReactActivityDelegate {

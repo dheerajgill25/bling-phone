@@ -18,6 +18,7 @@ interface IInitialState {
   callFromTable: boolean;
   outgoing: boolean;
   callSid?: string;
+  ownNumberPushed?: boolean;
 }
 const initialState: IInitialState = {
   transferList: [],
@@ -27,6 +28,7 @@ const initialState: IInitialState = {
   callFromTable: false,
   outgoing: false,
   callSid: "",
+  ownNumberPushed: false,
 };
 const transferListSlice = createSlice({
   name: sliceName,
@@ -60,6 +62,9 @@ const transferListSlice = createSlice({
     setCallSid(state, action: PayloadAction<string>) {
       state.callSid = action.payload;
     },
+    setOwnNumberPushed(state, action: PayloadAction<boolean>) {
+      state.ownNumberPushed = action.payload;
+    },
   },
 });
 export const {
@@ -71,6 +76,7 @@ export const {
   setCallFromTable,
   setOutgoing,
   setCallSid,
+  setOwnNumberPushed,
 } = transferListSlice.actions;
 export const transferListSliceName = transferListSlice.name;
 

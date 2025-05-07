@@ -32,7 +32,6 @@ const useUpdateTicket = () => {
         const value = request[key];
         formdata.append(key, key == "description" ? `<p>${value}</p>` : value);
       });
-      console.log("formdata", formdata);
 
       setLoading(true);
       const response = await fetch(

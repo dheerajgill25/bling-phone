@@ -54,7 +54,7 @@ android {
         applicationId "com.bling.cloud"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1893415115
+        versionCode 1893515115
         versionName "1.0.23"
         manifestPlaceholders = [auth0Domain: project.env.get("DOMAIN_NAME"), auth0Scheme: "${applicationId}"]
         resValue "string", "build_config_package", "com.bling.cloud"

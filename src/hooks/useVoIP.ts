@@ -189,6 +189,7 @@ const useVoIP = () => {
       );
       navigationRef.current?.navigate("App");
     }
+    RNCallKeep.endAllCalls();
 
     SoundRepo.stop();
   };
@@ -224,6 +225,7 @@ const useVoIP = () => {
     handleMissedCall(meta);
     defaultStore.dispatch(setCallDisConnect(true));
     defaultStore.dispatch(setCallReceipt({ phoneNumber: "", name: "" }));
+    RNCallKeep.endAllCalls();
     SoundRepo.stop();
   };
 
@@ -232,8 +234,12 @@ const useVoIP = () => {
       clearTimeout(timeout);
     }
     if (Platform.OS === "android") {
-      RNCallKeep.endCall(callUUID);
+      console.log(callUUID, "callUUID");
+      RNCallKeep.setCurrentCallActive(callUUID);
+      RNCallKeep.answerIncomingCall(callUUID);
+      // RNCallKeep.endCall(callUUID);
       if (navigationRef.current?.isReady()) {
+        RNCallKeep.backToForeground();
         timeout = setTimeout(() => {
           navigationRef?.current?.navigate("VoipIncoming", { type: "accept" });
           appDispatch(setOutgoing(false));
@@ -281,7 +287,6 @@ const useVoIP = () => {
       },
       "pending" as any
     );
-
     if (data && data?.type === "incoming") {
       const callDetails /* CallDetails */ = {
         callerId: data?.customerNumber || "Unknown Caller",
@@ -353,9 +358,10 @@ const useVoIP = () => {
     };
     setupRnCallKeep();
     RNCallKeep.addEventListener("answerCall", handleAnswerCall);
-
+    RNCallKeep.addEventListener("onHasActiveCall", (args) => {
+      console.log("args", args);
+    });
     unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
-      console.log("remoge", remoteMessage);
       handleNotification(remoteMessage, true);
     });
 
@@ -379,6 +385,7 @@ const useVoIP = () => {
       RNCallKeep.removeEventListener("didPerformSetMutedCallAction");
       RNCallKeep.removeEventListener("didToggleHoldCallAction");
       RNCallKeep.removeEventListener("didActivateAudioSession");
+      RNCallKeep.removeEventListener("onHasActiveCall");
       unsubscribeForeground();
       unsubscribeBackground();
       loaderService.hideLoader();

@@ -24,6 +24,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AppHeader from "../../components/AppHeader";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
+import moment from "moment";
 
 const TicketList = () => {
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
@@ -79,7 +80,7 @@ const TicketList = () => {
 
   const formatDate = (dateString: any) => {
     const date = new Date(dateString);
-    return date.toISOString().split("T")[0];
+    return moment(date).format("DD-MM-YYYY");
   };
 
   const renderTicket = ({ item }: { item: ITicketStatus }) => (
@@ -88,7 +89,7 @@ const TicketList = () => {
       id={item.id}
       assigneeName={item.assignee}
       title={item.title}
-      date={formatDate(item.createdDate)}
+      date={formatDate(item.dueDate)}
       onPress={() => editTicket(item.id)}
       ticketStatus={item.ticketStatus}
       priorityStatus={item.priority}

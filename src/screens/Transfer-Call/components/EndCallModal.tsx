@@ -18,7 +18,9 @@ import { ICallReceipt } from "../../../store/appUser";
 import useActiveCallScreen from "../../ActiveCall/hooks";
 import { callMap } from "../../../util/voice";
 import { navigationRef } from "../../../util/navigation";
-
+import Icon from "react-native-vector-icons/Ionicons"
+import { AppColor } from "../../../theme";
+import RNCallKeep from "react-native-callkeep";
 const EndCallModal: React.FC<{
   setModalVisible: () => void;
   modalVisible: boolean;
@@ -31,10 +33,6 @@ const EndCallModal: React.FC<{
   };
   const { endTransferCall, endTransferCallForMe } = useTransfer();
   const userData = useSelector((state: State) => state.appUser.userData);
-
-  const callSid = useSelector(
-    (state: State) => state.transferListSlice.callSid
-  );
 
   const {
     button: { hangup },
@@ -64,7 +62,6 @@ const EndCallModal: React.FC<{
     const payload = await getPayload();
     const user = await getUserData();
     appDispatch(removeTransferCallInfo(option?.response?.uuid));
-    const sid = await AsyncStorage.getItem("callSid");
     let request = {
       clientId: user?.userId,
       mainClientId: user?.userId,
@@ -81,7 +78,7 @@ const EndCallModal: React.FC<{
     setModalVisible();
     const call = callMap.get(String(activeCall?.id));
     call?.disconnect();
-
+    RNCallKeep.endAllCalls()
     navigationRef.current?.navigate("App");
   };
   useEffect(() => {
@@ -96,9 +93,14 @@ const EndCallModal: React.FC<{
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible()}
+
       >
         <View style={styles.modalContainer}>
+
           <View style={styles.modalContent}>
+            <TouchableOpacity style={styles.closeIconn} onPress={() => setModalVisible()}>
+              <Icon name="close-outline" size={20} color={AppColor.primary} />
+            </TouchableOpacity>
             <CallFill />
             <View style={styles.endCallButton}>
               <AppText style={styles.endCallText}>End Call</AppText>
@@ -109,7 +111,17 @@ const EndCallModal: React.FC<{
               renderItem={({ item, index }) => {
                 return (
                   <>
-                    {index == 0 && (
+                    <TouchableOpacity
+                      style={styles.callBtnContainer}
+                      key={`others-${index}`}
+                      onPress={() => handleEndCall(item)}
+                    >
+                      <AppText style={styles.optionText}>
+                        End Call for {item?.response?.name}
+                      </AppText>
+                    </TouchableOpacity>
+
+                    {index === transferCallInfo?.length - 1 && (
                       <TouchableOpacity
                         style={styles.callBtnContainer}
                         key={`me-${index}`}
@@ -120,21 +132,12 @@ const EndCallModal: React.FC<{
                         </AppText>
                       </TouchableOpacity>
                     )}
-
-                    <TouchableOpacity
-                      style={styles.callBtnContainer}
-                      key={`others-${index}`}
-                      onPress={() => handleEndCall(item)}
-                    >
-                      <AppText style={styles.optionText}>
-                        End Call for {item?.response?.name}
-                      </AppText>
-                    </TouchableOpacity>
                   </>
                 );
               }}
               keyExtractor={(item, index) => index.toString()}
             />
+
           </View>
         </View>
       </Modal>
@@ -184,6 +187,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     textAlign: "center",
   },
+  closeIconn: {
+    position: "absolute",
+    right: 10,
+    top: 10
+  }
 });
 
 export default EndCallModal;

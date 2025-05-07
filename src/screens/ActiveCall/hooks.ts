@@ -25,6 +25,7 @@ import {
 import { useAudioDevices } from "../../hooks/audioDevices";
 import { setDigits } from "../../store/appUser";
 import { useSelector } from "react-redux";
+import RNCallKeep from "react-native-callkeep";
 
 /**
  * Hook for dialpad handlers and state.
@@ -43,12 +44,12 @@ const useDialpad = (
       match<typeof activeCall, [(s: string) => void, boolean]>(activeCall)
         .with({ info: { state: "connected" } }, (c) => [
           (dialpadInput: string) => {
-            dispatch(setDigits(dialpadInput))
+            dispatch(setDigits(dialpadInput));
             dispatch(sendDigitsActiveCall({ id: c.id, digits: dialpadInput }));
           },
           false,
         ])
-        .otherwise(() => [() => { }, true]),
+        .otherwise(() => [() => {}, true]),
     [dispatch, activeCall]
   );
 
@@ -78,7 +79,7 @@ const useMute = (
             isMuted,
           ];
         })
-        .otherwise(() => [() => { }, true, false]),
+        .otherwise(() => [() => {}, true, false]),
     [dispatch, activeCall]
   );
 
@@ -101,10 +102,11 @@ export const useHangup = (
         .with({ info: { state: P.not("disconnected") } }, (c) => [
           () => {
             dispatch(disconnectActiveCall({ id: c.id }));
+            RNCallKeep.endAllCalls();
           },
           false,
         ])
-        .otherwise(() => [() => { }, true]),
+        .otherwise(() => [() => {}, true]),
     [dispatch, activeCall]
   );
 
@@ -150,7 +152,7 @@ const matchOnAudioDevices = (
         false,
       ]
     )
-    .otherwise(() => [() => { }, true, false]);
+    .otherwise(() => [() => {}, true, false]);
 };
 
 /**
@@ -176,7 +178,7 @@ const useSelectAudioOutputDevice = (
           ([_, au]) =>
             matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
-        .otherwise(() => [() => { }, false, false]),
+        .otherwise(() => [() => {}, false, false]),
     [dispatch, audioDevices, activeCall]
   );
 
@@ -196,7 +198,7 @@ const useActiveCallScreen = (callSid?: string) => {
   const activeCall = useActiveCall(callSid);
   const remoteParticipant = useActiveCallRemoteParticipant(activeCall);
   const callStatus = useActiveCallDuration(activeCall);
-  const callInvites = useSelector((state: State) => state.appUser.callInvites)
+  const callInvites = useSelector((state: State) => state.appUser.callInvites);
   /**
    * Refresh the list of audio devices when the call screen is mounted.
    */
@@ -224,7 +226,7 @@ const useActiveCallScreen = (callSid?: string) => {
       timeoutId = setTimeout(() => {
         if (callInvites?.length > 0) {
           navigation.navigate("Multiple Incoming Call");
-          return
+          return;
         }
         navigation.navigate("App");
       }, 1000);

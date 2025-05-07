@@ -15,14 +15,14 @@ import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { configureNotificationsWithCallKeep } from "./src/hooks/useVoIP";
 configureNotificationsWithCallKeep();
-  const linking = {
-    prefixes: ["talent://"],
-    config: {
-      screens: {
-        VoipIncoming: "VoipIncoming",
-      },
+const linking = {
+  prefixes: ["talent://"],
+  config: {
+    screens: {
+      VoipIncoming: "VoipIncoming",
     },
-  };
+  },
+};
 
 const BlingApp = () => {
   //
@@ -52,4 +52,5 @@ const BlingApp = () => {
     </NavigationContainer>
   );
 };
+
 AppRegistry.registerComponent(appName, () => BlingApp);

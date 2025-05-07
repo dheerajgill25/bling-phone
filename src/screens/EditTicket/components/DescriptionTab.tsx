@@ -351,13 +351,13 @@ const DescriptionTab = () => {
             ticketData?.dueDate as any
           }
           setDate={(date) => {
-            //@ts-ignore
+            //@ts-expect-error
             setTicketData({
               ...ticketData,
-              dueDate: moment(date).format("MM-DD-YYYY"),
+              dueDate: date,
             });
             debounceUpdateTicket({
-              dueDate: ticketData?.dueDate,
+              dueDate: moment(new Date(date)).format("YYYY-MM-DD"),
             });
           }}
           label="Due Date"

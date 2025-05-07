@@ -26,6 +26,7 @@ const VoipIncoming = () => {
   const [currentMessage, setCurrentMessage] = useState(messages[0]);
   useEffect(() => {
     if (isfocus) {
+      RNCallKeep.backToForeground();
       initiateCallForAndroid();
     }
   }, [isfocus]);

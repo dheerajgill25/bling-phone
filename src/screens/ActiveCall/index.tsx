@@ -25,21 +25,18 @@ import {
   setCallDisConnect,
   setCallHold,
   setCallReceipt,
-  setDigits,
   setHasAccept,
   setMuteCall,
   setRemoveMultipleCallInvity,
 } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
-import RNCallKeep from "react-native-callkeep";
 import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
-import DeviceInfo from "react-native-device-info";
 import TransferButton from "./TransferButton";
 import EndCallModal from "../Transfer-Call/components/EndCallModal";
-import { setCallSid } from "../../store/transfer";
+import { setCallSid, setOwnNumberPushed } from "../../store/transfer";
 
 export type Props = StackScreenProps<"Call"> & {
   callSid?: string;
@@ -67,7 +64,6 @@ const ActiveCall: React.FC<Props> = ({
     (state: State) => state.appUser.incomingCount
   );
   const hasAccept = useSelector((state: State) => state.appUser.hasAccept);
-  const uuid = useSelector((state: State) => state.appUser.uuid);
   const isHold = useSelector((state: State) => state.appUser.isHold);
   const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
   const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
@@ -79,7 +75,6 @@ const ActiveCall: React.FC<Props> = ({
   const digits = useSelector((state: State) => state.appUser.digits);
   const userData = useSelector((state: State) => state.appUser.userData);
   const user = useSelector((state: State) => state.user);
-
   useEffect(() => {
     if (activeCall?.id) {
       const call = callMap.get(String(activeCall?.id));
@@ -191,6 +186,11 @@ const ActiveCall: React.FC<Props> = ({
       console.error("Error selecting audio device:", error);
     }
   }
+  useEffect(() => {
+    if (transferCallInfo && transferCallInfo.length == 0) {
+      appDispatch(setOwnNumberPushed(false));
+    }
+  }, [transferCallInfo]);
 
   return (
     <View style={styles.container} testID="active_call">
@@ -323,8 +323,7 @@ const CallControlView = ({
       <EndCallButton
         disabled={hangup.isDisabled}
         onPress={() =>
-          transferCallInfo && transferCallInfo.length > 0
-            ? setOpenEndTransferModal(true)
+          transferCallInfo && transferCallInfo.length > 1 ? setOpenEndTransferModal(true)
             : handleEndCall()
         }
       />

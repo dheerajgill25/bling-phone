@@ -33,6 +33,7 @@ const CommentsAndAttachments: React.FC<Props> = ({
 
   useEffect(() => {
     if (commentAdded) {
+      setComment("")
       fetchComments();
       setCommentAdded(false);
     }

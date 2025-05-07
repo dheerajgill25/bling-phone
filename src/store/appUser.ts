@@ -15,22 +15,24 @@ interface IInitialState {
   isHold: boolean;
   isMute: boolean;
   channel: any;
-  planEndDate: Date | any
+  planEndDate: Date | any;
   queueDialog: boolean;
   callDisconnect: boolean;
   digits: string;
   hasAccept: boolean;
   incomingCount: number;
-  callInvites: any[]
+  callInvites: any[];
   uuid: string;
   requestId: string;
-  firstTimeLoad: boolean
-  timestamp: number,
+  firstTimeLoad: boolean;
+  timestamp: number;
   messageModal: {
     show: boolean;
-    customerNo: ""
-  },
-  userData: any
+    customerNo: "";
+  };
+  userData: any;
+  outgoingNumber: string;
+  conferenceId: string;
 }
 const initialState: IInitialState = {
   appUser: {} as IappUser,
@@ -45,15 +47,17 @@ const initialState: IInitialState = {
   hasAccept: false,
   incomingCount: 0,
   callInvites: [],
-  uuid: '',
-  requestId: '',
+  uuid: "",
+  requestId: "",
   firstTimeLoad: false,
   timestamp: 0,
   messageModal: {
     show: false,
-    customerNo: ""
+    customerNo: "",
   },
-  userData: null
+  userData: null,
+  outgoingNumber: "",
+  conferenceId: "",
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -88,25 +92,27 @@ const appUserSlice = createSlice({
       state.digits = _digits;
     },
     resetDigits(state) {
-      state.digits = ""
+      state.digits = "";
     },
     setHasAccept(state, action: PayloadAction<boolean>) {
-      state.hasAccept = action.payload
+      state.hasAccept = action.payload;
     },
     setIncomingCount(state, action: PayloadAction<number>) {
       let _count = state.incomingCount + action.payload;
-      state.incomingCount = _count
+      state.incomingCount = _count;
     },
     setDescreseIncomingCount(state, action: PayloadAction<number>) {
       let _count = state.incomingCount - action.payload;
-      state.incomingCount = _count
+      state.incomingCount = _count;
     },
     setMultipleCallInvity(state, action: PayloadAction<any[]>) {
       let _calls = state.callInvites.concat(action.payload);
       state.callInvites = Array.from(new Set(_calls));
     },
     setRemoveMultipleCallInvity(state, action: PayloadAction<string>) {
-      let _calls = state.callInvites.filter((element) => element.customerNumber !== action.payload);
+      let _calls = state.callInvites.filter(
+        (element) => element.customerNumber !== action.payload
+      );
       state.callInvites = _calls;
     },
     setUUId(state, action: PayloadAction<string>) {
@@ -116,20 +122,29 @@ const appUserSlice = createSlice({
       state.requestId = action.payload;
     },
     setFirstTimeLoad(state, action: PayloadAction<boolean>) {
-      state.firstTimeLoad = action.payload
+      state.firstTimeLoad = action.payload;
     },
     setTimeStamp(state, action: PayloadAction<number>) {
-      state.timestamp = action.payload
+      state.timestamp = action.payload;
     },
-    setMessageModal(state, action: PayloadAction<{
-      show: boolean;
-      customerNo: ""
-    }>) {
-      state.messageModal = action.payload
+    setMessageModal(
+      state,
+      action: PayloadAction<{
+        show: boolean;
+        customerNo: "";
+      }>
+    ) {
+      state.messageModal = action.payload;
     },
     setUserData(state, action: PayloadAction<{ userData: any }>) {
-      state.userData = action.payload
-    }
+      state.userData = action.payload;
+    },
+    setOutgoingNumber(state, action: PayloadAction<string>) {
+      state.outgoingNumber = action.payload;
+    },
+    setConferenceId(state, action: PayloadAction<string>) {
+      state.conferenceId = action.payload;
+    },
   },
 });
 export const {
@@ -153,9 +168,10 @@ export const {
   setFirstTimeLoad,
   setTimeStamp,
   setMessageModal,
-  setUserData
-} =
-  appUserSlice.actions;
+  setUserData,
+  setOutgoingNumber,
+  setConferenceId,
+} = appUserSlice.actions;
 export const appUserSliceName = appUserSlice.name;
 
 export { appUserSlice };
