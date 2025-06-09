@@ -23,11 +23,19 @@ import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
 import UserRepo from "./service/UserRepo";
+// import socketService from "./service/socketService";
 
 const deviceAPiLevel = Platform.Version;
 
 const App = () => {
   useVoIP();
+  // useEffect(() => {
+  //   socketService.connect((msg) => {
+  //     console.log("connected",msg)
+  //   });
+  
+  //   return () => socketService.disconnect();
+  // }, []);
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -59,6 +67,9 @@ const App = () => {
       loaderService.hideLoader();
     };
   }, []);
+
+  
+
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
       <SafeAreaView style={{ flex: 1 }}>

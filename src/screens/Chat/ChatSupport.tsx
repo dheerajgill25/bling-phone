@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+"use client"
+
+import React, { useEffect, useRef, useState } from "react"
 import {
   View,
   StyleSheet,
@@ -14,236 +16,282 @@ import {
   Linking,
   TouchableWithoutFeedback,
   Keyboard,
-} from "react-native";
-import { AppColor } from "../../theme/AppColor";
-import AppText from "../../components/UI/AppText";
-import { auth } from "../../util/auth";
-import { useSelector } from "react-redux";
-import { State, appDispatch } from "../../store/app";
-import DocumentPicker from "react-native-document-picker";
-import EmojiSelector from "react-native-emoji-selector";
-import { Modal } from "react-native-paper";
-import Icon from "react-native-vector-icons/Ionicons";
-import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useIsFocused } from "@react-navigation/native";
-import { setPersonChatList } from "../../store/ChatList";
-import * as ImagePicker from "react-native-image-picker";
-import RNFetchBlob from "rn-fetch-blob";
-import ChatHeader from "../../components/Header";
-import { showToast } from "../../store/toast";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+} from "react-native"
+import { AppColor } from "../../theme/AppColor"
+import AppText from "../../components/UI/AppText"
+import { auth } from "../../util/auth"
+import { useSelector } from "react-redux"
+import { type State, appDispatch } from "../../store/app"
+import DocumentPicker from "react-native-document-picker"
+import EmojiSelector from "react-native-emoji-selector"
+import { Modal } from "react-native-paper"
+import Icon from "react-native-vector-icons/Ionicons"
+import MaterialIcons from "react-native-vector-icons/MaterialIcons"
+import { useIsFocused } from "@react-navigation/native"
+import { setPersonChatList } from "../../store/ChatList"
+import * as ImagePicker from "react-native-image-picker"
+import RNFetchBlob from "rn-fetch-blob"
+import ChatHeader from "../../components/Header"
+import { showToast } from "../../store/toast"
+import { type NotificationWillDisplayEvent, OneSignal } from "react-native-onesignal"
+import { socketService } from "../../service/socketService"
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 const ChatSupport = ({ route }: any) => {
-  let { personChatList, totalRows } = useSelector(
-    (state: State) => state?.chatListSlice?.personChatData
-  );
-  const isChatLoader = useSelector(
-    (state: State) => state?.chatListSlice?.isChatLoader
-  );
-  const phoneNumber = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
-  const userData = useSelector((state: State) => state.appUser.userData);
-  const headerData = useSelector(
-    (state: State) => state.chatListSlice.headerData
-  );
-  const flatListRef = useRef<FlatList>(null);
-  let data = headerData;
-  const [currentPage, setCurrentPage] = useState(0);
-  const onEndReachedCalledDuringMomentum = useRef(true);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showImageModal, setShowImageModal] = useState(false);
-  const [showFileModal, setShowFileModal] = useState(false);
-  const [selectedImage, setSelectImage] = useState("");
-  const [chooseType, setChooseType] = useState(false);
-  const [file, setFile] = useState<any>(null);
-  const [imageLoading, setImageLoading] = useState(true);
-  const isFocus = useIsFocused();
-  const [loading, setLoading] = useState(false);
-  const [text, setText] = useState<any>("");
-  const [inputHeight, setInputHeight] = useState(40);
+  const { personChatList, totalRows } = useSelector((state: State) => state?.chatListSlice?.personChatData)
+  const isChatLoader = useSelector((state: State) => state?.chatListSlice?.isChatLoader)
+  const phoneNumber = useSelector((state: State) => state.callHistory?.phoneNumber)
+  const userData = useSelector((state: State) => state.appUser.userData)
+  const headerData = useSelector((state: State) => state.chatListSlice.headerData)
+  const flatListRef = useRef<FlatList>(null)
+  const data = headerData
+  const [currentPage, setCurrentPage] = useState(0)
+  const onEndReachedCalledDuringMomentum = useRef(true)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+  const [showImageModal, setShowImageModal] = useState(false)
+  const [showFileModal, setShowFileModal] = useState(false)
+  const [selectedImage, setSelectImage] = useState("")
+  const [chooseType, setChooseType] = useState(false)
+  const [file, setFile] = useState<any>(null)
+  const [imageLoading, setImageLoading] = useState(true)
+  const isFocus = useIsFocused()
+  const [loading, setLoading] = useState(false)
+  const [text, setText] = useState<any>("")
+  const [inputHeight, setInputHeight] = useState(40)
+
   useEffect(() => {
-    getChats();
-    setShowImageModal(false);
-    setSelectImage("");
+    // Connect to WebSocket when component mounts
+    if (userData?.clientId) {
+      socketService.connect(userData.userId || "", userData.clientId, userData.phoneNumber || "")
+    }
+
+    getChats()
+    setShowImageModal(false)
+    setSelectImage("")
+
     return () => {
-      appDispatch(
-        setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 })
-      );
-      setShowImageModal(false);
-      setText("");
-      setSelectImage("");
-      Keyboard.dismiss();
-    };
-  }, [isFocus, data]);
+      appDispatch(setPersonChatList({ personChatList: [], totalRows: 0, currentPage: 0 }))
+      setShowImageModal(false)
+      setText("")
+      setSelectImage("")
+      Keyboard.dismiss()
+    }
+  }, [isFocus, data])
+
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
-      auth.getChatDetails(
-        data?.clientId,
-        data?.profileIds,
-        data?.id,
-        currentPage
-      );
+      // Use the correct API endpoint for getting chat details
+      const endpoint = `https://apitest.blingcall.org/application/social/fb/list/chatDetails/v2?type=text_message&phonenumber=${data.profileIds}&clientId=${data.clientId}&socialId=${data.id}&id=${userData?.phoneNumber || ""}`
+
+      fetch(endpoint)
+        .then((response) => response.json())
+        .then((data) => {
+          // Process chat details
+          if (data && data.data) {
+            appDispatch(
+              setPersonChatList({
+                personChatList: data.data,
+                totalRows: Math.ceil(data.data.length / 10),
+                currentPage,
+              }),
+            )
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching chat details:", error)
+        })
     }
-  };
-  useEffect(() => {
-    if (
-      personChatList &&
-      personChatList?.some((element) => element?.newMessage)
-    ) {
-      auth.doSeenMessage(data?.id);
-    }
-  }, [personChatList]);
+  }
+
+  // useEffect(() => {
+  //   if (personChatList && personChatList?.some((element) => element?.newMessage)) {
+  //     // Mark messages as seen via WebSocket if connected
+  //     if (socketService.isSocketConnected() && data?.id) {
+  //       socketService.markMessagesAsSeen(data.id)
+  //     } else {
+  //       auth.doSeenMessage(data?.id)
+  //     }
+  //   }
+  // }, [personChatList])
+
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",
       async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
-        const notification = notificationReceivedEvent.getNotification() as any;
+        const notification = notificationReceivedEvent.getNotification() as any
 
-        appDispatch(showToast({ message: notification.body, visible: true }));
+        appDispatch(showToast({ message: notification.body, visible: true }))
         if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-          getChats();
+          getChats()
         }
-      }
-    );
-  }, []);
+      },
+    )
+  }, [])
+
   useEffect(() => {
-    setCurrentPage(0);
-  }, []);
-  const userName = data?.userId;
+    setCurrentPage(0)
+  }, [])
+
+  const userName = data?.userId
 
   const pickDocument = async () => {
     try {
-      setChooseType(false);
+      setChooseType(false)
       const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
-      });
-      let document: any = {
+      })
+      const document: any = {
         uri: result[0].uri,
         type: result[0].type,
         name: result[0].name,
         size: result[0].size,
-      };
+      }
 
       if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
-            message:
-              "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            message: "File size exceeds the 5 MB limit. Please choose a smaller file.",
             visible: true,
-          })
-        );
+          }),
+        )
 
-        return;
+        return
       }
 
       if (document) {
-        setFile(document);
-        setShowFileModal(true);
+        setFile(document)
+        setShowFileModal(true)
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         // User cancelled the document picker
       } else {
-        throw err;
+        throw err
       }
     }
-  };
+  }
+
   const pickImage = async () => {
-    setChooseType(false);
+    setChooseType(false)
     const result = await ImagePicker.launchImageLibrary({
       mediaType: "photo",
       includeBase64: false,
-    });
+    })
     if (result && result.assets && result.assets.length > 0) {
-      let document: any = {
+      const document: any = {
         uri: result.assets[0].uri,
         type: result.assets[0].type,
         name: result.assets[0].fileName,
         size: result.assets[0].fileSize,
-      };
+      }
 
       if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
-            message:
-              "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            message: "File size exceeds the 5 MB limit. Please choose a smaller file.",
             visible: true,
-          })
-        );
-        return;
+          }),
+        )
+        return
       }
 
       if (document) {
-        setFile(document);
-        setShowFileModal(true);
+        setFile(document)
+        setShowFileModal(true)
       }
     }
-  };
+  }
+
   const sendFile = () => {
-    setLoading(true);
-    auth.sendFile(
-      data?.profileIds,
-      userData?.phoneNumber,
-      file,
-      data?.clientId,
-      userName,
-      data?.id,
-      currentPage,
-      (success) => {
-        if (success) {
-          setTimeout(() => {
-            setLoading(false);
-          }, 1500);
-        } else {
-          setLoading(false);
-        }
-      }
-    );
-    setFile(null);
-    setShowFileModal(false);
-  };
+    setLoading(true)
+
+    // Send file via WebSocket if connected
+    if (socketService.isSocketConnected()) {
+      socketService.sendFile(
+        data?.profileIds,
+        userData?.phoneNumber,
+        file,
+        data?.clientId,
+        userName,
+        data?.id,
+        currentPage,
+        (success: any ) => {
+          if (success) {
+            setTimeout(() => {
+              setLoading(false)
+            }, 1500)
+          } else {
+            setLoading(false)
+          }
+        },
+      )
+    } else {
+      // Fall back to HTTP API
+      // auth.sendFile(
+      //   data?.profileIds,
+      //   userData?.phoneNumber,
+      //   file,
+      //   data?.clientId,
+      //   userName,
+      //   data?.id,
+      //   currentPage,
+      //   (success) => {
+      //     if (success) {
+      //       setTimeout(() => {
+      //         setLoading(false)
+      //       }, 1500)
+      //     } else {
+      //       setLoading(false)
+      //     }
+      //   },
+      // )
+    }
+
+    setFile(null)
+    setShowFileModal(false)
+  }
+
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
-      let _currentPage = currentPage;
+      let _currentPage = currentPage
       if (_currentPage < totalRows) {
-        _currentPage = _currentPage + 1;
-        auth.getChatDetails(
-          data?.clientId,
-          data?.profileIds,
-          data?.id,
-          _currentPage
-        );
-        setCurrentPage(_currentPage);
-        onEndReachedCalledDuringMomentum.current = true;
+        _currentPage = _currentPage + 1
+
+        // Request more chat messages via WebSocket if connected
+        if (socketService.isSocketConnected()) {
+          socketService.requestChatMessages(data.id, data.profileIds, data.clientId, _currentPage)
+        } else {
+          // auth.getChatDetails(data?.clientId, data?.profileIds, data?.id, _currentPage)
+        }
+
+        setCurrentPage(_currentPage)
+        onEndReachedCalledDuringMomentum.current = true
       }
     }
-  };
+  }
 
   function getFileExtension(filename: string): string | null {
-    const lastDotIndex = filename.lastIndexOf(".");
+    const lastDotIndex = filename.lastIndexOf(".")
     if (lastDotIndex === -1) {
-      return null; // No extension found
+      return null // No extension found
     }
 
-    const extension = filename.slice(lastDotIndex + 1);
-    return extension.toLowerCase();
+    const extension = filename.slice(lastDotIndex + 1)
+    return extension.toLowerCase()
   }
+
   function isPDF(filename: string): boolean {
-    const extension = getFileExtension(filename);
-    return extension === "pdf";
+    const extension = getFileExtension(filename)
+    return extension === "pdf"
   }
 
   const downloadFile = async (url: string, fileName: string) => {
     try {
-      setImageLoading(true);
-      const dirs = RNFetchBlob.fs.dirs;
-      const path = Platform.OS === "ios" ? dirs.DocumentDir : dirs.DownloadDir;
-      const filePath = `${path}/${fileName}`;
+      setImageLoading(true)
+      const dirs = RNFetchBlob.fs.dirs
+      const path = Platform.OS === "ios" ? dirs.DocumentDir : dirs.DownloadDir
+      const filePath = `${path}/${fileName}`
 
       const response = await RNFetchBlob.config({
         fileCache: true,
@@ -253,24 +301,53 @@ const ChatSupport = ({ route }: any) => {
           path: filePath,
           description: "Downloading file",
         },
-      }).fetch("GET", url);
-      setShowImageModal(false);
-      setSelectImage("");
-      console.log("File downloaded to:", filePath);
+      }).fetch("GET", url)
+      setShowImageModal(false)
+      setSelectImage("")
+      console.log("File downloaded to:", filePath)
     } catch (error) {
-      setImageLoading(true);
-      console.error("Error downloading file:", error);
+      setImageLoading(true)
+      console.error("Error downloading file:", error)
     }
-  };
+  }
 
   const renderFooter = () => {
-    if (!isChatLoader) return null;
+    if (!isChatLoader) return null
     return (
       <View style={{ paddingVertical: 10 }}>
         <ActivityIndicator size={"small"} />
       </View>
-    );
-  };
+    )
+  }
+
+  const handleSendMessage = () => {
+    if (text) {
+      // Use the correct API endpoint for sending messages
+      const endpoint = "https://apitest.blingcall.org/application/platform/twilio/send/message"
+
+      const formData = new FormData()
+      formData.append("Caller", data?.profileIds)
+      formData.append("Called", userData?.phoneNumber)
+      formData.append("clientId", data?.clientId)
+      formData.append("name", userName || "")
+      formData.append("source", "Custom Text Message")
+      formData.append("hasMultipleNumbers", "false")
+      formData.append("ownerId", "")
+      formData.append("Content", text)
+
+      fetch(endpoint, {
+        method: "POST",
+        body: formData,
+      })
+        .then(() => {
+          setText("")
+          getChats()
+        })
+        .catch((error) => {
+          console.error("Error sending message:", error)
+        })
+    }
+  }
 
   return (
     <>
@@ -288,39 +365,28 @@ const ChatSupport = ({ route }: any) => {
             onEndReachedThreshold={0.2}
             ref={flatListRef}
             onMomentumScrollBegin={() => {
-              onEndReachedCalledDuringMomentum.current = false;
+              onEndReachedCalledDuringMomentum.current = false
             }}
             keyboardShouldPersistTaps="handled"
             data={personChatList}
             onTouchStart={() => {
-              setChooseType(false);
+              setChooseType(false)
             }}
             renderItem={({ item, index }) => {
               return (
                 <>
                   {data && data.username == "WEB CHAT" && index < 1 && (
-                    <AppText style={styles.text}>
-                      New web chat request to know more about the company
-                    </AppText>
+                    <AppText style={styles.text}>New web chat request to know more about the company</AppText>
                   )}
                   {item?.status === "incoming" ? (
                     <View style={styles.chatLeftWrap}>
-                      <View
-                        style={[
-                          styles.chatTextLeftWrap,
-                          data && data.username == "WEB CHAT" && styles.blueBg,
-                        ]}
-                      >
+                      <View style={[styles.chatTextLeftWrap, data && data.username == "WEB CHAT" && styles.blueBg]}>
                         {item?.textType === "SMS" && (
                           <React.Fragment>
                             {data.username == "WEB CHAT" ? (
-                              <AppText style={styles.whiteColor}>
-                                {item?.message}
-                              </AppText>
+                              <AppText style={styles.whiteColor}>{item?.message}</AppText>
                             ) : (
-                              <AppText style={styles.chatText}>
-                                {item?.message}
-                              </AppText>
+                              <AppText style={styles.chatText}>{item?.message}</AppText>
                             )}
                           </React.Fragment>
                         )}
@@ -328,11 +394,9 @@ const ChatSupport = ({ route }: any) => {
                           <React.Fragment>
                             <TouchableOpacity
                               onPress={() => {
-                                setImageLoading(true);
-                                setSelectImage(
-                                  item?.message?.split("|")[1]?.trim()
-                                );
-                                setShowImageModal(true);
+                                setImageLoading(true)
+                                setSelectImage(item?.message?.split("|")[1]?.trim())
+                                setShowImageModal(true)
                               }}
                             >
                               {!isPDF(item?.message?.split("|")[1]?.trim()) ? (
@@ -344,10 +408,7 @@ const ChatSupport = ({ route }: any) => {
                                 />
                               ) : (
                                 <AppText style={styles.view}>
-                                  View{" "}
-                                  {!isPDF(item?.message?.split("|")[1]?.trim())
-                                    ? "Image"
-                                    : "Document"}
+                                  View {!isPDF(item?.message?.split("|")[1]?.trim()) ? "Image" : "Document"}
                                 </AppText>
                               )}
                             </TouchableOpacity>
@@ -356,49 +417,32 @@ const ChatSupport = ({ route }: any) => {
                       </View>
 
                       <AppText style={styles.timeText}>
-                        {`${new Date(item?.createdDate).toLocaleString(
-                          "en-US",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            hour: "numeric",
-                            minute: "numeric",
-                            hour12: true,
-                          }
-                        )}`}
+                        {`${new Date(item?.createdDate).toLocaleString("en-US", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "numeric",
+                          hour12: true,
+                        })}`}
                       </AppText>
                     </View>
                   ) : (
                     <>
                       <View style={styles.chatRightWrap}>
                         <View style={[styles.chatTextWrap]}>
-                          {item?.textType === "SMS" && (
-                            <AppText style={styles.chatRightText}>
-                              {item?.message}
-                            </AppText>
-                          )}
+                          {item?.textType === "SMS" && <AppText style={styles.chatRightText}>{item?.message}</AppText>}
                           {item?.textType === "MMS" && (
                             <>
                               <TouchableOpacity
                                 onPress={() => {
-                                  if (
-                                    isPDF(item?.message?.split("|")[1]?.trim())
-                                  )
-                                    Linking.openURL(
-                                      item?.message?.split("|")[1]?.trim()
-                                    );
-                                  setImageLoading(true);
-                                  setSelectImage(
-                                    item?.message?.split("|")[1]?.trim()
-                                  );
-                                  setShowImageModal(true);
-
-                                  // setShowImageModal(true);
+                                  if (isPDF(item?.message?.split("|")[1]?.trim()))
+                                    Linking.openURL(item?.message?.split("|")[1]?.trim())
+                                  setImageLoading(true)
+                                  setSelectImage(item?.message?.split("|")[1]?.trim())
+                                  setShowImageModal(true)
                                 }}
                               >
-                                {!isPDF(
-                                  item?.message?.split("|")[1]?.trim()
-                                ) ? (
+                                {!isPDF(item?.message?.split("|")[1]?.trim()) ? (
                                   <Image
                                     source={{
                                       uri: item?.message?.split("|")[1]?.trim(),
@@ -407,12 +451,7 @@ const ChatSupport = ({ route }: any) => {
                                   />
                                 ) : (
                                   <AppText style={styles.view}>
-                                    View{" "}
-                                    {!isPDF(
-                                      item?.message?.split("|")[1]?.trim()
-                                    )
-                                      ? "Image"
-                                      : "Document"}
+                                    View {!isPDF(item?.message?.split("|")[1]?.trim()) ? "Image" : "Document"}
                                   </AppText>
                                 )}
                               </TouchableOpacity>
@@ -421,22 +460,19 @@ const ChatSupport = ({ route }: any) => {
                         </View>
 
                         <AppText style={styles.timeText}>
-                          {`${new Date(item?.createdDate).toLocaleString(
-                            "en-US",
-                            {
-                              day: "numeric",
-                              month: "short",
-                              hour: "numeric",
-                              minute: "numeric",
-                              hour12: true,
-                            }
-                          )}`}
+                          {`${new Date(item?.createdDate).toLocaleString("en-US", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "numeric",
+                            minute: "numeric",
+                            hour12: true,
+                          })}`}
                         </AppText>
                       </View>
                     </>
                   )}
                 </>
-              );
+              )
             }}
             keyExtractor={(item, index) => index.toString()}
             showsVerticalScrollIndicator={false}
@@ -463,25 +499,21 @@ const ChatSupport = ({ route }: any) => {
               <TouchableOpacity
                 style={{ position: "relative" }}
                 onPress={() => {
-                  setShowEmojiPicker(false);
-                  setChooseType(!chooseType);
-                  Keyboard.dismiss();
+                  setShowEmojiPicker(false)
+                  setChooseType(!chooseType)
+                  Keyboard.dismiss()
                 }}
               >
                 <Icon name="attach-sharp" size={26} color={"gray"} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => {
-                  setShowEmojiPicker(!showEmojiPicker);
-                  setChooseType(false);
-                  Keyboard.dismiss();
+                  setShowEmojiPicker(!showEmojiPicker)
+                  setChooseType(false)
+                  Keyboard.dismiss()
                 }}
               >
-                <MaterialIcons
-                  name="insert-emoticon"
-                  size={26}
-                  color={"gray"}
-                />
+                <MaterialIcons name="insert-emoticon" size={26} color={"gray"} />
               </TouchableOpacity>
             </View>
 
@@ -499,45 +531,25 @@ const ChatSupport = ({ route }: any) => {
                 ]}
                 placeholderTextColor={AppColor.textSecondary}
                 onChangeText={(text: any) => {
-                  setText(text);
+                  setText(text)
                 }}
                 value={text}
                 multiline={true}
                 onFocus={() => {
-                  setShowEmojiPicker(false);
-                  setChooseType(false);
+                  setShowEmojiPicker(false)
+                  setChooseType(false)
                 }}
                 onContentSizeChange={(e) => {
                   const {
                     nativeEvent: {
                       contentSize: { height },
                     },
-                  } = e;
-                  setInputHeight(height);
+                  } = e
+                  setInputHeight(height)
                 }}
               />
             </View>
-            <TouchableOpacity
-              style={styles.sendBtn}
-              onPress={() => {
-                if (text) {
-                  auth.sendMessage(
-                    data?.profileIds,
-                    userData?.phoneNumber,
-                    text,
-                    data?.clientId,
-                    userName,
-                    data?.id,
-                    currentPage,
-                    false,
-                    () => {
-                      getChats();
-                    }
-                  );
-                  setText("");
-                }
-              }}
-            >
+            <TouchableOpacity style={styles.sendBtn} onPress={handleSendMessage}>
               <Icon
                 name="send-outline"
                 size={20}
@@ -549,9 +561,7 @@ const ChatSupport = ({ route }: any) => {
         </TouchableWithoutFeedback>
         {showEmojiPicker && (
           <EmojiSelector
-            onEmojiSelected={(emoji) =>
-              setText((prev: string | any[]) => prev.concat(emoji))
-            }
+            onEmojiSelected={(emoji) => setText((prev: string | any[]) => prev.concat(emoji))}
             showSearchBar={false}
             shouldInclude={(e) => true}
           />
@@ -560,8 +570,8 @@ const ChatSupport = ({ route }: any) => {
       <Modal
         visible={showImageModal}
         onDismiss={() => {
-          setShowImageModal(false);
-          setImageLoading(true);
+          setShowImageModal(false)
+          setImageLoading(true)
         }}
         contentContainerStyle={{
           backgroundColor: "white",
@@ -580,15 +590,11 @@ const ChatSupport = ({ route }: any) => {
             paddingVertical: 10,
           }}
           onPress={() => {
-            setShowImageModal(false);
-            setImageLoading(true);
+            setShowImageModal(false)
+            setImageLoading(true)
           }}
         >
-          <Icon
-            name="close-circle-outline"
-            size={23}
-            color={AppColor.primary}
-          />
+          <Icon name="close-circle-outline" size={23} color={AppColor.primary} />
         </TouchableOpacity>
         <Image
           source={{
@@ -601,7 +607,7 @@ const ChatSupport = ({ route }: any) => {
             position: "relative",
           }}
           onLoadEnd={() => {
-            setImageLoading(false);
+            setImageLoading(false)
           }}
         />
         {imageLoading && (
@@ -614,12 +620,7 @@ const ChatSupport = ({ route }: any) => {
           <View style={styles.downloadWrap}>
             <TouchableOpacity
               onPress={() =>
-                downloadFile(
-                  selectedImage,
-                  `${new Date().getMilliseconds()}.${
-                    isPDF(selectedImage) ? "pdf" : "png"
-                  }`
-                )
+                downloadFile(selectedImage, `${new Date().getMilliseconds()}.${isPDF(selectedImage) ? "pdf" : "png"}`)
               }
               style={styles.downloadButton}
             >
@@ -648,11 +649,7 @@ const ChatSupport = ({ route }: any) => {
           }}
           onPress={() => setShowFileModal(false)}
         >
-          <Icon
-            name="close-circle-outline"
-            size={23}
-            color={AppColor.primary}
-          />
+          <Icon name="close-circle-outline" size={23} color={AppColor.primary} />
         </TouchableOpacity>
         <Image
           source={{
@@ -670,10 +667,10 @@ const ChatSupport = ({ route }: any) => {
         </TouchableOpacity>
       </Modal>
     </>
-  );
-};
+  )
+}
 
-export default ChatSupport;
+export default ChatSupport
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -901,4 +898,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 10,
   },
-});
+})
