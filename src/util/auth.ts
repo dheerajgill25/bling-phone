@@ -495,7 +495,7 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("urlWithParams", urlWithParams);
+    // console.log("urlWithParams", urlWithParams);
 
     fetch(urlWithParams, {
       method: "POST",
