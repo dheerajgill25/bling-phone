@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import {
   FlatList,
@@ -26,9 +26,11 @@ import {
   NotificationWillDisplayEvent,
   OneSignal,
 } from "react-native-onesignal";
+import socketService from "../../service/socketService";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData)
   const chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
@@ -47,11 +49,24 @@ const Chat = () => {
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
   const currentRoute = useRoute();
+
+  useEffect(() => {
+    // console.log("user?.userId",userData)
+   if(user?.userId && userData?.clientId){
+    socketService.connect(user?.userId, userData.clientId, userData.phoneNumber || "")
+    .then(() => console.log("WebSocket Connected"))
+    .catch(err => console.error("Connection failed", err));
+   } 
+    // return () => {
+    //   socketService.disconnect(); // Cleanup on unmount
+    // };
+  }, [user?.userId,userData]);
+
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
-  }, [isFocus, currentRoute]);
+  }, [isFocus, currentRoute]); 
 
   useEffect(() => {
     if (
@@ -61,9 +76,23 @@ const Chat = () => {
     ) {
       setSearchQuery("");
       setIsLoading(true);
-      auth.getChat(String(user?.userId), setIsLoading);
+      // Try WebSocket first
+        
+      console.log(" isSocketConnected1" ,socketService.isSocketConnected())
+      if (socketService.isSocketConnected()) { 
+        console.log(" isSocketConnected" ,socketService.isSocketConnected())
+        socketService.requestChatList(userData.clientId,setIsLoading);
+        setIsLoading(false);
+      } 
+      else { 
+        // Fallback to HTTP
+        //  auth.getChat(String(user?.userId), setIsLoading)
+      }
     }
-  }, [isFocus, user]);
+  }, [isFocus, user,socketService.isSocketConnected()]);
+
+ 
+ 
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",
@@ -72,12 +101,17 @@ const Chat = () => {
 
         appDispatch(showToast({ message: notification.body, visible: true }));
         if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-          auth.getChat(String(user?.userId), setIsLoading);
+          if (socketService.isSocketConnected()) {
+            socketService.requestChatList(userData.clientId,setIsLoading)
+          } else {
+            // auth.getChat(String(user?.userId), setIsLoading)
+          }
           setIsLoading(false);
         }
       }
     );
   }, []);
+
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);
@@ -140,15 +174,19 @@ const Chat = () => {
     setSearchQuery(query);
   };
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     if (user?.status === "fulfilled") {
       setRefreshing(true);
-      auth.getChat(String(user?.userId), setIsLoading);
-      setTimeout(() => {
-        setRefreshing(false);
-      }, 2000);
+      if (socketService.isSocketConnected()) {
+        socketService.requestChatList(userData.clientId,setIsLoading);
+        setTimeout(() => setRefreshing(false), 1000);
+      } else {
+        // Fallback to HTTP
+        // auth.getChat(String(user?.userId), setIsLoading)
+        setTimeout(() => setRefreshing(false), 2000);
+      }
     }
-  };
+  }, [user]);
 
   if (isLoading && !refreshing) {
     return (

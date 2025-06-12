@@ -35,6 +35,7 @@ import {
   NotificationWillDisplayEvent,
   OneSignal,
 } from "react-native-onesignal";
+import socketService from "../../service/socketService";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
@@ -98,6 +99,20 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
+
+  // useEffect(() => {
+  //   SocketService.connect(() => {
+  //     socketService.on("chat_message", (data) => {
+  //       // ✅ explanation: handles incoming chat messages pushed from the server
+  //       updateChatList(data); // update Redux store or local state
+  //     });
+  
+  //     socketService.on("conversation_update", (summary) => {
+  //       // ✅ explanation: updates summary view (like message list)
+  //       refreshChatSummary();
+  //     });
+  //   });
+  // }, []);
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",

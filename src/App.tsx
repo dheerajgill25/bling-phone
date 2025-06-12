@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React , { useEffect, useState } from "react";
 import { AppState, PermissionsAndroid, Platform } from "react-native";
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
@@ -23,6 +23,7 @@ import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
 import UserRepo from "./service/UserRepo";
+import SocketService from "./service/socketService";
 
 const deviceAPiLevel = Platform.Version;
 
@@ -40,6 +41,7 @@ const App = () => {
         await defaultStore.dispatch(bootstrapOneSignal());
         loaderService.hideLoader();
         UserRepo.fetchUserData();
+        SocketService.connect()
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }
@@ -57,6 +59,7 @@ const App = () => {
     setupNotifications();
     return () => {
       loaderService.hideLoader();
+      SocketService.disconnect()
     };
   }, []);
   return (
