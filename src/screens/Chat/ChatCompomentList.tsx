@@ -7,7 +7,7 @@ import { navigationRef } from "../../util/navigation";
 import UserIcon from "../../components/Icons/User.icon";
 import { appDispatch } from "../../store/app";
 import { setHeaderData } from "../../store/ChatList";
-import Icon from "react-native-vector-icons/Ionicons";
+import Icon from "react-native-vector-icons/Ionicons"; 
 
 const ChatCompoment = ({ data, isAlready, selected }: any) => {
   const getInitials = (name: string) => {
@@ -51,13 +51,14 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     inputRange: [0, 1],
     outputRange: ["#D7D7D7", AppColor.primary],
   });
-
+  const handleChatPress = () => {
+    appDispatch(setHeaderData(data))
+    //@ts-ignore
+    navigationRef.current?.navigate("ChatDetails") 
+  }
   return (
     <TouchableOpacity
-      onPress={() => {
-        appDispatch(setHeaderData(data));
-        navigationRef.current?.navigate("ChatDetails");
-      }}
+      onPress={handleChatPress}
     >
       <View style={styles.row}>
         <Animated.View

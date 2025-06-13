@@ -1,7 +1,9 @@
 import { io, type Socket } from "socket.io-client";
 import { loaderService } from "./LoaderService";
-import { setChatList } from "../store/ChatList";
+import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
 import { appDispatch } from "../store/app";
+import { defaultUrl } from "../util/fetch";
+import { auth } from "../util/auth";
 
 type MessageCallback = (success: boolean) => void;
 
@@ -36,7 +38,10 @@ class SocketService {
   private readonly maxReconnectAttempts: number = 5;
   private readonly reconnectDelay: number = 5000;
   private reconnectTimer: NodeJS.Timeout | null = null;
-  private serverUrl: string = "https://apitest.blingcall.org";
+  private serverUrl: string = "https://apitest.blingcall.org/application";
+  // private serverUrl: string =
+  //   "https://4521-2405-201-6810-9842-e416-6ace-6db1-1e11.ngrok-free.app/";
+  private onConnectCallbacks: (() => void)[] = [];
   // Connect to socket server
   connect(
     userId: string,
@@ -44,68 +49,85 @@ class SocketService {
     phoneNumber: string
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      try {
-        this.socket = io(this.serverUrl, {
-          transports: ["websocket", "polling"],
-          timeout: 20000,
-          forceNew: true,
-        });
-        this.socket.on("connect", () => {
-          console.log("✅ Connected to WebSocket", this.socket?.id);
-          this.isConnected = true;
-          this.userId = userId;
-          this.clientId = clientId;
-          this.phoneNumber = phoneNumber;
-          this.reconnectAttempts = 0;
-          // this.subscribeToChats(clientId);
-          resolve();
-        });
+      if (this.socket && this.isConnected) return resolve();
+      this.userId = userId;
+      this.clientId = clientId;
+      this.phoneNumber = phoneNumber;
+      console.log(
+        "connection payloads",
+        this.userId,
+        this.clientId,
+        this.phoneNumber
+      );
 
-        this.socket.on("connect_error", (error) => {
-          console.error("❌ WebSocket connection error", error);
-          this.handleConnectionError();
-          reject(error);
-        });
+      this.socket = io(this.serverUrl, {
+        transports: ["websocket", "polling"],
+        timeout: 20000,
+        forceNew: true,
+        // path: "/socket.io/",
+      });
+      this.socket.on("connect", () => {
+        this.isConnected = true;
+        this.reconnectAttempts = 0;
+        console.log("✅ Connected to WebSocket", this.socket?.id);
+        this.onConnectCallbacks.forEach((cb) => cb());
+        this.clientId = clientId;
+        console.log("first", this.clientId, clientId);
+        this.subscribeToChats(clientId);
+        resolve();
+      });
 
-        this.socket.on("disconnect", (reason) => {
-          console.warn("🔌 Disconnected:", reason);
-          this.isConnected = false;
-          this.handleConnectionError();
-        });
-
-        this.socket.on("error", (error) => {
-          console.error("❌ Socket error:", error);
-        });
-      } catch (error) {
-        console.error("Socket connection error:", error);
+      this.socket.on("connect_error", (error) => {
+        console.error("❌ Socket connection error", error);
+        this.handleConnectionError();
         reject(error);
-      }
+      });
+
+      this.socket.on("disconnect", (reason) => {
+        console.warn("🔌 Disconnected:", reason);
+        this.isConnected = false;
+        // this.handleConnectionError();
+      });
+
+      this.socket.on("error", (error) => {
+        console.error("❌ Socket error:", error);
+      });
     });
   }
-
+  onConnect(callback: () => void): void {
+    if (this.isConnected) callback();
+    else this.onConnectCallbacks.push(callback);
+  }
   // Subscribe to chat and conversation events
   private subscribeToChats(clientId: string): void {
+    console.log(
+      "!this.socket?.connected || !clientId",
+      !this.socket?.connected || !clientId
+    );
     if (!this.socket?.connected || !clientId) return;
+    console.log("✅ Subscribing to Socket.IO events for client:", clientId);
 
-    this.socket.on(`chat/${clientId}`, (message: any) => {
+    const chatEvent = `topic/chat/${clientId}`;
+    const conversationEvent = `topic/conversation/${clientId}`;
+
+    this.socket.on(chatEvent, (message: any) => {
+      console.log("📨 Received chat message:", message);
       try {
-        console.log("gggggggg");
-        console.log("📨 Received chat message:", message);
-        const format = {
-          chat: message,
-          name: message.dataType,
-        };
-        this.handleNewMessage(format);
+        appDispatch(setChatList(message));
       } catch (e) {
         console.error("Failed to parse chat message", e);
       }
     });
 
-    this.socket.on(`conversation/${clientId}`, (message: any) => {
+    this.socket.on(conversationEvent, (message: any) => {
       try {
-        console.log("hhhhh");
         console.log("💬 Received conversation update:", message);
-        this.handleConversationUpdate(message);
+        appDispatch(
+          setPersonChatList({
+            personChatList: [message],
+          })
+        );
+        // this.handleConversationUpdate(message);
       } catch (e) {
         console.error("Failed to parse conversation update", e);
       }
@@ -129,7 +151,7 @@ class SocketService {
       return callback?.(false);
     }
 
-    const endpoint = `https://apitest.blingcall.org/application/platform/twilio/send/message`;
+    const endpoint = `${defaultUrl}/application/platform/twilio/send/message`;
     const formData = new FormData();
     formData.append("Caller", profileIds);
     formData.append("Called", fromNumber);
@@ -181,7 +203,7 @@ class SocketService {
   ): void {
     if (!this.isConnected) return callback?.(false);
 
-    const endpoint = `https://apitest.blingcall.org/application/platform/twilio/send/message/mms/v2`;
+    const endpoint = `${defaultUrl}/application/platform/twilio/send/message/mms/v2`;
     const formData = new FormData();
     formData.append("Caller", profileIds);
     formData.append("Called", fromNumber);
@@ -223,90 +245,30 @@ class SocketService {
 
   // Mark messages as seen
   markMessagesAsSeen(chatId: string): void {
-    if (!this.isConnected || !this.clientId) return;
+    if (!this.isConnected || !chatId) return;
+    const formdata = new FormData();
+    formdata.append("socialId", chatId);
+    formdata.append("seen", "true");
 
-    fetch(`https://apitest.blingcall.org/application/social/fb/doSeen`, {
+    fetch(`${defaultUrl}/social/fb/newcount`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        id: chatId,
-        clientId: this.clientId,
-      }),
-    }).catch((error) => {
-      console.error("Error marking messages as seen:", error);
-    });
-  }
-
-  // Get chat list
-  requestChatList(
-    clientId: string,
-    setIsLoading?: (value: boolean) => void
-  ): void {
-    if (!this.isConnected || !this.userId || !this.clientId) return;
-    const textMessage = "TEXT_MESSAGE";
-    // const url = `https://dashback.bling-test.xyz/application/social/fb/list/chats/v2?chatType=${textMessage}&clientId=602`;
-    const url = `https://dashback.bling-test.xyz/application/social/fb/list/chats/v2?chatType=${textMessage}&clientId=${clientId}`;
-    loaderService.showLoader();
-    if (setIsLoading) {
-      setIsLoading(true);
-    }
-    fetch(url, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      body: formdata,
     })
-      .then(async (response) => {
-        const data = await response.json();
-        loaderService.hideLoader();
-        if (!data) throw new Error("Request Failed");
-
-        const keys = Object.keys(data?.data || {});
-        if (data?.data?.[keys[0]]?.chats?.length > 0) {
-          appDispatch(setChatList(data.data[keys[0]].chats));
+      .then((response) => {
+        if (response.status === 502) {
+          console.error("SEEN MESSAGE 502 Bad Gateway Error");
+          throw new Error("502 Bad Gateway Error");
+        } else if (response.status === 200) {
+          loaderService.hideLoader();
         } else {
-          appDispatch(setChatList([]));
+          console.error(
+            "SEEN MESSAGE ERROR: Unexpected response status",
+            response.status
+          );
         }
-        if (setIsLoading) {
-          setIsLoading(false);
-        }
-      })
-      .catch(async (error) => {
-        loaderService.hideLoader();
-        if (setIsLoading) {
-          setIsLoading(true);
-        }
-        console.error("Error fetching chat list:", error);
-      });
-  }
-
-  // Get messages for a chat
-  requestChatMessages(
-    chatId: string,
-    profileIds: string,
-    clientId: string,
-    page = 0
-  ): void {
-    if (!this.isConnected) return;
-
-    const endpoint = `https://apitest.blingcall.org/application/social/fb/list/chatDetails/v2?type=text_message&phonenumber=${profileIds}&clientId=${clientId}&socialId=${chatId}&id=${
-      this.phoneNumber || ""
-    }`;
-    fetch(endpoint, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Chat messages received:", data);
-        // Redux store dispatch here if needed
       })
       .catch((error) => {
-        console.error("Error fetching chat messages:", error);
+        console.error("SEEN MESSAGE FETCH ERROR:", error);
       });
   }
 
@@ -324,13 +286,6 @@ class SocketService {
       );
     }
   }
-
-  // Handle conversation update
-  private handleConversationUpdate(update: any): void {
-    console.log("🧾 Conversation update:", update);
-    this.requestChatList();
-  }
-
   // Reconnection logic
   private handleConnectionError(): void {
     this.isConnected = false;
@@ -354,6 +309,7 @@ class SocketService {
       }, this.reconnectDelay);
     } else {
       console.error("Maximum reconnection attempts reached");
+      this.disconnect();
     }
   }
 

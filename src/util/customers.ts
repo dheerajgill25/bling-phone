@@ -38,7 +38,7 @@ export const handleRequest = async (url: URL, options: RequestInit = {}) => {
     loaderService.hideLoader();
     return data;
   } catch (error) {
-    console.log(JSON.stringify(error));
+    // console.log(JSON.stringify(error));
     console.error(error);
     loaderService.hideLoader();
   } finally {
@@ -140,7 +140,7 @@ export const doAddNewCLink = async (
 
   const url = new URL(`${defaultUrl}/crm/calendar`);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
+  // console.log(res);
 
   callBack(true);
 };
@@ -228,7 +228,7 @@ export const doAddNotes = async (
   formData.append("ownerId", null);
   const url = new URL(`${defaultUrl}/crm/notes`);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
+  // console.log(res);
 
   callBack(true);
 };
@@ -251,9 +251,9 @@ export const doUpdateNotes = async (
   formData.append("operatorId", _userData?.agentId || "");
   formData.append("ownerId", null);
   const url = new URL(`${defaultUrl}/crm/notes/${noteId}`);
-  console.log(url);
+  // console.log(url);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
+  // console.log(res);
 
   callBack(true);
 };

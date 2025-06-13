@@ -8,7 +8,7 @@ import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import QueueDialog from "./components/QueueDialog";
 import useVoIP from "./hooks/useVoIP";
-import { defaultStore } from "./store/app";
+import { defaultStore, State } from "./store/app";
 import {
   bootstrapUser,
   bootstrapCalls,
@@ -22,26 +22,24 @@ import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
-import UserRepo from "./service/UserRepo";
-import SocketService from "./service/socketService";
+import UserRepo from "./service/UserRepo"; 
 
 const deviceAPiLevel = Platform.Version;
 
-const App = () => {
-  useVoIP();
-  useEffect(() => {
-    const bootstrap = async () => {
-      try {
-        await auth.getChannel();
-        await defaultStore.dispatch(bootstrapUser());
-        await defaultStore.dispatch(getProfile());
-        await defaultStore.dispatch(bootstrapCalls());
-        await defaultStore.dispatch(bootstrapCallInvites());
-        await defaultStore.dispatch(bootstrapNavigation());
-        await defaultStore.dispatch(bootstrapOneSignal());
-        loaderService.hideLoader();
-        UserRepo.fetchUserData();
-        SocketService.connect()
+const App = () => { 
+    useVoIP();
+    useEffect(() => {
+      const bootstrap = async () => {
+        try {
+          await auth.getChannel();
+          await defaultStore.dispatch(bootstrapUser());
+          await defaultStore.dispatch(getProfile());
+          await defaultStore.dispatch(bootstrapCalls());
+          await defaultStore.dispatch(bootstrapCallInvites());
+          await defaultStore.dispatch(bootstrapNavigation());
+          await defaultStore.dispatch(bootstrapOneSignal());
+          loaderService.hideLoader();
+          UserRepo.fetchUserData(); 
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }
@@ -59,7 +57,6 @@ const App = () => {
     setupNotifications();
     return () => {
       loaderService.hideLoader();
-      SocketService.disconnect()
     };
   }, []);
   return (

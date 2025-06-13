@@ -83,12 +83,12 @@ const ChatSupport = ({ route }: any) => {
   }, [isFocus, data]);
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
-      auth.getChatDetails(
-        data?.clientId,
-        data?.profileIds,
-        data?.id,
-        currentPage
-      );
+      // auth.getChatDetails(
+      //   data?.clientId,
+      //   data?.profileIds,
+      //   data?.id,
+      //   currentPage
+      // );
     }
   };
   useEffect(() => {
@@ -227,12 +227,12 @@ const ChatSupport = ({ route }: any) => {
       let _currentPage = currentPage;
       if (_currentPage < totalRows) {
         _currentPage = _currentPage + 1;
-        auth.getChatDetails(
-          data?.clientId,
-          data?.profileIds,
-          data?.id,
-          _currentPage
-        );
+        // auth.getChatDetails(
+        //   data?.clientId,
+        //   data?.profileIds,
+        //   data?.id,
+        //   _currentPage
+        // );
         setCurrentPage(_currentPage);
         onEndReachedCalledDuringMomentum.current = true;
       }

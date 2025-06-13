@@ -26,11 +26,14 @@ import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeM
 import { showAlert } from "../../components/Alert";
 import VoipPushNotification from "react-native-voip-push-notification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import SocketService from "../../service/socketService";
 
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData)
+  
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();
@@ -57,6 +60,9 @@ const Dialer: React.FC = () => {
     }
   }, [isFocus, firstTimeLoad]);
 
+  useEffect(()=>{
+    SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
+},[userData?.clientId])
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
 
