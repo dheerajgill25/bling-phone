@@ -1,6 +1,12 @@
 import { io, type Socket } from "socket.io-client";
 import { loaderService } from "./LoaderService";
-import { chatloader, setChatList, setPersonChatList } from "../store/ChatList";
+import {
+  chatloader,
+  setChatList,
+  setPersonChatList,
+  upDateChatList,
+  updatePersonChatList,
+} from "../store/ChatList";
 import { appDispatch } from "../store/app";
 import { defaultUrl } from "../util/fetch";
 import { auth } from "../util/auth";
@@ -38,7 +44,7 @@ class SocketService {
   private readonly maxReconnectAttempts: number = 5;
   private readonly reconnectDelay: number = 5000;
   private reconnectTimer: NodeJS.Timeout | null = null;
-  private serverUrl: string = "https://apitest.blingcall.org/application";
+  private serverUrl: string = "https://apitest.blingcall.org";
   // private serverUrl: string =
   //   "https://4521-2405-201-6810-9842-e416-6ace-6db1-1e11.ngrok-free.app/";
   private onConnectCallbacks: (() => void)[] = [];
@@ -113,7 +119,7 @@ class SocketService {
     this.socket.on(chatEvent, (message: any) => {
       console.log("📨 Received chat message:", message);
       try {
-        appDispatch(setChatList(message));
+        appDispatch(upDateChatList(JSON.parse(message)));
       } catch (e) {
         console.error("Failed to parse chat message", e);
       }
@@ -123,8 +129,8 @@ class SocketService {
       try {
         console.log("💬 Received conversation update:", message);
         appDispatch(
-          setPersonChatList({
-            personChatList: [message],
+          updatePersonChatList({
+            personChatList: JSON.parse(message),
           })
         );
         // this.handleConversationUpdate(message);

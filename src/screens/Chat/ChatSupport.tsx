@@ -83,12 +83,12 @@ const ChatSupport = ({ route }: any) => {
   }, [isFocus, data]);
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
-      // auth.getChatDetails(
-      //   data?.clientId,
-      //   data?.profileIds,
-      //   data?.id,
-      //   currentPage
-      // );
+      auth.getChatDetails(
+        data?.clientId,
+        data?.profileIds,
+        data?.id,
+        currentPage
+      );
     }
   };
   useEffect(() => {
@@ -99,38 +99,11 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
-
-  // useEffect(() => {
-  //   SocketService.connect(() => {
-  //     socketService.on("chat_message", (data) => {
-  //       // ✅ explanation: handles incoming chat messages pushed from the server
-  //       updateChatList(data); // update Redux store or local state
-  //     });
   
-  //     socketService.on("conversation_update", (summary) => {
-  //       // ✅ explanation: updates summary view (like message list)
-  //       refreshChatSummary();
-  //     });
-  //   });
-  // }, []);
-  useEffect(() => {
-    OneSignal.Notifications.addEventListener(
-      "foregroundWillDisplay",
-      async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
-        const notification = notificationReceivedEvent.getNotification() as any;
-
-        appDispatch(showToast({ message: notification.body, visible: true }));
-        if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-          getChats();
-        }
-      }
-    );
-  }, []);
   useEffect(() => {
     setCurrentPage(0);
   }, []);
-  const userName = data?.userId;
-
+  const userName = data?.userId; 
   const pickDocument = async () => {
     try {
       setChooseType(false);
@@ -227,12 +200,12 @@ const ChatSupport = ({ route }: any) => {
       let _currentPage = currentPage;
       if (_currentPage < totalRows) {
         _currentPage = _currentPage + 1;
-        // auth.getChatDetails(
-        //   data?.clientId,
-        //   data?.profileIds,
-        //   data?.id,
-        //   _currentPage
-        // );
+        auth.getChatDetails(
+          data?.clientId,
+          data?.profileIds,
+          data?.id,
+          _currentPage
+        );
         setCurrentPage(_currentPage);
         onEndReachedCalledDuringMomentum.current = true;
       }
@@ -306,7 +279,8 @@ const ChatSupport = ({ route }: any) => {
               onEndReachedCalledDuringMomentum.current = false;
             }}
             keyboardShouldPersistTaps="handled"
-            data={personChatList}
+            data={personChatList} 
+extraData={personChatList}
             onTouchStart={() => {
               setChooseType(false);
             }}
@@ -453,7 +427,7 @@ const ChatSupport = ({ route }: any) => {
                 </>
               );
             }}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(item,i) => i.toString()}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews
             onEndReached={onEndReachedHandler}

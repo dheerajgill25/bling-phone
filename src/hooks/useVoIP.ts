@@ -145,22 +145,22 @@ const useVoIP = () => {
     (state: State) => state.chatListSlice.headerData
   );
   const handleTextMessage = (meta: any, foreground: boolean) => {
-    console.log(meta);
-    const chat = meta;
-    const userId =
-      user && user.status == "fulfilled" ? (user?.userId as string) : null;
-    const currentRoute = headerData;
-    auth.getChat(String(chat?.clientId));
-    if (Number(currentRoute?.parentId) === Number(chat?.parentId)) {
-      auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
-    } else {
-      if (!foreground) {
-        setTimeout(() => {
-          navigationRef.current?.navigate("ChatSupport", { data: chat });
-          auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
-        }, 3000);
-      }
-    }
+    // console.log(meta);
+    // const chat = meta;
+    // const userId =
+    //   user && user.status == "fulfilled" ? (user?.userId as string) : null;
+    // const currentRoute = headerData;
+    // auth.getChat(String(chat?.clientId));
+    // if (Number(currentRoute?.parentId) === Number(chat?.parentId)) {
+    //   auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+    // } else {
+    //   if (!foreground) {
+    //     setTimeout(() => {
+    //       navigationRef.current?.navigate("ChatSupport", { data: chat });
+    //       auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+    //     }, 3000);
+    //   }
+    // }
   };
 
   const handleMissedCall = (meta: NotificationMeta) => {

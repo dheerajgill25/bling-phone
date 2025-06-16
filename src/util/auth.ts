@@ -358,6 +358,7 @@ export function initializeAuth() {
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
       const data: any = await res.json();
+      console.log("chat details data", data);
       if (!data) {
         throw new Error("Request Failed");
       }
@@ -787,6 +788,7 @@ export function initializeAuth() {
     }
   };
   const doSeenMessage = async (id: any) => {
+    console.log("id", id);
     const formdata = new FormData();
     formdata.append("socialId", id);
     formdata.append("seen", "true");

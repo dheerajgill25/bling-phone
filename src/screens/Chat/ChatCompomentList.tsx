@@ -8,6 +8,7 @@ import UserIcon from "../../components/Icons/User.icon";
 import { appDispatch } from "../../store/app";
 import { setHeaderData } from "../../store/ChatList";
 import Icon from "react-native-vector-icons/Ionicons"; 
+import { auth } from "../../util/auth";
 
 const ChatCompoment = ({ data, isAlready, selected }: any) => {
   const getInitials = (name: string) => {
@@ -55,6 +56,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     appDispatch(setHeaderData(data))
     //@ts-ignore
     navigationRef.current?.navigate("ChatDetails") 
+    auth.doSeenMessage(data.id)
   }
   return (
     <TouchableOpacity

@@ -63,6 +63,7 @@ const Dialer: React.FC = () => {
   useEffect(()=>{
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId])
+
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
 
