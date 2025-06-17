@@ -358,7 +358,6 @@ export function initializeAuth() {
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
       const data: any = await res.json();
-      console.log("chat details data", data);
       if (!data) {
         throw new Error("Request Failed");
       }
@@ -788,10 +787,9 @@ export function initializeAuth() {
     }
   };
   const doSeenMessage = async (id: any) => {
-    console.log("id", id);
     const formdata = new FormData();
     formdata.append("socialId", id);
-    formdata.append("seen", "true");
+    // formdata.append("seen", "true");
     const data = await fetch(`${defaultUrl}/social/fb/newcount`, {
       method: "POST",
       headers: {
@@ -799,6 +797,8 @@ export function initializeAuth() {
       },
       body: formdata,
     });
+    console.log("form data ", JSON.stringify(formdata));
+
     if (data && data.status == 502) {
       await doPostError({ message: "SEEN MESSAGE 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");

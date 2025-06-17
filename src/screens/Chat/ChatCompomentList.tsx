@@ -16,7 +16,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     const firstNameInitial = nameParts[0]?.[0] || "";
     const lastNameInitial = nameParts[1]?.[0] || "";
     return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
-  };
+  }; 
 
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     day: "numeric",
@@ -52,11 +52,10 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     inputRange: [0, 1],
     outputRange: ["#D7D7D7", AppColor.primary],
   });
-  const handleChatPress = () => {
+  const handleChatPress = () => { 
     appDispatch(setHeaderData(data))
     //@ts-ignore
-    navigationRef.current?.navigate("ChatDetails") 
-    auth.doSeenMessage(data.id)
+    navigationRef.current?.navigate("ChatDetails")  
   }
   return (
     <TouchableOpacity

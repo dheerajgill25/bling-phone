@@ -32,7 +32,7 @@ const Chat = () => {
   const user = useSelector((state: State) => state.user);
   const chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
-  );
+  ); 
   const messageModal = useSelector(
     (state: State) => state?.appUser.messageModal
   );
@@ -186,14 +186,17 @@ const Chat = () => {
       <FlatList
         ref={flatListRef}
         data={filteredChatList || []}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => {
+          
+          // console.log("item",item)
+          return(
           <ChatCompoment
             data={item}
             isAlready={isAlready}
             selected={selectedNumber}
           />
-        )}
-        keyExtractor={(item) => item.id.toString()}
+        )}}
+        keyExtractor={(item,i) => `${i}-${item.id?.toString()}-chat`}
         refreshControl={
           <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
         }

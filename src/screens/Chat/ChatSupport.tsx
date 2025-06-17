@@ -31,11 +31,6 @@ import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
 import { showToast } from "../../store/toast";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
-import socketService from "../../service/socketService";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
@@ -91,6 +86,9 @@ const ChatSupport = ({ route }: any) => {
       );
     }
   };
+   
+
+
   useEffect(() => {
     if (
       personChatList &&
@@ -99,11 +97,11 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
-  
+
   useEffect(() => {
     setCurrentPage(0);
   }, []);
-  const userName = data?.userId; 
+  const userName = data?.userId;
   const pickDocument = async () => {
     try {
       setChooseType(false);
@@ -259,7 +257,6 @@ const ChatSupport = ({ route }: any) => {
       </View>
     );
   };
-
   return (
     <>
       <KeyboardAvoidingView
@@ -279,8 +276,8 @@ const ChatSupport = ({ route }: any) => {
               onEndReachedCalledDuringMomentum.current = false;
             }}
             keyboardShouldPersistTaps="handled"
-            data={personChatList} 
-extraData={personChatList}
+            data={personChatList}
+            extraData={personChatList}
             onTouchStart={() => {
               setChooseType(false);
             }}
@@ -427,7 +424,7 @@ extraData={personChatList}
                 </>
               );
             }}
-            keyExtractor={(item,i) => i.toString()}
+            keyExtractor={(item, i) => `${i + item?.id}_chat+${i}`}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews
             onEndReached={onEndReachedHandler}

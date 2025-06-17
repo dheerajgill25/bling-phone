@@ -10,6 +10,7 @@ import {
 import { appDispatch } from "../store/app";
 import { defaultUrl } from "../util/fetch";
 import { auth } from "../util/auth";
+import { navigationRef } from "../util/navigation";
 
 type MessageCallback = (success: boolean) => void;
 
@@ -46,7 +47,7 @@ class SocketService {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private serverUrl: string = "https://apitest.blingcall.org";
   // private serverUrl: string =
-  //   "https://4521-2405-201-6810-9842-e416-6ace-6db1-1e11.ngrok-free.app/";
+  //   "https://b4aa-2405-201-6810-9842-98ed-6a07-a4b8-c2a6.ngrok-free.app/";
   private onConnectCallbacks: (() => void)[] = [];
   // Connect to socket server
   connect(
@@ -59,13 +60,6 @@ class SocketService {
       this.userId = userId;
       this.clientId = clientId;
       this.phoneNumber = phoneNumber;
-      console.log(
-        "connection payloads",
-        this.userId,
-        this.clientId,
-        this.phoneNumber
-      );
-
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
         timeout: 20000,
@@ -78,7 +72,6 @@ class SocketService {
         console.log("✅ Connected to WebSocket", this.socket?.id);
         this.onConnectCallbacks.forEach((cb) => cb());
         this.clientId = clientId;
-        console.log("first", this.clientId, clientId);
         this.subscribeToChats(clientId);
         resolve();
       });
@@ -106,10 +99,7 @@ class SocketService {
   }
   // Subscribe to chat and conversation events
   private subscribeToChats(clientId: string): void {
-    console.log(
-      "!this.socket?.connected || !clientId",
-      !this.socket?.connected || !clientId
-    );
+    console.log("is subscribing", this.socket?.connected || !clientId);
     if (!this.socket?.connected || !clientId) return;
     console.log("✅ Subscribing to Socket.IO events for client:", clientId);
 
@@ -117,181 +107,37 @@ class SocketService {
     const conversationEvent = `topic/conversation/${clientId}`;
 
     this.socket.on(chatEvent, (message: any) => {
-      console.log("📨 Received chat message:", message);
       try {
-        appDispatch(upDateChatList(JSON.parse(message)));
+        const parsedMessage = JSON.parse(message);
+        appDispatch(upDateChatList(parsedMessage));
+        // this.markMessagesAsSeen(parsedMessage.id);
       } catch (e) {
         console.error("Failed to parse chat message", e);
       }
     });
 
     this.socket.on(conversationEvent, (message: any) => {
+      console.log("message", message);
       try {
-        console.log("💬 Received conversation update:", message);
+        const parsedMessage = JSON.parse(message);
         appDispatch(
           updatePersonChatList({
-            personChatList: JSON.parse(message),
+            personChatList: parsedMessage,
           })
         );
-        // this.handleConversationUpdate(message);
       } catch (e) {
         console.error("Failed to parse conversation update", e);
       }
     });
   }
 
-  // Send text message (fallback to HTTP if socket not connected)
-  sendMessage(
-    profileIds: string,
-    fromNumber: string,
-    message: string,
-    clientId: string,
-    userName: string,
-    chatId: string,
-    currentPage: number,
-    isNewChat: boolean,
-    callback?: MessageCallback
-  ): void {
-    if (!this.isConnected) {
-      console.log("Socket not connected, falling back to HTTP");
-      return callback?.(false);
-    }
-
-    const endpoint = `${defaultUrl}/application/platform/twilio/send/message`;
-    const formData = new FormData();
-    formData.append("Caller", profileIds);
-    formData.append("Called", fromNumber);
-    formData.append("clientId", clientId);
-    formData.append("hasMultipleNumbers", "false");
-    formData.append("name", userName || "");
-    formData.append("ownerId", "");
-    formData.append("Content", message);
-
-    fetch(endpoint, {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => {
-        if (response.ok) {
-          console.log("Message sent successfully");
-          callback?.(true);
-          setTimeout(() => {
-            this.requestChatList();
-            if (chatId) {
-              this.requestChatMessages(
-                chatId,
-                profileIds,
-                clientId,
-                currentPage
-              );
-            }
-          }, 500);
-        } else {
-          throw new Error("Failed to send message");
-        }
-      })
-      .catch((error) => {
-        console.error("Message send failed", error);
-        callback?.(false);
-      });
-  }
-
-  // Send file (MMS)
-  sendFile(
-    profileIds: string,
-    fromNumber: string,
-    file: FileData,
-    clientId: string,
-    userName: string,
-    chatId: string,
-    currentPage: number,
-    callback?: MessageCallback
-  ): void {
-    if (!this.isConnected) return callback?.(false);
-
-    const endpoint = `${defaultUrl}/application/platform/twilio/send/message/mms/v2`;
-    const formData = new FormData();
-    formData.append("Caller", profileIds);
-    formData.append("Called", fromNumber);
-    formData.append("clientId", clientId);
-    formData.append("hasMultipleNumbers", "false");
-    formData.append("name", userName || "");
-    formData.append("ownerId", "");
-    formData.append("file", file.uri);
-    formData.append("key", `${clientId}/${Date.now()}/${file.name}`);
-
-    fetch(endpoint, {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => {
-        if (response.ok) {
-          console.log("File sent successfully");
-          callback?.(true);
-          setTimeout(() => {
-            this.requestChatList();
-            if (chatId) {
-              this.requestChatMessages(
-                chatId,
-                profileIds,
-                clientId,
-                currentPage
-              );
-            }
-          }, 1000);
-        } else {
-          throw new Error("Failed to send file");
-        }
-      })
-      .catch((error) => {
-        console.error("File send failed", error);
-        callback?.(false);
-      });
-  }
-
   // Mark messages as seen
-  markMessagesAsSeen(chatId: string): void {
-    if (!this.isConnected || !chatId) return;
-    const formdata = new FormData();
-    formdata.append("socialId", chatId);
-    formdata.append("seen", "true");
-
-    fetch(`${defaultUrl}/social/fb/newcount`, {
-      method: "POST",
-      body: formdata,
-    })
-      .then((response) => {
-        if (response.status === 502) {
-          console.error("SEEN MESSAGE 502 Bad Gateway Error");
-          throw new Error("502 Bad Gateway Error");
-        } else if (response.status === 200) {
-          loaderService.hideLoader();
-        } else {
-          console.error(
-            "SEEN MESSAGE ERROR: Unexpected response status",
-            response.status
-          );
-        }
-      })
-      .catch((error) => {
-        console.error("SEEN MESSAGE FETCH ERROR:", error);
-      });
-  }
-
-  // Handle new message
-  private handleNewMessage(message: { chat: any; name: string }): void {
-    console.log("🔔 New Message:", message);
-    // Local storage logic (React Native equivalent)
-    this.requestChatList();
-    if (message.chat.chatId) {
-      this.requestChatMessages(
-        message.chat.chatId,
-        message.chat.profileIds,
-        message.chat.clientId,
-        0
-      );
-    }
-  }
+  // markMessagesAsSeen(chatId: number | string): void {
+  //   const currentRouteName = navigationRef.current?.getCurrentRoute()?.name;
+  //   if (currentRouteName == "ChatDetails" && chatId) {
+  //     auth.doSeenMessage(chatId);
+  //   }
+  // }
   // Reconnection logic
   private handleConnectionError(): void {
     this.isConnected = false;
@@ -328,11 +174,6 @@ class SocketService {
     }
   }
 
-  // Socket connection status
-  // isSocketConnected(): boolean {
-  //   // console.log("is Socket Connected", this.isConnected);
-  //   return this.isConnected || false;
-  // }
   isSocketConnected(): boolean {
     return this.isConnected === true;
   }
@@ -342,8 +183,6 @@ class SocketService {
     reconnectAttempts: number;
     clientId: string | null;
   } {
-    //@ts-ignore
-    // console.log("status", connected, reconnectAttempts, clientId);
     return {
       connected: this.isConnected,
       reconnectAttempts: this.reconnectAttempts,
