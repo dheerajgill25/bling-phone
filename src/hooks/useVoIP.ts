@@ -266,8 +266,18 @@ const useVoIP = () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
+    console.log("remoteMessage", remoteMessage);
+    const currentRouteName = navigationRef.current?.getCurrentRoute()?.name;
     appDispatch(
-      showToast({ message: remoteMessage?.notification?.body, visible: true })
+      showToast({
+        visible: currentRouteName !== "ChatSupport" && true,
+        message: remoteMessage?.notification.body || "New Message",
+        avatar: "",
+        senderName: data.userId || "System",
+        unreadCount: parseInt(data.newMsgCount || "1"),
+        timestamp: remoteMessage?.data?.timestamp,
+        ...data,
+      })
     );
     const phoneNumberResult = await settlePromise(
       auth.getPhone(String(userData?.userId as any))

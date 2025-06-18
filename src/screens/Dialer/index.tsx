@@ -27,6 +27,7 @@ import { showAlert } from "../../components/Alert";
 import VoipPushNotification from "react-native-voip-push-notification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import SocketService from "../../service/socketService";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
@@ -63,7 +64,7 @@ const Dialer: React.FC = () => {
   useEffect(()=>{
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId])
-
+ 
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
 
@@ -79,20 +80,7 @@ const Dialer: React.FC = () => {
     setShowWelcomeModal(false); // Hide Welcome Modal
   };
 
-  const backspaceButton = React.useMemo(
-    () =>
-      dialpad.backspace.isDisabled ? (
-        <View style={styles.emptyButton} />
-      ) : (
-        <BackspaceButton
-          onLongPress={() => outgoing.number.setValue("")}
-          onPress={dialpad.backspace.handle}
-          disabled={false}
-        />
-      ),
-    [dialpad.backspace.isDisabled, dialpad.backspace.handle]
-  );
-
+  
   const handleDoCall = () => {
     if (!subscriptionExpired) {
       if (user && user?.worker) {
@@ -119,6 +107,101 @@ const Dialer: React.FC = () => {
       outgoing.number.setValue(cleanedText);
     }
   };
+  
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    backgroundColor: AppColor.white,
+  },
+  spacer: {
+    flexGrow: 1,
+  },
+  remoteParticipant: {
+    alignSelf: "stretch",
+    padding: 16,
+    position: "relative",
+  },
+  buttons: {
+    display: "flex",
+    flexDirection: "row",
+    paddingLeft: 100,
+  },
+  emptyButton: {
+    width: 96,
+  },
+  pasteButton: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" ? 100 : 0,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderColor: "#D0D5DD",
+    marginHorizontal: 100,
+  },
+  pasteText: {
+    color: "#714AF6",
+    fontSize: 18,
+  },
+  loaderContainer: {
+    position: "absolute",
+    top: "50%",
+    left: "40%",
+    transform: [{ translateX: -100 }, { translateY: -50 }],
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loaderText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: AppColor.primary,
+  },
+  asistentBox:{
+    textAlign:"center"
+  },
+  asistentText:{ 
+    fontSize: 14,
+    color: "#4b5563",
+    lineHeight: 16,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+    textAlign:"center"
+  },
+  restartButton: {
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: AppColor.primary,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: AppColor.primary,
+  },
+  restartButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+});
+const backspaceButton = React.useMemo(
+  () =>
+    dialpad.backspace.isDisabled ? (
+      <View style={styles.emptyButton} />
+    ) : (
+      <BackspaceButton
+        onLongPress={() => outgoing.number.setValue("")}
+        onPress={dialpad.backspace.handle}
+        disabled={false}
+      />
+    ),
+  [dialpad.backspace.isDisabled, dialpad.backspace.handle]
+);
+
   return (
     <View style={styles.container} testID="dialer">
       {loading && (
@@ -133,6 +216,11 @@ const Dialer: React.FC = () => {
         <>
           <View style={styles.spacer} />
           <View style={styles.remoteParticipant}>
+            {userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" && (
+              <TouchableOpacity style={styles.asistentBox} >
+                <AppText style={styles.asistentText}>Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
+              </TouchableOpacity>
+        )}  
             <OutgoingRemoteParticipant
               outgoingIdentity={outgoing.client.value?.replace("+1", "")}
               outgoingNumber={outgoing.number.value}
@@ -167,77 +255,8 @@ const Dialer: React.FC = () => {
       <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
     </View>
   );
+  
 };
 
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
-    backgroundColor: AppColor.white,
-  },
-  spacer: {
-    flexGrow: 1,
-  },
-  remoteParticipant: {
-    alignSelf: "stretch",
-    padding: 16,
-    position: "relative",
-  },
-  buttons: {
-    display: "flex",
-    flexDirection: "row",
-    paddingLeft: 100,
-  },
-  emptyButton: {
-    width: 96,
-  },
-  pasteButton: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderColor: "#D0D5DD",
-    marginHorizontal: 100,
-  },
-  pasteText: {
-    color: "#714AF6",
-    fontSize: 18,
-  },
-  loaderContainer: {
-    position: "absolute",
-    top: "50%",
-    left: "40%",
-    transform: [{ translateX: -100 }, { translateY: -50 }],
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loaderText: {
-    marginTop: 10,
-    fontSize: 16,
-    color: AppColor.primary,
-  },
-  restartButton: {
-    marginTop: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: AppColor.primary,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: AppColor.primary,
-  },
-  restartButtonText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-});
 
 export default Dialer;

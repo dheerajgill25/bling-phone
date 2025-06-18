@@ -40,13 +40,12 @@ export const login = createTypedAsyncThunk<
   { username: string; password: string },
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
-  ;
   const loginResult = await settlePromise(auth.login(params));
+  console.log("loginResult", loginResult);
   if (loginResult.status === "rejected") {
     dispatch(
       showToast({ message: String(loginResult?.reason), visible: true })
     );
-    ;
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(loginResult.reason),
@@ -71,10 +70,8 @@ export const login = createTypedAsyncThunk<
       );
       AsyncStorage.setItem("oneSignalId", playerId || "");
     }
-    dispatch(setFirstTimeLoad(true))
+    dispatch(setFirstTimeLoad(true));
   }
-  ;
-
   return loginResult.value;
 });
 

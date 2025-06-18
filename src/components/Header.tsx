@@ -56,7 +56,7 @@ const ChatHeader = () => {
         <TouchableOpacity
           onPress={() => {
             //@ts-ignore
-            navigationRef.navigate("ChatSupport");
+            navigationRef.navigate("ChatSupport");  
           }}
         >
           <Icon name="arrow-back" size={20} color={"#4e3896"} />

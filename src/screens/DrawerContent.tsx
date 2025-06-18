@@ -1,5 +1,13 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  FlatList,
+  Pressable,
+  View,
+  TouchableOpacity,
+  Text,
+} from "react-native";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
@@ -11,6 +19,7 @@ import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
+import { Picker } from "@react-native-picker/picker";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
@@ -23,6 +32,11 @@ export default function DrawerContent(
   const BlingLogo = require("../../assets/icons/Logowrap.png");
 
   const [userInitials, setUserInitials] = useState({ first: "", last: "" });
+  const [userList, setUserList] = useState<any[]>([]);
+  const [selectedAgentId, setSelectedAgentId] = useState<
+    number | null | undefined | string
+  >(null);
+ 
 
   useEffect(() => {
     if (user && user.status == "fulfilled" && user?.name) {
@@ -33,6 +47,37 @@ export default function DrawerContent(
       });
     }
   }, [user]);
+  console.log("user", user);
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        // const response = await fetch(
+        //   `https://www.bling-center.com/platform/user/list/100`
+        // );
+        const response = await fetch(`https://www.bling-center.com/platform/user/list/${user?.userId}`);
+        const result = await response.json();
+        setUserList(result?.data?.users ?? []);
+      } catch (err) {
+        console.error("❌ Error fetching user list:", err);
+      }
+    };
+    fetchUsers();
+  }, []);
+
+  const handleUserSelect = async (agentId: number | string | null) => {
+    setSelectedAgentId(agentId);
+    try {
+      const response = await fetch(
+        `https://www.bling-center.com/client/${agentId}?session=I5v244z&id=${user?.userId}`
+      );
+      const result = await response.json();
+      console.log("📥 Selected User Detail:", result);
+      // TODO: Dispatch/store the result or navigate, as needed
+    } catch (err) {
+      console.error("❌ Error fetching selected user detail:", err);
+    }
+  };
+
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -67,7 +112,74 @@ export default function DrawerContent(
           </View>
         </TouchableOpacity>
       </View>
+      <View style={style.dropdownWrapper}> 
+        <Picker
+          selectedValue={selectedAgentId}
+          onValueChange={(value) => handleUserSelect(value)}
+          style={style.picker}
+          dropdownIconColor="#fff"
+        >
+          <Picker.Item style={style.dropdownLabel} label="Switch Profile" value={null} />
+          {userList.map((user,i) => (
+            <Picker.Item
+              key={`${i}${user.agentId}item`}
+              label={`${user.friendlyName || user.name || user.email} (${user.role})`}
+              value={user.agentId}
+            />
+          ))}
+        </Picker>
+      </View>
+      {/* <View style={style.dropdownWrapper}>
+        <TouchableOpacity
+          onPress={() => setModalVisible(true)}
+          style={style.pickerTrigger}
+        >
+          <View style={style.row}>
+            <Image
+              source={require("../../assets/icons/person-icon.png")} // Replace with actual icon
+              style={style.avatar}
+            />
+            <Text style={style.dropdownLabel}>
+              {selectedUser?.friendlyName || "Switch Profile"}
+            </Text>
+          </View>
+        </TouchableOpacity>
 
+        <Modal
+          isVisible={isModalVisible}
+          onBackdropPress={() => setModalVisible(false)}
+        >
+          <View style={style.modalContent}>
+            <FlatList
+              data={userList}
+              keyExtractor={(item) => `${item.agentId}`}
+              renderItem={({ item }) => (
+                <Pressable
+                  onPress={() => {
+                    setSelectedUser(item);
+                    setModalVisible(false);
+                    handleUserSelect(item.agentId);
+                  }}
+                  style={style.modalItem}
+                >
+                  <View style={style.row}>
+                    <Image
+                      source={require(`${item.image}`)}
+                      style={style.avatar}
+                    />
+                    <View>
+                      <Text style={style.nameDropdown}>
+                        {item.friendlyName || item.name || item.email}
+                      </Text>
+                      <Text style={style.subText}>{item.role}</Text>
+                    </View>
+                  </View>
+                </Pressable>
+              )}
+            />
+          </View>
+        </Modal>
+      </View> */}
       <DrawerContentScrollView {...props}>
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
@@ -180,6 +292,27 @@ function useStyle() {
           justifyContent: "center",
           alignItems: "center",
         },
+        dropdownWrapper: {
+          //   marginHorizontal: 16,
+          //   backgroundColor: "#694e88",
+          //   borderRadius: 8,
+          //   paddingHorizontal: 12,
+          //   paddingVertical: 8,
+        },
+        dropdownLabel: {
+          color: "#4b5563",
+          fontSize: 14,
+          marginBottom: 4,
+          fontFamily: AppFontFamily.INTER_MEDIUM,
+        },
+        picker: {
+          color: "white",
+          fontSize: 22,
+          fontFamily: AppFontFamily.INTER_MEDIUM,
+          backgroundColor: "#4e3896",
+        },
+         
+        
       }),
     []
   );

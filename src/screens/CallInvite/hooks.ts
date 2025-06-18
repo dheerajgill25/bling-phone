@@ -10,7 +10,12 @@ import {
 } from "../../store/voice/call/callInvite";
 import { StackNavigationProp } from "../types";
 import SoundRepo from "../../repo/SoundRepo";
-import { setDescreseIncomingCount, setHasAccept, setQueueDialog, setRemoveMultipleCallInvity } from "../../store/appUser";
+import {
+  setDescreseIncomingCount,
+  setHasAccept,
+  setQueueDialog,
+  setRemoveMultipleCallInvity,
+} from "../../store/appUser";
 import { settlePromise } from "../../util/settlePromise";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
@@ -28,7 +33,7 @@ type HookReturnValue = {
 
 export const useCallInvite = (): HookReturnValue => {
   const dispatch = useTypedDispatch();
-  const { uuid, loading, fetchUUID, } = useUUID();
+  const { uuid, loading, fetchUUID } = useUUID();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
   const user = useSelector((state: State) => state.user);
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
@@ -37,8 +42,7 @@ export const useCallInvite = (): HookReturnValue => {
   } = useActiveCallScreen();
   useEffect(() => {
     fetchUUID();
-
-  }, [])
+  }, []);
   const callInviteEntity: CallInviteEntity | undefined = useSelector(
     (state: State) => {
       if (state.voice.call.callInvite.ids.length === 0) {
@@ -52,24 +56,25 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     const isMissed = await AsyncStorage.getItem("missedCall");
     if (isMissed !== "true") {
-      console.log("callReceipt?.phoneNumber", callReceipt?.phoneNumber)
+      console.log("callReceipt?.phoneNumber", callReceipt?.phoneNumber);
       SoundRepo.stop();
-      hangup.handle()
+      hangup.handle();
       if (callInviteEntity?.id) {
         await dispatch(acceptCallInvite({ id: callInviteEntity.id }));
-        dispatch(setQueueDialog(false))
-        dispatch(setHasAccept(true))
-        dispatch(setDescreseIncomingCount(1))
-        dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber))
+        dispatch(setQueueDialog(false));
+        dispatch(setHasAccept(true));
+        dispatch(setDescreseIncomingCount(1));
+        dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
         navigation.navigate("Call", {});
       }
-
     } else {
-      appDispatch(showToast({ message: "Call ended from Panel", visible: true }))
+      appDispatch(
+        showToast({ message: "Call ended from Panel", visible: true })
+      );
       if (uuid) {
-        RNCallKeep.reportEndCallWithUUID(String(uuid), 6)
+        RNCallKeep.reportEndCallWithUUID(String(uuid), 6);
       }
-      RNCallKeep.endAllCalls()
+      RNCallKeep.endAllCalls();
       RNCallKeep.rejectCall(String(uuid));
 
       AsyncStorage.setItem("missedCall", "false");
@@ -80,13 +85,12 @@ export const useCallInvite = (): HookReturnValue => {
 
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
-
       const response = await settlePromise(
         auth.rejectCall(callInviteEntity.info.callSid)
       );
-      dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber))
-      dispatch(setHasAccept(false))
-      dispatch(setQueueDialog(false))
+      dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
+      dispatch(setHasAccept(false));
+      dispatch(setQueueDialog(false));
       await dispatch(rejectCallInvite({ id: callInviteEntity.id }));
       //@ts-ignore
       navigationRef.current?.navigate("Drawer", { screen: "App" });
@@ -96,8 +100,7 @@ export const useCallInvite = (): HookReturnValue => {
     if (typeof callInviteEntity !== "undefined") {
       return;
     }
-    if (navigation.canGoBack())
-      navigation.goBack();
+    if (navigation.canGoBack()) navigation.goBack();
   }, [callInviteEntity, navigation]);
 
   return {
