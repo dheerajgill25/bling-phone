@@ -32,10 +32,13 @@ export default function DrawerContent(
   const BlingLogo = require("../../assets/icons/Logowrap.png");
 
   const [userInitials, setUserInitials] = useState({ first: "", last: "" });
-  const [userList, setUserList] = useState<any[]>([]);
-  const [selectedAgentId, setSelectedAgentId] = useState<
-    number | null | undefined | string
-  >(null);
+  // const [userList, setUserList] = useState<any[]>([]);
+  // const [selectedAgentId, setSelectedAgentId] = useState<
+  //   number | null | undefined | string
+  // >(null);
+  
+  const [businessList, setBusinessList] = useState<any[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState<number | null | undefined | string>(null);
  
 
   useEffect(() => {
@@ -46,17 +49,18 @@ export default function DrawerContent(
         last: lastName.charAt(0),
       });
     }
-  }, [user]);
-  console.log("user", user);
+  }, [user]); 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        // const response = await fetch(
-        //   `https://www.bling-center.com/platform/user/list/100`
-        // );
-        const response = await fetch(`https://www.bling-center.com/platform/user/list/${user?.userId}`);
+        const response = await fetch(
+          `https://www.bling-center.com/platform/user/list/100`
+        );
+        // const response = await fetch(`https://www.bling-center.com/platform/user/list/${user?.userId}`);
         const result = await response.json();
-        setUserList(result?.data?.users ?? []);
+        // setUserList(result?.data?.users ?? []);
+        
+        setBusinessList(result?.data?.business ?? []);
       } catch (err) {
         console.error("❌ Error fetching user list:", err);
       }
@@ -65,11 +69,15 @@ export default function DrawerContent(
   }, []);
 
   const handleUserSelect = async (agentId: number | string | null) => {
-    setSelectedAgentId(agentId);
+    // setSelectedAgentId(agentId);
+    setSelectedUserId(agentId);
     try {
       const response = await fetch(
-        `https://www.bling-center.com/client/${agentId}?session=I5v244z&id=${user?.userId}`
+        `https://www.bling-center.com/client/80853?session=I5v244z&id=5953`
       );
+      // const response = await fetch(
+      //   `https://www.bling-center.com/client/${agentId}?session=I5v244z&id=${user?.userId}`
+      // );
       const result = await response.json();
       console.log("📥 Selected User Detail:", result);
       // TODO: Dispatch/store the result or navigate, as needed
@@ -114,17 +122,23 @@ export default function DrawerContent(
       </View>
       <View style={style.dropdownWrapper}> 
         <Picker
-          selectedValue={selectedAgentId}
+          selectedValue={selectedUserId}
+          // selectedValue={selectedAgentId}
           onValueChange={(value) => handleUserSelect(value)}
           style={style.picker}
           dropdownIconColor="#fff"
         >
           <Picker.Item style={style.dropdownLabel} label="Switch Profile" value={null} />
-          {userList.map((user,i) => (
+          {businessList.map((user,i) => (
+            // <Picker.Item
+            //   key={`${i}${user.agentId}item`}
+            //   label={`${user.friendlyName || user.name || user.email} (${user.role})`}
+            //   value={user.agentId}
+            // />
             <Picker.Item
-              key={`${i}${user.agentId}item`}
-              label={`${user.friendlyName || user.name || user.email} (${user.role})`}
-              value={user.agentId}
+              key={`${user.subClientId}${i}`}
+              label={user.username || "Unnamed"}
+              value={user.subClientId}
             />
           ))}
         </Picker>

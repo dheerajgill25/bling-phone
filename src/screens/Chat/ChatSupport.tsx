@@ -62,6 +62,18 @@ const ChatSupport = ({ route }: any) => {
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
+
+  const getChats = () => {
+    if (data?.clientId && data.profileIds && data.id) { 
+      auth.getChatDetails(
+        data?.clientId,
+        data?.profileIds,
+        data?.id,
+        0 
+      );
+      setCurrentPage(0)
+    }
+  }; 
   useEffect(() => {
     getChats();
     setShowImageModal(false);
@@ -75,19 +87,7 @@ const ChatSupport = ({ route }: any) => {
       setSelectImage("");
       Keyboard.dismiss();
     };
-  }, [isFocus, data]);
-  const getChats = () => {
-    if (data?.clientId && data.profileIds && data.id) {
-      auth.getChatDetails(
-        data?.clientId,
-        data?.profileIds,
-        data?.id,
-        currentPage
-      );
-    }
-  };
-   
-
+  }, [isFocus, data]); 
 
   useEffect(() => {
     if (
@@ -98,9 +98,6 @@ const ChatSupport = ({ route }: any) => {
     }
   }, [personChatList]);
 
-  useEffect(() => {
-    setCurrentPage(0);
-  }, []);
   const userName = data?.userId;
   const pickDocument = async () => {
     try {
@@ -195,16 +192,15 @@ const ChatSupport = ({ route }: any) => {
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
-      let _currentPage = currentPage;
-      if (_currentPage < totalRows) {
-        _currentPage = _currentPage + 1;
+      if (currentPage < totalRows) {
+        let cPage = (currentPage + 1)
+        setCurrentPage(prev => prev + 1);
         auth.getChatDetails(
           data?.clientId,
           data?.profileIds,
           data?.id,
-          _currentPage
+          cPage
         );
-        setCurrentPage(_currentPage);
         onEndReachedCalledDuringMomentum.current = true;
       }
     }

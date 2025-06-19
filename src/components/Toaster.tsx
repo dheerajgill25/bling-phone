@@ -40,7 +40,8 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { State } from "../store/app";
 import { showToast } from "../store/toast";
-import { AppFontFamily } from "../theme/AppFontFamily";
+import { AppFontFamily } from "../theme/AppFontFamily"; 
+import { navigationRef } from "../util/navigation";
 
 const { width } = Dimensions.get("window");
 
@@ -51,7 +52,7 @@ const getInitials = (name: string = "") =>
     .join("")
     .toUpperCase();
 
-const Toaster: React.FC = () => {
+const Toaster: React.FC = () => { 
   const dispatch = useDispatch();
   const {
     visible,
@@ -61,9 +62,10 @@ const Toaster: React.FC = () => {
     senderName = "Support",
     unreadCount = 1,
     timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    data
   } = useSelector((state: State) => state.toast.toast); 
-  const [anim] = useState(new Animated.Value(-100));
-
+  const [anim] = useState(new Animated.Value(-100)); 
+  console.log("data",data)
   useEffect(() => {
     if (visible) {
       Animated.timing(anim, {
@@ -89,11 +91,16 @@ const Toaster: React.FC = () => {
   const hide = () => {
     dispatch(showToast({ message: "", visible: false }));
   };
-
+  const handlePressToast = () => { 
+    if(data?.dataType === "TEXT_MESSAGE" ){
+      hide();
+    navigationRef.navigate("ChatSupport"); }
+  };
   if (!visible) return null;
 
   return (
     <Animated.View style={[styles.overlay, { transform: [{ translateY: anim }] }]}>
+      <TouchableOpacity activeOpacity={1} onPress={handlePressToast}>
       <View style={styles.card}> 
         <View style={styles.header}>
           <View style={styles.appInfo}>
@@ -138,6 +145,7 @@ const Toaster: React.FC = () => {
           </View>
         </View>
       </View>
+      </TouchableOpacity>
     </Animated.View>
   );
 };

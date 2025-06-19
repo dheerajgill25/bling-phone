@@ -266,17 +266,19 @@ const useVoIP = () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
-    console.log("remoteMessage", remoteMessage);
-    const currentRouteName = navigationRef.current?.getCurrentRoute()?.name;
+    const currentRouteName = navigationRef.current?.getCurrentRoute();
     appDispatch(
       showToast({
-        visible: currentRouteName !== "ChatSupport" && true,
+        visible:
+          currentRouteName?.name !== "ChatSupport" &&
+          currentRouteName?.name !== "ChatDetails" &&
+          true,
         message: remoteMessage?.notification.body || "New Message",
         avatar: "",
         senderName: data.userId || "System",
         unreadCount: parseInt(data.newMsgCount || "1"),
         timestamp: remoteMessage?.data?.timestamp,
-        ...data,
+        data,
       })
     );
     const phoneNumberResult = await settlePromise(

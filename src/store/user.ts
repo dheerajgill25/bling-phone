@@ -41,7 +41,6 @@ export const login = createTypedAsyncThunk<
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
   const loginResult = await settlePromise(auth.login(params));
-  console.log("loginResult", loginResult);
   if (loginResult.status === "rejected") {
     dispatch(
       showToast({ message: String(loginResult?.reason), visible: true })
@@ -56,6 +55,7 @@ export const login = createTypedAsyncThunk<
       "user",
       JSON.stringify({ username: params.username, password: params.password })
     );
+    console.log("login data", params);
     await defaultStore.dispatch(getProfile());
     await AsyncStorage.setItem(
       "loggedInUser",

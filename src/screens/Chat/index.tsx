@@ -60,9 +60,9 @@ const Chat = () => {
       isFocus &&
       previousRoute !== "ChatDetails"
     ) {
-      setSearchQuery("");
       setIsLoading(true);
       auth.getChat(String(user?.userId), setIsLoading);
+      setSearchQuery("");
     }
   }, [isFocus, user]);
 
@@ -187,8 +187,7 @@ const Chat = () => {
         ref={flatListRef}
         data={filteredChatList || []}
         renderItem={({ item }) => {
-          
-          // console.log("item",item)
+           
           return(
           <ChatCompoment
             data={item}

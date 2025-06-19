@@ -170,7 +170,6 @@ export function initializeAuth() {
       await doPostError({
         message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}`,
       });
-      console.log("s", error?.response);
       appDispatch(Signout());
     }
   };
