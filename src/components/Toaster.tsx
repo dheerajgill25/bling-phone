@@ -57,12 +57,10 @@ const Toaster: React.FC = () => {
   const dispatch = useDispatch();
   const {
     visible,
-    message,
-    appName = "Bling",
+    message, 
     avatar = "",
-    senderName = "Support",
-    unreadCount = 1,
-    timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    senderName ="System" ,
+    unreadCount = 1, 
     data
   } = useSelector((state: State) => state.toast.toast); 
   const [anim] = useState(new Animated.Value(-100)); 
@@ -102,21 +100,7 @@ const Toaster: React.FC = () => {
   return (
     <Animated.View style={[styles.overlay, { transform: [{ translateY: anim }] }]}>
       <TouchableOpacity activeOpacity={1} onPress={handlePressToast}>
-      <View style={styles.card}> 
-        {/* <View style={styles.header}>
-          <View style={styles.appInfo}>
-            <View style={styles.appIcon}>
-              <Text style={styles.appIconText}>{appName[0]}</Text>
-            </View>
-            <View>
-              <Text style={styles.appName}>{appName}</Text>
-              <Text style={styles.notificationTime}>{timestamp}</Text>
-            </View>
-          </View>
-          <TouchableOpacity style={styles.closeButton} onPress={hide}>
-            <Text style={styles.closeText}><Icon size={12} source={"close"} color="#000" /></Text>
-          </TouchableOpacity>
-        </View>  */}
+      <View style={styles.card}>  
         <View style={styles.body}>
           <View style={styles.avatarContainer}>
             {avatar ? (

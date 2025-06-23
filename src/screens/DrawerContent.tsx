@@ -414,6 +414,7 @@ export default function DrawerContent(
           `https://www.bling-center.com/platform/user/list/100`
         );
         const result = await response.json();
+        console.log("data?.users",result?.data )
         setUserList(result?.data?.users ?? []);
       } catch (err) {
         console.error("❌ Error fetching user list:", err);
@@ -439,7 +440,6 @@ export default function DrawerContent(
       <View style={style.logoWrapper}>
         <Image source={BlingLogo} style={style.logo} />
       </View>
-
       <View style={style.wrapper}>
         <TouchableOpacity
           onPress={() => setModalVisible(!modalVisible)}
@@ -489,36 +489,19 @@ export default function DrawerContent(
             </View> 
           </View>
         </Pressable>  */}
-        {modalVisible && (
+        {modalVisible && ( 
           <View style={style.modalContent}>
-            <FlatList
-              data={userList}
-              showsVerticalScrollIndicator={false} 
-              keyExtractor={(item) => `${item.agentId}`}
-              renderItem={({ item }) => (
-                <Pressable
+           {userList.map((item,i)=>(
+            <Pressable
                   onPress={() => {
                     setSelectedUser(item);
                     setModalVisible(false);
                     handleUserSelect(item.agentId);
                   }}
-                  style={style.modalItem}
-                  
+                  key={`${item.agentId} ${i}`}
+                  style={style.modalItem} 
                 >
-                  <View style={style.row}>
-                  {item?.image ? (
-            <Image
-              source={{ uri: `data:image/png;base64, ${item?.image}` }}
-              style={style.image}
-            />
-          ) : (
-            <View style={style.nameWrapper}>
-              <AppText style={style.nameIcon}>
-                {userInitials.first}
-                {userInitials.last}
-              </AppText>
-            </View>
-          )}
+                  <View style={style.row}> 
                     <View>
                       <Text style={style.nameDropdown}>
                         {item.friendlyName || item.name || item.email}
@@ -527,8 +510,7 @@ export default function DrawerContent(
                     </View>
                   </View>
                 </Pressable>
-              )}
-            />
+          )) }
           </View>
         )}
       </View> 
@@ -616,8 +598,7 @@ function useStyle() {
           width: 50,
         },
         dropdownWrapper: {
-          marginHorizontal: 16,
-          marginTop: 8,
+          marginHorizontal: 16, 
         },
         row: {
           flexDirection: "row",
@@ -639,13 +620,14 @@ function useStyle() {
         modalContent: {
           backgroundColor: "#4e3896",
           borderRadius: 8,
-          padding: 12,
+          paddingVertical: 12,
           // maxHeight: 250,
         },
         modalItem: {
-          paddingVertical: 12,
-          borderBottomColor: "#999",
-          borderBottomWidth: 1,
+          paddingVertical: 12, 
+          marginBottom: 12, 
+          // backgroundColor:"#694e88" 
+           
         },
         nameDropdown: {
           color: "#fff",

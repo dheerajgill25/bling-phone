@@ -34,7 +34,6 @@ const Dialer: React.FC = () => {
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData)
-  
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();

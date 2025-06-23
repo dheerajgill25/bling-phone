@@ -19,6 +19,7 @@ import React, {
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
+import FontAwesome5 from "@react-native-vector-icons/fontawesome5";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { DrawerActions } from "@react-navigation/native";
@@ -40,6 +41,9 @@ interface MenuItem {
 
 const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const [isMenuVisible, setMenuVisible] = useState(false);
+  const [isRobot, setIsRobot] = useState(true); // example flag
+  const [isVoiceMail, setIsVoiceMail] = useState(true); // example flag
+  const [isVoiceModal, setIsVoiceModal] = useState(false);
   const modalRef = useRef<View>(null);
   const style = useStyle();
   const icons = useMemo(
@@ -49,6 +53,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       support: require("../../assets/new/support.png"),
       logout: require("../../assets/new/logout.png"),
       chat: require("../../assets/new/chat_icon.jpg"),
+      vs: require("../../assets/Svgs/voice_mail_dbf0cdxs59k4.svg"),
     }),
     []
   );
@@ -72,6 +77,14 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       ),
       onPress: () => {
         Linking.openURL(`https://form.jotform.com/221361128738152`);
+        setMenuVisible(false);
+      },
+    },
+    {
+      label: "Settings",
+      icon: <Icon size={16} name="settings" color="#000" />,
+      onPress: () => {
+        navigationRef.navigate("Settings");
         setMenuVisible(false);
       },
     },
@@ -121,7 +134,6 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       props.navigation.dispatch(DrawerActions.toggleDrawer());
       return;
     }
-
     props.navigation.canGoBack()
       ? handleBackPress()
       : props.navigation.dispatch(DrawerActions.toggleDrawer());
@@ -140,8 +152,8 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             drawerRoutes.includes(String(navigationRef.getCurrentRoute()?.name))
               ? "menu"
               : props.navigation.canGoBack()
-              ? "arrow-back"
-              : "menu"
+                ? "arrow-back"
+                : "menu"
           }
           color="black"
           size={20}
@@ -150,11 +162,22 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
 
       <Image source={icons.logo} style={style.logo} />
       <View style={style.icon_container}>
+        {isRobot && (
+          <View style={[style.fill, { maxWidth: 20 }]}>
+            <FontAwesome5 name="robot" iconStyle="solid" />
+          </View>
+        )}
         <TouchableOpacity
           style={[style.fill, { maxWidth: 20 }]}
-          onPress={() => navigationRef.navigate("Settings")}
+          onPress={() => {
+            if (isVoiceMail) setIsVoiceModal(true);
+          }}
         >
-          <Image source={icons.chat} style={style.chat_icons} />
+          <FontAwesome5
+            name="voicemail"
+            iconStyle="solid"
+            color={isVoiceMail ? "lightgreen" : "black"}
+          />
         </TouchableOpacity>
         <TouchableOpacity
           style={[style.fill, { maxWidth: 20 }]}
@@ -190,6 +213,19 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
           </View>
         </Modal>
       )}
+      {isVoiceModal && (
+  <Modal
+    transparent
+    animationType="fade"
+    visible={isVoiceModal}
+    onRequestClose={() => setIsVoiceModal(false)}
+  >
+    <Pressable style={style.overlay} onPress={() => setIsVoiceModal(false)} />
+    <View style={style.voiceModal}>
+      <AppText style={style.modalText}>Voicemail is on</AppText>
+    </View>
+  </Modal>
+)}
     </View>
   );
 };
@@ -262,15 +298,35 @@ const useStyle = () =>
         chat_icons: {
           height: 16,
           width: 16,
-          marginTop:2,
+          marginTop: 2,
+          color: "#000",
         },
         icon_container: {
           display: "flex",
-          gap: 5,
-          flexDirection:"row",
-          alignItems:"center",
-          justifyContent:"space-between"
+          gap: 10,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
         },
+        voiceModal: {
+          position: "absolute",
+          top: Platform.OS === "ios" ? 120 : 50,
+          right: 24,
+          width: width * 0.4,
+          backgroundColor: "#fff",
+          borderRadius: 8,
+          shadowColor: "#000",
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 5, 
+          padding: 12,
+          alignItems: "center", 
+        },
+        modalText: {
+          fontSize: 14,
+          color: "#000",
+          fontFamily: AppFontFamily.INTER_REGULAR,
+        }, 
       }),
     []
   );

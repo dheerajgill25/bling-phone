@@ -1,18 +1,6 @@
 import { io, type Socket } from "socket.io-client";
-import { loaderService } from "./LoaderService";
-import {
-  chatloader,
-  setChatList,
-  setPersonChatList,
-  upDateChatList,
-  updatePersonChatList,
-} from "../store/ChatList";
+import { upDateChatList, updatePersonChatList } from "../store/ChatList";
 import { appDispatch } from "../store/app";
-import { defaultUrl } from "../util/fetch";
-import { auth } from "../util/auth";
-import { navigationRef } from "../util/navigation";
-
-type MessageCallback = (success: boolean) => void;
 
 interface ChatMessage {
   id: string;
@@ -47,7 +35,7 @@ class SocketService {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private serverUrl: string = "https://apitest.blingcall.org";
   // private serverUrl: string =
-  //   "https://b4aa-2405-201-6810-9842-98ed-6a07-a4b8-c2a6.ngrok-free.app/";
+  //   "https://97f8-2409-40d2-12ee-beaa-18ca-89a1-108c-24a8.ngrok-free.app/";
   private onConnectCallbacks: (() => void)[] = [];
   // Connect to socket server
   connect(
@@ -106,11 +94,12 @@ class SocketService {
     const chatEvent = `topic/chat/${clientId}`;
     const conversationEvent = `topic/conversation/${clientId}`;
 
+    console.log("first", clientId);
     this.socket.on(chatEvent, (message: any) => {
       try {
         const parsedMessage = JSON.parse(message);
+        console.log("message", message);
         appDispatch(upDateChatList(parsedMessage));
-        // this.markMessagesAsSeen(parsedMessage.id);
       } catch (e) {
         console.error("Failed to parse chat message", e);
       }

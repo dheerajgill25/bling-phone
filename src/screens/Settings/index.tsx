@@ -1,36 +1,29 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   StyleSheet,
   ScrollView,
-  Dimensions,
   Text,
   TouchableOpacity,
-  Animated,
-  PanGestureHandler,
-  State,
-} from 'react-native';
-import { PanGestureHandlerGestureEvent } from 'react-native-gesture-handler';
-import CustomSwitch from 'react-native-custom-switch-new';
-import { Icon } from 'react-native-paper';
+} from "react-native";
+import CustomSwitch from "react-native-custom-switch-new";
+import { Icon } from "react-native-paper";
+import { AppFontFamily } from "../../theme";
+import { showToast } from "../../store/toast";
+import { useDispatch, useSelector } from "react-redux";
+import { setVoicemailState } from "../../store/voice/voicemailSlice";
+import { State } from "../../store/app";
+
 // Custom component interfaces
 interface CustomTextProps {
   children: React.ReactNode;
   style?: any;
-  variant?: 'title' | 'body' | 'caption' | 'section';
+  variant?: "title" | "body" | "caption" | "section";
 }
-
-interface CustomSwitchProps {
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-  style?: any;
-  disabled?: boolean;
-}
-
 interface SettingsRowProps {
   title: string;
   subtitle?: string;
-  rightElement?: 'arrow' | 'switch' | 'text';
+  rightElement?: "arrow" | "switch" | "text";
   rightText?: string;
   switchValue?: boolean;
   onSwitchChange?: (value: boolean) => void;
@@ -45,86 +38,87 @@ interface SettingsSectionProps {
 }
 
 // Custom Text Component
-const CustomText: React.FC<CustomTextProps> = ({ 
-  children, 
-  style, 
-  variant = 'body' 
+const CustomText: React.FC<CustomTextProps> = ({
+  children,
+  style,
+  variant = "body",
 }) => {
   const getVariantStyle = () => {
     switch (variant) {
-      case 'title':
+      case "title":
         return styles.titleText;
-      case 'caption':
+      case "caption":
         return styles.captionText;
-      case 'section':
+      case "section":
         return styles.sectionText;
       default:
         return styles.bodyText;
     }
   };
 
-  return (
-    <Text style={[getVariantStyle(), style]}>
-      {children}
-    </Text>
-  );
+  return <Text style={[getVariantStyle(), style]}>{children}</Text>;
 };
- 
+
 // Reusable Settings Row Component
 const SettingsRow: React.FC<SettingsRowProps> = ({
   title,
   subtitle,
-  rightElement = 'arrow',
+  rightElement = "arrow",
   rightText,
   switchValue = false,
   onSwitchChange,
   onPress,
-  style
+  style,
 }) => {
   const renderRightElement = () => {
     switch (rightElement) {
-      case 'switch':
+      case "switch":
         return (
-          <CustomSwitch 
-            value={switchValue} 
-            onSwitch={onSwitchChange || (() => {})} 
-            switchBackgroundColor="#ccc"   
-  onSwitchBackgroundColor="#90ee90"      
-  buttonColor="#fff"                     
-  buttonSize={20}
-  switchWidth={40}
-  switchHeight={25}
-  borderRadius={20}
-  buttonPadding={2}
+          <CustomSwitch
+            value={switchValue}
+            onSwitch={()=> onSwitchChange(true)} 
+            onSwitchReverse={()=> onSwitchChange(false)} 
+            switchBackgroundColor="#ccc"
+            onSwitchBackgroundColor="#90ee90"
+            buttonColor="#fff"
+            buttonSize={20}
+            switchWidth={40}
+            switchHeight={25}
+            borderRadius={20}
+            buttonPadding={2}
           />
         );
-      case 'text':
+      case "text":
         return (
           <View style={styles.rightTextContainer}>
             <CustomText variant="body" style={styles.rightText}>
               {rightText}
             </CustomText>
-            <CustomText style={styles.arrowText}><Icon size={20} source={"chevron-right"} /></CustomText>
+            <CustomText style={styles.arrowText}>
+              <Icon size={20} source={"chevron-right"} />
+            </CustomText>
           </View>
         );
       default:
         return (
-          <CustomText style={styles.arrowText}><Icon size={20} source={"chevron-right"} /></CustomText>
+          <CustomText style={styles.arrowText}>
+            <Icon size={20} source={"chevron-right"} />
+          </CustomText>
         );
     }
   };
 
   const handleRowPress = () => {
-    if (rightElement !== 'switch' && onPress) {
+    if (rightElement !== "switch" && onPress) {
       onPress();
     }
   };
 
   return (
-    <TouchableOpacity 
-      style={[styles.settingsRow, style]} 
+    <TouchableOpacity
+      style={[styles.settingsRow, style]}
       onPress={handleRowPress}
-      activeOpacity={rightElement === 'switch' ? 1 : 0.7}
+      activeOpacity={rightElement === "switch" ? 1 : 0.7}
     >
       <View style={styles.leftContent}>
         <CustomText variant="body" style={styles.rowTitle}>
@@ -136,18 +130,16 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
           </CustomText>
         )}
       </View>
-      <View style={styles.rightContent}>
-        {renderRightElement()}
-      </View>
+      <View style={styles.rightContent}>{renderRightElement()}</View>
     </TouchableOpacity>
   );
 };
 
 // Settings Section Component
-const SettingsSection: React.FC<SettingsSectionProps> = ({ 
-  title, 
-  children, 
-  style 
+const SettingsSection: React.FC<SettingsSectionProps> = ({
+  title,
+  children,
+  style,
 }) => {
   return (
     <View style={[styles.section, style]}>
@@ -156,91 +148,109 @@ const SettingsSection: React.FC<SettingsSectionProps> = ({
           {title}
         </CustomText>
       )}
-      <View style={styles.sectionContent}>
-        {children}
-      </View>
+      <View style={styles.sectionContent}>{children}</View>
     </View>
   );
 };
 
 // Main Settings Screen Component
 const SettingsScreen: React.FC = () => {
-  const [wifiCalling, setWifiCalling] = React.useState(true);
-  const [silenceUnknown, setSilenceUnknown] = React.useState(false);
-  const [dialAssist, setDialAssist] = React.useState(true);
+  const dispatch = useDispatch();
+  const voicemailEnabled = useSelector(
+    (state: State) => state.voice.voicemail.enabled
+  );
+  
+    const user = useSelector((state: State) => state.user);
+    console.log("user",user)
+  const handleWifiCallingChange = async (value: boolean) => {
+    dispatch(setVoicemailState(value));
+    try {
+      const formData = new FormData();
+      formData.append("status",value ? "online" : "offline");
+      formData.append("operatorId", "5953");
+      formData.append("operatorName", "Bling Manager");
+      formData.append("clientId", "100");
+      formData.append("provider", "twilio");
+      formData.append("reason", "");
+      formData.append("worker", "WK2f583e6629c923090a13f41576287b6");
 
-  const handleWifiCallingChange = (value: boolean) => {
-    setWifiCalling(value);
-    console.log('Wi-Fi Calling:', value ? 'ON' : 'OFF');
-  };
+      const response = await fetch(
+        "https://www.bling-center.com/platform/extend/update/voicemail",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
-  const handleSilenceUnknownChange = (value: boolean) => {
-    setSilenceUnknown(value);
-    console.log('Silence Unknown Callers:', value ? 'ON' : 'OFF');
-  };
+      if (!response.ok) throw new Error("API request failed");
 
-  const handleDialAssistChange = (value: boolean) => {
-    setDialAssist(value);
-    console.log('Dial Assist:', value ? 'ON' : 'OFF');
+      dispatch(
+        showToast({
+          message: `VoiceMail turned ${value ? "ON" : "OFF"}`,
+          visible: true,
+        })
+      );
+    } catch (error) {
+      console.error("API error:", error);
+      dispatch(
+        showToast({
+          message: "Failed to update VoiceMail",
+          visible: true,
+        })
+      );
+    }
   };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
-        
-        {/* Calls Section */}
-        <SettingsSection title="CALLS">
+        <SettingsSection>
           <SettingsRow
-            title="Wi-Fi Calling"
+            title="VoiceMail"
             rightElement="switch"
-            switchValue={wifiCalling}
+            switchValue={voicemailEnabled}
             onSwitchChange={handleWifiCallingChange}
           />
-           
         </SettingsSection>
- 
-
       </View>
     </ScrollView>
   );
 };
 
-const { width } = Dimensions.get('window');
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F2F2F7',
+    backgroundColor: "#F2F2F7",
   },
   content: {
     paddingVertical: 20,
   },
-  
+
   // Text Styles
   titleText: {
     fontSize: 17,
-    fontWeight: '600',
-    color: '#000000',
+    fontWeight: "600",
+    color: "#000000",
   },
   bodyText: {
     fontSize: 15,
-    fontWeight: '400',
-    color: '#000000',
+    fontWeight: "400",
+    color: "#000000",
   },
   captionText: {
     fontSize: 13,
-    fontWeight: '400',
-    color: '#8E8E93',
+    fontWeight: "400",
+    color: "#8E8E93",
     lineHeight: 18,
   },
   sectionText: {
     fontSize: 13,
-    fontWeight: '400',
-    color: '#8E8E93',
-    textTransform: 'uppercase',
+    fontWeight: "400",
+    color: "#8E8E93",
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
-  
+
   // Section Styles
   section: {
     marginBottom: 35,
@@ -250,76 +260,77 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   sectionContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 10,
-    marginHorizontal: 16,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
-  
+
   // Settings Row Styles
   settingsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
     minHeight: 44,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#C6C6C8',
+    borderBottomColor: "#C6C6C8",
   },
   leftContent: {
     flex: 1,
     paddingRight: 12,
   },
   rightContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   rowTitle: {
     marginBottom: 2,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+    fontSize: 14,
   },
   rowSubtitle: {
     marginTop: 2,
   },
   rightTextContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   rightText: {
-    color: '#8E8E93',
+    color: "#8E8E93",
     marginRight: 8,
   },
   arrowText: {
     fontSize: 17,
-    color: '#C7C7CC',
-    fontWeight: '400',
+    color: "#C7C7CC",
+    fontWeight: "400",
   },
   highlightedRow: {
-    backgroundColor: '#FFF3F3',
+    backgroundColor: "#FFF3F3",
   },
-  
+
   // Enhanced Custom Switch Styles
   switchContainer: {
     width: 51,
     height: 31,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   switchTrack: {
     width: 51,
     height: 31,
     borderRadius: 15.5,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: 2,
-    position: 'relative',
+    position: "relative",
   },
   switchThumb: {
     width: 27,
     height: 27,
     borderRadius: 13.5,
-    backgroundColor: '#FFFFFF',
-    position: 'absolute',
+    backgroundColor: "#FFFFFF",
+    position: "absolute",
     left: 2,
-    shadowColor: '#000000',
+    shadowColor: "#000000",
     shadowOffset: {
       width: 0,
       height: 2,

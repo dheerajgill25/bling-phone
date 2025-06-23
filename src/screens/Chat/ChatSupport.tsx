@@ -14,6 +14,7 @@ import {
   Linking,
   TouchableWithoutFeedback,
   Keyboard,
+  BackHandler,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -25,7 +26,7 @@ import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { setPersonChatList } from "../../store/ChatList";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
@@ -63,6 +64,7 @@ const ChatSupport = ({ route }: any) => {
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
 
+  const navigation = useNavigation();
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) { 
       auth.getChatDetails(
@@ -88,7 +90,20 @@ const ChatSupport = ({ route }: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]); 
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     // Navigate to a specific screen
+  //     navigation.navigate('ChatSupport'); // replace with your screen name
+  //     return true; // prevent default behavior
+  //   };
 
+  //   const backHandler = BackHandler.addEventListener(
+  //     'hardwareBackPress',
+  //     backAction
+  //   );
+
+  //   return () => backHandler.remove();
+  // }, []);
   useEffect(() => {
     if (
       personChatList &&
