@@ -48,6 +48,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       profile: require("../../assets/new/profile.png"),
       support: require("../../assets/new/support.png"),
       logout: require("../../assets/new/logout.png"),
+      chat: require("../../assets/new/chat_icon.jpg"),
     }),
     []
   );
@@ -104,7 +105,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       "ChatSupport",
       "Customers",
       "App",
-      "TicketList"
+      "TicketList",
     ],
     []
   );
@@ -139,8 +140,8 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             drawerRoutes.includes(String(navigationRef.getCurrentRoute()?.name))
               ? "menu"
               : props.navigation.canGoBack()
-                ? "arrow-back"
-                : "menu"
+              ? "arrow-back"
+              : "menu"
           }
           color="black"
           size={20}
@@ -148,12 +149,20 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       </TouchableOpacity>
 
       <Image source={icons.logo} style={style.logo} />
-      <TouchableOpacity
-        style={[style.fill, { maxWidth: 20 }]}
-        onPress={() => setMenuVisible(true)}
-      >
-        <Icon name="ellipsis-vertical-sharp" size={20} color="black" />
-      </TouchableOpacity>
+      <View style={style.icon_container}>
+        <TouchableOpacity
+          style={[style.fill, { maxWidth: 20 }]}
+          onPress={() => navigationRef.navigate("Settings")}
+        >
+          <Image source={icons.chat} style={style.chat_icons} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[style.fill, { maxWidth: 20 }]}
+          onPress={() => setMenuVisible(true)}
+        >
+          <Icon name="ellipsis-vertical-sharp" size={20} color="black" />
+        </TouchableOpacity>
+      </View>
       {isMenuVisible && (
         <Modal
           transparent={true}
@@ -249,6 +258,18 @@ const useStyle = () =>
         icons: {
           height: 20,
           width: 20,
+        },
+        chat_icons: {
+          height: 16,
+          width: 16,
+          marginTop:2,
+        },
+        icon_container: {
+          display: "flex",
+          gap: 5,
+          flexDirection:"row",
+          alignItems:"center",
+          justifyContent:"space-between"
         },
       }),
     []

@@ -52,6 +52,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     inputRange: [0, 1],
     outputRange: ["#D7D7D7", AppColor.primary],
   });
+  
   const handleChatPress = () => { 
     appDispatch(setHeaderData(data))
     //@ts-ignore

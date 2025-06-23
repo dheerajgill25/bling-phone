@@ -42,6 +42,7 @@ import { State } from "../store/app";
 import { showToast } from "../store/toast";
 import { AppFontFamily } from "../theme/AppFontFamily"; 
 import { navigationRef } from "../util/navigation";
+import { Icon } from "react-native-paper";
 
 const { width } = Dimensions.get("window");
 
@@ -102,7 +103,7 @@ const Toaster: React.FC = () => {
     <Animated.View style={[styles.overlay, { transform: [{ translateY: anim }] }]}>
       <TouchableOpacity activeOpacity={1} onPress={handlePressToast}>
       <View style={styles.card}> 
-        <View style={styles.header}>
+        {/* <View style={styles.header}>
           <View style={styles.appInfo}>
             <View style={styles.appIcon}>
               <Text style={styles.appIconText}>{appName[0]}</Text>
@@ -113,9 +114,9 @@ const Toaster: React.FC = () => {
             </View>
           </View>
           <TouchableOpacity style={styles.closeButton} onPress={hide}>
-            <Text style={styles.closeText}>x</Text>
+            <Text style={styles.closeText}><Icon size={12} source={"close"} color="#000" /></Text>
           </TouchableOpacity>
-        </View> 
+        </View>  */}
         <View style={styles.body}>
           <View style={styles.avatarContainer}>
             {avatar ? (

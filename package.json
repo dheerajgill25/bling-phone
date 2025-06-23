@@ -48,6 +48,7 @@
     "react-native-callkeep": "^4.3.16",
     "react-native-config": "^1.5.0",
     "react-native-contacts": "^7.0.8",
+    "react-native-custom-switch-new": "^1.0.3",
     "react-native-device-info": "^10.12.0",
     "react-native-document-picker": "^9.0.1",
     "react-native-element-dropdown": "^2.12.4",

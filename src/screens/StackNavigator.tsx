@@ -46,6 +46,7 @@ import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
 import TicketList from "./TicketList/TicketList";
 import CreateTicket from "./CreateTicket/CreateTicket";
 import EditTicket from "./EditTicket/EditTicket";
+import SettingsScreen from "./Settings";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -130,7 +131,7 @@ const DrawerContainer = () => {
           title: undefined,
           drawerItemStyle: { display: "none" },
         }}
-      />
+      /> 
       <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
@@ -336,6 +337,11 @@ const StackNavigator = () => {
             <Stack.Screen
               name="CreateTicket"
               component={CreateTicket}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
+              name="Settings"
+              component={SettingsScreen}
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
             <Stack.Screen
