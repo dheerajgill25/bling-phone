@@ -49,7 +49,7 @@ const ChatSupport = ({ route }: any) => {
     (state: State) => state.chatListSlice.headerData
   );
   const flatListRef = useRef<FlatList>(null);
-  let data = headerData;
+  let data = headerData; 
   const [currentPage, setCurrentPage] = useState(0);
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);

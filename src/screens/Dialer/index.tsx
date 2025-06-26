@@ -78,7 +78,6 @@ useEffect(() => {
       }
       const json = await res.json()
 
-      // Append dialer data to userData.client instead of userData directly
       dispatch(appendDialerDataToUser(json))
       dispatch(setFeaturesSuccess(json))
 

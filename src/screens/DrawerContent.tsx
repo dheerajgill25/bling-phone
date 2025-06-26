@@ -50,9 +50,9 @@
 //     const fetchUsers = async () => {
 //       try {
 //         // const response = await fetch(
-//         //   `https://www.bling-center.com/platform/user/list/100`
+//         //   `${defaultUrl}/platform/user/list/100`
 //         // );
-//         const response = await fetch(`https://www.bling-center.com/platform/user/list/${user?.userId}`);
+//         const response = await fetch(`${defaultUrl}/platform/user/list/${user?.userId}`);
 //         const result = await response.json();
 //         // setUserList(result?.data?.users ?? []);
 //         console.log("result",result)
@@ -70,10 +70,10 @@
 //     console.log("agentId",agentId ,user)
 //     try {
 //       const response = await fetch(
-//         `https://www.bling-center.com/client/80853?session=I5v244z&id=5953`
+//         `${defaultUrl}/client/80853?session=I5v244z&id=5953`
 //       );
 //       // const response = await fetch(
-//       //   `https://www.bling-center.com/client/${user?.userId}?session=I5v244z&id=${agentId}`
+//       //   `${defaultUrl}/client/${user?.userId}?session=I5v244z&id=${agentId}`
 //       // );
 //       const result = await response.json();
 //     // console.log("userData",userData)
@@ -386,50 +386,36 @@ import { Icon } from "react-native-paper";
 import {
   setUserClientData,
   appendDialerDataToUser,
-  setUsersList,
-  setCurrentAgentId,
+  setBusinessList,
+  setCurrentBusinessId,
   resetToOriginalUser,
 } from "../store/appUser";
 import { loginAndRegisterSlice } from "../store/loginAndRegister";
 import { setFeaturesSuccess } from "../store/featuresSlice";
 import LinearGradient from "react-native-linear-gradient";
+import { defaultUrl } from "../util/fetch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const sessionCode = useSelector((state: State) => state.appUser.appUser.token); 
   const originalUserData = useSelector(
     (state: State) => state.appUser.originalUserData
-  );
-
-  const usersList = useSelector(
-    (state: State) => state.appUser.usersList
-  );
-  const currentAgentId = useSelector((state: State) => state.appUser.currentAgentId)
+  );  
+  const businessList = useSelector((state: State) => state.appUser.businessList)
+  const currentBusinessId = useSelector((state: State) => state.appUser.currentBusinessId)
 
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
   const dispatch = useDispatch();
-  const [userInitials, setUserInitials] = useState({ first: "", last: "" });
-  const [userList, setUserList] = useState<any[]>([]);
+  const [userInitials, setUserInitials] = useState({ first: "", last: "" }); 
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];
-  const GRADIENTS = [
-    ["#4facfe", "#00f2fe"],
-    ["#f77062", "#fe5196"],
-    ["#43e97b", "#38f9d7"],
-    ["#fbc2eb", "#a6c1ee"],
-    ["#ff9a9e", "#fad0c4"],
-    ["#a1c4fd", "#c2e9fb"],
-    ["#667eea", "#764ba2"],
-    ["#89f7fe", "#66a6ff"],
-    ["#fddb92", "#d1fdff"],
-    ["#84fab0", "#8fd3f4"],
-    ["#cfd9df", "#e2ebf0"],
-  ];
+  const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];  
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
       const [firstName = "", lastName = ""] =
@@ -443,19 +429,19 @@ export default function DrawerContent(
     }
   }, [user]);
  
+  
   useEffect(() => {
     const fetchUsersList = async () => {
       if (!userData?.clientId) return
 
       try {
-        const response = await fetch(`https://www.bling-center.com/platform/user/list/100`)
-        const result = await response.json()
-
-        if (result?.data?.users) {
-          dispatch(setUsersList(result.data.users))
+        const response = await fetch(`${defaultUrl}/platform/user/list/${userData?.clientId}`)
+        const result = await response.json() 
+        if (result?.data?.business) {
+          dispatch(setBusinessList(result.data.business))
         }
       } catch (err) {
-        console.error("❌ Error fetching users list:", err)
+        console.error("❌ Error fetching business list:", err)
       }
     }
 
@@ -464,7 +450,7 @@ export default function DrawerContent(
 
   const callDialerAPI = async (clientId: string) => {
     try {
-      const response = await fetch(`https://www.bling-center.com/platform/extend/client?clientId=${clientId}`)
+      const response = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
@@ -482,27 +468,38 @@ export default function DrawerContent(
     } catch (err) {
       console.error("❌ Error calling Dialer API:", err)
     }
-  }
-  const handleUserSwitch = async (selectedUser: any) => {
+  } 
+  const handleBusinessSwitch = async (selectedUser: any) => {
     if (loading) return
-
     setLoading(true)
     try {
+      const userData = await AsyncStorage.getItem("loggedInUser");
+     if (!userData) {
+      console.error("❌ No loggedInUser found in AsyncStorage");
+      return;
+      }
+      const parsedUser = JSON.parse(userData);
+      const sessionToken = parsedUser?.token;
+      console.log("first",selectedUser.subClientId,sessionToken,selectedUser.clientId)
+    if (!sessionToken) {
+      console.error("❌ Session token missing");
+      return;
+    } 
       const response = await fetch(
-        `https://www.bling-center.com/client/80853?session=I5v244z&id=5953`,
+        `${defaultUrl}/platform/client/${selectedUser.subClientId}?session=${sessionToken}&id=${selectedUser.clientId}`, // Changed from agentId back to subClientId
       )
-      const result = await response.json()
+      const result = await response.json() 
 
-      if (result?.data?.client) {
-        dispatch(setUserClientData(result.data))
-        dispatch(setCurrentAgentId(selectedUser.agentId.toString()))
+      if (result) {
+        dispatch(setUserClientData(result))
+        dispatch(setCurrentBusinessId(selectedUser.subClientId.toString()))
 
-        await callDialerAPI(result.data.client.id)
-
-        console.log("✅ User switched successfully:", result.data.client)
+        await callDialerAPI(selectedUser.clientId || selectedUser.subClientId)
+// console.log("userdata",userData.client)
+        console.log("✅ Business switched successfully:", result)
       }
     } catch (err) {
-      console.error("❌ Error switching user profile:", err)
+      console.error("❌ Error switching Business profile:", err)
     } finally {
       setLoading(false)
       setModalVisible(false)
@@ -528,29 +525,29 @@ export default function DrawerContent(
     }
   };
   const combinedUserList = useMemo(() => {
-    const list = [...usersList]
+    const list = [...businessList]
 
-    if (currentAgentId && originalUserData) {
+    if (currentBusinessId && originalUserData) {
       list.unshift({
-        agentId: "original",
-        friendlyName: originalUserData.client?.fullName || originalUserData.client?.businessName || "Original Profile",
-        name: originalUserData.client?.fullName || originalUserData.client?.businessName,
+        id: "original", 
+        subClientId: "original", 
+        fullName: originalUserData.client?.fullName || originalUserData.client?.businessName || "Original Profile", 
+        username: "original",  
         email: originalUserData.client?.email || originalUserData.email,
-        role: "Original Account",
-        status: "Active",
+        roleType: "Original Account",  
         image: originalUserData.image,
         isOriginal: true,
       })
     }
 
     return list
-  }, [usersList, currentAgentId, originalUserData])
+  }, [businessList, currentBusinessId, originalUserData])
 
   const handleUserSelect = async (item: any) => {
     if (item.isOriginal) {
       await handleSwitchToOriginal();
     } else {
-      await handleUserSwitch(item);
+      await handleBusinessSwitch(item);
     }
     setSelectedUser(item);
   };
@@ -587,25 +584,26 @@ export default function DrawerContent(
             <AppText style={style.email}>
               {formatPhoneNumber(userData?.phoneNumber)}
             </AppText>
-            {currentAgentId && (
+            {currentBusinessId && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>
             )}
           </View>
-          <Icon
+         {combinedUserList.length > 0 &&( <Icon
             source={modalVisible ? "menu-up" : "menu-down"}
             color="#fff"
             size={20}
-          />
+          />)}
         </TouchableOpacity>
       </View>
       <DrawerContentScrollView {...props}>
+        {combinedUserList.length > 0 &&
         <View style={style.dropdownWrapper}>
           {modalVisible && (
             <View style={style.modalContent}>
               <AppText fontSize={14} style={style.allUserText}>
-                {loading ? "Switching..." : "All Users"}
+                {loading ? "Switching..." : "All Profiles"}
               </AppText>
               {combinedUserList.map((item, i) => (
                 <Pressable
@@ -613,8 +611,7 @@ export default function DrawerContent(
                   key={`${item.agentId} ${i}`}
                   style={[
                     style.modalItem,
-                    selectedUser?.agentId === item?.agentId &&
-                      style.selectedAgent,
+                    selectedUser?.subClientId === item?.subClientId && style.selectedAgent,
                     loading && style.disabledItem,
                   ]}
                   disabled={loading}
@@ -639,26 +636,24 @@ export default function DrawerContent(
                         ]}
                       >
                          <AppText style={style.nameIcon}> 
-                         {item.friendlyName?.charAt(0) || item.name?.charAt(0) || item.email?.charAt(0)}
+                         {item.username?.charAt(0) || item.fullName?.charAt(0) || item.email?.charAt(0)}
                         </AppText>
                       </View>
                     )}
                     <View>
-                    <Text style={[style.nameDropdown, item.isOriginal && style.originalUserText]}>
-                        {/* Line 238-241: Updated to display business name and username */}
+                    <Text style={[style.nameDropdown, item.isOriginal && style.originalUserText]} numberOfLines={1} ellipsizeMode="tail"> 
                         {item.isOriginal
-                          ? `${item.friendlyName} (Original)`
-                          : `${item.friendlyName || item.name || item.email}`}
-                      </Text>
-                      {/* Line 244: Updated to show roleType instead of role */}
-                      <Text style={style.subText}>{item.role} - {item.status}</Text>
+                          ? `${item.fullName} (Original)`
+                          : `${item.username} `}
+                      </Text> 
+                      <Text style={style.subText}>{item.roleType} </Text>
                     </View>
                   </View>
                 </Pressable>
               ))}
             </View>
           )}
-        </View>
+        </View>}
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
       <View style={style.notes}>
@@ -809,6 +804,7 @@ function useStyle() {
           color: "#fff",
           fontSize: 16,
           fontWeight: "500",
+          width:170,   
         },
         
         disabledItem: {

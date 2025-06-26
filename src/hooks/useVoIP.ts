@@ -263,15 +263,20 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
+    console.log("data", data);
+    console.log("headerData", headerData);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
     const currentRouteName = navigationRef.current?.getCurrentRoute();
-    console.log("currentRouteName", currentRouteName);
     appDispatch(
       showToast({
-        visible: true,
-        message: remoteMessage?.notification.body || "New Message",
+        visible:
+          currentRouteName?.name !== "ChatSupport" &&
+          headerData.profileIds === data.profileIds &&
+          true,
+        message:
+          data.messageId || remoteMessage?.notification.body || "New Message",
         avatar: "",
         senderName: data.userId || "System",
         unreadCount: parseInt(data.newMsgCount || "1"),

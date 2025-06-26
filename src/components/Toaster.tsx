@@ -38,11 +38,12 @@ import {
   Image,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { State } from "../store/app";
+import { appDispatch, State } from "../store/app";
 import { showToast } from "../store/toast";
 import { AppFontFamily } from "../theme/AppFontFamily"; 
 import { navigationRef } from "../util/navigation";
 import { Icon } from "react-native-paper";
+import { setHeaderData } from "../store/ChatList";
 
 const { width } = Dimensions.get("window");
 
@@ -63,8 +64,7 @@ const Toaster: React.FC = () => {
     unreadCount = 1, 
     data
   } = useSelector((state: State) => state.toast.toast); 
-  const [anim] = useState(new Animated.Value(-100)); 
-  console.log("data",data)
+  const [anim] = useState(new Animated.Value(-100));  
   useEffect(() => {
     if (visible) {
       Animated.timing(anim, {
@@ -93,7 +93,11 @@ const Toaster: React.FC = () => {
   const handlePressToast = () => { 
     if(data?.dataType === "TEXT_MESSAGE" ){
       hide();
-    navigationRef.navigate("ChatSupport"); }
+      
+      appDispatch(setHeaderData(data))
+      //@ts-ignore
+      navigationRef.current?.navigate("ChatDetails") 
+     }
   };
   if (!visible) return null;
 

@@ -163,9 +163,8 @@ const SettingsScreen: React.FC = () => {
   const userData = useSelector((state: State) => state.appUser.userData);
   const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
     !!userData.client.aiCustomerSupportEnabled
-  );
-  
-  console.log("user", userData);
+  ); 
+   
   useEffect(() => {
     setAIAssistantEnabled(!!userData.client.aiCustomerSupportEnabled);
   }, [userData.client.aiCustomerSupportEnabled]);
@@ -211,12 +210,13 @@ const SettingsScreen: React.FC = () => {
 
   const handleAIAssistantChange = async (value: boolean) => {
     setAIAssistantEnabled(value); 
+    console.log("userData.client",userData.client)
     try {
       const formData = new FormData();
     formData.append("clientId", `${userData.clientId}`);
     formData.append("enabled", value ? "true" : "false");
-    formData.append("operatorName", userData.client.operatorName || "Unknown");
-    formData.append("operatorId", `${userData.client.operatorId}`);
+    formData.append("operatorName", userData.client.agentName || "Unknown");
+    formData.append("operatorId", `${userData.client.agentId}`);
 console.log("formData",formData)
       const response = await fetch(
         "https://aidev.blingwebsocket.com/ai/support/enable",
@@ -249,12 +249,14 @@ console.log("formData",formData)
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
         <SettingsSection>
-          <SettingsRow
-            title="VoiceMail"
-            rightElement="switch"
-            switchValue={voicemailEnabled}
-            onSwitchChange={handleWifiCallingChange}
-          />
+        {voicemailEnabled !== null && (
+  <SettingsRow
+    title="VoiceMail"
+    rightElement="switch"
+    switchValue={voicemailEnabled}
+    onSwitchChange={handleWifiCallingChange}
+  />
+)}
           <SettingsRow
             title="AI Assistant"
             rightElement="switch"
@@ -310,9 +312,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   sectionContent: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
     overflow: "hidden",
+    gap:10,
   },
 
   // Settings Row Styles
@@ -323,7 +324,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     minHeight: 44,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#C6C6C8",
+    borderBottomColor: "#C6C6C8",  
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
   },
   leftContent: {
     flex: 1,

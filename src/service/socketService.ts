@@ -424,7 +424,6 @@ class SocketService {
     const conversationEvent = `topic/conversation/${clientId}`;
     // this.socket.emit("subscribe", { clientId: clientId });
     this.socket.on(chatEvent, (message: any) => {
-      console.log("message", message);
       try {
         const parsedMessage = JSON.parse(message);
         appDispatch(upDateChatList(parsedMessage));
@@ -434,7 +433,6 @@ class SocketService {
     });
 
     this.socket.on(conversationEvent, (message: any) => {
-      console.log("conversation message", message);
       try {
         const parsedMessage = JSON.parse(message);
         appDispatch(updatePersonChatList({ personChatList: parsedMessage }));

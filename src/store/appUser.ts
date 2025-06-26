@@ -34,8 +34,8 @@ interface IInitialState {
   originalUserData: any; // New field to store original login data
   outgoingNumber: string;
   conferenceId: string;
-  usersList: any[]; // Initialize as empty array
-  currentAgentId: string | null; // Track current business
+  businessList: any[]; // Initialize as empty array
+  currentBusinessId: string | null; // Track current business
 }
 
 const initialState: IInitialState = {
@@ -63,8 +63,8 @@ const initialState: IInitialState = {
   originalUserData: null, // Initialize as null
   outgoingNumber: "",
   conferenceId: "",
-  usersList: [], // Initialize as empty array
-  currentAgentId: null, // Initialize as null
+  businessList: [], // Initialize as empty array
+  currentBusinessId: null, // Initialize as null
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -153,15 +153,14 @@ const appUserSlice = createSlice({
     },
     // New action to set original user data explicitly
     setOriginalUserData(state, action: PayloadAction<any>) {
-      console.log("action.payload", action.payload);
-      state.originalUserData = { ...action.payload };
-      state.userData = { ...action.payload };
+      state.originalUserData = action.payload;
+      state.userData = action.payload;
     },
     // Modified to handle client data replacement during business switch
     setUserClientData(state, action: PayloadAction<any>) {
       if (state.userData) {
-        state.userData = {
-          ...state.userData,
+        state.userData.client = {
+          ...state.userData.client,
           ...action.payload,
         };
       }
@@ -169,8 +168,6 @@ const appUserSlice = createSlice({
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
-      console.log("first", state.userData.agentId);
-
       if (state.userData && state.userData.client) {
         state.userData.client = {
           ...state.userData.client,
@@ -184,24 +181,24 @@ const appUserSlice = createSlice({
       }
     },
     // New action to set business list
-    setUsersList(state, action: PayloadAction<any[]>) {
-      state.usersList = action.payload; // Changed from businessList to usersList
+    setBusinessList(state, action: PayloadAction<any[]>) {
+      state.businessList = action.payload; // Changed from businessList to usersList
     },
     // New action to set current business ID
-    setCurrentAgentId(state, action: PayloadAction<string | null>) {
-      state.currentAgentId = action.payload; // Changed from currentBusinessId to currentAgentId
+    setCurrentBusinessId(state, action: PayloadAction<string | null>) {
+      state.currentBusinessId = action.payload; // Changed from currentBusinessId to currentAgentId
     },
     // New action to reset to original user data
     resetToOriginalUser(state) {
       if (state.originalUserData) {
         state.userData = { ...state.originalUserData };
-        state.currentAgentId = null;
+        state.currentBusinessId = null;
       }
     },
     clearOriginalUserData(state) {
       state.originalUserData = null;
-      state.currentAgentId = null;
-      state.usersList = [];
+      state.currentBusinessId = null;
+      state.businessList = [];
     },
     setOutgoingNumber(state, action: PayloadAction<string>) {
       state.outgoingNumber = action.payload;
@@ -237,8 +234,8 @@ export const {
   setOriginalUserData,
   setUserClientData,
   appendDialerDataToUser,
-  setUsersList,
-  setCurrentAgentId,
+  setBusinessList,
+  setCurrentBusinessId,
   resetToOriginalUser,
   clearOriginalUserData,
   setOutgoingNumber,
