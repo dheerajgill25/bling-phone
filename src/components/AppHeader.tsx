@@ -26,10 +26,11 @@ import { DrawerActions } from "@react-navigation/native";
 import AppText from "./UI/AppText";
 import { showAlert } from "./Alert";
 import { logout } from "../store/user";
-import { appDispatch } from "../store/app";
+import { appDispatch, State } from "../store/app";
 import { navigationRef } from "../util/navigation";
 import { setMessageModal } from "../store/appUser";
 import UserRepo from "../service/UserRepo";
+import { useSelector } from "react-redux";
 
 const { width } = Dimensions.get("screen");
 
@@ -39,11 +40,12 @@ interface MenuItem {
   onPress: () => void;
 }
 
-const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
-  const [isMenuVisible, setMenuVisible] = useState(false);
-  const [isRobot, setIsRobot] = useState(true); // example flag
-  const [isVoiceMail, setIsVoiceMail] = useState(true); // example flag
+const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => { 
+  const { data } = useSelector((state: State) => state.features);
+  const [isMenuVisible, setMenuVisible] = useState(false); 
+  const [isVoiceMail, setIsVoiceMail] = useState(true);  
   const [isVoiceModal, setIsVoiceModal] = useState(false);
+  const [isBotModal, setIsBotModal] = useState(false);
   const modalRef = useRef<View>(null);
   const style = useStyle();
   const icons = useMemo(
@@ -162,21 +164,27 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
 
       <Image source={icons.logo} style={style.logo} />
       <View style={style.icon_container}>
-        {isRobot && (
-          <View style={[style.fill, { maxWidth: 20 }]}>
-            <FontAwesome5 name="robot" iconStyle="solid" />
-          </View>
+        {data?.isAiCustomerSupportEnabled && (
+           <TouchableOpacity
+           style={[style.fill, { maxWidth: 20 }]}
+           onPress={() => {
+             if (isVoiceMail) setIsBotModal(true);
+           }}
+         >
+            <FontAwesome5 name="robot" iconStyle="solid" 
+            color="#714AF6"  />
+            </TouchableOpacity>
         )}
-        <TouchableOpacity
-          style={[style.fill, { maxWidth: 20 }]}
-          onPress={() => {
-            if (isVoiceMail) setIsVoiceModal(true);
-          }}
-        >
+       <TouchableOpacity
+           style={[style.fill, { maxWidth: 20 }]}
+           onPress={() => {
+             if (isVoiceMail) setIsVoiceModal(true);
+           }}
+         >
           <FontAwesome5
             name="voicemail"
             iconStyle="solid"
-            color={isVoiceMail ? "lightgreen" : "black"}
+            color= "#714AF6" 
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -222,7 +230,20 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   >
     <Pressable style={style.overlay} onPress={() => setIsVoiceModal(false)} />
     <View style={style.voiceModal}>
-      <AppText style={style.modalText}>Voicemail is on</AppText>
+      <AppText style={style.modalText}> Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail.</AppText>
+    </View>
+  </Modal>
+)}
+ {isBotModal && (
+  <Modal
+    transparent
+    animationType="fade"
+    visible={isBotModal}
+    onRequestClose={() => setIsBotModal(false)}
+  >
+    <Pressable style={style.overlay} onPress={() => setIsBotModal(false)} />
+    <View style={style.voiceModal}>
+      <AppText style={style.modalText}> Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
     </View>
   </Modal>
 )}
@@ -312,20 +333,20 @@ const useStyle = () =>
           position: "absolute",
           top: Platform.OS === "ios" ? 120 : 50,
           right: 24,
-          width: width * 0.4,
+          width: width * 0.6,
           backgroundColor: "#fff",
           borderRadius: 8,
           shadowColor: "#000",
           shadowOpacity: 0.1,
           shadowRadius: 4,
           elevation: 5, 
-          padding: 12,
-          alignItems: "center", 
+          padding: 12, 
         },
         modalText: {
-          fontSize: 14,
+          fontSize: 12,
           color: "#000",
           fontFamily: AppFontFamily.INTER_REGULAR,
+          textAlign:"center"
         }, 
       }),
     []

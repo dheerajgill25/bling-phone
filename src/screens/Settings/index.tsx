@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -76,8 +76,8 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
         return (
           <CustomSwitch
             value={switchValue}
-            onSwitch={()=> onSwitchChange(true)} 
-            onSwitchReverse={()=> onSwitchChange(false)} 
+            onSwitch={() => onSwitchChange(true)}
+            onSwitchReverse={() => onSwitchChange(false)}
             switchBackgroundColor="#ccc"
             onSwitchBackgroundColor="#90ee90"
             buttonColor="#fff"
@@ -159,20 +159,28 @@ const SettingsScreen: React.FC = () => {
   const voicemailEnabled = useSelector(
     (state: State) => state.voice.voicemail.enabled
   );
+  const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
+    !!userData.client.aiCustomerSupportEnabled
+  );
   
-    const user = useSelector((state: State) => state.user);
-    console.log("user",user)
+  console.log("user", userData);
+  useEffect(() => {
+    setAIAssistantEnabled(!!userData.client.aiCustomerSupportEnabled);
+  }, [userData.client.aiCustomerSupportEnabled]);
+
   const handleWifiCallingChange = async (value: boolean) => {
     dispatch(setVoicemailState(value));
     try {
       const formData = new FormData();
-      formData.append("status",value ? "online" : "offline");
+      formData.append("status", value ? "online" : "offline");
       formData.append("operatorId", "5953");
       formData.append("operatorName", "Bling Manager");
-      formData.append("clientId", "100");
+      formData.append("clientId", `${userData.clientId}`);
       formData.append("provider", "twilio");
       formData.append("reason", "");
-      formData.append("worker", "WK2f583e6629c923090a13f41576287b6");
+      formData.append("worker", `${userData.client.workerId}`);
 
       const response = await fetch(
         "https://www.bling-center.com/platform/extend/update/voicemail",
@@ -201,6 +209,42 @@ const SettingsScreen: React.FC = () => {
     }
   };
 
+  const handleAIAssistantChange = async (value: boolean) => {
+    setAIAssistantEnabled(value); 
+    try {
+      const formData = new FormData();
+    formData.append("clientId", `${userData.clientId}`);
+    formData.append("enabled", value ? "true" : "false");
+    formData.append("operatorName", userData.client.operatorName || "Unknown");
+    formData.append("operatorId", `${userData.client.operatorId}`);
+console.log("formData",formData)
+      const response = await fetch(
+        "https://aidev.blingwebsocket.com/ai/support/enable",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      if (!response.ok) throw new Error("API request failed");
+
+      dispatch(
+        showToast({
+          message: `AI Assistant turned ${value ? "ON" : "OFF"}`,
+          visible: true,
+        })
+      );
+    } catch (error) {
+      console.error("API error:", error);
+      setAIAssistantEnabled(!value);
+      dispatch(
+        showToast({
+          message: "Failed to update AI Assistant",
+          visible: true,
+        })
+      );
+    }
+  };
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
@@ -210,6 +254,12 @@ const SettingsScreen: React.FC = () => {
             rightElement="switch"
             switchValue={voicemailEnabled}
             onSwitchChange={handleWifiCallingChange}
+          />
+          <SettingsRow
+            title="AI Assistant"
+            rightElement="switch"
+            switchValue={aiAssistantEnabled}
+            onSwitchChange={handleAIAssistantChange}
           />
         </SettingsSection>
       </View>

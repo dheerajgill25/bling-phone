@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../store/app";
-import { setUserData } from "../store/appUser";
+import { setOriginalUserData } from "../store/appUser";
 
 class UserRepo {
   async fetchUserData() {
@@ -8,7 +8,7 @@ class UserRepo {
       const profileData = await AsyncStorage.getItem("profileData");
       if (profileData) {
         const parsedData = JSON.parse(profileData);
-        appDispatch(setUserData(parsedData));
+        appDispatch(setOriginalUserData(parsedData));
       }
     } catch (error) {
       console.error("Error loading profileData from AsyncStorage", error);

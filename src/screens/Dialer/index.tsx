@@ -11,7 +11,7 @@ import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
@@ -21,13 +21,14 @@ import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
 import { auth } from "../../util/auth";
-import { setFirstTimeLoad } from "../../store/appUser";
+import { appendDialerDataToUser, setFirstTimeLoad } from "../../store/appUser";
 import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeModal
 import { showAlert } from "../../components/Alert";
 import VoipPushNotification from "react-native-voip-push-notification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import SocketService from "../../service/socketService";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { setFeaturesError, setFeaturesSuccess } from "../../store/featuresSlice";
 
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
@@ -39,7 +40,9 @@ const Dialer: React.FC = () => {
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
-  );
+  ); 
+  
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
 
@@ -58,11 +61,36 @@ const Dialer: React.FC = () => {
     } else {
       auth.verifyPlayerId();
     }
-  }, [isFocus, firstTimeLoad]);
-
+  }, [isFocus, firstTimeLoad]); 
   useEffect(()=>{
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId])
+
+// Modified to handle dialer API call and append to userData
+useEffect(() => {
+  const loadFeatures = async () => {
+    if (!userData?.clientId) return
+
+    try {
+      const res = await fetch(`https://www.bling-center.com/platform/extend/client?clientId=${userData.clientId}`)
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`)
+      }
+      const json = await res.json()
+
+      // Append dialer data to userData.client instead of userData directly
+      dispatch(appendDialerDataToUser(json))
+      dispatch(setFeaturesSuccess(json))
+
+      console.log("📞 Dialer features loaded and appended to userData.client:", json)
+    } catch (err: any) {
+      dispatch(setFeaturesError(err.message || "Fetch failed"))
+      console.error("❌ Error loading dialer features:", err)
+    }
+  }
+
+  loadFeatures()
+}, [userData?.clientId, dispatch]);
  
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
@@ -78,8 +106,7 @@ const Dialer: React.FC = () => {
     }
     setShowWelcomeModal(false); // Hide Welcome Modal
   };
-
-  
+ 
   const handleDoCall = () => {
     if (!subscriptionExpired) {
       if (user && user?.worker) {
@@ -107,6 +134,76 @@ const Dialer: React.FC = () => {
     }
   };
   
+
+const backspaceButton = React.useMemo(
+  () =>
+    dialpad.backspace.isDisabled ? (
+      <View style={styles.emptyButton} />
+    ) : (
+      <BackspaceButton
+        onLongPress={() => outgoing.number.setValue("")}
+        onPress={dialpad.backspace.handle}
+        disabled={false}
+      />
+    ),
+  [dialpad.backspace.isDisabled, dialpad.backspace.handle]
+); 
+  return (
+    <View style={styles.container} testID="dialer">
+      {loading && (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={AppColor.primary} />
+          <AppText style={styles.loaderText}>
+            We are setting up your profile...
+          </AppText>
+        </View>
+      )}
+      {!loading && (
+        <>
+          <View style={styles.spacer} />
+          <View style={styles.remoteParticipant}>
+            {/* {userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" && (
+              <TouchableOpacity style={styles.asistentBox} >
+                <AppText style={styles.asistentText}>Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
+              </TouchableOpacity>
+        )}    */}
+            <OutgoingRemoteParticipant
+              outgoingIdentity={outgoing.client.value?.replace("+1", "")}
+              outgoingNumber={outgoing.number.value}
+              recipientType={recipientToggle.type}
+              setOutgoingIdentity={outgoing.client.setValue}
+              onLongPress={() => Clipboard.setString(outgoing.number.value)}
+              onPaste={doPaste}
+            />
+            {!outgoing.number.value && (
+              <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
+                <AppText style={styles.pasteText}>Paste</AppText>
+              </TouchableOpacity>
+            )}
+          </View>
+          <Dialpad
+            disabled={dialpad.input.isDisabled}
+            onPress={dialpad.input.handle}
+          />
+          <View style={styles.buttons}>
+            <MakeCallButton
+              disabled={
+                isDisabled || makeCall.isDisabled || !(user && user?.worker)
+              }
+              onPress={handleDoCall}
+            />
+            {backspaceButton}
+          </View>
+          <View style={styles.spacer} />
+        </>
+      )}
+
+      <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
+    </View>
+  );
+  
+};
+
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
@@ -135,7 +232,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    top: userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" ? 100 : 0,
+    top: 0,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -187,75 +284,4 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 });
-const backspaceButton = React.useMemo(
-  () =>
-    dialpad.backspace.isDisabled ? (
-      <View style={styles.emptyButton} />
-    ) : (
-      <BackspaceButton
-        onLongPress={() => outgoing.number.setValue("")}
-        onPress={dialpad.backspace.handle}
-        disabled={false}
-      />
-    ),
-  [dialpad.backspace.isDisabled, dialpad.backspace.handle]
-);
-
-  return (
-    <View style={styles.container} testID="dialer">
-      {loading && (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={AppColor.primary} />
-          <AppText style={styles.loaderText}>
-            We are setting up your profile...
-          </AppText>
-        </View>
-      )}
-      {!loading && (
-        <>
-          <View style={styles.spacer} />
-          <View style={styles.remoteParticipant}>
-            {userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" && (
-              <TouchableOpacity style={styles.asistentBox} >
-                <AppText style={styles.asistentText}>Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
-              </TouchableOpacity>
-        )}  
-            <OutgoingRemoteParticipant
-              outgoingIdentity={outgoing.client.value?.replace("+1", "")}
-              outgoingNumber={outgoing.number.value}
-              recipientType={recipientToggle.type}
-              setOutgoingIdentity={outgoing.client.setValue}
-              onLongPress={() => Clipboard.setString(outgoing.number.value)}
-              onPaste={doPaste}
-            />
-            {!outgoing.number.value && (
-              <TouchableOpacity style={styles.pasteButton} onPress={doPaste}>
-                <AppText style={styles.pasteText}>Paste</AppText>
-              </TouchableOpacity>
-            )}
-          </View>
-          <Dialpad
-            disabled={dialpad.input.isDisabled}
-            onPress={dialpad.input.handle}
-          />
-          <View style={styles.buttons}>
-            <MakeCallButton
-              disabled={
-                isDisabled || makeCall.isDisabled || !(user && user?.worker)
-              }
-              onPress={handleDoCall}
-            />
-            {backspaceButton}
-          </View>
-          <View style={styles.spacer} />
-        </>
-      )}
-
-      <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
-    </View>
-  );
-  
-};
-
-
 export default Dialer;

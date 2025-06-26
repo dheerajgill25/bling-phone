@@ -10,6 +10,7 @@ import { callHistorySlice, callHistorySliceName } from "./callHistory";
 import { chatListSlice, chatListSliceName } from "./ChatList";
 import { transferListSlice, transferListSliceName } from "./transfer";
 import { ticketSlice, sliceName } from "./ticket";
+import { featuresSlice } from "./featuresSlice";
 
 export const logActionType: Middleware = () => (next) => (action) => {
   return next(action);
@@ -29,6 +30,7 @@ export const createStore = (...middlewares: Middleware[]) =>
       [chatListSliceName]: chatListSlice.reducer,
       [transferListSliceName]: transferListSlice.reducer,
       [sliceName]: ticketSlice.reducer,
+      [featuresSlice.name]: featuresSlice.reducer,
     },
     middleware(getDefaultMiddleware) {
       return getDefaultMiddleware().concat(...middlewares);

@@ -107,34 +107,83 @@ export function initializeAuth() {
       .map((param) => `${param}=${params[param]}`)
       .join("&");
   };
+  // const login = async (params: loginParam) => {
+  //   loaderService.showLoader();
+  //   const _parms = new URLSearchParams({
+  //     username: params.username,
+  //     password: encodeURIComponent(params.password),
+  //   });
+  //   const authData = _paramsToString(_parms);
+  //   console.log("authData", authData);
+  //   const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
+  //     method: "POST",
+  //   });
+  //   if (res && res.status == 502) {
+  //     await doPostError({
+  //       message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+  //     });
+  //     throw new Error("502 Bad Gateway Error");
+  //   }
+  //   const { data } = await res.json();
+  //   if (data.status !== "success") {
+  //     await doPostError({
+  //       message: `SIGN_IN ERROR ${data?.status} / ${params.username}`,
+  //     });
+  //     loaderService.hideLoader();
+  //     throw new Error("Failed to Login");
+  //   }
+  //   if (Platform.OS === "ios") {
+  //     saveIosToken(data?.userId);
+  //   }
+  //   return data;
+  // };
   const login = async (params: loginParam) => {
     loaderService.showLoader();
-    const _parms = {
-      username: params.username,
-      password: encodeURIComponent(params.password),
-    };
-    const authData = _paramsToString(_parms);
-    const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
-      method: "POST",
-    });
-    if (res && res.status == 502) {
-      await doPostError({
-        message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+
+    try {
+      // Prepare form data
+      const formData = new URLSearchParams({
+        username: params.username,
+        password: params.password, // no need to encode yourself; URLSearchParams does it
       });
-      throw new Error("502 Bad Gateway Error");
-    }
-    const { data } = await res.json();
-    if (data.status !== "success") {
-      await doPostError({
-        message: `SIGN_IN ERROR ${data?.status} / ${params.username}`,
+
+      // Call API
+      const res = await fetch(`${defaultUrl}/platform/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formData.toString(),
       });
-      loaderService.hideLoader();
-      throw new Error("Failed to Login");
+
+      if (res.status === 502) {
+        await doPostError({
+          message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+        });
+        throw new Error("502 Bad Gateway Error");
+      }
+
+      const { data } = await res.json();
+
+      if (!data || data.status !== "success") {
+        await doPostError({
+          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${
+            params.username
+          }`,
+        });
+        throw new Error("Failed to Login");
+      }
+
+      if (Platform.OS === "ios") {
+        saveIosToken(data.userId);
+      }
+
+      return data;
+    } catch (err) {
+      throw err; // Let caller handle if needed
+    } finally {
+      loaderService.hideLoader(); // Always hide loader
     }
-    if (Platform.OS === "ios") {
-      saveIosToken(data?.userId);
-    }
-    return data;
   };
 
   //data handling client

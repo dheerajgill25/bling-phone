@@ -90,20 +90,20 @@ const ChatSupport = ({ route }: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]); 
-  // useEffect(() => {
-  //   const backAction = () => {
-  //     // Navigate to a specific screen
-  //     navigation.navigate('ChatSupport'); // replace with your screen name
-  //     return true; // prevent default behavior
-  //   };
+  useEffect(() => {
+    const backAction = () => { 
+      navigation.navigate('ChatSupport');  
+      return true;  
+    };
 
-  //   const backHandler = BackHandler.addEventListener(
-  //     'hardwareBackPress',
-  //     backAction
-  //   );
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
 
-  //   return () => backHandler.remove();
-  // }, []);
+    return () => backHandler.remove();
+  }, []);
+  
   useEffect(() => {
     if (
       personChatList &&

@@ -369,70 +369,190 @@ import {
   View,
   TouchableOpacity,
   Text,
-  ScrollView, 
+  ScrollView,
 } from "react-native";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItemList,
 } from "@react-navigation/drawer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { type State } from "../store/app";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
 import { Icon } from "react-native-paper";
+import {
+  setUserClientData,
+  appendDialerDataToUser,
+  setUsersList,
+  setCurrentAgentId,
+  resetToOriginalUser,
+} from "../store/appUser";
+import { loginAndRegisterSlice } from "../store/loginAndRegister";
+import { setFeaturesSuccess } from "../store/featuresSlice";
+import LinearGradient from "react-native-linear-gradient";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const originalUserData = useSelector(
+    (state: State) => state.appUser.originalUserData
+  );
+
+  const usersList = useSelector(
+    (state: State) => state.appUser.usersList
+  );
+  const currentAgentId = useSelector((state: State) => state.appUser.currentAgentId)
+
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
-
+  const dispatch = useDispatch();
   const [userInitials, setUserInitials] = useState({ first: "", last: "" });
   const [userList, setUserList] = useState<any[]>([]);
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-
+  const [loading, setLoading] = useState(false);
+  const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];
+  const GRADIENTS = [
+    ["#4facfe", "#00f2fe"],
+    ["#f77062", "#fe5196"],
+    ["#43e97b", "#38f9d7"],
+    ["#fbc2eb", "#a6c1ee"],
+    ["#ff9a9e", "#fad0c4"],
+    ["#a1c4fd", "#c2e9fb"],
+    ["#667eea", "#764ba2"],
+    ["#89f7fe", "#66a6ff"],
+    ["#fddb92", "#d1fdff"],
+    ["#84fab0", "#8fd3f4"],
+    ["#cfd9df", "#e2ebf0"],
+  ];
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
-      const [firstName = "", lastName = ""] = user?.name?.split(" ");
+      const [firstName = "", lastName = ""] =
+        userData?.client?.fullName?.split(" ") ||
+        userData?.client?.businessName?.split(" ") ||
+        user?.name?.split(" ");
       setUserInitials({
         first: firstName.charAt(0),
         last: lastName.charAt(0),
       });
     }
   }, [user]);
-
+ 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await fetch(
-          `https://www.bling-center.com/platform/user/list/100`
-        );
-        const result = await response.json();
-        console.log("data?.users",result?.data )
-        setUserList(result?.data?.users ?? []);
-      } catch (err) {
-        console.error("❌ Error fetching user list:", err);
-      }
-    };
-    fetchUsers();
-  }, []);
+    const fetchUsersList = async () => {
+      if (!userData?.clientId) return
 
-  const handleUserSelect = async (agentId: number | string | null) => {
+      try {
+        const response = await fetch(`https://www.bling-center.com/platform/user/list/100`)
+        const result = await response.json()
+
+        if (result?.data?.users) {
+          dispatch(setUsersList(result.data.users))
+        }
+      } catch (err) {
+        console.error("❌ Error fetching users list:", err)
+      }
+    }
+
+    fetchUsersList()
+  }, [userData?.clientId, dispatch])
+
+  const callDialerAPI = async (clientId: string) => {
+    try {
+      const response = await fetch(`https://www.bling-center.com/platform/extend/client?clientId=${clientId}`)
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      const dialerData = await response.json()
+
+      // Append dialer data to userData.client instead of userData directly
+      dispatch(appendDialerDataToUser(dialerData))
+
+      // Also update features slice if needed
+      dispatch(setFeaturesSuccess(dialerData))
+
+      console.log("📞 Dialer API Response appended to userData.client:", dialerData)
+    } catch (err) {
+      console.error("❌ Error calling Dialer API:", err)
+    }
+  }
+  const handleUserSwitch = async (selectedUser: any) => {
+    if (loading) return
+
+    setLoading(true)
     try {
       const response = await fetch(
-        `https://www.bling-center.com/client/80853?session=I5v244z&id=5953`
-      );
-      const result = await response.json();
-      console.log("📥 Selected User Detail:", result);
+        `https://www.bling-center.com/client/80853?session=I5v244z&id=5953`,
+      )
+      const result = await response.json()
+
+      if (result?.data?.client) {
+        dispatch(setUserClientData(result.data))
+        dispatch(setCurrentAgentId(selectedUser.agentId.toString()))
+
+        await callDialerAPI(result.data.client.id)
+
+        console.log("✅ User switched successfully:", result.data.client)
+      }
     } catch (err) {
-      console.error("❌ Error fetching selected user detail:", err);
+      console.error("❌ Error switching user profile:", err)
+    } finally {
+      setLoading(false)
+      setModalVisible(false)
     }
+  }
+  const handleSwitchToOriginal = async () => {
+    if (loading || !originalUserData) return;
+
+    setLoading(true);
+    try {
+      // Reset to original user data
+      dispatch(resetToOriginalUser());
+
+      // Call Dialer API with original clientId
+      await callDialerAPI(originalUserData.clientId);
+
+      console.log("✅ Switched back to original user");
+    } catch (err) {
+      console.error("❌ Error switching to original user:", err);
+    } finally {
+      setLoading(false);
+      setModalVisible(false);
+    }
+  };
+  const combinedUserList = useMemo(() => {
+    const list = [...usersList]
+
+    if (currentAgentId && originalUserData) {
+      list.unshift({
+        agentId: "original",
+        friendlyName: originalUserData.client?.fullName || originalUserData.client?.businessName || "Original Profile",
+        name: originalUserData.client?.fullName || originalUserData.client?.businessName,
+        email: originalUserData.client?.email || originalUserData.email,
+        role: "Original Account",
+        status: "Active",
+        image: originalUserData.image,
+        isOriginal: true,
+      })
+    }
+
+    return list
+  }, [usersList, currentAgentId, originalUserData])
+
+  const handleUserSelect = async (item: any) => {
+    if (item.isOriginal) {
+      await handleSwitchToOriginal();
+    } else {
+      await handleUserSwitch(item);
+    }
+    setSelectedUser(item);
   };
 
   return (
@@ -445,6 +565,7 @@ export default function DrawerContent(
           onPress={() => setModalVisible(!modalVisible)}
           // onPress={() => navigationRef.current?.navigate("ProfileContainer")}
           style={style.userSection}
+          disabled={loading}
         >
           {userData?.image ? (
             <Image
@@ -453,69 +574,93 @@ export default function DrawerContent(
             />
           ) : (
             <View style={style.nameWrapper}>
-              <AppText style={style.nameIcon}>
-                {userInitials.first}
-                {userInitials.last}
-              </AppText>
+              <AppText style={style.nameIcon}>{userInitials.first}</AppText>
             </View>
           )}
           <View style={style.detail}>
             <AppText style={style.name}>
-              {user.status === "fulfilled" && user?.name}
+              {user.status === "fulfilled" &&
+                (userData?.client?.fullName ||
+                  userData?.client?.businessName ||
+                  user?.name)}
             </AppText>
             <AppText style={style.email}>
               {formatPhoneNumber(userData?.phoneNumber)}
             </AppText>
-          </View>
-          <Icon source={modalVisible ? "menu-up" : "menu-down" } size={20}/> 
-        </TouchableOpacity>
-      </View>  
-      <DrawerContentScrollView {...props} >
-      <View style={style.dropdownWrapper}>
-        {/* <Pressable onPress={() => setModalVisible(!modalVisible)}>
-          <View style={style.row}>
-           {selectedUser?.data?.client?.image && <Image
-              source={selectedUser?.data?.client?.image &&{ uri: selectedUser.image }  }
-              style={style.avatar}
-            />}
-           <Text style={style.dropdownLabel}>
-              {selectedUser?.friendlyName || "Switch Profile"}
-            </Text>  
-            <View style={style.detail}>
-              <AppText style={style.name}>
-                {selectedUser ? selectedUser?.friendlyName : "Switch Profile"}
+            {currentAgentId && (
+              <AppText style={style.businessIndicator}>
+                Business Profile Active
               </AppText>
-              <AppText style={style.email}>{selectedUser?.email}</AppText>
-            </View> 
+            )}
           </View>
-        </Pressable>  */}
-        {modalVisible && ( 
-          <View style={style.modalContent}>
-           {userList.map((item,i)=>(
-            <Pressable
-                  onPress={() => {
-                    setSelectedUser(item);
-                    setModalVisible(false);
-                    handleUserSelect(item.agentId);
-                  }}
+          <Icon
+            source={modalVisible ? "menu-up" : "menu-down"}
+            color="#fff"
+            size={20}
+          />
+        </TouchableOpacity>
+      </View>
+      <DrawerContentScrollView {...props}>
+        <View style={style.dropdownWrapper}>
+          {modalVisible && (
+            <View style={style.modalContent}>
+              <AppText fontSize={14} style={style.allUserText}>
+                {loading ? "Switching..." : "All Users"}
+              </AppText>
+              {combinedUserList.map((item, i) => (
+                <Pressable
+                  onPress={() => handleUserSelect(item)}
                   key={`${item.agentId} ${i}`}
-                  style={style.modalItem} 
+                  style={[
+                    style.modalItem,
+                    selectedUser?.agentId === item?.agentId &&
+                      style.selectedAgent,
+                    loading && style.disabledItem,
+                  ]}
+                  disabled={loading}
                 >
-                  <View style={style.row}> 
+                  <View style={style.row}>
+                  {item?.image ? (
+                      <Image
+                        source={{
+                          uri: `data:image/png;base64, ${item?.image}`,
+                        }}
+                        style={style.image}
+                      />
+                    ) : (
+                      <View
+                        style={[
+                          style.nameWrapper,
+                          {
+                            backgroundColor: item.isOriginal
+                              ? "#855cf8"
+                              : COLORS[i % COLORS.length],
+                          },
+                        ]}
+                      >
+                         <AppText style={style.nameIcon}> 
+                         {item.friendlyName?.charAt(0) || item.name?.charAt(0) || item.email?.charAt(0)}
+                        </AppText>
+                      </View>
+                    )}
                     <View>
-                      <Text style={style.nameDropdown}>
-                        {item.friendlyName || item.name || item.email}
+                    <Text style={[style.nameDropdown, item.isOriginal && style.originalUserText]}>
+                        {/* Line 238-241: Updated to display business name and username */}
+                        {item.isOriginal
+                          ? `${item.friendlyName} (Original)`
+                          : `${item.friendlyName || item.name || item.email}`}
                       </Text>
-                      <Text style={style.subText}>{item.role}</Text>
+                      {/* Line 244: Updated to show roleType instead of role */}
+                      <Text style={style.subText}>{item.role} - {item.status}</Text>
                     </View>
                   </View>
                 </Pressable>
-          )) }
-          </View>
-        )}
-      </View> 
+              ))}
+            </View>
+          )}
+        </View>
         <DrawerItemList {...props} />
-      </DrawerContentScrollView> 
+      </DrawerContentScrollView>
       <View style={style.notes}>
         <AppText style={style.versionText}>Version 1.0.24</AppText>
       </View>
@@ -545,6 +690,16 @@ function useStyle() {
         wrapper: {
           padding: 10,
           marginBottom: 15,
+          // backgroundColor: "#694e88",
+
+          backgroundColor: "#4327a3",
+          shadowColor: "#fff",
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 5,
+        },
+        selectedAgent: {
+          padding: 10,
           backgroundColor: "#694e88",
         },
         name: {
@@ -557,6 +712,13 @@ function useStyle() {
           color: "white",
           fontSize: 13,
           letterSpacing: 0.5,
+        },
+        
+        businessIndicator: {
+          color: "#fef08a",
+          fontSize: 11,
+          fontStyle: "italic",
+          marginTop: 2,
         },
         nameWrapper: {
           backgroundColor: "#855cf8",
@@ -580,6 +742,7 @@ function useStyle() {
           fontSize: 15,
           letterSpacing: 0.5,
           textAlign: "center",
+          textTransform: "capitalize",
         },
         versionText: {
           fontFamily: AppFontFamily.INTER_MEDIUM,
@@ -598,7 +761,7 @@ function useStyle() {
           width: 50,
         },
         dropdownWrapper: {
-          marginHorizontal: 16, 
+          marginHorizontal: 12,
         },
         row: {
           flexDirection: "row",
@@ -618,21 +781,43 @@ function useStyle() {
           fontWeight: "500",
         },
         modalContent: {
-          backgroundColor: "#4e3896",
+          backgroundColor: "#4327a3",
           borderRadius: 8,
-          paddingVertical: 12,
           // maxHeight: 250,
+          shadowColor: "#fff",
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 5,
+          marginBottom: 10,
+        },
+        allUserText: {
+          color: "#fff",
+          paddingVertical: 8,
+          paddingHorizontal: 12,
+          fontFamily: AppFontFamily.INTER_MEDIUM,
         },
         modalItem: {
-          paddingVertical: 12, 
-          marginBottom: 12, 
-          // backgroundColor:"#694e88" 
-           
+          padding: 12,
+          marginBottom: 12,
+          backgroundColor: "#4327a3",
+          shadowColor: "#fff",
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 1,
+          elevation: 4,
         },
         nameDropdown: {
           color: "#fff",
           fontSize: 16,
           fontWeight: "500",
+        },
+        
+        disabledItem: {
+          opacity: 0.6,
+        },
+        
+        originalUserText: {
+          color: "#fef08a",
+          fontWeight: "600",
         },
         subText: {
           color: "#aaa",

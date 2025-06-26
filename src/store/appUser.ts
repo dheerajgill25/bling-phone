@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export const sliceName = "appUser" as const;
 export interface ICallReceipt {
@@ -31,9 +31,13 @@ interface IInitialState {
     customerNo: "";
   };
   userData: any;
+  originalUserData: any; // New field to store original login data
   outgoingNumber: string;
   conferenceId: string;
+  usersList: any[]; // Initialize as empty array
+  currentAgentId: string | null; // Track current business
 }
+
 const initialState: IInitialState = {
   appUser: {} as IappUser,
   callReceipt: {} as ICallReceipt,
@@ -56,8 +60,11 @@ const initialState: IInitialState = {
     customerNo: "",
   },
   userData: null,
+  originalUserData: null, // Initialize as null
   outgoingNumber: "",
   conferenceId: "",
+  usersList: [], // Initialize as empty array
+  currentAgentId: null, // Initialize as null
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -88,7 +95,7 @@ const appUserSlice = createSlice({
       state.callDisconnect = action.payload;
     },
     setDigits(state, action: PayloadAction<string>) {
-      let _digits = state.digits.concat(action.payload);
+      const _digits = state.digits.concat(action.payload);
       state.digits = _digits;
     },
     resetDigits(state) {
@@ -98,19 +105,19 @@ const appUserSlice = createSlice({
       state.hasAccept = action.payload;
     },
     setIncomingCount(state, action: PayloadAction<number>) {
-      let _count = state.incomingCount + action.payload;
+      const _count = state.incomingCount + action.payload;
       state.incomingCount = _count;
     },
     setDescreseIncomingCount(state, action: PayloadAction<number>) {
-      let _count = state.incomingCount - action.payload;
+      const _count = state.incomingCount - action.payload;
       state.incomingCount = _count;
     },
     setMultipleCallInvity(state, action: PayloadAction<any[]>) {
-      let _calls = state.callInvites.concat(action.payload);
+      const _calls = state.callInvites.concat(action.payload);
       state.callInvites = Array.from(new Set(_calls));
     },
     setRemoveMultipleCallInvity(state, action: PayloadAction<string>) {
-      let _calls = state.callInvites.filter(
+      const _calls = state.callInvites.filter(
         (element) => element.customerNumber !== action.payload
       );
       state.callInvites = _calls;
@@ -136,8 +143,65 @@ const appUserSlice = createSlice({
     ) {
       state.messageModal = action.payload;
     },
-    setUserData(state, action: PayloadAction<{ userData: any }>) {
+    // Modified to handle both userData and originalUserData on login
+    setUserData(state, action: PayloadAction<any>) {
       state.userData = action.payload;
+      // If originalUserData is not set, this is the initial login
+      if (!state.originalUserData) {
+        state.originalUserData = { ...action.payload };
+      }
+    },
+    // New action to set original user data explicitly
+    setOriginalUserData(state, action: PayloadAction<any>) {
+      console.log("action.payload", action.payload);
+      state.originalUserData = { ...action.payload };
+      state.userData = { ...action.payload };
+    },
+    // Modified to handle client data replacement during business switch
+    setUserClientData(state, action: PayloadAction<any>) {
+      if (state.userData) {
+        state.userData = {
+          ...state.userData,
+          ...action.payload,
+        };
+      }
+    },
+
+    // New action to append dialer data to userData
+    appendDialerDataToUser(state, action: PayloadAction<any>) {
+      console.log("first", state.userData.agentId);
+
+      if (state.userData && state.userData.client) {
+        state.userData.client = {
+          ...state.userData.client,
+          ...action.payload,
+        };
+      } else if (state.userData) {
+        // If client doesn't exist, create it and add the dialer data
+        state.userData.client = {
+          ...action.payload,
+        };
+      }
+    },
+    // New action to set business list
+    setUsersList(state, action: PayloadAction<any[]>) {
+      state.usersList = action.payload; // Changed from businessList to usersList
+    },
+    // New action to set current business ID
+    setCurrentAgentId(state, action: PayloadAction<string | null>) {
+      state.currentAgentId = action.payload; // Changed from currentBusinessId to currentAgentId
+    },
+    // New action to reset to original user data
+    resetToOriginalUser(state) {
+      if (state.originalUserData) {
+        state.userData = { ...state.originalUserData };
+        state.currentAgentId = null;
+      }
+    },
+    clearOriginalUserData(state) {
+      state.originalUserData = null;
+      state.currentAgentId = null;
+      state.usersList = [];
     },
     setOutgoingNumber(state, action: PayloadAction<string>) {
       state.outgoingNumber = action.payload;
@@ -147,6 +211,7 @@ const appUserSlice = createSlice({
     },
   },
 });
+
 export const {
   setAppUserToken,
   setCallReceipt,
@@ -169,9 +234,16 @@ export const {
   setTimeStamp,
   setMessageModal,
   setUserData,
+  setOriginalUserData,
+  setUserClientData,
+  appendDialerDataToUser,
+  setUsersList,
+  setCurrentAgentId,
+  resetToOriginalUser,
+  clearOriginalUserData,
   setOutgoingNumber,
   setConferenceId,
 } = appUserSlice.actions;
-export const appUserSliceName = appUserSlice.name;
 
+export const appUserSliceName = appUserSlice.name;
 export { appUserSlice };
