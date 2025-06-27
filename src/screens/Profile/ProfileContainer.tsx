@@ -33,7 +33,7 @@ import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { getProfile } from "../../store/profile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setUserData } from "../../store/appUser";
+import { setOriginalUserData, setUserData } from "../../store/appUser";
 const ProfileContainer: React.FC = () => {
   const navigation = useNavigation();
   const isFocus = useIsFocused();
@@ -45,7 +45,8 @@ const ProfileContainer: React.FC = () => {
   const [image, setImage] = useState("");
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
-  const userData = useSelector((state: State) => state.appUser.userData);
+  // const userData = useSelector((state: State) => state.appUser.userData);
+  const userData = useSelector((state: State) => state.appUser.originalUserData);
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
@@ -152,7 +153,7 @@ const ProfileContainer: React.FC = () => {
         businessName: businessName,
       });
       if (response && response.data && response.data.status === "Success") {
-        dispatch(setUserData({ userData: null }));
+        dispatch(setOriginalUserData({ userData: null }));
         AsyncStorage.removeItem("profileData");
         setTimeout(() => {
           Alert.alert("Success", "Profile updated successfully!", [

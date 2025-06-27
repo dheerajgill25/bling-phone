@@ -241,7 +241,6 @@ export const doUpdateNotes = async (
 ) => {
   const _userData = await getUserData();
   if (!_userData) return;
-  console.log("_userData", _userData);
   const formData = new FormData();
   formData.append("crmId", crmId);
   formData.append("clientId", _userData.userId);

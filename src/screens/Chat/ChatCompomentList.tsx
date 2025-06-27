@@ -53,7 +53,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     outputRange: ["#D7D7D7", AppColor.primary],
   });
   
-  const handleChatPress = () => { 
+  const handleChatPress = () => {  
     appDispatch(setHeaderData(data))
     //@ts-ignore
     navigationRef.current?.navigate("ChatDetails")  

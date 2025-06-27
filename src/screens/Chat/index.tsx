@@ -186,8 +186,7 @@ const Chat = () => {
       <FlatList
         ref={flatListRef}
         data={filteredChatList || []}
-        renderItem={({ item }) => {
-           
+        renderItem={({ item }) => { 
           return(
           <ChatCompoment
             data={item}

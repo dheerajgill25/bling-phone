@@ -377,7 +377,7 @@ import {
   DrawerItemList,
 } from "@react-navigation/drawer";
 import { useDispatch, useSelector } from "react-redux";
-import { type State } from "../store/app";
+import { appDispatch, type State } from "../store/app";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
@@ -389,22 +389,25 @@ import {
   setBusinessList,
   setCurrentBusinessId,
   resetToOriginalUser,
+  setUserData,
 } from "../store/appUser";
 import { loginAndRegisterSlice } from "../store/loginAndRegister";
-import { setFeaturesSuccess } from "../store/featuresSlice";
-import LinearGradient from "react-native-linear-gradient";
+import { setFeaturesSuccess } from "../store/featuresSlice"; 
 import { defaultUrl } from "../util/fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getQuery } from "../util/query";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData);
-  const sessionCode = useSelector((state: State) => state.appUser.appUser.token); 
+  const userData = useSelector((state: State) => state.appUser.userData); 
+  console.log('userData dfdsfdsfds',userData?.client?.id)
   const originalUserData = useSelector(
     (state: State) => state.appUser.originalUserData
-  );  
+  );    
+  console.log("originalUserData",originalUserData?.phoneNumber)
+  console.log("originalUserData",userData?.clientId)
   const businessList = useSelector((state: State) => state.appUser.businessList)
   const currentBusinessId = useSelector((state: State) => state.appUser.currentBusinessId)
 
@@ -416,26 +419,12 @@ export default function DrawerContent(
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];  
-  useEffect(() => {
-    if (user && user.status === "fulfilled" && user?.name) {
-      const [firstName = "", lastName = ""] =
-        userData?.client?.fullName?.split(" ") ||
-        userData?.client?.businessName?.split(" ") ||
-        user?.name?.split(" ");
-      setUserInitials({
-        first: firstName.charAt(0),
-        last: lastName.charAt(0),
-      });
-    }
-  }, [user]);
- 
   
   useEffect(() => {
     const fetchUsersList = async () => {
-      if (!userData?.clientId) return
-
+      if (!originalUserData?.clientId) return  
       try {
-        const response = await fetch(`${defaultUrl}/platform/user/list/${userData?.clientId}`)
+        const response = await fetch(`${defaultUrl}/platform/user/list/${originalUserData?.clientId}`)
         const result = await response.json() 
         if (result?.data?.business) {
           dispatch(setBusinessList(result.data.business))
@@ -446,7 +435,34 @@ export default function DrawerContent(
     }
 
     fetchUsersList()
-  }, [userData?.clientId, dispatch])
+  }, [originalUserData?.clientId, dispatch])
+  // useEffect(() => {
+  //   const fetchProfileData = async () => {
+  //     try {
+  //       const profileData = await AsyncStorage.getItem("profileData");
+  //       if (profileData) {
+  //         const parsedData = JSON.parse(profileData);
+  //         appDispatch(setUserData(parsedData));
+  //       }
+  //     } catch (error) {
+  //       console.error("Error reading profile data", error);
+  //     }
+  //   };
+  
+  //   fetchProfileData();
+  // }, []);
+  useEffect(() => {
+    if (user && user.status === "fulfilled" && user?.name ) {
+      const [firstName = "", lastName = ""] =
+        userData?.fullName?.split(" ") ||
+        userData?.businessName?.split(" ") ||
+        user?.name?.split(" ");
+      setUserInitials({
+        first: firstName.charAt(0),
+        last: lastName.charAt(0),
+      });
+    }
+  }, [user,userData]);
 
   const callDialerAPI = async (clientId: string) => {
     try {
@@ -468,10 +484,10 @@ export default function DrawerContent(
     } catch (err) {
       console.error("❌ Error calling Dialer API:", err)
     }
-  } 
+  }
   const handleBusinessSwitch = async (selectedUser: any) => {
     if (loading) return
-    setLoading(true)
+    setLoading(true) 
     try {
       const userData = await AsyncStorage.getItem("loggedInUser");
      if (!userData) {
@@ -486,16 +502,15 @@ export default function DrawerContent(
       return;
     } 
       const response = await fetch(
-        `${defaultUrl}/platform/client/${selectedUser.subClientId}?session=${sessionToken}&id=${selectedUser.clientId}`, // Changed from agentId back to subClientId
-      )
+        `${defaultUrl}/platform/client/${selectedUser.subClientId}?session=${sessionToken}&id=${selectedUser.clientId}`,  
+      ) 
       const result = await response.json() 
-
-      if (result) {
-        dispatch(setUserClientData(result))
-        dispatch(setCurrentBusinessId(selectedUser.subClientId.toString()))
-
-        await callDialerAPI(selectedUser.clientId || selectedUser.subClientId)
-// console.log("userdata",userData.client)
+ 
+      if (result) {  
+        await callDialerAPI(selectedUser.clientId || selectedUser.subClientId)  
+        console.log('resfdshfdskjfdkjsfkjdshfdskjfds', result)
+        dispatch(setUserData(result))
+        dispatch(setCurrentBusinessId(selectedUser))
         console.log("✅ Business switched successfully:", result)
       }
     } catch (err) {
@@ -527,7 +542,7 @@ export default function DrawerContent(
   const combinedUserList = useMemo(() => {
     const list = [...businessList]
 
-    if (currentBusinessId && originalUserData) {
+    if (currentBusinessId?.clientId && originalUserData) {
       list.unshift({
         id: "original", 
         subClientId: "original", 
@@ -541,17 +556,16 @@ export default function DrawerContent(
     }
 
     return list
-  }, [businessList, currentBusinessId, originalUserData])
+  }, [businessList, currentBusinessId?.clientId, originalUserData])
 
-  const handleUserSelect = async (item: any) => {
-    if (item.isOriginal) {
+  const handleUserSelect = async (item: any) => { 
+    if (item?.isOriginal) {
       await handleSwitchToOriginal();
     } else {
       await handleBusinessSwitch(item);
     }
     setSelectedUser(item);
   };
-
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -566,7 +580,7 @@ export default function DrawerContent(
         >
           {userData?.image ? (
             <Image
-              source={{ uri: `data:image/png;base64, ${userData?.image}` }}
+              source={{ uri: `data:image/png;base64, ${userData?.image}`}}
               style={style.image}
             />
           ) : (
@@ -577,14 +591,15 @@ export default function DrawerContent(
           <View style={style.detail}>
             <AppText style={style.name}>
               {user.status === "fulfilled" &&
-                (userData?.client?.fullName ||
-                  userData?.client?.businessName ||
+                (userData?.fullName ||
+                  userData?.businessName ||
                   user?.name)}
             </AppText>
             <AppText style={style.email}>
-              {formatPhoneNumber(userData?.phoneNumber)}
+              {formatPhoneNumber(originalUserData?.phoneNumber)}
+              {/* {formatPhoneNumber(userData?.phoneNumber)} */}
             </AppText>
-            {currentBusinessId && (
+            {currentBusinessId?.clientId && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>

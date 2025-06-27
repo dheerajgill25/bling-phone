@@ -147,38 +147,38 @@ const appUserSlice = createSlice({
     setUserData(state, action: PayloadAction<any>) {
       state.userData = action.payload;
       // If originalUserData is not set, this is the initial login
-      if (!state.originalUserData) {
-        state.originalUserData = { ...action.payload };
-      }
+      // if (!state.originalUserData) {
+      //   state.originalUserData = { ...action.payload };
+      // }
     },
     // New action to set original user data explicitly
     setOriginalUserData(state, action: PayloadAction<any>) {
-      state.originalUserData = action.payload;
-      state.userData = action.payload;
+      state.originalUserData = {
+        ...state.originalUserData,
+        ...action.payload,
+      };
+      // state.userData = action.payload;
     },
     // Modified to handle client data replacement during business switch
     setUserClientData(state, action: PayloadAction<any>) {
-      if (state.userData) {
-        state.userData.client = {
-          ...state.userData.client,
-          ...action.payload,
-        };
-      }
+      state.userData = action.payload;
     },
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
+      console.log("action", action.payload.clientId);
       if (state.userData && state.userData.client) {
         state.userData.client = {
           ...state.userData.client,
           ...action.payload,
         };
-      } else if (state.userData) {
+      } else if (!state.userData.client) {
         // If client doesn't exist, create it and add the dialer data
-        state.userData.client = {
+        state.userData = {
           ...action.payload,
         };
       }
+      console.log("state.userData.client", state.userData.client);
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

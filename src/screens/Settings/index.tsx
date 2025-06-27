@@ -158,66 +158,67 @@ const SettingsScreen: React.FC = () => {
   const dispatch = useDispatch();
   const voicemailEnabled = useSelector(
     (state: State) => state.voice.voicemail.enabled
-  );
-  const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData);
-  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
-    !!userData.client.aiCustomerSupportEnabled
   ); 
-   
+  const userData = useSelector((state: State) => state.appUser.userData);
+  console.log("userData?.client",userData?.client)
+  const originalUserData = useSelector((state: State) => state.appUser.originalUserData);
+    const assistantData = useSelector((state: State) => state.features); 
+  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
+    userData?.client?.aiCustomerSupportEnabled ||  assistantData.data.aiCustomerSupportEnabled
+  ); 
+  
   useEffect(() => {
+    console.log("userData.client",userData.client)
     setAIAssistantEnabled(!!userData.client.aiCustomerSupportEnabled);
   }, [userData.client.aiCustomerSupportEnabled]);
 
   const handleWifiCallingChange = async (value: boolean) => {
     dispatch(setVoicemailState(value));
-    try {
-      const formData = new FormData();
-      formData.append("status", value ? "online" : "offline");
-      formData.append("operatorId", "5953");
-      formData.append("operatorName", "Bling Manager");
-      formData.append("clientId", `${userData.clientId}`);
-      formData.append("provider", "twilio");
-      formData.append("reason", "");
-      formData.append("worker", `${userData.client.workerId}`);
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("status", value ? "online" : "offline");
+  //     formData.append("operatorId", "5953");
+  //     formData.append("operatorName", "Bling Manager");
+  //     formData.append("clientId", `${userData.clientId}`);
+  //     formData.append("provider", "twilio");
+  //     formData.append("reason", "");
+  //     formData.append("worker", `${userData.client.workerId}`);
 
-      const response = await fetch(
-        "https://www.bling-center.com/platform/extend/update/voicemail",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+  //     const response = await fetch(
+  //       "https://www.bling-center.com/platform/extend/update/voicemail",
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //       }
+  //     );
 
-      if (!response.ok) throw new Error("API request failed");
+  //     if (!response.ok) throw new Error("API request failed");
 
-      dispatch(
-        showToast({
-          message: `VoiceMail turned ${value ? "ON" : "OFF"}`,
-          visible: true,
-        })
-      );
-    } catch (error) {
-      console.error("API error:", error);
-      dispatch(
-        showToast({
-          message: "Failed to update VoiceMail",
-          visible: true,
-        })
-      );
-    }
-  };
-
+  //     dispatch(
+  //       showToast({
+  //         message: `VoiceMail turned ${value ? "ON" : "OFF"}`,
+  //         visible: true,
+  //       })
+  //     );
+  //   } catch (error) {
+  //     console.error("API error:", error);
+  //     dispatch(
+  //       showToast({
+  //         message: "Failed to update VoiceMail",
+  //         visible: true,
+  //       })
+  //     );
+  //   }
+  };  
   const handleAIAssistantChange = async (value: boolean) => {
-    setAIAssistantEnabled(value); 
-    console.log("userData.client",userData.client)
-    try {
+    setAIAssistantEnabled(value);  
+    try { 
       const formData = new FormData();
     formData.append("clientId", `${userData.clientId}`);
     formData.append("enabled", value ? "true" : "false");
-    formData.append("operatorName", userData.client.agentName || "Unknown");
-    formData.append("operatorId", `${userData.client.agentId}`);
-console.log("formData",formData)
+    formData.append("operatorName", originalUserData.agentName|| originalUserData.name || "Unknown");
+    formData.append("operatorId", `${originalUserData.agentId}`);
+    console.log("formData",formData)
       const response = await fetch(
         "https://aidev.blingwebsocket.com/ai/support/enable",
         {
@@ -257,12 +258,13 @@ console.log("formData",formData)
     onSwitchChange={handleWifiCallingChange}
   />
 )}
+{aiAssistantEnabled !== null &&
           <SettingsRow
             title="AI Assistant"
             rightElement="switch"
             switchValue={aiAssistantEnabled}
             onSwitchChange={handleAIAssistantChange}
-          />
+          />}
         </SettingsSection>
       </View>
     </ScrollView>

@@ -370,13 +370,14 @@ class SocketService {
       if (this.socket && this.isConnected) {
         return resolve();
       }
-      this.userId = userId;
-      this.clientId = clientId;
-      this.phoneNumber = phoneNumber;
+
+      this.userId = "6252";
+      this.clientId = "6252";
+      this.phoneNumber = "17076796093";
 
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
-        timeout: 20000,
+        timeout: 10000,
         forceNew: true,
       });
 
@@ -385,7 +386,7 @@ class SocketService {
         this.reconnectAttempts = 0;
         console.log("✅ Connected to WebSocket", this.socket?.id);
         this.onConnectCallbacks.forEach((cb) => cb());
-        this.subscribeToChats(clientId);
+        this.subscribeToChats("6252");
         resolve();
       });
 
@@ -417,13 +418,13 @@ class SocketService {
 
   private subscribeToChats(clientId: string): void {
     if (!this.socket || !this.isConnected || !clientId) return;
-
     console.log("✅ Subscribing to events for client:", clientId);
 
     const chatEvent = `topic/chat/${clientId}`;
     const conversationEvent = `topic/conversation/${clientId}`;
     // this.socket.emit("subscribe", { clientId: clientId });
     this.socket.on(chatEvent, (message: any) => {
+      console.log("message", message);
       try {
         const parsedMessage = JSON.parse(message);
         appDispatch(upDateChatList(parsedMessage));
@@ -433,6 +434,7 @@ class SocketService {
     });
 
     this.socket.on(conversationEvent, (message: any) => {
+      console.log("conversation", message);
       try {
         const parsedMessage = JSON.parse(message);
         appDispatch(updatePersonChatList({ personChatList: parsedMessage }));

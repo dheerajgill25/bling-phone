@@ -63,6 +63,7 @@ const Dialer: React.FC = () => {
     }
   }, [isFocus, firstTimeLoad]); 
   useEffect(()=>{
+    // console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, userData.clientId, userData.phoneNumber)
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId])
 
@@ -70,7 +71,7 @@ const Dialer: React.FC = () => {
 useEffect(() => {
   const loadFeatures = async () => {
     if (!userData?.clientId) return
-
+console.log("userData",userData.client)
     try {
       const res = await fetch(`https://www.bling-center.com/platform/extend/client?clientId=${userData.clientId}`)
       if (!res.ok) {
