@@ -371,10 +371,15 @@ class SocketService {
         return resolve();
       }
 
-      this.userId = "6252";
-      this.clientId = "6252";
-      this.phoneNumber = "17076796093";
-
+      this.userId = userId;
+      this.clientId = clientId;
+      this.phoneNumber = phoneNumber;
+      console.log(
+        "this.userId = usthis.clientId =this.phoneNumber",
+        this.userId,
+        this.clientId,
+        this.phoneNumber
+      );
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
         timeout: 10000,
@@ -386,7 +391,7 @@ class SocketService {
         this.reconnectAttempts = 0;
         console.log("✅ Connected to WebSocket", this.socket?.id);
         this.onConnectCallbacks.forEach((cb) => cb());
-        this.subscribeToChats("6252");
+        this.subscribeToChats(userId);
         resolve();
       });
 

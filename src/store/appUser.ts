@@ -35,7 +35,7 @@ interface IInitialState {
   outgoingNumber: string;
   conferenceId: string;
   businessList: any[]; // Initialize as empty array
-  currentBusinessId: string | null; // Track current business
+  currentBusinessId: any; // Track current business
 }
 
 const initialState: IInitialState = {
@@ -146,18 +146,18 @@ const appUserSlice = createSlice({
     // Modified to handle both userData and originalUserData on login
     setUserData(state, action: PayloadAction<any>) {
       state.userData = action.payload;
-      // If originalUserData is not set, this is the initial login
-      // if (!state.originalUserData) {
-      //   state.originalUserData = { ...action.payload };
-      // }
     },
     // New action to set original user data explicitly
     setOriginalUserData(state, action: PayloadAction<any>) {
-      state.originalUserData = {
-        ...state.originalUserData,
-        ...action.payload,
-      };
-      // state.userData = action.payload;
+      if (action.payload.agentId && !action.payload.client) {
+        state.originalUserData = action.payload;
+      }
+      if (!action.payload.agentId && action.payload.client) {
+        state.originalUserData = {
+          ...state.originalUserData,
+          ...action.payload,
+        };
+      }
     },
     // Modified to handle client data replacement during business switch
     setUserClientData(state, action: PayloadAction<any>) {
@@ -166,19 +166,24 @@ const appUserSlice = createSlice({
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
-      console.log("action", action.payload.clientId);
       if (state.userData && state.userData.client) {
         state.userData.client = {
           ...state.userData.client,
           ...action.payload,
         };
-      } else if (!state.userData.client) {
+      } else if (!state.userData.client && !state.userData.aiCsPaid) {
         // If client doesn't exist, create it and add the dialer data
         state.userData = {
+          ...state.userData,
           ...action.payload,
         };
       }
-      console.log("state.userData.client", state.userData.client);
+      if (state.originalUserData.client) {
+        state.originalUserData.client = {
+          ...state.originalUserData.client,
+          ...action.payload,
+        };
+      }
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

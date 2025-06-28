@@ -29,12 +29,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import SocketService from "../../service/socketService";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { setFeaturesError, setFeaturesSuccess } from "../../store/featuresSlice";
+import { defaultUrl } from "../../util/fetch";
+import UserRepo from "../../service/UserRepo";
 
 const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData)
+  const originalUserData = useSelector((state: State) => state.appUser.originalUserData)
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();
@@ -63,17 +66,18 @@ const Dialer: React.FC = () => {
     }
   }, [isFocus, firstTimeLoad]); 
   useEffect(()=>{
-    // console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, userData.clientId, userData.phoneNumber)
+    // console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, userData.clientId, userData.phoneNumber) 
+    UserRepo.fetchUserData(); 
+    console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, originalUserData?.clientId , originalUserData?.phoneNumber)
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId])
 
 // Modified to handle dialer API call and append to userData
 useEffect(() => {
   const loadFeatures = async () => {
-    if (!userData?.clientId) return
-console.log("userData",userData.client)
+    if (!userData?.clientId) return 
     try {
-      const res = await fetch(`https://www.bling-center.com/platform/extend/client?clientId=${userData.clientId}`)
+      const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${userData.clientId}`)
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`)
       }
@@ -132,9 +136,7 @@ console.log("userData",userData.client)
       const cleanedText = text.replace(/\s/g, "").replace(/[()\-]/g, "");
       outgoing.number.setValue(cleanedText);
     }
-  };
-  
-
+  };   
 const backspaceButton = React.useMemo(
   () =>
     dialpad.backspace.isDisabled ? (

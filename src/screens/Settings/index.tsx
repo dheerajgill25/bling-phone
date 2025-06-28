@@ -159,19 +159,16 @@ const SettingsScreen: React.FC = () => {
   const voicemailEnabled = useSelector(
     (state: State) => state.voice.voicemail.enabled
   ); 
-  const userData = useSelector((state: State) => state.appUser.userData);
-  console.log("userData?.client",userData?.client)
+  const userData = useSelector((state: State) => state.appUser.userData); 
   const originalUserData = useSelector((state: State) => state.appUser.originalUserData);
-    const assistantData = useSelector((state: State) => state.features); 
   const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
-    userData?.client?.aiCustomerSupportEnabled ||  assistantData.data.aiCustomerSupportEnabled
+    userData?.client?.aiCustomerSupportEnabled ||  userData?.aiCustomerSupportEnabled
   ); 
   
-  useEffect(() => {
-    console.log("userData.client",userData.client)
-    setAIAssistantEnabled(!!userData.client.aiCustomerSupportEnabled);
-  }, [userData.client.aiCustomerSupportEnabled]);
-
+  // useEffect(() => {
+  //   console.log("userData.client",userData.client)
+  //   setAIAssistantEnabled(!!userData?.client?.aiCustomerSupportEnabled);
+  // }, [userData.client.aiCustomerSupportEnabled]); 
   const handleWifiCallingChange = async (value: boolean) => {
     dispatch(setVoicemailState(value));
   //   try {
@@ -214,8 +211,8 @@ const SettingsScreen: React.FC = () => {
     setAIAssistantEnabled(value);  
     try { 
       const formData = new FormData();
-    formData.append("clientId", `${userData.clientId}`);
-    formData.append("enabled", value ? "true" : "false");
+    formData.append("clientId", `${userData?.clientId}`);
+    formData.append("enabled",  "true");
     formData.append("operatorName", originalUserData.agentName|| originalUserData.name || "Unknown");
     formData.append("operatorId", `${originalUserData.agentId}`);
     console.log("formData",formData)

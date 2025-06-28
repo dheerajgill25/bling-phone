@@ -124,6 +124,7 @@ const chatListSlice = createSlice({
       state.isChatLoader = action.payload;
     },
     setHeaderData(state, action: PayloadAction<any>) {
+      console.log("action.payload", action.payload);
       state.headerData = action.payload;
     },
   },

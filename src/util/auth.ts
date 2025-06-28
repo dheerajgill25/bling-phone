@@ -2,7 +2,7 @@ import { getEnvVariable } from "./env";
 import Auth0, { type SaveCredentialsParams } from "react-native-auth0";
 import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { appDispatch } from "../store/app";
+import { appDispatch, State } from "../store/app";
 import { showToast } from "../store/toast";
 import { OneSignal } from "react-native-onesignal";
 import { setCallHold, setChannel, setPlanEndDate } from "../store/appUser";
@@ -24,6 +24,7 @@ import { Platform } from "react-native";
 import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
 import VoipPushNotification from "react-native-voip-push-notification";
+import { useSelector } from "react-redux";
 
 export type loginParam = {
   username: string;
@@ -543,7 +544,42 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("urlWithParams", urlWithParams);
+
+    fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then(async (response) => {
+        if (response.status == 200) {
+          await AsyncStorage.setItem("oneSignalId", String(_playerId));
+          // await AsyncStorage.setItem("iosBkToken", String(iosBkToken));
+        }
+      })
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
+        console.log("Store player Id Error: ", err);
+      });
+  };
+  const saveDeviceInformation = async () => {
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const voipToken = await AsyncStorage.getItem("iosToken");
+    const originalUserData = useSelector(
+      (state: State) => state.appUser.originalUserData
+    );
+    const _userData = JSON.parse(String(_user));
+    // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    const _playerId = await AsyncStorage.getItem("firebaseToken");
+    const urlWithParams: any = new URL(`${defaultUrl}/phone/player/v2`);
+    if (Platform.OS == "ios") {
+      urlWithParams.searchParams.append("iosToken", voipToken);
+    }
+    urlWithParams.searchParams.append("userId", _userData?.userId);
+    urlWithParams.searchParams.append("agentId", originalUserData?.agentId);
+    // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
+    urlWithParams.searchParams.append("playerId", String(_playerId));
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
 
     fetch(urlWithParams, {
       method: "POST",

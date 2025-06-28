@@ -263,13 +263,6 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
-    // console.log("data", data);
-    // console.log("headerData", headerData);
-    // console.log(
-    //   "headerData.profileIds !== data.profileIds",
-    //   headerData.profileIds,
-    //   data.profileIds
-    // );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
@@ -278,7 +271,7 @@ const useVoIP = () => {
       showToast({
         visible:
           currentRouteName?.name !== "ChatSupport" &&
-          // headerData.profileIds !== data.profileIds &&
+          headerData.profileIds !== data.profileIds &&
           true,
         message:
           data.messageId || remoteMessage?.notification.body || "New Message",
@@ -409,7 +402,7 @@ const useVoIP = () => {
       unsubscribeBackground();
       loaderService.hideLoader();
     };
-  }, [user, navigationRef.current]);
+  }, [user, navigationRef.current, headerData]);
 
   return null;
 };
