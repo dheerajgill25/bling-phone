@@ -271,10 +271,10 @@ const useVoIP = () => {
       showToast({
         visible:
           currentRouteName?.name !== "ChatSupport" &&
-          headerData.profileIds !== data.profileIds &&
+          headerData?.profileIds !== data.profileIds &&
           true,
         message:
-          data.messageId || remoteMessage?.notification.body || "New Message",
+          data.message || remoteMessage?.notification.body || "New Message",
         avatar: "",
         senderName: data.userId || "System",
         unreadCount: parseInt(data.newMsgCount || "1"),

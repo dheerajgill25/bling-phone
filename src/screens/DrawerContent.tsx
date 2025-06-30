@@ -35,6 +35,8 @@ import { setFeaturesSuccess } from "../store/featuresSlice";
 import { defaultUrl } from "../util/fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getQuery } from "../util/query";
+import { auth } from "../util/auth";
+import { settlePromise } from "../util/settlePromise";
 
 const USER_DATA_KEY = "completeUserData"
 
@@ -66,6 +68,7 @@ export default function DrawerContent(
     const fetchUsersList = async () => {
       if (!originalUserData?.clientId) return;
       try {
+        console.log("originalUserData?.clientId",originalUserData?.clientId)
         const response = await fetch(
           `${defaultUrl}/platform/user/list/${originalUserData?.clientId}`
         );
@@ -98,7 +101,7 @@ export default function DrawerContent(
             appDispatch(setUserData(parsedProfile));  
             setSelectedUser(foundProfile);
             dispatch(setCurrentBusinessId(foundProfile));
-          } else if (parsedProfile.isOriginal) { 
+          } else if (parsedProfile?.isOriginal) {
             setSelectedUser(parsedProfile);
           }
         }
@@ -126,6 +129,7 @@ export default function DrawerContent(
   }, [user, userData]);
 
   const callDialerAPI = async (clientId: string) => {
+     
     try {
       const response = await fetch(
         `${defaultUrl}/platform/extend/client?clientId=${clientId}`
@@ -162,6 +166,7 @@ export default function DrawerContent(
     if (loading) return;
     setLoading(true);
     try {
+      await settlePromise(auth.verifyPlayerIdLogout()) 
       const userData = await AsyncStorage.getItem("loggedInUser");
       if (!userData) {
         console.error("❌ No loggedInUser found in AsyncStorage");
@@ -172,15 +177,17 @@ export default function DrawerContent(
       if (!sessionToken) {
         console.error("❌ Session token missing");
         return;
-      }
+      } 
       const response = await fetch(
         `${defaultUrl}/client/${selectedUser.subClientId}?session=${sessionToken}&id=${selectedUser.clientId}`
       );
       const result = await response.json(); 
       if (result) { 
+        auth.saveDeviceInformation()
         await storeCompleteUserData(result.data);
         dispatch(setUserData(result.data));
         dispatch(setCurrentBusinessId(selectedUser));
+
         await callDialerAPI(selectedUser.clientId || selectedUser.subClientId); 
         console.log("✅ Business switched successfully:", result.data);
       }
@@ -237,6 +244,7 @@ export default function DrawerContent(
     }
     setSelectedUser(item);
   };
+
   const clearStoredProfile = async () => {
     try {
       await AsyncStorage.removeItem(USER_DATA_KEY);
@@ -245,6 +253,7 @@ export default function DrawerContent(
       console.error("❌ Error clearing stored profile:", error);
     }
   };
+
   const renderUserItem = ({ item, index }: { item: any; index: number }) => {  
     const isSelected =
       userData?.client?.businessName === item?.username  ||
@@ -324,6 +333,7 @@ export default function DrawerContent(
                 userData?.client?.fullName || user?.name)}
             </AppText>
             <AppText style={style.email}>
+
               {formatPhoneNumber(originalUserData?.phoneNumber)}
               {/* {formatPhoneNumber(userData?.phoneNumber)} */}
             </AppText>

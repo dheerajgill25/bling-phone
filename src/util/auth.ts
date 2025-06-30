@@ -565,9 +565,6 @@ export function initializeAuth() {
   const saveDeviceInformation = async () => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
-    const originalUserData = useSelector(
-      (state: State) => state.appUser.originalUserData
-    );
     const _userData = JSON.parse(String(_user));
     // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
     const _playerId = await AsyncStorage.getItem("firebaseToken");
@@ -576,11 +573,11 @@ export function initializeAuth() {
       urlWithParams.searchParams.append("iosToken", voipToken);
     }
     urlWithParams.searchParams.append("userId", _userData?.userId);
-    urlWithParams.searchParams.append("agentId", originalUserData?.agentId);
+    urlWithParams.searchParams.append("agentId", _userData?.agentId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-
+    console.log("saved urlWithParams", urlWithParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -601,11 +598,10 @@ export function initializeAuth() {
   const verifyPlayerIdLogout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-
     // Set default values for the parameters
     const voipToken = ""; // Empty string for voipToken
     const iosBkToken = ""; // Empty string for iosBkToken
-    const playerId = ""; // Empty string for playerId
+    const playerId = null; // Empty string for playerId
     const phoneDevice = ""; // Empty string for phoneDevice
 
     if (!userId) {
@@ -616,12 +612,11 @@ export function initializeAuth() {
 
     // Append only the userId to the URL, other parameters will be blank
     urlWithParams.searchParams.append("userId", userId);
+    urlWithParams.searchParams.append("agentId", _userData.agentId);
     urlWithParams.searchParams.append("iosToken", voipToken); // Empty string for iosToken
     urlWithParams.searchParams.append("iosBkToken", iosBkToken); // Empty string for iosBkToken
     urlWithParams.searchParams.append("playerId", playerId); // Empty string for playerId
     urlWithParams.searchParams.append("phoneDevice", phoneDevice); // Empty string for phoneDevice
-
-    console.log("urlWithParam.sfsssffsffs", urlWithParams);
 
     fetch(urlWithParams, {
       method: "POST",
@@ -631,6 +626,7 @@ export function initializeAuth() {
     })
       .then(async (response) => {
         if (response.status == 200) {
+          //@ts-ignore
           await AsyncStorage.setItem("oneSignalId", playerId);
           await AsyncStorage.setItem("iosBkToken", iosBkToken);
         }
@@ -982,6 +978,7 @@ export function initializeAuth() {
     getCallLogs,
     getPhone,
     verifyPlayerId,
+    saveDeviceInformation,
     rejectCall,
     getCallReceipt,
     doHoldCall,

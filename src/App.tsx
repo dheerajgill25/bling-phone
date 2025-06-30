@@ -28,6 +28,7 @@ const deviceAPiLevel = Platform.Version;
 
 const App = () => { 
     useVoIP();
+    const [refreshFlag, setRefreshFlag] = useState(false);
     useEffect(() => {
       const bootstrap = async () => {
         try {
@@ -39,7 +40,9 @@ const App = () => {
           await defaultStore.dispatch(bootstrapNavigation());
           await defaultStore.dispatch(bootstrapOneSignal());
           loaderService.hideLoader();
-          UserRepo.fetchUserData(); 
+          UserRepo.fetchUserData(() => {
+            setRefreshFlag(prev => !prev); 
+          }); 
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }

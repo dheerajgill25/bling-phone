@@ -160,11 +160,11 @@ const SettingsScreen: React.FC = () => {
     (state: State) => state.voice.voicemail.enabled
   ); 
   const userData = useSelector((state: State) => state.appUser.userData); 
-  const originalUserData = useSelector((state: State) => state.appUser.originalUserData);
+  const originalUserData = useSelector((state: State) => state.appUser.originalUserData); 
   const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
-    userData?.client?.aiCustomerSupportEnabled ||  userData?.aiCustomerSupportEnabled
+    userData?.client?.aiCustomerSupportEnabled 
   ); 
-  
+  console.log("aiAssistantEnabled",userData?.client?.aiCustomerSupportEnabled)
   // useEffect(() => {
   //   console.log("userData.client",userData.client)
   //   setAIAssistantEnabled(!!userData?.client?.aiCustomerSupportEnabled);
@@ -208,11 +208,36 @@ const SettingsScreen: React.FC = () => {
   //   }
   };  
   const handleAIAssistantChange = async (value: boolean) => {
-    setAIAssistantEnabled(value);  
-    try { 
+    const clientId = userData?.clientId || userData?.client?.id; 
+    if (!userData?.client?.accountPlan) {
+      dispatch(
+        showToast({
+          message: "AI Assistant not available without a plan.",
+          visible: true,
+        })
+      );
+      return;
+    }
+    try {
+      // First: check if AI support is allowed for the client
+      const supportCheck = await fetch(
+        `https://aidev.blingwebsocket.com/ai/support?clientId=${clientId}`
+      );
+      const supportData = await supportCheck.json();
+  
+      if (!supportCheck.ok || !supportData.data.onbaording?.enabled) {
+        dispatch(
+          showToast({
+            message: "First, make onboarding available.",
+            visible: true,
+          })
+        ); 
+        return;
+      }
+        setAIAssistantEnabled(value);   
       const formData = new FormData();
-    formData.append("clientId", `${userData?.clientId}`);
-    formData.append("enabled",  "true");
+    formData.append("clientId", `${clientId}`);
+    formData.append("enabled",  value ? "true" : "false");
     formData.append("operatorName", originalUserData.agentName|| originalUserData.name || "Unknown");
     formData.append("operatorId", `${originalUserData.agentId}`);
     console.log("formData",formData)
@@ -261,7 +286,8 @@ const SettingsScreen: React.FC = () => {
             rightElement="switch"
             switchValue={aiAssistantEnabled}
             onSwitchChange={handleAIAssistantChange}
-          />}
+          />
+          }
         </SettingsSection>
       </View>
     </ScrollView>

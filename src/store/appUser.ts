@@ -166,24 +166,19 @@ const appUserSlice = createSlice({
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
-      if (state.userData && state.userData.client) {
+      if (state.userData) {
         state.userData.client = {
           ...state.userData.client,
           ...action.payload,
-        };
-      } else if (!state.userData.client && !state.userData.aiCsPaid) {
-        // If client doesn't exist, create it and add the dialer data
-        state.userData = {
-          ...state.userData,
-          ...action.payload,
+          id: action.payload.clientId,
         };
       }
-      if (state.originalUserData.client) {
-        state.originalUserData.client = {
-          ...state.originalUserData.client,
-          ...action.payload,
-        };
-      }
+      // if (state.originalUserData.client) {
+      //   state.originalUserData.client = {
+      //     ...state.originalUserData.client,
+      //     ...action.payload,
+      //   };
+      // }
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

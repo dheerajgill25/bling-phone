@@ -8,6 +8,7 @@ import { login, logout, signup } from "./user";
 import { showToast } from "./toast";
 import { getProfile } from "./profile";
 import { setOriginalUserData, clearOriginalUserData } from "./appUser";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
@@ -70,7 +71,14 @@ export const loginAndRegister = createTypedAsyncThunk<
       const userData = loginActionResult.payload;
       if (userData) {
         console.log("✅ Setting original user data on login:", userData);
-        dispatch(setOriginalUserData(userData));
+        try {
+          await AsyncStorage.setItem(
+            "loggedInUserData",
+            JSON.stringify(userData)
+          );
+        } catch (err) {
+          console.error("❌ Failed to save userData to AsyncStorage:", err);
+        }
       }
     }
   }
@@ -125,7 +133,10 @@ export const signupAndRegister = createTypedAsyncThunk<
       const userData = signupActionResult.payload;
       if (userData) {
         console.log("✅ Setting original user data on signup:", userData);
-        dispatch(setOriginalUserData(userData));
+        await AsyncStorage.setItem(
+          "loggedInUserData",
+          JSON.stringify(userData)
+        );
       }
     }
   }

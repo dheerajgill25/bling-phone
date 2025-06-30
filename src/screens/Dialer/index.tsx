@@ -40,11 +40,13 @@ const Dialer: React.FC = () => {
   const originalUserData = useSelector((state: State) => state.appUser.originalUserData)
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   ); 
   
+  const clientId = userData?.clientId || userData?.client?.id 
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
@@ -54,8 +56,8 @@ const Dialer: React.FC = () => {
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        setShowWelcomeModal(true); // Show Welcome Modal instead of alert
-      }, 2000); // Show loader for 2 seconds
+        setShowWelcomeModal(true);  
+      }, 2000);
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
     defaultStore.dispatch(getProfile());
@@ -65,19 +67,19 @@ const Dialer: React.FC = () => {
       auth.verifyPlayerId();
     }
   }, [isFocus, firstTimeLoad]); 
+   
   useEffect(()=>{
-    // console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, userData.clientId, userData.phoneNumber) 
-    UserRepo.fetchUserData(); 
-    console.log("user?.userId, userData?.clientId, userData?.phoneNumber",user?.userId, originalUserData?.clientId , originalUserData?.phoneNumber)
+     UserRepo.fetchUserData(); 
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
-},[userData?.clientId])
+},[userData?.clientId,user?.userId])
 
 // Modified to handle dialer API call and append to userData
 useEffect(() => {
-  const loadFeatures = async () => {
-    if (!userData?.clientId) return 
+  const loadFeatures = async () => {  
+    console.log("client",clientId)
+    if (!clientId) return;
     try {
-      const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${userData.clientId}`)
+      const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`)
       }
@@ -90,12 +92,12 @@ useEffect(() => {
     } catch (err: any) {
       dispatch(setFeaturesError(err.message || "Fetch failed"))
       console.error("❌ Error loading dialer features:", err)
+      setIsInitialLoad(false)
     }
-  }
-
+  } 
   loadFeatures()
-}, [userData?.clientId, dispatch]);
- 
+}, [isInitialLoad,userData?.client?.id]); 
+
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
 
