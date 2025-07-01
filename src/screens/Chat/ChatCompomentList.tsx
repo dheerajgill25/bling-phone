@@ -54,6 +54,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
   });
   
   const handleChatPress = () => {  
+    
     appDispatch(setHeaderData(data))
     //@ts-ignore
     navigationRef.current?.navigate("ChatDetails")  

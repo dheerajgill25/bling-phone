@@ -72,6 +72,7 @@
     "react-native-share": "^11.0.2",
     "react-native-sound": "^0.11.2",
     "react-native-svg": "^14.1.0",
+    "react-native-switch": "^1.5.1",
     "react-native-track-player": "^4.1.1",
     "react-native-vector-icons": "^10.0.0",
     "react-native-version-check": "^3.4.7",

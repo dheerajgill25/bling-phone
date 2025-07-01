@@ -92,8 +92,7 @@ const Toaster: React.FC = () => {
   };
   const handlePressToast = () => { 
     if(data?.dataType === "TEXT_MESSAGE" ){
-      hide();
-      
+      hide(); 
       appDispatch(setHeaderData(data))
       //@ts-ignore
       navigationRef.current?.navigate("ChatDetails") 

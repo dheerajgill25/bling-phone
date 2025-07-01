@@ -72,10 +72,7 @@ export const loginAndRegister = createTypedAsyncThunk<
       if (userData) {
         console.log("✅ Setting original user data on login:", userData);
         try {
-          await AsyncStorage.setItem(
-            "loggedInUserData",
-            JSON.stringify(userData)
-          );
+          await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
         } catch (err) {
           console.error("❌ Failed to save userData to AsyncStorage:", err);
         }
@@ -133,10 +130,7 @@ export const signupAndRegister = createTypedAsyncThunk<
       const userData = signupActionResult.payload;
       if (userData) {
         console.log("✅ Setting original user data on signup:", userData);
-        await AsyncStorage.setItem(
-          "loggedInUserData",
-          JSON.stringify(userData)
-        );
+        await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
       }
     }
   }

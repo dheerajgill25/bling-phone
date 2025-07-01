@@ -41,7 +41,7 @@ interface MenuItem {
 }
 
 const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => { 
-  const { data } = useSelector((state: State) => state.features);
+  const data = useSelector((state: State) => state.appUser.userData);
   const [isMenuVisible, setMenuVisible] = useState(false); 
   const [isVoiceMail, setIsVoiceMail] = useState(true);  
   const [isVoiceModal, setIsVoiceModal] = useState(false);
@@ -164,7 +164,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
 
       <Image source={icons.logo} style={style.logo} />
       <View style={style.icon_container}>
-        {data?.isAiCustomerSupportEnabled && (
+        {data?.client?.isAiCustomerSupportEnabled && (
            <TouchableOpacity
            style={[style.fill, { maxWidth: 20 }]}
            onPress={() => {

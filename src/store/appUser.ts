@@ -173,12 +173,13 @@ const appUserSlice = createSlice({
           id: action.payload.clientId,
         };
       }
-      // if (state.originalUserData.client) {
-      //   state.originalUserData.client = {
-      //     ...state.originalUserData.client,
-      //     ...action.payload,
-      //   };
-      // }
+      if (state.originalUserData?.client?.id === action.payload?.clientId) {
+        state.originalUserData.client = {
+          ...state.originalUserData.client,
+          ...action.payload,
+          id: action.payload.clientId,
+        };
+      }
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

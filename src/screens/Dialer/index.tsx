@@ -83,8 +83,7 @@ useEffect(() => {
       if (!res.ok) {
         throw new Error(`HTTP error! status: ${res.status}`)
       }
-      const json = await res.json()
-
+      const json = await res.json() 
       dispatch(appendDialerDataToUser(json))
       dispatch(setFeaturesSuccess(json))
 

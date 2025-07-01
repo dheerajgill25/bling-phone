@@ -705,6 +705,7 @@ export function initializeAuth() {
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
       formdata.append("source", "New Message");
+      console.log("formdata", formdata);
       const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
         method: "POST",
         body: formdata,

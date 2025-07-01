@@ -179,7 +179,7 @@ export default function DrawerContent(
         return;
       } 
       const response = await fetch(
-        `${defaultUrl}/client/${selectedUser.subClientId}?session=${sessionToken}&id=${selectedUser.clientId}`
+        `${defaultUrl}/client/${selectedUser.subClientId}?session=${sessionToken}&id=${originalUserData?.agentId}`
       );
       const result = await response.json(); 
       if (result) { 
@@ -216,8 +216,7 @@ export default function DrawerContent(
     }
   };
   const combinedUserList = useMemo(() => {
-    const list = [...businessList];
-
+    const list = [...businessList]; 
     if (originalUserData) {
       list.unshift({
         id: originalUserData.client?.id,
@@ -295,7 +294,7 @@ export default function DrawerContent(
             >
               {item.isOriginal
               //@ts-ignore
-                ? item.businessName || user?.name
+                ? item.businessName || item.fullName
                 : item.username || item.fullName || "Unnamed"}
             </Text>
           </View>
@@ -303,7 +302,7 @@ export default function DrawerContent(
         </View>
       </Pressable>
     );
-  };
+  };   
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -337,7 +336,7 @@ export default function DrawerContent(
               {formatPhoneNumber(originalUserData?.phoneNumber)}
               {/* {formatPhoneNumber(userData?.phoneNumber)} */}
             </AppText>
-            {currentBusinessId?.clientId && (
+            {!(userData?.clientId === originalUserData?.client?.id) && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>

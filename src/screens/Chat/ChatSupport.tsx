@@ -45,9 +45,10 @@ const ChatSupport = ({ route }: any) => {
     (state: State) => state.callHistory?.phoneNumber
   );
   const userData = useSelector((state: State) => state.appUser.userData);
+  const originalUserData = useSelector((state: State) => state.appUser.originalUserData);
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
-  );
+  ); 
   const flatListRef = useRef<FlatList>(null);
   let data = headerData; 
   const [currentPage, setCurrentPage] = useState(0);
@@ -186,7 +187,7 @@ const ChatSupport = ({ route }: any) => {
     setLoading(true);
     auth.sendFile(
       data?.profileIds,
-      userData?.phoneNumber,
+      originalUserData?.phoneNumber,
       file,
       data?.clientId,
       userName,
@@ -516,11 +517,11 @@ const ChatSupport = ({ route }: any) => {
             </View>
             <TouchableOpacity
               style={styles.sendBtn}
-              onPress={() => {
+              onPress={() => { 
                 if (text) {
                   auth.sendMessage(
                     data?.profileIds,
-                    userData?.phoneNumber,
+                    originalUserData?.phoneNumber,
                     text,
                     data?.clientId,
                     userName,

@@ -13,6 +13,7 @@ import { showToast } from "../../store/toast";
 import { useDispatch, useSelector } from "react-redux";
 import { setVoicemailState } from "../../store/voice/voicemailSlice";
 import { State } from "../../store/app";
+import { Switch } from 'react-native-switch';
 
 // Custom component interfaces
 interface CustomTextProps {
@@ -29,6 +30,7 @@ interface SettingsRowProps {
   onSwitchChange?: (value: boolean) => void;
   onPress?: () => void;
   style?: any;
+  disabled?: boolean 
 }
 
 interface SettingsSectionProps {
@@ -69,23 +71,30 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
   onSwitchChange,
   onPress,
   style,
+  disabled = false,
 }) => {
   const renderRightElement = () => {
+    console.log("switchValue",switchValue,title)
     switch (rightElement) {
       case "switch":
         return (
-          <CustomSwitch
-            value={switchValue}
-            onSwitch={() => onSwitchChange(true)}
-            onSwitchReverse={() => onSwitchChange(false)}
-            switchBackgroundColor="#ccc"
-            onSwitchBackgroundColor="#90ee90"
-            buttonColor="#fff"
-            buttonSize={20}
-            switchWidth={40}
-            switchHeight={25}
-            borderRadius={20}
-            buttonPadding={2}
+          <Switch
+          value={switchValue}
+          disabled={disabled}
+          onValueChange={() => onSwitchChange(!switchValue)}  
+          backgroundInactive="#ccc"          
+          backgroundActive="#90ee90"         
+          circleInActiveColor="#fff"         
+          circleActiveColor="#fff"           
+          circleSize={23}                    
+          barHeight={25}                     
+          switchWidthMultiplier={2}          
+          switchBorderRadius={20}            
+          // switchLeftPx={2}                   
+          // switchRightPx={2}                  
+          renderActiveText={false}           
+          renderInActiveText={false}  
+          circleBorderWidth={0}        
           />
         );
       case "text":
@@ -109,7 +118,7 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
   };
 
   const handleRowPress = () => {
-    if (rightElement !== "switch" && onPress) {
+    if (rightElement !== "switch" && onPress && !disabled) {
       onPress();
     }
   };
@@ -119,6 +128,7 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
       style={[styles.settingsRow, style]}
       onPress={handleRowPress}
       activeOpacity={rightElement === "switch" ? 1 : 0.7}
+      disabled={disabled}
     >
       <View style={styles.leftContent}>
         <CustomText variant="body" style={styles.rowTitle}>
@@ -161,14 +171,48 @@ const SettingsScreen: React.FC = () => {
   ); 
   const userData = useSelector((state: State) => state.appUser.userData); 
   const originalUserData = useSelector((state: State) => state.appUser.originalUserData); 
-  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(
-    userData?.client?.aiCustomerSupportEnabled 
-  ); 
-  console.log("aiAssistantEnabled",userData?.client?.aiCustomerSupportEnabled)
-  // useEffect(() => {
-  //   console.log("userData.client",userData.client)
-  //   setAIAssistantEnabled(!!userData?.client?.aiCustomerSupportEnabled);
-  // }, [userData.client.aiCustomerSupportEnabled]); 
+  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(false)
+  const [hasOnboarding, setHasOnboarding] = useState<boolean>(false)
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState<boolean>(true)
+     
+  useEffect(() => {
+    const checkOnboardingAndSetInitialState = async () => {
+      const clientId = userData?.clientId || userData?.client?.id
+ 
+      if (!clientId) {
+        setIsCheckingOnboarding(false)
+        return
+      }
+ 
+      try {
+        // Check if AI support/onboarding is available
+        const supportCheck = await fetch(`https://aidev.blingwebsocket.com/ai/support?clientId=${clientId}`)
+        const supportData = await supportCheck.json()
+ 
+        const onboardingEnabled = supportCheck.ok && supportData.data.onbaording?.enabled
+        setHasOnboarding(onboardingEnabled)
+ 
+        // Set initial AI assistant state only if onboarding is available and user has account plan
+        const hasAccountPlan = !!userData?.client?.accountPlan
+        const initialAIState = onboardingEnabled && hasAccountPlan && !!userData?.client?.aiCustomerSupportEnabled
+        setAIAssistantEnabled(initialAIState)
+      } catch (error) {
+        console.error("Error checking onboarding:", error)
+        setHasOnboarding(false)
+        setAIAssistantEnabled(false)
+      } finally {
+        setIsCheckingOnboarding(false)
+      }
+    }
+ 
+    checkOnboardingAndSetInitialState()
+  }, [
+    userData?.clientId,
+    userData?.client?.id,
+    userData?.client?.accountPlan,
+    userData?.client?.aiCustomerSupportEnabled,
+  ])
+
   const handleWifiCallingChange = async (value: boolean) => {
     dispatch(setVoicemailState(value));
   //   try {
@@ -207,33 +251,28 @@ const SettingsScreen: React.FC = () => {
   //     );
   //   }
   };  
-  const handleAIAssistantChange = async (value: boolean) => {
+  const handleAIAssistantChange = async (value: boolean) => { 
     const clientId = userData?.clientId || userData?.client?.id; 
     if (!userData?.client?.accountPlan) {
       dispatch(
         showToast({
           message: "AI Assistant not available without a plan.",
           visible: true,
-        })
-      );
-      return;
+        }),
+      )
+      return
     }
-    try {
-      // First: check if AI support is allowed for the client
-      const supportCheck = await fetch(
-        `https://aidev.blingwebsocket.com/ai/support?clientId=${clientId}`
-      );
-      const supportData = await supportCheck.json();
-  
-      if (!supportCheck.ok || !supportData.data.onbaording?.enabled) {
-        dispatch(
-          showToast({
-            message: "First, make onboarding available.",
-            visible: true,
-          })
-        ); 
-        return;
-      }
+    if (!hasOnboarding) {
+      dispatch(
+        showToast({
+          message: "First, make onboarding available.",
+          visible: true,
+        }),
+      )
+      return
+    }
+
+    try { 
         setAIAssistantEnabled(value);   
       const formData = new FormData();
     formData.append("clientId", `${clientId}`);
@@ -268,6 +307,7 @@ const SettingsScreen: React.FC = () => {
       );
     }
   };
+  const isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
@@ -276,18 +316,18 @@ const SettingsScreen: React.FC = () => {
   <SettingsRow
     title="VoiceMail"
     rightElement="switch"
-    switchValue={voicemailEnabled}
+    switchValue={typeof voicemailEnabled === "boolean" ? voicemailEnabled : false}
     onSwitchChange={handleWifiCallingChange}
   />
 )}
-{aiAssistantEnabled !== null &&
-          <SettingsRow
+ <SettingsRow
             title="AI Assistant"
+            // subtitle={isAIAssistantDisabled ? "Requires account plan and onboarding" : undefined}
             rightElement="switch"
             switchValue={aiAssistantEnabled}
             onSwitchChange={handleAIAssistantChange}
+            disabled={isAIAssistantDisabled}
           />
-          }
         </SettingsSection>
       </View>
     </ScrollView>
@@ -385,7 +425,14 @@ const styles = StyleSheet.create({
   highlightedRow: {
     backgroundColor: "#FFF3F3",
   },
-
+  disabledRow: {
+    opacity: 0.6,
+    backgroundColor: "#F8F8F8",
+  },
+  disabledText: {
+    color: "#C7C7CC",
+  },
+ 
   // Enhanced Custom Switch Styles
   switchContainer: {
     width: 51,
