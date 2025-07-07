@@ -263,6 +263,7 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
+    console.log("notification data", data);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();

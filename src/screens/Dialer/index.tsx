@@ -68,15 +68,13 @@ const Dialer: React.FC = () => {
     }
   }, [isFocus, firstTimeLoad]); 
    
-  useEffect(()=>{
-     UserRepo.fetchUserData(); 
+  useEffect(()=>{ 
     SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
 },[userData?.clientId,user?.userId])
 
 // Modified to handle dialer API call and append to userData
 useEffect(() => {
-  const loadFeatures = async () => {  
-    console.log("client",clientId)
+  const loadFeatures = async () => {   
     if (!clientId) return;
     try {
       const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
@@ -84,10 +82,10 @@ useEffect(() => {
         throw new Error(`HTTP error! status: ${res.status}`)
       }
       const json = await res.json() 
-      dispatch(appendDialerDataToUser(json))
-      dispatch(setFeaturesSuccess(json))
+      // dispatch(appendDialerDataToUser(json))
+      // dispatch(setFeaturesSuccess(json))
 
-      console.log("📞 Dialer features loaded and appended to userData.client:", json)
+      // console.log("📞 Dialer features loaded and appended to userData.client:", json)
     } catch (err: any) {
       dispatch(setFeaturesError(err.message || "Fetch failed"))
       console.error("❌ Error loading dialer features:", err)

@@ -153,7 +153,7 @@ const ProfileContainer: React.FC = () => {
         businessName: businessName,
       });
       if (response && response.data && response.data.status === "Success") {
-        dispatch(setOriginalUserData({ userData: null }));
+        dispatch(setUserData({ userData: null }));
         AsyncStorage.removeItem("profileData");
         setTimeout(() => {
           Alert.alert("Success", "Profile updated successfully!", [

@@ -105,29 +105,29 @@ const AddNewContact = ({ route }: any) => {
 
   const validateInputs = () => {
     const newErrors = {
-      firstName: "",
+      fullName: "",
       phone: "",
     };
 
     let isValid = true;
-
-    if (!crmDetails.firstName) {
-      newErrors.firstName = "Name is required";
+    if (!crmDetails.fullName) {
+      newErrors.fullName = "Name is required";
       isValid = false;
     }
     if (!crmDetails.phone) {
       newErrors.phone = "Phone is required";
       isValid = false;
     }
+    console.log("crmDetails",crmDetails,newErrors)
 
     setErrors(newErrors);
     return isValid;
   };
 
-  const handleSave = () => {
+  const handleSave = () => { 
     if (validateInputs()) {
       let _details: any = { ...crmDetails };
-      _details.name = `${_details.firstName}`;
+      _details.name = `${_details.fullName}`;
       _details.crmId = _details?.id;
       delete _details?.id;
       delete _details?.fullName;
@@ -135,6 +135,7 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.lastName;
       delete _details?.location;
       _details.labels = _details.labels?.toString();
+      console.log("_details",_details)
       doAddNewCustomer(_details, () => {
         navigation.navigate("Customers");
       });

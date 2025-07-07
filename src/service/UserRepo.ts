@@ -1,6 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch } from "../store/app";
-import { setOriginalUserData, setUserData } from "../store/appUser";
+import {
+  setProfileUserData,
+  setStoredUserData,
+  setUserData,
+} from "../store/appUser";
 
 class UserRepo {
   async fetchUserData(onMissingProfile?: () => void) {
@@ -34,10 +38,10 @@ class UserRepo {
         //   parsedData,
         //   parsedStoredProfile,
         // });
-
-        appDispatch(setOriginalUserData(parsedData));
-        appDispatch(setOriginalUserData(parsedProfileData));
-        appDispatch(setUserData(parsedStoredProfile));
+        console.log("first");
+        appDispatch(setUserData(parsedData));
+        appDispatch(setProfileUserData(parsedProfileData));
+        // appDispatch(setStoredUserData(parsedStoredProfile));
       } else {
         console.warn("⚠️ Incomplete data found", {
           profileData,

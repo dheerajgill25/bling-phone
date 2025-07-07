@@ -40,9 +40,7 @@ const App = () => {
           await defaultStore.dispatch(bootstrapNavigation());
           await defaultStore.dispatch(bootstrapOneSignal());
           loaderService.hideLoader();
-          UserRepo.fetchUserData(() => {
-            setRefreshFlag(prev => !prev); 
-          }); 
+          // UserRepo.fetchUserData(); 
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }

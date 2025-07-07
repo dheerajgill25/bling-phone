@@ -374,12 +374,12 @@ class SocketService {
       this.userId = userId;
       this.clientId = clientId;
       this.phoneNumber = phoneNumber;
-      console.log(
-        "this.userId = usthis.clientId =this.phoneNumber",
-        this.userId,
-        this.clientId,
-        this.phoneNumber
-      );
+      // console.log(
+      //   "this.userId = usthis.clientId =this.phoneNumber",
+      //   this.userId,
+      //   this.clientId,
+      //   this.phoneNumber
+      // );
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
         timeout: 10000,

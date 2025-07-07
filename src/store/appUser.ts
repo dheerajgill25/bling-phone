@@ -148,6 +148,15 @@ const appUserSlice = createSlice({
       state.userData = action.payload;
     },
     // New action to set original user data explicitly
+    setProfileUserData(state, action: PayloadAction<any>) {
+      state.userData = {
+        ...state.userData,
+        ...action.payload,
+      };
+    },
+    setStoredUserData(state, action: PayloadAction<any>) {
+      state.userData = action.payload;
+    },
     setOriginalUserData(state, action: PayloadAction<any>) {
       if (action.payload.agentId && !action.payload.client) {
         state.originalUserData = action.payload;
@@ -160,26 +169,27 @@ const appUserSlice = createSlice({
       }
     },
     // Modified to handle client data replacement during business switch
-    setUserClientData(state, action: PayloadAction<any>) {
-      state.userData = action.payload;
-    },
+    // setUserClientData(state, action: PayloadAction<any>) {
+    //   state.userData = action.payload;
+    // },
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
-      if (state.userData) {
-        state.userData.client = {
-          ...state.userData.client,
-          ...action.payload,
-          id: action.payload.clientId,
-        };
-      }
-      if (state.originalUserData?.client?.id === action.payload?.clientId) {
-        state.originalUserData.client = {
-          ...state.originalUserData.client,
-          ...action.payload,
-          id: action.payload.clientId,
-        };
-      }
+      // if (state.userData) {
+      //   state.userData.client = {
+      //     ...state.userData.client,
+      //     ...action.payload,
+      //     id: action.payload.clientId,
+      //     clientId: action.payload.clientId,
+      //   };
+      // }
+      // if (state.originalUserData?.client?.id === action.payload?.clientId) {
+      //   state.originalUserData.client = {
+      //     ...state.originalUserData.client,
+      //     ...action.payload,
+      //     id: action.payload.clientId,
+      //   };
+      // }
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {
@@ -232,8 +242,10 @@ export const {
   setTimeStamp,
   setMessageModal,
   setUserData,
+  setProfileUserData,
+  setStoredUserData,
   setOriginalUserData,
-  setUserClientData,
+  // setUserClientData,
   appendDialerDataToUser,
   setBusinessList,
   setCurrentBusinessId,

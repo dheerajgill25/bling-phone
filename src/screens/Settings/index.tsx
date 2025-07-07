@@ -135,10 +135,13 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
           {title}
         </CustomText>
         {subtitle && (
-          <CustomText variant="caption" style={styles.rowSubtitle}>
-            {subtitle}
-          </CustomText>
-        )}
+  <CustomText
+    variant="caption"
+    style={[styles.rowSubtitle, disabled && styles.disabledSubtitle]}
+  >
+    {subtitle}
+  </CustomText>
+)}
       </View>
       <View style={styles.rightContent}>{renderRightElement()}</View>
     </TouchableOpacity>
@@ -168,7 +171,7 @@ const SettingsScreen: React.FC = () => {
   const dispatch = useDispatch();
   const voicemailEnabled = useSelector(
     (state: State) => state.voice.voicemail.enabled
-  ); 
+  );
   const userData = useSelector((state: State) => state.appUser.userData); 
   const originalUserData = useSelector((state: State) => state.appUser.originalUserData); 
   const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(false)
@@ -251,6 +254,7 @@ const SettingsScreen: React.FC = () => {
   //     );
   //   }
   };  
+  console.log("userData?.client",userData?.client)
   const handleAIAssistantChange = async (value: boolean) => { 
     const clientId = userData?.clientId || userData?.client?.id; 
     if (!userData?.client?.accountPlan) {
@@ -308,6 +312,7 @@ const SettingsScreen: React.FC = () => {
     }
   };
   const isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding
+  console.log("isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding",isAIAssistantDisabled , !hasOnboarding , !userData?.client?.accountPlan , isCheckingOnboarding)
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
@@ -322,7 +327,15 @@ const SettingsScreen: React.FC = () => {
 )}
  <SettingsRow
             title="AI Assistant"
-            // subtitle={isAIAssistantDisabled ? "Requires account plan and onboarding" : undefined}
+            subtitle={
+              isAIAssistantDisabled
+                ? !userData?.client?.accountPlan
+                  ? "Requires account plan to enable"
+                  : isCheckingOnboarding
+                  ? "Checking onboarding..."
+                  : "Onboarding not available"
+                : undefined
+            }
             rightElement="switch"
             switchValue={aiAssistantEnabled}
             onSwitchChange={handleAIAssistantChange}
@@ -392,6 +405,10 @@ const styles = StyleSheet.create({
     borderBottomColor: "#C6C6C8",  
     backgroundColor: "#FFFFFF",
     borderRadius: 10,
+  },
+  disabledSubtitle: {
+    color: "#d97706", // amber-600 or warning-like
+    fontStyle: "italic",
   },
   leftContent: {
     flex: 1,

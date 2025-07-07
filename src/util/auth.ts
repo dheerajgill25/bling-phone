@@ -233,7 +233,6 @@ export function initializeAuth() {
       const response = await fetch(url, {
         method: "POST",
       });
-
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
@@ -376,6 +375,7 @@ export function initializeAuth() {
         loaderService.hideLoader();
         throw new Error("Request Failed");
       }
+      console.log("data", data);
       const keys = Object.keys(data?.data);
       if (data && data && data?.data?.[keys[0]]?.chats.length > 0) {
         appDispatch(setChatList(data?.data?.[keys[0]]?.chats));
@@ -868,6 +868,7 @@ export function initializeAuth() {
     }
   };
   const doSeenMessage = async (id: any) => {
+    console.log("first");
     const formdata = new FormData();
     formdata.append("socialId", id);
     // formdata.append("seen", "true");

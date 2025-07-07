@@ -22,8 +22,7 @@ import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
 import { Icon } from "react-native-paper";
-import {
-  setUserClientData,
+import { 
   appendDialerDataToUser,
   setBusinessList,
   setCurrentBusinessId,
@@ -44,10 +43,7 @@ export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData); 
-  const originalUserData = useSelector(
-    (state: State) => state.appUser.originalUserData
-  ); 
+  const userData = useSelector((state: State) => state.appUser.userData);  
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
   ); 
@@ -61,16 +57,33 @@ export default function DrawerContent(
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null); 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];
 
   useEffect(() => {
-    const fetchUsersList = async () => {
-      if (!originalUserData?.clientId) return;
+    const fetchLoggedInUser = async () => {
       try {
-        console.log("originalUserData?.clientId",originalUserData?.clientId)
+        const storedData = await AsyncStorage.getItem("loggedInUser");
+        if (storedData) {
+          const parsedData = JSON.parse(storedData);
+          setLoggedInUserData(parsedData);
+        }
+      } catch (err) {
+        console.error("❌ Failed to load loggedInUser:", err);
+      }
+    };
+  
+    fetchLoggedInUser();
+  }, []);
+
+  useEffect(() => {
+    const fetchUsersList = async () => {
+      if (!loggedInUserData?.userId) return;
+      try {
+        console.log("originalUserData?.clientId",loggedInUserData?.userId)
         const response = await fetch(
-          `${defaultUrl}/platform/user/list/${originalUserData?.clientId}`
+          `${defaultUrl}/platform/user/list/${loggedInUserData?.userId}`
         );
         const result = await response.json(); 
         if (result?.data?.business) {
@@ -82,38 +95,37 @@ export default function DrawerContent(
     };
 
     fetchUsersList();
-  }, [originalUserData?.clientId, dispatch]);
+  }, [loggedInUserData?.userId, dispatch]);
 
-  useEffect(() => {
-    const loadStoredProfile = async () => {
-      if (!isInitialLoad || businessList.length === 0) return;
+  // useEffect(() => {
+  //   const loadStoredProfile = async () => {
+  //     if (!isInitialLoad || businessList.length === 0) return;
 
-      try {
-        const storedProfile = await AsyncStorage.getItem(USER_DATA_KEY);
-        if (storedProfile) {
-          const parsedProfile = JSON.parse(storedProfile);
-          console.log("📱 Loading stored profile:", parsedProfile);
+  //     try {
+  //       const storedProfile = await AsyncStorage.getItem(USER_DATA_KEY);
+  //       if (storedProfile) {
+  //         const parsedProfile = JSON.parse(storedProfile); 
  
-          const foundProfile = businessList.find(
-            (business) => business.username === parsedProfile?.client?.businessName || parsedProfile?.client?.fullName
-          ); 
-          if (parsedProfile) { 
-            appDispatch(setUserData(parsedProfile));  
-            setSelectedUser(foundProfile);
-            dispatch(setCurrentBusinessId(foundProfile));
-          } else if (parsedProfile?.isOriginal) {
-            setSelectedUser(parsedProfile);
-          }
-        }
-      } catch (error) {
-        console.error("❌ Error loading stored profile:", error);
-      } finally {
-        setIsInitialLoad(false);
-      }
-    };
+  //         const foundProfile = businessList.find(
+  //           (business) => business.username === parsedProfile?.client?.businessName || parsedProfile?.client?.fullName
+  //         ); 
+  //         if (parsedProfile) { 
+  //           appDispatch(setUserData(parsedProfile));  
+  //           setSelectedUser(foundProfile);
+  //           dispatch(setCurrentBusinessId(foundProfile));
+  //         } else if (parsedProfile?.isOriginal) {
+  //           setSelectedUser(parsedProfile);
+  //         }
+  //       }
+  //     } catch (error) {
+  //       console.error("❌ Error loading stored profile:", error);
+  //     } finally {
+  //       setIsInitialLoad(false);
+  //     }
+  //   };
 
-    loadStoredProfile();
-  }, [businessList, isInitialLoad]);
+  //   loadStoredProfile();
+  // }, [businessList, isInitialLoad]);
 
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
@@ -167,21 +179,11 @@ export default function DrawerContent(
     setLoading(true);
     try {
       await settlePromise(auth.verifyPlayerIdLogout()) 
-      const userData = await AsyncStorage.getItem("loggedInUser");
-      if (!userData) {
-        console.error("❌ No loggedInUser found in AsyncStorage");
-        return;
-      }
-      const parsedUser = JSON.parse(userData);
-      const sessionToken = parsedUser?.token; 
-      if (!sessionToken) {
-        console.error("❌ Session token missing");
-        return;
-      } 
+       console.log("loggedInUserData")
       const response = await fetch(
-        `${defaultUrl}/client/${selectedUser.subClientId}?session=${sessionToken}&id=${originalUserData?.agentId}`
+        `${defaultUrl}/client/${selectedUser.subClientId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       );
-      const result = await response.json(); 
+      const result = await response.json();
       if (result) { 
         auth.saveDeviceInformation()
         await storeCompleteUserData(result.data);
@@ -198,46 +200,54 @@ export default function DrawerContent(
       setModalVisible(false);
     }
   };
-  const handleSwitchToOriginal = async () => {
-    if (loading || !originalUserData) return;
-
+  const switchToSuperAdmin = async () => {
+    if (loading || !loggedInUserData?.userId) return;
+  
     setLoading(true);
-    try { 
-      await storeCompleteUserData(originalUserData);
-      dispatch(resetToOriginalUser()); 
-      await callDialerAPI(originalUserData.clientId);
-       
-      console.log("✅ Switched back to original user");
+    try {
+      await settlePromise(auth.verifyPlayerIdLogout());
+  
+      const response = await fetch(
+        `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData.token}&id=${loggedInUserData.agentId}`
+      );
+  
+      const result = await response.json();
+      if (result?.data) {
+        auth.saveDeviceInformation();
+        await storeCompleteUserData(result.data);
+        dispatch(setUserData(result.data));
+        dispatch(setCurrentBusinessId(null));
+        await callDialerAPI(loggedInUserData.userId);
+        console.log("✅ Switched to Super Admin:", result.data);
+      }
     } catch (err) {
-      console.error("❌ Error switching to original user:", err);
+      console.error("❌ Error switching to Super Admin:", err);
     } finally {
       setLoading(false);
       setModalVisible(false);
     }
   };
+  
   const combinedUserList = useMemo(() => {
-    const list = [...businessList]; 
-    if (originalUserData) {
+    const list = [...businessList];
+    if (loggedInUserData && businessList.length > 0) {
       list.unshift({
-        id: originalUserData.client?.id,
-        subClientId: originalUserData.client?.id, 
-        fullName:
-          originalUserData.client?.fullName ||
-          originalUserData.client?.businessName ||
-          "Original Profile",
-        username: originalUserData.client?.fullName,
-        email: originalUserData.client?.email || originalUserData.email,
-        roleType: "Original Account",
-        image: originalUserData.image,
-        isOriginal: true,
+        id: loggedInUserData.userId,
+        subClientId: null, // important for logic
+        fullName: loggedInUserData.name || "Super Admin",
+        username: loggedInUserData.name || "Super Admin",
+        email: loggedInUserData.email,
+        roleType: "Super Admin",
+        image: null,
+        isSuperAdmin: true, // new flag
       });
-    }  
+    }
     return list;
-  }, [businessList, originalUserData]);  
+  }, [businessList, loggedInUserData]);
 
   const handleUserSelect = async (item: any) => {
-    if (item?.isOriginal) {
-      await handleSwitchToOriginal();
+    if (item?.isSuperAdmin) {
+      await switchToSuperAdmin();
     } else {
       await handleBusinessSwitch(item);
     }
@@ -254,9 +264,11 @@ export default function DrawerContent(
   };
 
   const renderUserItem = ({ item, index }: { item: any; index: number }) => {  
-    const isSelected =
-      userData?.client?.businessName === item?.username  ||
-      userData?.client?.fullName === item?.username   
+    const isSelected = (
+      userData?.client?.businessName === item?.username ||
+      userData?.client?.fullName === item?.username ||
+      (item?.isSuperAdmin && !userData?.client?.subClientId)
+    );
     return (
       <Pressable
         onPress={() => handleUserSelect(item)}
@@ -333,10 +345,10 @@ export default function DrawerContent(
             </AppText>
             <AppText style={style.email}>
 
-              {formatPhoneNumber(originalUserData?.phoneNumber)}
+              {formatPhoneNumber(userData?.phoneNumber)}
               {/* {formatPhoneNumber(userData?.phoneNumber)} */}
             </AppText>
-            {!(userData?.clientId === originalUserData?.client?.id) && (
+            {!(userData?.clientId === loggedInUserData?.userId) && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>

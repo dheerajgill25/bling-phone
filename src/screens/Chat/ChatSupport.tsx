@@ -32,6 +32,7 @@ import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
 import { showToast } from "../../store/toast";
+import { navigationRef } from "../../util/navigation";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
@@ -93,8 +94,12 @@ const ChatSupport = ({ route }: any) => {
   }, [isFocus, data]); 
   useEffect(() => {
     const backAction = () => { 
+      const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+
+      if (currentRoute === 'ChatDetails') {
       navigation.navigate('ChatSupport');  
-      return true;  
+      return true;    }
+      return false; 
     };
 
     const backHandler = BackHandler.addEventListener(
@@ -103,7 +108,7 @@ const ChatSupport = ({ route }: any) => {
     );
 
     return () => backHandler.remove();
-  }, []);
+  }, [navigation]);
   
   useEffect(() => {
     if (

@@ -139,10 +139,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     props.navigation.canGoBack()
       ? handleBackPress()
       : props.navigation.dispatch(DrawerActions.toggleDrawer());
-  };
-  useEffect(() => {
-    UserRepo.fetchUserData();
-  }, []);
+  }; 
   return (
     <View style={style.row}>
       <TouchableOpacity
@@ -175,7 +172,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             color="#714AF6"  />
             </TouchableOpacity>
         )}
-       <TouchableOpacity
+       {/* <TouchableOpacity
            style={[style.fill, { maxWidth: 20 }]}
            onPress={() => {
              if (isVoiceMail) setIsVoiceModal(true);
@@ -186,7 +183,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             iconStyle="solid"
             color= "#714AF6" 
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <TouchableOpacity
           style={[style.fill, { maxWidth: 20 }]}
           onPress={() => setMenuVisible(true)}
