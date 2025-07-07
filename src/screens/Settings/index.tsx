@@ -172,15 +172,14 @@ const SettingsScreen: React.FC = () => {
   const voicemailEnabled = useSelector(
     (state: State) => state.voice.voicemail.enabled
   );
-  const userData = useSelector((state: State) => state.appUser.userData); 
-  const originalUserData = useSelector((state: State) => state.appUser.originalUserData); 
+  const userData = useSelector((state: State) => state.appUser.userData);  
   const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(false)
   const [hasOnboarding, setHasOnboarding] = useState<boolean>(false)
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState<boolean>(true)
      
   useEffect(() => {
     const checkOnboardingAndSetInitialState = async () => {
-      const clientId = userData?.clientId || userData?.client?.id
+      const clientId =  userData?.client?.id
  
       if (!clientId) {
         setIsCheckingOnboarding(false)
@@ -209,8 +208,7 @@ const SettingsScreen: React.FC = () => {
     }
  
     checkOnboardingAndSetInitialState()
-  }, [
-    userData?.clientId,
+  }, [ 
     userData?.client?.id,
     userData?.client?.accountPlan,
     userData?.client?.aiCustomerSupportEnabled,
@@ -256,7 +254,7 @@ const SettingsScreen: React.FC = () => {
   };  
   console.log("userData?.client",userData?.client)
   const handleAIAssistantChange = async (value: boolean) => { 
-    const clientId = userData?.clientId || userData?.client?.id; 
+    const clientId =  userData?.client?.id; 
     if (!userData?.client?.accountPlan) {
       dispatch(
         showToast({
@@ -281,8 +279,8 @@ const SettingsScreen: React.FC = () => {
       const formData = new FormData();
     formData.append("clientId", `${clientId}`);
     formData.append("enabled",  value ? "true" : "false");
-    formData.append("operatorName", originalUserData.agentName|| originalUserData.name || "Unknown");
-    formData.append("operatorId", `${originalUserData.agentId}`);
+    formData.append("operatorName", userData.agentName|| userData.name || "Unknown");
+    formData.append("operatorId", `${userData.agentId}`);
     console.log("formData",formData)
       const response = await fetch(
         "https://aidev.blingwebsocket.com/ai/support/enable",

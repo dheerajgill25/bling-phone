@@ -36,17 +36,16 @@ const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData)
-  const originalUserData = useSelector((state: State) => state.appUser.originalUserData)
+  const userData = useSelector((state: State) => state.appUser.userData) 
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
-    const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
-  ); 
-  
-  const clientId = userData?.clientId || userData?.client?.id 
+  );
+
+  const clientId = userData?.client?.id
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
@@ -56,7 +55,7 @@ const Dialer: React.FC = () => {
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        setShowWelcomeModal(true);  
+        setShowWelcomeModal(true);
       }, 2000);
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
@@ -66,34 +65,38 @@ const Dialer: React.FC = () => {
     } else {
       auth.verifyPlayerId();
     }
-  }, [isFocus, firstTimeLoad]); 
-   
-  useEffect(()=>{ 
-    SocketService.connect(user?.userId, userData?.clientId, userData?.phoneNumber || "") 
-},[userData?.clientId,user?.userId])
+  }, [isFocus, firstTimeLoad]);
 
-// Modified to handle dialer API call and append to userData
-useEffect(() => {
-  const loadFeatures = async () => {   
-    if (!clientId) return;
-    try {
-      const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`)
+  useEffect(() => {
+    UserRepo.fetchUserData()
+  }, [firstTimeLoad])
+
+  useEffect(() => {
+    SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
+  }, [clientId, user?.userId])
+
+  // Modified to handle dialer API call and append to userData
+  useEffect(() => {
+    const loadFeatures = async () => {
+      if (!clientId) return;
+      try {
+        const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`)
+        }
+        const json = await res.json()
+        dispatch(appendDialerDataToUser(json))
+        dispatch(setFeaturesSuccess(json))
+
+        console.log("📞 Dialer features loaded and appended to userData.client:")
+      } catch (err: any) {
+        dispatch(setFeaturesError(err.message || "Fetch failed"))
+        console.error("❌ Error loading dialer features:", err)
+        setIsInitialLoad(false)
       }
-      const json = await res.json() 
-      // dispatch(appendDialerDataToUser(json))
-      // dispatch(setFeaturesSuccess(json))
-
-      // console.log("📞 Dialer features loaded and appended to userData.client:", json)
-    } catch (err: any) {
-      dispatch(setFeaturesError(err.message || "Fetch failed"))
-      console.error("❌ Error loading dialer features:", err)
-      setIsInitialLoad(false)
     }
-  } 
-  loadFeatures()
-}, [isInitialLoad,userData?.client?.id]); 
+    loadFeatures()
+  }, [isInitialLoad, clientId]);
 
   const handleRestartApp = () => {
     // VoipPushNotification.registerVoipToken();
@@ -109,7 +112,7 @@ useEffect(() => {
     }
     setShowWelcomeModal(false); // Hide Welcome Modal
   };
- 
+
   const handleDoCall = () => {
     if (!subscriptionExpired) {
       if (user && user?.worker) {
@@ -135,20 +138,20 @@ useEffect(() => {
       const cleanedText = text.replace(/\s/g, "").replace(/[()\-]/g, "");
       outgoing.number.setValue(cleanedText);
     }
-  };   
-const backspaceButton = React.useMemo(
-  () =>
-    dialpad.backspace.isDisabled ? (
-      <View style={styles.emptyButton} />
-    ) : (
-      <BackspaceButton
-        onLongPress={() => outgoing.number.setValue("")}
-        onPress={dialpad.backspace.handle}
-        disabled={false}
-      />
-    ),
-  [dialpad.backspace.isDisabled, dialpad.backspace.handle]
-); 
+  };
+  const backspaceButton = React.useMemo(
+    () =>
+      dialpad.backspace.isDisabled ? (
+        <View style={styles.emptyButton} />
+      ) : (
+        <BackspaceButton
+          onLongPress={() => outgoing.number.setValue("")}
+          onPress={dialpad.backspace.handle}
+          disabled={false}
+        />
+      ),
+    [dialpad.backspace.isDisabled, dialpad.backspace.handle]
+  );
   return (
     <View style={styles.container} testID="dialer">
       {loading && (
@@ -202,7 +205,7 @@ const backspaceButton = React.useMemo(
       <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
     </View>
   );
-  
+
 };
 
 const styles = StyleSheet.create({
@@ -260,15 +263,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: AppColor.primary,
   },
-  asistentBox:{
-    textAlign:"center"
+  asistentBox: {
+    textAlign: "center"
   },
-  asistentText:{ 
+  asistentText: {
     fontSize: 14,
     color: "#4b5563",
     lineHeight: 16,
     fontFamily: AppFontFamily.INTER_MEDIUM,
-    textAlign:"center"
+    textAlign: "center"
   },
   restartButton: {
     marginTop: 20,

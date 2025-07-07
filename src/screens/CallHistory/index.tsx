@@ -30,6 +30,7 @@ export const getCallTypeColor = (callType: string) => {
 const CallHistoryScreen = () => {
   const callLogs = useSelector((state: State) => state.callHistory.callHistory);
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -40,13 +41,13 @@ const CallHistoryScreen = () => {
   const fetchCallLogs = async () => {
     if (user?.status === "fulfilled" && user?.userId) {
       try {
-        const data = await auth.getCallLogs(user.userId, setIsLoading);
+        const data = await auth.getCallLogs(userData.client.id, setIsLoading);
         if (data) setCallList(data);
       } catch (error) {
         console.error(error);
       }
     }
-  };
+  }; 
 
   useEffect(() => {
     fetchCallLogs();

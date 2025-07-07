@@ -244,6 +244,8 @@ export function initializeAuth() {
 
   // data handling phone
   const getPhone = async (userId: string) => {
+    console.log("phone number getting");
+    
     const user_data = await AsyncStorage.getItem("loggedInUser");
     const _user = JSON.parse(String(user_data));
     const res = await fetch(
@@ -279,6 +281,7 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
       );
+      // https://dashback.bling-test.xyz/platform/callRecords/?clientId=9553
       const data: CallLog[] = await res.json();
 
       if (!data) {

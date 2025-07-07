@@ -23,6 +23,8 @@ import AppTextInput from "../../components/UI/AppTextInput";
 import AppText from "../../components/UI/AppText";
 import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
+import { useSelector } from "react-redux";
+import { State } from "../../store/app";
 
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
@@ -45,29 +47,31 @@ const colors = {
 const CustomerContainer: React.FC = ({ route }: any) => {
   const sort = route?.params?.filter;
   const isFocused = useIsFocused();
-
+const userData = useSelector((state: State) => state.appUser.userData);
   // State variables
   const [customerData, setCustomerData] = useState<any>(null);
   const [summaryData, setSummaryData] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const dataCache = useRef<{ tableData: any; summaryData: any }>({
     tableData: null,
     summaryData: null,
   });
 
-  const getTableData = useCallback(async () => {
+  const getTableData = useCallback(async () => { 
     setIsLoading(true);
     try {
       const [tableResponse, summaryResponse] = await Promise.all([
-        getCustomerTableData(
+         getCustomerTableData(
           currentPage,
           firstName.length > 1 ? firstName : "",
-          sort
+          sort,
+          userData // Pass userData here
         ),
-        getCrmSummary(),
+        getCrmSummary(userData),
       ]);
 
       // Always update state
@@ -94,9 +98,13 @@ const CustomerContainer: React.FC = ({ route }: any) => {
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);
-    setTimeout(() => {
-      getTableData();
-    }, 800); // 800ms delay
+      if (searchTimeoutRef.current) {
+    clearTimeout(searchTimeoutRef.current);
+  }
+
+  searchTimeoutRef.current = setTimeout(() => {
+    getTableData();
+  }, 800);
   };
 
   const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);

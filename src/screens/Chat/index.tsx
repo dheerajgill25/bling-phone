@@ -30,6 +30,7 @@ import {
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   ); 
@@ -61,7 +62,7 @@ const Chat = () => {
       previousRoute !== "ChatDetails"
     ) {
       setIsLoading(true);
-      auth.getChat(String(user?.userId), setIsLoading);
+      auth.getChat(String(userData?.client?.id), setIsLoading);
       setSearchQuery("");
     }
   }, [isFocus, user]);
@@ -74,7 +75,7 @@ const Chat = () => {
 
   //       appDispatch(showToast({ message: notification.body, visible: true }));
   //       if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-  //         // auth.getChat(String(user?.userId), setIsLoading);
+  //         // auth.getChat(String(userData?.client?.id), setIsLoading);
   //         setIsLoading(false);
   //       }
   //     }
@@ -146,7 +147,7 @@ const Chat = () => {
   const onRefresh = () => {
     if (user?.status === "fulfilled") {
       setRefreshing(true);
-      auth.getChat(String(user?.userId), setIsLoading);
+      auth.getChat(String(userData?.client?.id), setIsLoading);
       setTimeout(() => {
         setRefreshing(false);
       }, 2000);

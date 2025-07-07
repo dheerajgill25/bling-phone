@@ -145,14 +145,15 @@ const appUserSlice = createSlice({
     },
     // Modified to handle both userData and originalUserData on login
     setUserData(state, action: PayloadAction<any>) {
-      state.userData = action.payload;
+      state.userData = action.payload; 
     },
+    
     // New action to set original user data explicitly
     setProfileUserData(state, action: PayloadAction<any>) {
       state.userData = {
         ...state.userData,
         ...action.payload,
-      };
+      }; 
     },
     setStoredUserData(state, action: PayloadAction<any>) {
       state.userData = action.payload;
@@ -174,22 +175,13 @@ const appUserSlice = createSlice({
     // },
 
     // New action to append dialer data to userData
-    appendDialerDataToUser(state, action: PayloadAction<any>) {
-      // if (state.userData) {
-      //   state.userData.client = {
-      //     ...state.userData.client,
-      //     ...action.payload,
-      //     id: action.payload.clientId,
-      //     clientId: action.payload.clientId,
-      //   };
-      // }
-      // if (state.originalUserData?.client?.id === action.payload?.clientId) {
-      //   state.originalUserData.client = {
-      //     ...state.originalUserData.client,
-      //     ...action.payload,
-      //     id: action.payload.clientId,
-      //   };
-      // }
+    appendDialerDataToUser(state, action: PayloadAction<any>) { 
+        state.userData.client = {
+          ...state.userData.client,
+          ...action.payload,
+          id: action.payload.clientId,
+          clientId: action.payload.clientId,
+        };  
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

@@ -45,8 +45,7 @@ const ChatSupport = ({ route }: any) => {
   const phoneNumber = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-  const userData = useSelector((state: State) => state.appUser.userData);
-  const originalUserData = useSelector((state: State) => state.appUser.originalUserData);
+  const userData = useSelector((state: State) => state.appUser.userData); 
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
   ); 
@@ -192,7 +191,7 @@ const ChatSupport = ({ route }: any) => {
     setLoading(true);
     auth.sendFile(
       data?.profileIds,
-      originalUserData?.phoneNumber,
+      userData?.phoneNumber,
       file,
       data?.clientId,
       userName,
@@ -526,7 +525,7 @@ const ChatSupport = ({ route }: any) => {
                 if (text) {
                   auth.sendMessage(
                     data?.profileIds,
-                    originalUserData?.phoneNumber,
+                    userData?.phoneNumber,
                     text,
                     data?.clientId,
                     userName,

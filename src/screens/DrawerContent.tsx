@@ -44,6 +44,7 @@ export default function DrawerContent(
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);  
+  const PhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);  
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
   ); 
@@ -80,11 +81,11 @@ export default function DrawerContent(
   useEffect(() => {
     const fetchUsersList = async () => {
       if (!loggedInUserData?.userId) return;
-      try {
-        console.log("originalUserData?.clientId",loggedInUserData?.userId)
+      try { 
         const response = await fetch(
           `${defaultUrl}/platform/user/list/${loggedInUserData?.userId}`
         );
+        // https://dashback.bling-test.xyz/platform/user/list/602
         const result = await response.json(); 
         if (result?.data?.business) {
           dispatch(setBusinessList(result.data.business));
@@ -175,14 +176,14 @@ export default function DrawerContent(
   };
 
   const handleBusinessSwitch = async (selectedUser: any) => {
-    if (loading) return;
+    if (loading) return; 
+    
     setLoading(true);
     try {
-      await settlePromise(auth.verifyPlayerIdLogout()) 
-       console.log("loggedInUserData")
+      await settlePromise(auth.verifyPlayerIdLogout())  
       const response = await fetch(
         `${defaultUrl}/client/${selectedUser.subClientId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
-      );
+      ); 
       const result = await response.json();
       if (result) { 
         auth.saveDeviceInformation()
@@ -190,8 +191,8 @@ export default function DrawerContent(
         dispatch(setUserData(result.data));
         dispatch(setCurrentBusinessId(selectedUser));
 
-        await callDialerAPI(selectedUser.clientId || selectedUser.subClientId); 
-        console.log("✅ Business switched successfully:", result.data);
+        await callDialerAPI(selectedUser.subClientId); 
+        console.log("✅ Business switched successfully:");
       }
     } catch (err) {
       console.error("❌ Error switching Business profile:", err);
@@ -200,59 +201,37 @@ export default function DrawerContent(
       setModalVisible(false);
     }
   };
-  const switchToSuperAdmin = async () => {
-    if (loading || !loggedInUserData?.userId) return;
-  
-    setLoading(true);
-    try {
-      await settlePromise(auth.verifyPlayerIdLogout());
-  
-      const response = await fetch(
-        `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData.token}&id=${loggedInUserData.agentId}`
-      );
-  
-      const result = await response.json();
-      if (result?.data) {
-        auth.saveDeviceInformation();
-        await storeCompleteUserData(result.data);
-        dispatch(setUserData(result.data));
-        dispatch(setCurrentBusinessId(null));
-        await callDialerAPI(loggedInUserData.userId);
-        console.log("✅ Switched to Super Admin:", result.data);
-      }
-    } catch (err) {
-      console.error("❌ Error switching to Super Admin:", err);
-    } finally {
-      setLoading(false);
-      setModalVisible(false);
-    }
-  };
+   
   
   const combinedUserList = useMemo(() => {
-    const list = [...businessList];
+     const list = [...businessList].sort((a, b) => {
+    const nameA = (a.username || a.fullName || "").toLowerCase();
+    const nameB = (b.username || b.fullName || "").toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
     if (loggedInUserData && businessList.length > 0) {
       list.unshift({
         id: loggedInUserData.userId,
-        subClientId: null, // important for logic
-        fullName: loggedInUserData.name || "Super Admin",
-        username: loggedInUserData.name || "Super Admin",
+        subClientId: loggedInUserData.agentId, // important for logic
+        fullName: loggedInUserData.name,
+        username: "Super Admin",
         email: loggedInUserData.email,
         roleType: "Super Admin",
         image: null,
-        isSuperAdmin: true, // new flag
+        isSuperAdmin: true,  
       });
     }
     return list;
   }, [businessList, loggedInUserData]);
 
   const handleUserSelect = async (item: any) => {
-    if (item?.isSuperAdmin) {
-      await switchToSuperAdmin();
-    } else {
+    // if (item?.isSuperAdmin) {
+    //   await switchToSuperAdmin();
+    // } else {
       await handleBusinessSwitch(item);
-    }
+    // }
     setSelectedUser(item);
-  };
+  };  
 
   const clearStoredProfile = async () => {
     try {
@@ -262,12 +241,20 @@ export default function DrawerContent(
       console.error("❌ Error clearing stored profile:", error);
     }
   };
-
-  const renderUserItem = ({ item, index }: { item: any; index: number }) => {  
+ 
+  const renderUserItem = ({ item, index }: { item: any; index: number }) => {   
+    
+    // const isSelected = (
+    //   userData.client.id === item.subClientId
+    // );
+    // const isSelected = (
+    //   userData?.name === item?.fullName ||
+    //   userData?.client?.businessName === item?.username ||
+    //   userData?.client?.fullName === item?.username  
+    // );
     const isSelected = (
-      userData?.client?.businessName === item?.username ||
-      userData?.client?.fullName === item?.username ||
-      (item?.isSuperAdmin && !userData?.client?.subClientId)
+      item?.subClientId?.toString() === userData?.client?.id?.toString() ||
+  item?.subClientId?.toString() === userData?.client?.clientId?.toString() 
     );
     return (
       <Pressable
@@ -315,6 +302,7 @@ export default function DrawerContent(
       </Pressable>
     );
   };   
+
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>
@@ -343,12 +331,10 @@ export default function DrawerContent(
                 userData?.client?.businessName || 
                 userData?.client?.fullName || user?.name)}
             </AppText>
-            <AppText style={style.email}>
-
-              {formatPhoneNumber(userData?.phoneNumber)}
-              {/* {formatPhoneNumber(userData?.phoneNumber)} */}
+            <AppText style={style.email}>  
+              {formatPhoneNumber(PhoneNumber)} 
             </AppText>
-            {!(userData?.clientId === loggedInUserData?.userId) && (
+            {!(userData?.client?.id === loggedInUserData?.userId) && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>

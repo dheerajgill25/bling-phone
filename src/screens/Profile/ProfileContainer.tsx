@@ -46,7 +46,7 @@ const ProfileContainer: React.FC = () => {
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
   // const userData = useSelector((state: State) => state.appUser.userData);
-  const userData = useSelector((state: State) => state.appUser.originalUserData);
+  const userData = useSelector((state: State) => state.appUser.userData);
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
