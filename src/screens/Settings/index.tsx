@@ -131,7 +131,7 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
       disabled={disabled}
     >
       <View style={styles.leftContent}>
-        <CustomText variant="body" style={styles.rowTitle}>
+        <CustomText variant="body" style={[styles.rowTitle,disabled ? styles.disable_title : ""]}>
           {title}
         </CustomText>
         {subtitle && (
@@ -391,7 +391,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     gap:10,
   },
-
+  disable_title:{
+    opacity:0.5,
+  },
   // Settings Row Styles
   settingsRow: {
     flexDirection: "row",

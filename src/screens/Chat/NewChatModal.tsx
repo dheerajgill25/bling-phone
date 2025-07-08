@@ -42,11 +42,10 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
-  const userData = useSelector((state: State) => state.appUser.userData);
-
+  const userData = useSelector((state: State) => state.appUser.userData); 
   const phoneBling = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
+    (state: State) => state.callHistory.phoneNumber
+  ); 
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
@@ -54,13 +53,13 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   }, []);
   useEffect(() => {
     //@ts-ignore
-    auth.getChat(user?.userId);
+    auth.getChat(userData?.client?.id);
   }, [visible]);
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
       //@ts-ignore
-      const filteredData = await auth.getCrmContacts(user?.userId, text);
+      const filteredData = await auth.getCrmContacts(userData?.client?.id, text);
       const resultArray = Object.keys(filteredData).map((element) => {
         return element.trim() != ""
           ? `${element}(${filteredData[element]})`
@@ -140,10 +139,10 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
     if (_phone && _phone.length >= 10 && message) {
       auth.sendMessage(
         _phone,
-        userData?.phoneNumber,
+        phoneBling,
         message,
         //@ts-ignore
-        user?.userId,
+        userData?.client?.id,
         "",
         "",
         1,

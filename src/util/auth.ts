@@ -189,6 +189,7 @@ export function initializeAuth() {
 
   //data handling client
   const getProfile = async (userId: string) => {
+    console.log("userId", userId);
     loaderService.showLoader();
     try {
       const user_data = await AsyncStorage.getItem("loggedInUser");
@@ -244,8 +245,6 @@ export function initializeAuth() {
 
   // data handling phone
   const getPhone = async (userId: string) => {
-    console.log("phone number getting");
-    
     const user_data = await AsyncStorage.getItem("loggedInUser");
     const _user = JSON.parse(String(user_data));
     const res = await fetch(
@@ -255,6 +254,7 @@ export function initializeAuth() {
       })}`
     );
     const data = await res.json();
+    appDispatch(setPhoneNumber(data?.blingPhoneNumber));
     return data as phoneResponseType;
   };
   // data handling phone

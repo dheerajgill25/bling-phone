@@ -59,7 +59,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     }),
     []
   );
-
+console.log("data?.client",data?.client)
   const menuItems: MenuItem[] = [
     {
       label: "Profile",

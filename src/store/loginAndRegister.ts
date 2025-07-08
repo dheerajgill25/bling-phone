@@ -7,7 +7,7 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { login, logout, signup } from "./user";
 import { showToast } from "./toast";
 import { getProfile } from "./profile";
-import { setOriginalUserData, clearOriginalUserData } from "./appUser";
+import { clearOriginalUserData } from "./appUser";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const sliceName = "authAndRegister" as const;
 
@@ -73,6 +73,7 @@ export const loginAndRegister = createTypedAsyncThunk<
         console.log("✅ Setting original user data on login:", userData);
         try {
           await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
+          defaultStore.dispatch(getProfile());
         } catch (err) {
           console.error("❌ Failed to save userData to AsyncStorage:", err);
         }

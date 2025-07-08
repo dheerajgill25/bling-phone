@@ -1,29 +1,20 @@
-import {
-  miniSerializeError,
-  type SerializedError,
-} from "@reduxjs/toolkit";
+import { miniSerializeError, type SerializedError } from "@reduxjs/toolkit";
 import {
   Voice,
   Call as TwilioCall,
   CallInvite as TwilioCallInvite,
 } from "@twilio/voice-react-native-sdk";
-import {
-  createTypedAsyncThunk,
-  generateThunkActionTypes,
-} from "./common";
-import {
-  handleCall,
-} from "./voice/call/activeCall";
-import {
-  receiveCallInvite,
-  removeCallInvite,
-} from "./voice/call/callInvite";
+import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
+import { handleCall } from "./voice/call/activeCall";
+import { receiveCallInvite, removeCallInvite } from "./voice/call/callInvite";
 import { getNavigate } from "../util/navigation";
 import { settlePromise } from "../util/settlePromise";
 import { voice } from "../util/voice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth } from "../util/auth";
 import { login, UserStoreData } from "./user";
+import { useSelector } from "react-redux";
+import { State } from "./app";
 
 // Type Definitions
 export type BootstrapUserRejectValue =
@@ -41,23 +32,25 @@ export const bootstrapUser = createTypedAsyncThunk<
   void,
   { rejectValue: BootstrapUserRejectValue }
 >(bootstrapUserActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
-
   try {
     const user = await AsyncStorage.getItem("loggedInUser");
     const _user: UserStoreData | null = JSON.parse(user || "null");
     if (_user) {
       const loginResponse = {
-        email: _user.email ?? '',
-        name: _user.name ?? '',
-        worker: _user.worker ?? '',
-        userId: _user.userId ?? '',
+        email: _user.email ?? "",
+        name: _user.name ?? "",
+        worker: _user.worker ?? "",
+        userId: _user.userId ?? "",
       };
 
       const requestId = String(new Date().getTime());
-      const originalArgs = { username: _user.email ?? "", };
+      const originalArgs = { username: _user.email ?? "" };
 
       dispatch(
-        login.fulfilled(loginResponse, requestId, { ...originalArgs, password: '' })
+        login.fulfilled(loginResponse, requestId, {
+          ...originalArgs,
+          password: "",
+        })
       );
 
       // if (_user.userId) {
@@ -70,11 +63,9 @@ export const bootstrapUser = createTypedAsyncThunk<
     }
 
     return "NOT_LOGGED_IN";
-
   } catch (error) {
     return rejectWithValue({ reason: "CHECK_LOGIN_STATUS_REJECTED" });
   } finally {
-
   }
 });
 
@@ -92,59 +83,63 @@ export const bootstrapCallInvites = createTypedAsyncThunk<
   void,
   void,
   { rejectValue: BootstrapCallInvitesRejectValue }
->(bootstrapCallInvitesActionTypes.prefix, async (_, { dispatch, getState, rejectWithValue }) => {
+>(
+  bootstrapCallInvitesActionTypes.prefix,
+  async (_, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
+        await dispatch(receiveCallInvite(callInvite));
+      };
 
+      voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
 
-  try {
-    const handlePendingCallInvite = async (callInvite: TwilioCallInvite) => {
-      await dispatch(receiveCallInvite(callInvite));
-    };
-
-    voice.on(Voice.Event.CallInvite, handlePendingCallInvite);
-
-    const handleSettledCallInvite = (callInvite: TwilioCallInvite) => {
-      const callSid = callInvite.getCallSid();
-      const callInviteEntities = getState().voice.call.callInvite.entities;
-      const callInviteEntity = Object.values(callInviteEntities).find((entity) => entity?.info.callSid === callSid);
-
-      if (callInviteEntity) {
-        dispatch(removeCallInvite(callInviteEntity.id));
-      }
-    };
-
-    voice.on(Voice.Event.CallInvite, (callInvite: TwilioCallInvite, call: TwilioCall) => {
-      dispatch(handleCall({ call }));
-      handleSettledCallInvite(callInvite);
-
-      const navigate = getNavigate();
-      if (navigate) {
+      const handleSettledCallInvite = (callInvite: TwilioCallInvite) => {
         const callSid = callInvite.getCallSid();
-        navigate("Call", { callSid });
-      }
-    });
+        const callInviteEntities = getState().voice.call.callInvite.entities;
+        const callInviteEntity = Object.values(callInviteEntities).find(
+          (entity) => entity?.info.callSid === callSid
+        );
 
-    // Handle existing pending call invites
-    const callInvitesResult = await settlePromise(voice.getCallInvites());
-    if (callInvitesResult.status === "rejected") {
+        if (callInviteEntity) {
+          dispatch(removeCallInvite(callInviteEntity.id));
+        }
+      };
+
+      voice.on(
+        Voice.Event.CallInvite,
+        (callInvite: TwilioCallInvite, call: TwilioCall) => {
+          dispatch(handleCall({ call }));
+          handleSettledCallInvite(callInvite);
+
+          const navigate = getNavigate();
+          if (navigate) {
+            const callSid = callInvite.getCallSid();
+            navigate("Call", { callSid });
+          }
+        }
+      );
+
+      // Handle existing pending call invites
+      const callInvitesResult = await settlePromise(voice.getCallInvites());
+      if (callInvitesResult.status === "rejected") {
+        return rejectWithValue({
+          reason: "NATIVE_MODULE_REJECTED",
+          error: miniSerializeError(callInvitesResult.reason),
+        });
+      }
+
+      for (const callInvite of callInvitesResult.value.values()) {
+        await handlePendingCallInvite(callInvite);
+      }
+    } catch (error) {
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",
-        error: miniSerializeError(callInvitesResult.reason),
+        error: miniSerializeError(error),
       });
+    } finally {
     }
-
-    for (const callInvite of callInvitesResult.value.values()) {
-      await handlePendingCallInvite(callInvite);
-    }
-
-  } catch (error) {
-    return rejectWithValue({
-      reason: "NATIVE_MODULE_REJECTED",
-      error: miniSerializeError(error),
-    });
-  } finally {
-
   }
-});
+);
 
 // Action for Bootstrapping Calls
 export type BootstrapCallsRejectValue = {
@@ -152,38 +147,42 @@ export type BootstrapCallsRejectValue = {
   error: SerializedError;
 };
 
-export const bootstrapCallsActionTypes = generateThunkActionTypes("bootstrap/call");
+export const bootstrapCallsActionTypes =
+  generateThunkActionTypes("bootstrap/call");
 
 export const bootstrapCalls = createTypedAsyncThunk<
   void,
   void,
   { rejectValue: BootstrapCallsRejectValue }
->(bootstrapCallsActionTypes.prefix, async (_, { dispatch, rejectWithValue }) => {
-  try {
-    const callsResult = await settlePromise(voice.getCalls());
-    if (callsResult.status === "rejected") {
+>(
+  bootstrapCallsActionTypes.prefix,
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      const callsResult = await settlePromise(voice.getCalls());
+      if (callsResult.status === "rejected") {
+        return rejectWithValue({
+          reason: "NATIVE_MODULE_REJECTED",
+          error: miniSerializeError(callsResult.reason),
+        });
+      }
+
+      for (const call of callsResult.value.values()) {
+        await dispatch(handleCall({ call }));
+      }
+    } catch (error) {
       return rejectWithValue({
         reason: "NATIVE_MODULE_REJECTED",
-        error: miniSerializeError(callsResult.reason),
+        error: miniSerializeError(error),
       });
+    } finally {
     }
-
-    for (const call of callsResult.value.values()) {
-      await dispatch(handleCall({ call }));
-    }
-
-  } catch (error) {
-    return rejectWithValue({
-      reason: "NATIVE_MODULE_REJECTED",
-      error: miniSerializeError(error),
-    });
-  } finally {
-
   }
-});
+);
 
 // Action for Bootstrapping Navigation
-export const bootstrapNavigationActionTypes = generateThunkActionTypes("bootstrap/navigation");
+export const bootstrapNavigationActionTypes = generateThunkActionTypes(
+  "bootstrap/navigation"
+);
 
 export const bootstrapNavigation = createTypedAsyncThunk(
   bootstrapNavigationActionTypes.prefix,
@@ -198,11 +197,14 @@ export const bootstrapNavigation = createTypedAsyncThunk(
 );
 
 // Action for Bootstrapping OneSignal
-export const bootstarapOneSignalType = generateThunkActionTypes("bootstrap/oneSignal");
+export const bootstarapOneSignalType = generateThunkActionTypes(
+  "bootstrap/oneSignal"
+);
 
 export const bootstrapOneSignal = createTypedAsyncThunk(
   bootstarapOneSignalType.prefix,
   async (_, { getState, dispatch, rejectWithValue }) => {
+    const userData = useSelector((state: State) => state.appUser.userData);
     try {
       const user = getState().user;
 
@@ -213,7 +215,7 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         });
       }
 
-      const userId = user.userId as string;
+      const userId = userData.client.id as string;
       const profileResult = await settlePromise(auth.getProfile(userId));
 
       if (profileResult.status === "rejected") {
@@ -239,7 +241,6 @@ export const bootstrapOneSignal = createTypedAsyncThunk(
         error: miniSerializeError(error),
       });
     } finally {
-
     }
   }
 );

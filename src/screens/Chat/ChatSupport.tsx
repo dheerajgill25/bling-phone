@@ -65,7 +65,7 @@ const ChatSupport = ({ route }: any) => {
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
 
-  const navigation = useNavigation();
+  const navigation = useNavigation(); 
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) { 
       auth.getChatDetails(
@@ -525,7 +525,7 @@ const ChatSupport = ({ route }: any) => {
                 if (text) {
                   auth.sendMessage(
                     data?.profileIds,
-                    userData?.phoneNumber,
+                    phoneNumber,
                     text,
                     data?.clientId,
                     userName,

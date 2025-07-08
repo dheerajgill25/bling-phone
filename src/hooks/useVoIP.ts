@@ -78,12 +78,13 @@ interface NotificationData {
 
 export const configureNotificationsWithCallKeep = () => {
   messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+    const userData = useSelector((state: State) => state.appUser.userData);
     if (remoteMessage && remoteMessage.data) {
       const _user = await AsyncStorage.getItem("loggedInUser");
-      const userData = _user ? JSON.parse(_user) : null;
+      // const userData = _user ? JSON.parse(_user) : null;
       const _uuid = generateUUID();
       const phoneNumberResult = await settlePromise(
-        auth.getPhone(String(userData?.userId as any))
+        auth.getPhone(String(userData?.client.id as any))
       );
       if (phoneNumberResult.status === "rejected") {
         return isRejectedWithValue({
@@ -144,6 +145,8 @@ const useVoIP = () => {
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
   );
+
+  const userData = useSelector((state: State) => state.appUser.userData);
   const handleTextMessage = (meta: any, foreground: boolean) => {
     // console.log(meta);
     // const chat = meta;
@@ -263,9 +266,8 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
-    console.log("notification data", data);
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const userData = _user ? JSON.parse(_user) : null;
+    // const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
     const currentRouteName = navigationRef.current?.getCurrentRoute();
     appDispatch(
@@ -283,7 +285,7 @@ const useVoIP = () => {
       })
     );
     const phoneNumberResult = await settlePromise(
-      auth.getPhone(String(userData?.userId as any))
+      auth.getPhone(String(userData?.client.id as any))
     );
     if (phoneNumberResult.status === "rejected") {
       return isRejectedWithValue({
@@ -403,7 +405,7 @@ const useVoIP = () => {
       unsubscribeBackground();
       loaderService.hideLoader();
     };
-  }, [user, navigationRef.current, headerData]);
+  }, [user, navigationRef.current, headerData, userData]);
 
   return null;
 };

@@ -39,7 +39,7 @@ const CallHistoryScreen = () => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const isFocus = useIsFocused();
   const fetchCallLogs = async () => {
-    if (user?.status === "fulfilled" && user?.userId) {
+    if (userData.client?.status === "fulfilled" && userData.client.id) {
       try {
         const data = await auth.getCallLogs(userData.client.id, setIsLoading);
         if (data) setCallList(data);
@@ -51,7 +51,7 @@ const CallHistoryScreen = () => {
 
   useEffect(() => {
     fetchCallLogs();
-  }, [user, isFocus]);
+  }, [userData, isFocus]);
 
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);

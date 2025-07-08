@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { defaultUrl } from "./fetch";
 import { loaderService } from "../service/LoaderService";
-import { getQuery } from "./query"; 
+import { getQuery } from "./query";
 
 export const getUserData = async () => {
   const _user = await AsyncStorage.getItem("loggedInUser");
@@ -21,8 +21,7 @@ export const createURLWithParams = (
   return urlWithParams;
 };
 
-export const handleRequest = async (url: URL, options: RequestInit = {}) => { 
-  
+export const handleRequest = async (url: URL, options: RequestInit = {}) => {
   try {
     loaderService.showLoader();
     const response = await fetch(url, options);
@@ -36,8 +35,8 @@ export const handleRequest = async (url: URL, options: RequestInit = {}) => {
     } else {
       data = await response.text();
     }
-    loaderService.hideLoader(); 
-    
+    loaderService.hideLoader();
+
     return data;
   } catch (error) {
     // console.log(JSON.stringify(error));
@@ -56,37 +55,37 @@ export const getCustomerTableData = async (
   setIsLoading?: (load: boolean) => void
 ) => {
   const _userData = await getUserData();
-    if (!_userData || !userData) return; 
-    
-    if (setIsLoading) setIsLoading(true);
-    const params = {
-      clientId: userData?.client?.id,
-      combineCrm: userData?.client?.combineCrm,
-      agentCombineCrm: userData?.agentCombineCrm,
-      agentCombineIds: userData?.client?.id, 
-      page,
-      sortOrder: sort,
-      firstName: firstName,
-    };  
-    const url = createURLWithParams("/crm/search", params);
-    return await handleRequest(url);  
-  };
-  
-  export const getCrmSummary = async (userData: any) => {
-    const _userData = await getUserData(); 
-     if (!_userData || !userData) return;
+  if (!_userData || !userData) return;
 
-    const params = { 
-      combineCrm: userData.client.combineCrm,
-      agentCombineCrm: userData.agentCombineCrm,
-      agentCombineIds: userData.client.id,
-      crmLeadAssigned: _userData.crmLeadAssigned,
-      operatorId: _userData.agentId,
-    }; 
-
-    const url = createURLWithParams(`/crm/summary/${_userData.userId}`, params);
-    return await handleRequest(url);
+  if (setIsLoading) setIsLoading(true);
+  const params = {
+    clientId: userData?.client?.id,
+    combineCrm: userData?.client?.combineCrm,
+    agentCombineCrm: userData?.agentCombineCrm,
+    agentCombineIds: userData?.client?.id,
+    page,
+    sortOrder: sort,
+    firstName: firstName,
   };
+  const url = createURLWithParams("/crm/search", params);
+  return await handleRequest(url);
+};
+
+export const getCrmSummary = async (userData: any) => {
+  const _userData = await getUserData();
+  if (!_userData || !userData) return;
+
+  const params = {
+    combineCrm: userData.client.combineCrm,
+    agentCombineCrm: userData.agentCombineCrm,
+    agentCombineIds: userData.client.id,
+    crmLeadAssigned: _userData.crmLeadAssigned,
+    operatorId: _userData.agentId,
+  };
+
+  const url = createURLWithParams(`/crm/summary/${userData.client.id}`, params);
+  return await handleRequest(url);
+};
 
 export const getClientSummary = async () => {
   const _userData = await getUserData();

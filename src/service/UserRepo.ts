@@ -5,6 +5,7 @@ import {
   setStoredUserData,
   setUserData,
 } from "../store/appUser";
+import { auth } from "../util/auth";
 
 class UserRepo {
   async fetchUserData(onMissingProfile?: () => void) {
@@ -12,12 +13,10 @@ class UserRepo {
       const profileData = await AsyncStorage.getItem("profileData");
       const data = await AsyncStorage.getItem("loggedInUser");
       let storedProfile = await AsyncStorage.getItem("completeUserData");
-
       if (!storedProfile && profileData) {
         try {
           await AsyncStorage.setItem("completeUserData", profileData);
           storedProfile = await AsyncStorage.getItem("completeUserData");
-
           // Trigger refresh (optional)
           if (onMissingProfile) onMissingProfile();
         } catch (error) {
@@ -30,15 +29,17 @@ class UserRepo {
         const mergedUserData = {
           ...parsedData,
           ...parsedStoredProfile,
-        }; 
+        };
         appDispatch(setStoredUserData(mergedUserData));
+        auth.getPhone(parsedStoredProfile.client.id);
       }
       if (profileData && data && !storedProfile) {
         const parsedProfileData = JSON.parse(profileData);
         const parsedData = JSON.parse(data);
         appDispatch(setUserData(parsedData));
         appDispatch(setProfileUserData(parsedProfileData));
-      }  
+        auth.getPhone(parsedProfileData.client.id);
+      }
     } catch (error) {
       console.error("Error loading profileData from AsyncStorage", error);
     }

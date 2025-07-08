@@ -36,6 +36,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getQuery } from "../util/query";
 import { auth } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
+import UserRepo from "../service/UserRepo";
 
 const USER_DATA_KEY = "completeUserData"
 
@@ -190,8 +191,8 @@ export default function DrawerContent(
         await storeCompleteUserData(result.data);
         dispatch(setUserData(result.data));
         dispatch(setCurrentBusinessId(selectedUser));
-
-        await callDialerAPI(selectedUser.subClientId); 
+        UserRepo.fetchUserData(); 
+        await callDialerAPI(selectedUser.subClientId);  
         console.log("✅ Business switched successfully:");
       }
     } catch (err) {
@@ -334,11 +335,11 @@ export default function DrawerContent(
             <AppText style={style.email}>  
               {formatPhoneNumber(PhoneNumber)} 
             </AppText>
-            {!(userData?.client?.id === loggedInUserData?.userId) && (
+            {/* {!(userData?.client?.id === loggedInUserData?.userId) && (
               <AppText style={style.businessIndicator}>
                 Business Profile Active
               </AppText>
-            )}
+            )} */}
           </View>
           {combinedUserList.length > 1 && (
             <Icon

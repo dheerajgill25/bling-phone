@@ -108,7 +108,6 @@ const chatListSlice = createSlice({
       action: PayloadAction<{ personChatList: ChatMessage }>
     ) {
       const newMessage = action.payload.personChatList;
-      console.log("newMessage", newMessage);
       const clientExists = state.personChatData.personChatList.some(
         (msg) => msg.customerNumber === newMessage.customerNumber
       );

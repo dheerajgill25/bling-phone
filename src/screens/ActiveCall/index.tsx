@@ -74,6 +74,7 @@ const ActiveCall: React.FC<Props> = ({
   );
   const digits = useSelector((state: State) => state.appUser.digits);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const phoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   const user = useSelector((state: State) => state.user);
   useEffect(() => {
     if (activeCall?.id) {
@@ -139,27 +140,25 @@ const ActiveCall: React.FC<Props> = ({
   };
 
   const handleHold = async () => {
-    const call = callMap.get(String(activeCall?.id));
+    const call = callMap.get(String(activeCall?.id)); 
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(_payload || "{}");
     if (call) {
-      const callInfo = getCallInfo(call);
-      console.log("callInfo", callInfo)
-
+      const callInfo = getCallInfo(call); 
       if (!isHold) {
         auth.doHoldCall(
           getQuery({
-            customer: userData?.phoneNumber || profile?.data?.phone,
-            clientId: user.status === "fulfilled" && user.userId || profile?.data?.clientId,
+            customer: phoneNumber || profile?.data?.phone,
+            clientId: userData.client.status === "fulfilled" && userData.client.id || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
             callSid: callInfo?.sid,
-          })
+          }) 
         );
       } else {
         auth.doUnhold(
           getQuery({
-            customer: userData?.phoneNumber || profile?.data?.phone,
-            clientId: user.status === "fulfilled" && user.userId || profile?.data?.clientId,
+            customer: phoneNumber || profile?.data?.phone,
+            clientId: userData.client.status === "fulfilled" && userData.client.id || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
           })
         );

@@ -28,6 +28,7 @@ export const getProfile = createTypedAsyncThunk<
   async (_, { getState, dispatch, rejectWithValue }) => {
     try {
       const user = getState().user;
+      const userData = getState().appUser.userData;
       if (user.status !== "fulfilled") {
         return rejectWithValue({
           reason: "PROFILE_ERROR",
@@ -35,29 +36,29 @@ export const getProfile = createTypedAsyncThunk<
         });
       }
 
-      ;
-
       const userId = user.userId as string;
+      const userDataId = userData.client.id as string;
 
       const [profileResult, phoneNumberResult] = await Promise.all([
         settlePromise(auth.getProfile(userId)),
-        settlePromise(auth.getPhone(userId)),
+        settlePromise(auth.getPhone(userDataId)),
       ]);
-
       // Handle the profileResult status check
       if (profileResult.status === "rejected") {
-        const errorReason = typeof profileResult.reason === "string"
-          ? profileResult.reason
-          : "Unknown error occurred while fetching the profile";
+        const errorReason =
+          typeof profileResult.reason === "string"
+            ? profileResult.reason
+            : "Unknown error occurred while fetching the profile";
         throw new Error(errorReason);
       }
       if (!profileResult.value) {
         throw new Error("Profile data is undefined");
       }
       if (phoneNumberResult.status === "rejected") {
-        const errorReason = typeof phoneNumberResult.reason === "string"
-          ? phoneNumberResult.reason
-          : "Unknown error occurred while fetching the phone number";
+        const errorReason =
+          typeof phoneNumberResult.reason === "string"
+            ? phoneNumberResult.reason
+            : "Unknown error occurred while fetching the phone number";
         throw new Error(errorReason);
       }
       if (!phoneNumberResult.value) {
@@ -67,8 +68,11 @@ export const getProfile = createTypedAsyncThunk<
       const profileImage = profileResult.value.image;
       const phoneNumber = phoneNumberResult.value.blingPhoneNumber;
       const playerId = (await AsyncStorage.getItem("oneSignalId")) || null;
-      const profileData = { ...profileResult.value, phoneNumber: phoneNumberResult.value.blingPhoneNumber };
-      AsyncStorage.setItem("profileData", JSON.stringify(profileData))
+      const profileData = {
+        ...profileResult.value,
+        phoneNumber: phoneNumberResult.value.blingPhoneNumber,
+      };
+      AsyncStorage.setItem("profileData", JSON.stringify(profileData));
       return {
         clientId,
         phone: phoneNumber,
@@ -76,7 +80,6 @@ export const getProfile = createTypedAsyncThunk<
         playerId,
       };
     } catch (error) {
-      ;
       return rejectWithValue({
         reason: "PROFILE_ERROR",
         error: miniSerializeError(
@@ -84,7 +87,6 @@ export const getProfile = createTypedAsyncThunk<
         ),
       });
     } finally {
-      ;
     }
   }
 );

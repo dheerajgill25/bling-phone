@@ -102,8 +102,7 @@ const Chat = () => {
       );
     }
     return chatList;
-  }, [searchQuery, chatList]);
-
+  }, [searchQuery, chatList]); 
   useEffect(() => {
     if (selectedNumber && filteredChatList?.length > 0) {
       const findIndex = filteredChatList?.findIndex(
