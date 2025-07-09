@@ -20,7 +20,6 @@ const callHistorySlice = createSlice({
     },
     setPhoneNumber(state, action: PayloadAction<string>) {
       console.log("action.payload", action.payload);
-
       state.phoneNumber = action.payload;
     },
   },

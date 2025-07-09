@@ -36,6 +36,7 @@ export const useCallInvite = (): HookReturnValue => {
   const { uuid, loading, fetchUUID } = useUUID();
   const navigation = useNavigation<StackNavigationProp<"Incoming Call">>();
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const {
     button: { hangup },
@@ -86,7 +87,7 @@ export const useCallInvite = (): HookReturnValue => {
   const handleReject = React.useCallback(async () => {
     if (callInviteEntity?.id) {
       const response = await settlePromise(
-        auth.rejectCall(callInviteEntity.info.callSid)
+        auth.rejectCall(callInviteEntity.info.callSid, userData.client.id)
       );
       dispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
       dispatch(setHasAccept(false));

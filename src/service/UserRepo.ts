@@ -13,11 +13,15 @@ class UserRepo {
       const profileData = await AsyncStorage.getItem("profileData");
       const data = await AsyncStorage.getItem("loggedInUser");
       let storedProfile = await AsyncStorage.getItem("completeUserData");
+      console.log("first", data, storedProfile, profileData);
+      if (!storedProfile && !profileData && data) {
+        const parsedData = JSON.parse(data);
+        auth.getPhone(parsedData.userId);
+      }
       if (!storedProfile && profileData) {
         try {
           await AsyncStorage.setItem("completeUserData", profileData);
           storedProfile = await AsyncStorage.getItem("completeUserData");
-          // Trigger refresh (optional)
           if (onMissingProfile) onMissingProfile();
         } catch (error) {
           console.error("❌ Error storing complete userData:", error);
@@ -30,6 +34,7 @@ class UserRepo {
           ...parsedData,
           ...parsedStoredProfile,
         };
+        if (onMissingProfile) onMissingProfile();
         appDispatch(setStoredUserData(mergedUserData));
         auth.getPhone(parsedStoredProfile.client.id);
       }

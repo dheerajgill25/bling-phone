@@ -49,6 +49,9 @@ const Dialer: React.FC = () => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
+  useEffect(() => {
+    UserRepo.fetchUserData()
+  }, [firstTimeLoad])
 
   useEffect(() => {
     if (firstTimeLoad) {
@@ -63,14 +66,10 @@ const Dialer: React.FC = () => {
     if (Platform.OS == "ios") {
       auth.saveIosToken();
     } else {
-      auth.verifyPlayerId();
+      auth.verifyPlayerId(clientId);
     }
   }, [isFocus, firstTimeLoad]);
-
-  useEffect(() => {
-    UserRepo.fetchUserData()
-  }, [firstTimeLoad])
-
+ 
   useEffect(() => {
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
   }, [clientId, user?.userId])

@@ -85,8 +85,7 @@ export default function DrawerContent(
       try { 
         const response = await fetch(
           `${defaultUrl}/platform/user/list/${loggedInUserData?.userId}`
-        );
-        // https://dashback.bling-test.xyz/platform/user/list/602
+        ); 
         const result = await response.json(); 
         if (result?.data?.business) {
           dispatch(setBusinessList(result.data.business));
@@ -99,35 +98,34 @@ export default function DrawerContent(
     fetchUsersList();
   }, [loggedInUserData?.userId, dispatch]);
 
-  // useEffect(() => {
-  //   const loadStoredProfile = async () => {
-  //     if (!isInitialLoad || businessList.length === 0) return;
+  useEffect(() => {
+    const loadStoredProfile = async () => {
+      if (userData && !loggedInUserData) return;
 
-  //     try {
-  //       const storedProfile = await AsyncStorage.getItem(USER_DATA_KEY);
-  //       if (storedProfile) {
-  //         const parsedProfile = JSON.parse(storedProfile); 
- 
-  //         const foundProfile = businessList.find(
-  //           (business) => business.username === parsedProfile?.client?.businessName || parsedProfile?.client?.fullName
-  //         ); 
-  //         if (parsedProfile) { 
-  //           appDispatch(setUserData(parsedProfile));  
-  //           setSelectedUser(foundProfile);
-  //           dispatch(setCurrentBusinessId(foundProfile));
-  //         } else if (parsedProfile?.isOriginal) {
-  //           setSelectedUser(parsedProfile);
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.error("❌ Error loading stored profile:", error);
-  //     } finally {
-  //       setIsInitialLoad(false);
-  //     }
-  //   };
+      try {
+        await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
+        const response = await fetch(
+          `${defaultUrl}/client/${loggedInUserData.agentId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
+        ); 
+        const result = await response.json();
+        if (result) { 
+          auth.saveDeviceInformation(result?.data?.client?.id)
+          await storeCompleteUserData(result.data);
+          // dispatch(setUserData(result.data));
+          UserRepo.fetchUserData(); 
+          dispatch(setCurrentBusinessId(selectedUser));
+          await callDialerAPI(selectedUser.subClientId);  
+          console.log("✅ Business switched successfully:");
+        }
+      } catch (error) {
+        console.error("❌ Error loading stored profile:", error);
+      } finally {
+        setIsInitialLoad(false);
+      }
+    };
 
-  //   loadStoredProfile();
-  // }, [businessList, isInitialLoad]);
+    loadStoredProfile();
+  }, [loggedInUserData?.agentId]);
 
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
@@ -181,17 +179,17 @@ export default function DrawerContent(
     
     setLoading(true);
     try {
-      await settlePromise(auth.verifyPlayerIdLogout())  
+      await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
       const response = await fetch(
         `${defaultUrl}/client/${selectedUser.subClientId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       ); 
       const result = await response.json();
       if (result) { 
-        auth.saveDeviceInformation()
+        auth.saveDeviceInformation(result?.data?.client?.id)
         await storeCompleteUserData(result.data);
-        dispatch(setUserData(result.data));
-        dispatch(setCurrentBusinessId(selectedUser));
+        // dispatch(setUserData(result.data));
         UserRepo.fetchUserData(); 
+        dispatch(setCurrentBusinessId(selectedUser));
         await callDialerAPI(selectedUser.subClientId);  
         console.log("✅ Business switched successfully:");
       }
@@ -333,7 +331,11 @@ export default function DrawerContent(
                 userData?.client?.fullName || user?.name)}
             </AppText>
             <AppText style={style.email}>  
-              {formatPhoneNumber(PhoneNumber)} 
+              { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (<><Icon
+              source="call" 
+              color="#fff"
+              size={20}
+            /> <AppText style={style.email}> Your Bling Phone Number </AppText></>)}  
             </AppText>
             {/* {!(userData?.client?.id === loggedInUserData?.userId) && (
               <AppText style={style.businessIndicator}>

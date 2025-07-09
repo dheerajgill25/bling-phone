@@ -245,6 +245,7 @@ export function initializeAuth() {
 
   // data handling phone
   const getPhone = async (userId: string) => {
+    console.log("phone id", userId);
     const user_data = await AsyncStorage.getItem("loggedInUser");
     const _user = JSON.parse(String(user_data));
     const res = await fetch(
@@ -440,7 +441,7 @@ export function initializeAuth() {
     }
   };
 
-  const logout = async () => {
+  const logout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
 
@@ -448,7 +449,10 @@ export function initializeAuth() {
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", null);
     }
-    urlWithParams.searchParams.append("userId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("userId", userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
@@ -533,17 +537,20 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async () => {
+  const verifyPlayerId = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user));
     // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    if (!userId) {
+      userId = _userData?.userId;
+    }
     const _playerId = await AsyncStorage.getItem("firebaseToken");
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
     }
-    urlWithParams.searchParams.append("userId", _userData?.userId);
+    urlWithParams.searchParams.append("userId", userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
@@ -565,17 +572,20 @@ export function initializeAuth() {
         console.log("Store player Id Error: ", err);
       });
   };
-  const saveDeviceInformation = async () => {
+  const saveDeviceInformation = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user));
     // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    if (!userId) {
+      userId = _userData?.userId;
+    }
     const _playerId = await AsyncStorage.getItem("firebaseToken");
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player/v2`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
     }
-    urlWithParams.searchParams.append("userId", _userData?.userId);
+    urlWithParams.searchParams.append("userId", userId);
     urlWithParams.searchParams.append("agentId", _userData?.agentId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
@@ -602,10 +612,10 @@ export function initializeAuth() {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
     // Set default values for the parameters
-    const voipToken = ""; // Empty string for voipToken
-    const iosBkToken = ""; // Empty string for iosBkToken
-    const playerId = null; // Empty string for playerId
-    const phoneDevice = ""; // Empty string for phoneDevice
+    const voipToken = "";
+    const iosBkToken = "";
+    const playerId = null;
+    const phoneDevice = "";
 
     if (!userId) {
       userId = _userData?.userId;
@@ -640,13 +650,16 @@ export function initializeAuth() {
       });
   };
 
-  const rejectCall = async (confId: string) => {
+  const rejectCall = async (confId: string, userId?: string) => {
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/twilio/rejectCall`
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-    urlWithParams.searchParams.append("clientId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("clientId", userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
@@ -667,11 +680,14 @@ export function initializeAuth() {
     }
   };
 
-  const endCall = async (confId: string, Caller: string) => {
+  const endCall = async (confId: string, Caller: string, userId?: string) => {
     const urlWithParams: any = new URL(`${defaultUrl}/platform/endcall/update`);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-    urlWithParams.searchParams.append("clientId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("clientId", userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("Caller", Caller);
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);

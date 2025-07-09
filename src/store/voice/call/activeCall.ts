@@ -88,11 +88,14 @@ export const disconnectActiveCall = createTypedAsyncThunk<
   async ({ id }, { rejectWithValue, getState }) => {
     const call = callMap.get(id);
     const callInvites = getState().appUser.callInvites;
+    const userData = getState().appUser.userData;
     if (typeof call === "undefined") {
       return rejectWithValue({ reason: "CALL_ID_NOT_FOUND" });
     }
     const currentCall = call.getFrom();
-    const response = await settlePromise(auth.endCall(id, String(currentCall)));
+    const response = await settlePromise(
+      auth.endCall(id, String(currentCall), userData.client.id)
+    );
     const disconnectResult = await settlePromise(call.disconnect());
     if (disconnectResult.status === "rejected") {
       await auth.doPostError({

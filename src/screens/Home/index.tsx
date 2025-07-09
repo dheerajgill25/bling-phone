@@ -63,12 +63,12 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
 
   useEffect(() => {
-    auth.verifyPlayerId();
-
+    auth.verifyPlayerId(userData.client.id); 
     // dispatch(getProfile());
   }, []);
   useEffect(() => {

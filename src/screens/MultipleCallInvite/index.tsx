@@ -90,6 +90,7 @@ const UserItem: React.FC<UserItemProps> = ({
 const MultipleCallInvite = () => {
   const dispatch = useDispatch();
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
+  const userData = useSelector((state: State) => state.appUser.userData);
 
   const {
     button: { hangup },
@@ -185,7 +186,7 @@ const MultipleCallInvite = () => {
         const _userData = JSON.parse(String(_user));
         const userId = _userData.userId as string;
         const response = await settlePromise(
-          auth.rejectCall(callInviteEntity.info.callSid)
+          auth.rejectCall(callInviteEntity.info.callSid,userData.client.id)
         );
         dispatch(setRemoveMultipleCallInvity(phoneNumber));
         dispatch(setHasAccept(false));

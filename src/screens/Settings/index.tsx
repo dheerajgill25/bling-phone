@@ -251,8 +251,7 @@ const SettingsScreen: React.FC = () => {
   //       })
   //     );
   //   }
-  };  
-  console.log("userData?.client",userData?.client)
+  };   
   const handleAIAssistantChange = async (value: boolean) => { 
     const clientId =  userData?.client?.id; 
     if (!userData?.client?.accountPlan) {

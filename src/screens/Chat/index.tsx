@@ -27,6 +27,7 @@ import {
   NotificationWillDisplayEvent,
   OneSignal,
 } from "react-native-onesignal";
+import SocketService from "../../service/socketService";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -48,6 +49,7 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
+  const clientId = userData?.client?.id
   const currentRoute = useRoute();
   useEffect(() => {
     if (!isFocus && currentRoute) {
@@ -57,7 +59,7 @@ const Chat = () => {
 
   useEffect(() => {
     if (
-      user?.status === "fulfilled" &&
+      userData?.client?.status === "fulfilled" &&
       isFocus &&
       previousRoute !== "ChatDetails"
     ) {
@@ -65,7 +67,7 @@ const Chat = () => {
       auth.getChat(String(userData?.client?.id), setIsLoading);
       setSearchQuery("");
     }
-  }, [isFocus, user]);
+  }, [isFocus, userData?.client?.id]);
 
   // useEffect(() => {
   //   OneSignal.Notifications.addEventListener(
@@ -82,6 +84,10 @@ const Chat = () => {
   //   );
   // }, []);
   
+    useEffect(() => {
+      SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
+    }, [clientId, user?.userId])
+
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);
@@ -103,6 +109,7 @@ const Chat = () => {
     }
     return chatList;
   }, [searchQuery, chatList]); 
+  
   useEffect(() => {
     if (selectedNumber && filteredChatList?.length > 0) {
       const findIndex = filteredChatList?.findIndex(

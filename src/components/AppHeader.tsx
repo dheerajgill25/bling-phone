@@ -58,8 +58,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       vs: require("../../assets/Svgs/voice_mail_dbf0cdxs59k4.svg"),
     }),
     []
-  );
-console.log("data?.client",data?.client)
+  ); 
   const menuItems: MenuItem[] = [
     {
       label: "Profile",

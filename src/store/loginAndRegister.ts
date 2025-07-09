@@ -9,6 +9,7 @@ import { showToast } from "./toast";
 import { getProfile } from "./profile";
 import { clearOriginalUserData } from "./appUser";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import UserRepo from "../service/UserRepo";
 const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
@@ -74,6 +75,7 @@ export const loginAndRegister = createTypedAsyncThunk<
         try {
           await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
           defaultStore.dispatch(getProfile());
+          UserRepo.fetchUserData();
         } catch (err) {
           console.error("❌ Failed to save userData to AsyncStorage:", err);
         }
