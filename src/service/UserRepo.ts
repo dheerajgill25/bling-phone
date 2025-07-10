@@ -13,7 +13,6 @@ class UserRepo {
       const profileData = await AsyncStorage.getItem("profileData");
       const data = await AsyncStorage.getItem("loggedInUser");
       let storedProfile = await AsyncStorage.getItem("completeUserData");
-      console.log("first", data, storedProfile, profileData);
       if (!storedProfile && !profileData && data) {
         const parsedData = JSON.parse(data);
         auth.getPhone(parsedData.userId);

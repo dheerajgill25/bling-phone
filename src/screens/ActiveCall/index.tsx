@@ -149,7 +149,7 @@ const ActiveCall: React.FC<Props> = ({
         auth.doHoldCall(
           getQuery({
             customer: phoneNumber || profile?.data?.phone,
-            clientId: userData.client.status === "fulfilled" && userData.client.id || profile?.data?.clientId,
+            clientId: (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled")  && userData.client.id || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
             callSid: callInfo?.sid,
           }) 
@@ -158,7 +158,7 @@ const ActiveCall: React.FC<Props> = ({
         auth.doUnhold(
           getQuery({
             customer: phoneNumber || profile?.data?.phone,
-            clientId: userData.client.status === "fulfilled" && userData.client.id || profile?.data?.clientId,
+            clientId: (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") && userData.client.id || profile?.data?.clientId,
             confId: payload?.confId || currentCall?.confId,
           })
         );

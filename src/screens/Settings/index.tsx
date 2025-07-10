@@ -191,7 +191,8 @@ const SettingsScreen: React.FC = () => {
         const supportCheck = await fetch(`https://aidev.blingwebsocket.com/ai/support?clientId=${clientId}`)
         const supportData = await supportCheck.json()
  
-        const onboardingEnabled = supportCheck.ok && supportData.data.onbaording?.enabled
+        const onboardingEnabled = supportCheck.ok 
+        console.log("onboardingEnabled",supportCheck.ok)
         setHasOnboarding(onboardingEnabled)
  
         // Set initial AI assistant state only if onboarding is available and user has account plan
@@ -297,6 +298,7 @@ const SettingsScreen: React.FC = () => {
           visible: true,
         })
       );
+      console.log("userData",userData?.client)
     } catch (error) {
       console.error("API error:", error);
       setAIAssistantEnabled(!value);
@@ -308,8 +310,7 @@ const SettingsScreen: React.FC = () => {
       );
     }
   };
-  const isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding
-  console.log("isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding",isAIAssistantDisabled , !hasOnboarding , !userData?.client?.accountPlan , isCheckingOnboarding)
+  const isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>

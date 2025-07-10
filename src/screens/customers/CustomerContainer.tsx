@@ -86,7 +86,7 @@ const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, firstName, sort]);
+  }, [currentPage, firstName, sort,userData?.client?.id]);
 
   // Reset cache when filters change and fetch new data
   useEffect(() => {

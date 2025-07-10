@@ -145,7 +145,6 @@ const appUserSlice = createSlice({
     },
     // Modified to handle both userData and originalUserData on login
     setUserData(state, action: PayloadAction<any>) {
-      console.log("setUserData");
       state.userData = action.payload;
     },
 
@@ -157,7 +156,6 @@ const appUserSlice = createSlice({
       };
     },
     setStoredUserData(state, action: PayloadAction<any>) {
-      console.log("setUserData");
       state.userData = action.payload;
     },
     setOriginalUserData(state, action: PayloadAction<any>) {

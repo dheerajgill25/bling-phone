@@ -38,21 +38,16 @@ const Dialer: React.FC = () => {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData) 
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
-  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false); 
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
 
-  const clientId = userData?.client?.id
-  const dispatch = useDispatch();
+  const clientId = userData?.client?.id 
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
-  useEffect(() => {
-    UserRepo.fetchUserData()
-  }, [firstTimeLoad])
-
+    
   useEffect(() => {
     if (firstTimeLoad) {
       setLoading(true);
@@ -73,38 +68,10 @@ const Dialer: React.FC = () => {
   useEffect(() => {
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
   }, [clientId, user?.userId])
-
-  // Modified to handle dialer API call and append to userData
-  useEffect(() => {
-    const loadFeatures = async () => {
-      if (!clientId) return;
-      try {
-        const res = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`)
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`)
-        }
-        const json = await res.json()
-        dispatch(appendDialerDataToUser(json))
-        dispatch(setFeaturesSuccess(json))
-
-        console.log("📞 Dialer features loaded and appended to userData.client:")
-      } catch (err: any) {
-        dispatch(setFeaturesError(err.message || "Fetch failed"))
-        console.error("❌ Error loading dialer features:", err)
-        setIsInitialLoad(false)
-      }
-    }
-    loadFeatures()
-  }, [isInitialLoad, clientId]);
+ 
 
   const handleRestartApp = () => {
-    // VoipPushNotification.registerVoipToken();
-
-    // VoipPushNotification.addEventListener("register", async (token) => {
-    //   if (token) {
-    //     await AsyncStorage.getItem("iosToken");
-    //   }
-    // });
+     
     appDispatch(setFirstTimeLoad(false));
     if (Platform.OS == "ios") {
       auth.saveIosToken();
@@ -164,12 +131,7 @@ const Dialer: React.FC = () => {
       {!loading && (
         <>
           <View style={styles.spacer} />
-          <View style={styles.remoteParticipant}>
-            {/* {userData?.client?.isAiCustomerSupportEnabled && outgoing.number.value=== "" && (
-              <TouchableOpacity style={styles.asistentBox} >
-                <AppText style={styles.asistentText}>Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
-              </TouchableOpacity>
-        )}    */}
+          <View style={styles.remoteParticipant}> 
             <OutgoingRemoteParticipant
               outgoingIdentity={outgoing.client.value?.replace("+1", "")}
               outgoingNumber={outgoing.number.value}

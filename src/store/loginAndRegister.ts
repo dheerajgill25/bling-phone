@@ -74,8 +74,8 @@ export const loginAndRegister = createTypedAsyncThunk<
         console.log("✅ Setting original user data on login:", userData);
         try {
           await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
-          defaultStore.dispatch(getProfile());
           UserRepo.fetchUserData();
+          defaultStore.dispatch(getProfile());
         } catch (err) {
           console.error("❌ Failed to save userData to AsyncStorage:", err);
         }

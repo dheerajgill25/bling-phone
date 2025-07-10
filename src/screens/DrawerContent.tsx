@@ -28,15 +28,17 @@ import {
   setCurrentBusinessId,
   resetToOriginalUser,
   setUserData,
+  setPlanEndDate,
 } from "../store/appUser";
 import { loginAndRegisterSlice } from "../store/loginAndRegister";
 import { setFeaturesSuccess } from "../store/featuresSlice";
 import { defaultUrl } from "../util/fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getQuery } from "../util/query";
-import { auth } from "../util/auth";
+import { auth, getProfileResType } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import UserRepo from "../service/UserRepo";
+import { loaderService } from "../service/LoaderService";
 
 const USER_DATA_KEY = "completeUserData"
 
@@ -55,13 +57,11 @@ export default function DrawerContent(
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
   const dispatch = useDispatch();
-  const [userInitials, setUserInitials] = useState({ first: "", last: "" });
-  const [selectedUser, setSelectedUser] = useState<any | null>(null);
+  const [userInitials, setUserInitials] = useState({ first: "", last: "" }); 
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null); 
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const COLORS = ["#3498db", "#e74c3c", "#f1c40f", "#9b59b6", "#1abc9c"];
+  const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null);  
+  const [fetchData, setFetchData] = useState(null); 
 
   useEffect(() => {
     const fetchLoggedInUser = async () => {
@@ -78,8 +78,7 @@ export default function DrawerContent(
   
     fetchLoggedInUser();
   }, []);
-
-  useEffect(() => {
+ 
     const fetchUsersList = async () => {
       if (!loggedInUserData?.userId) return;
       try { 
@@ -89,43 +88,45 @@ export default function DrawerContent(
         const result = await response.json(); 
         if (result?.data?.business) {
           dispatch(setBusinessList(result.data.business));
+          setFetchData(result.data.business);
         }
       } catch (err) {
         console.error("❌ Error fetching business list:", err);
       }
     };
-
-    fetchUsersList();
-  }, [loggedInUserData?.userId, dispatch]);
-
-  useEffect(() => {
+     
     const loadStoredProfile = async () => {
       if (userData && !loggedInUserData) return;
 
       try {
-        await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
+        await settlePromise(auth.verifyPlayerIdLogout())
         const response = await fetch(
-          `${defaultUrl}/client/${loggedInUserData.agentId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
+          `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
         ); 
         const result = await response.json();
         if (result) { 
           auth.saveDeviceInformation(result?.data?.client?.id)
           await storeCompleteUserData(result.data);
-          // dispatch(setUserData(result.data));
+          dispatch(setUserData(result.data));
           UserRepo.fetchUserData(); 
-          dispatch(setCurrentBusinessId(selectedUser));
-          await callDialerAPI(selectedUser.subClientId);  
-          console.log("✅ Business switched successfully:");
+          dispatch(setCurrentBusinessId(loggedInUserData));
+          await callDialerAPI(loggedInUserData.agentId);   
         }
       } catch (error) {
-        console.error("❌ Error loading stored profile:", error);
-      } finally {
-        setIsInitialLoad(false);
-      }
+        console.log("❌ Error loading stored profile:", error);
+      }  
+    }; 
+  
+  useEffect(() => {
+    const init = async () => {
+      await fetchUsersList();
     };
+    init();
+  }, [loggedInUserData?.userId]);
 
-    loadStoredProfile();
-  }, [loggedInUserData?.agentId]);
+  useEffect(() => { 
+      loadStoredProfile(); 
+  }, [fetchData]);
 
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
@@ -138,10 +139,9 @@ export default function DrawerContent(
         last: lastName.charAt(0),
       });
     }
-  }, [user, userData]);
+  }, [user, userData?.client]);
 
-  const callDialerAPI = async (clientId: string) => {
-     
+  const callDialerAPI = async (clientId: string) => { 
     try {
       const response = await fetch(
         `${defaultUrl}/platform/extend/client?clientId=${clientId}`
@@ -155,11 +155,7 @@ export default function DrawerContent(
       dispatch(appendDialerDataToUser(dialerData));
  
       dispatch(setFeaturesSuccess(dialerData));
-
-      console.log(
-        "📞 Dialer API Response appended to userData.client:",
-        dialerData
-      );
+ 
     } catch (err) {
       console.error("❌ Error calling Dialer API:", err);
     }
@@ -186,8 +182,7 @@ export default function DrawerContent(
       const result = await response.json();
       if (result) { 
         auth.saveDeviceInformation(result?.data?.client?.id)
-        await storeCompleteUserData(result.data);
-        // dispatch(setUserData(result.data));
+        await storeCompleteUserData(result.data); 
         UserRepo.fetchUserData(); 
         dispatch(setCurrentBusinessId(selectedUser));
         await callDialerAPI(selectedUser.subClientId);  
@@ -223,34 +218,12 @@ export default function DrawerContent(
     return list;
   }, [businessList, loggedInUserData]);
 
-  const handleUserSelect = async (item: any) => {
-    // if (item?.isSuperAdmin) {
-    //   await switchToSuperAdmin();
-    // } else {
-      await handleBusinessSwitch(item);
-    // }
-    setSelectedUser(item);
+  const handleUserSelect = async (item: any) => { 
+      await handleBusinessSwitch(item); 
   };  
-
-  const clearStoredProfile = async () => {
-    try {
-      await AsyncStorage.removeItem(USER_DATA_KEY);
-      console.log("🗑️ Stored profile cleared");
-    } catch (error) {
-      console.error("❌ Error clearing stored profile:", error);
-    }
-  };
  
   const renderUserItem = ({ item, index }: { item: any; index: number }) => {   
-    
-    // const isSelected = (
-    //   userData.client.id === item.subClientId
-    // );
-    // const isSelected = (
-    //   userData?.name === item?.fullName ||
-    //   userData?.client?.businessName === item?.username ||
-    //   userData?.client?.fullName === item?.username  
-    // );
+     
     const isSelected = (
       item?.subClientId?.toString() === userData?.client?.id?.toString() ||
   item?.subClientId?.toString() === userData?.client?.clientId?.toString() 
@@ -332,16 +305,11 @@ export default function DrawerContent(
             </AppText>
             <AppText style={style.email}>  
               { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (<><Icon
-              source="call" 
+              source="call-made" 
               color="#fff"
               size={20}
             /> <AppText style={style.email}> Your Bling Phone Number </AppText></>)}  
-            </AppText>
-            {/* {!(userData?.client?.id === loggedInUserData?.userId) && (
-              <AppText style={style.businessIndicator}>
-                Business Profile Active
-              </AppText>
-            )} */}
+            </AppText> 
           </View>
           {combinedUserList.length > 1 && (
             <Icon

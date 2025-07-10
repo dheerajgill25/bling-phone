@@ -29,6 +29,7 @@ export const getProfile = createTypedAsyncThunk<
     try {
       const user = getState().user;
       const userData = getState().appUser.userData;
+
       if (user.status !== "fulfilled") {
         return rejectWithValue({
           reason: "PROFILE_ERROR",
@@ -38,9 +39,8 @@ export const getProfile = createTypedAsyncThunk<
 
       const userId = user.userId as string;
       const userDataId = userData.client.id as string;
-
       const [profileResult, phoneNumberResult] = await Promise.all([
-        settlePromise(auth.getProfile(userId)),
+        settlePromise(auth.getProfile(userDataId ? userDataId : userId)),
         settlePromise(auth.getPhone(userDataId)),
       ]);
       // Handle the profileResult status check
@@ -70,7 +70,7 @@ export const getProfile = createTypedAsyncThunk<
       const playerId = (await AsyncStorage.getItem("oneSignalId")) || null;
       const profileData = {
         ...profileResult.value,
-        phoneNumber: phoneNumberResult.value.blingPhoneNumber,
+        phoneNumber: phoneNumber,
       };
       AsyncStorage.setItem("profileData", JSON.stringify(profileData));
       return {

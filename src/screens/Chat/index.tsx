@@ -22,12 +22,7 @@ import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
-import { setHeaderData } from "../../store/ChatList";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
-import SocketService from "../../service/socketService";
+import { setHeaderData } from "../../store/ChatList"; 
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -51,15 +46,16 @@ const Chat = () => {
 
   const clientId = userData?.client?.id
   const currentRoute = useRoute();
+
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
   }, [isFocus, currentRoute]);
-
+ 
   useEffect(() => {
     if (
-      userData?.client?.status === "fulfilled" &&
+      (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") &&
       isFocus &&
       previousRoute !== "ChatDetails"
     ) {
@@ -68,25 +64,7 @@ const Chat = () => {
       setSearchQuery("");
     }
   }, [isFocus, userData?.client?.id]);
-
-  // useEffect(() => {
-  //   OneSignal.Notifications.addEventListener(
-  //     "foregroundWillDisplay",
-  //     async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
-  //       const notification = notificationReceivedEvent.getNotification() as any;
-
-  //       appDispatch(showToast({ message: notification.body, visible: true }));
-  //       if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-  //         // auth.getChat(String(userData?.client?.id), setIsLoading);
-  //         setIsLoading(false);
-  //       }
-  //     }
-  //   );
-  // }, []);
-  
-    useEffect(() => {
-      SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
-    }, [clientId, user?.userId])
+ 
 
   useEffect(() => {
     if (messageModal?.show) {

@@ -48,8 +48,8 @@ class SocketService {
 
       this.userId = userId;
       this.clientId = clientId;
-      this.phoneNumber = phoneNumber; 
-      
+      this.phoneNumber = phoneNumber;
+
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
         timeout: 10000,
