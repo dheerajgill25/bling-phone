@@ -77,8 +77,7 @@ const AddContact = ({ route }: any) => {
     if (isView) getCustomerSummary();
   }, [isView]);
   const getCustomerSummary = () => {
-    getCrmDetail(route?.params?.req).then((data) => {
-      console.log(crmDetails);
+    getCrmDetail(route?.params?.req).then((data) => { 
       data.name = data?.fullName;
       setCrmDetails(data);
     });
@@ -109,8 +108,7 @@ const AddContact = ({ route }: any) => {
       let _details: any = { ...crmDetails };
       _details.name = `${_details.firstName} ${_details.lastName}`;
       _details.crmId = _details?.id;
-      _details.location = `${_details.country}, ${_details.state}, ${_details.zipcode}`;
-      console.log(_details);
+      _details.location = `${_details.country}, ${_details.state}, ${_details.zipcode}`; 
       doAddNewCustomer(_details, () => {
         navigation.goBack();
       });

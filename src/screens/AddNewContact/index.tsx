@@ -117,8 +117,7 @@ const AddNewContact = ({ route }: any) => {
     if (!crmDetails.phone) {
       newErrors.phone = "Phone is required";
       isValid = false;
-    }
-    console.log("crmDetails",crmDetails,newErrors)
+    } 
 
     setErrors(newErrors);
     return isValid;

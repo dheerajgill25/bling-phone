@@ -27,8 +27,7 @@ import UserRepo from "./service/UserRepo";
 const deviceAPiLevel = Platform.Version;
 
 const App = () => { 
-    useVoIP();
-    const [refreshFlag, setRefreshFlag] = useState(false);
+    useVoIP(); 
     useEffect(() => {
       const bootstrap = async () => {
         try {

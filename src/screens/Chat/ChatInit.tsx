@@ -68,8 +68,7 @@ const ChatInit = ({
     setQuery(item);
     setSuggestions([]);
   };
-  const handleSend = () => { 
-    console.log("phoneBling?.blingPhoneNumber",phoneBling?.blingPhoneNumber)
+  const handleSend = () => {  
     let _phone = `+${phoneNumber}`;
     if (_phone && _phone.length >= 10 && message) {
       auth.sendMessage(

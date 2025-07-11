@@ -189,7 +189,6 @@ export function initializeAuth() {
 
   //data handling client
   const getProfile = async (userId: string) => {
-    console.log("userId", userId);
     loaderService.showLoader();
     try {
       const user_data = await AsyncStorage.getItem("loggedInUser");
@@ -245,7 +244,6 @@ export function initializeAuth() {
 
   // data handling phone
   const getPhone = async (userId: string) => {
-    console.log("phone id", userId);
     const user_data = await AsyncStorage.getItem("loggedInUser");
     const _user = JSON.parse(String(user_data));
     const res = await fetch(
@@ -379,7 +377,6 @@ export function initializeAuth() {
         loaderService.hideLoader();
         throw new Error("Request Failed");
       }
-      console.log("data", data);
       const keys = Object.keys(data?.data);
       if (data && data && data?.data?.[keys[0]]?.chats.length > 0) {
         appDispatch(setChatList(data?.data?.[keys[0]]?.chats));
@@ -887,7 +884,6 @@ export function initializeAuth() {
     }
   };
   const doSeenMessage = async (id: any) => {
-    console.log("first");
     const formdata = new FormData();
     formdata.append("socialId", id);
     // formdata.append("seen", "true");
@@ -898,7 +894,6 @@ export function initializeAuth() {
       },
       body: formdata,
     });
-    console.log("form data ", JSON.stringify(formdata));
 
     if (data && data.status == 502) {
       await doPostError({ message: "SEEN MESSAGE 502 Bad Gateway Error" });

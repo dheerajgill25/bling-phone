@@ -57,7 +57,6 @@ export const useCallInvite = (): HookReturnValue => {
   const handleAccept = React.useCallback(async () => {
     const isMissed = await AsyncStorage.getItem("missedCall");
     if (isMissed !== "true") {
-      console.log("callReceipt?.phoneNumber", callReceipt?.phoneNumber);
       SoundRepo.stop();
       hangup.handle();
       if (callInviteEntity?.id) {

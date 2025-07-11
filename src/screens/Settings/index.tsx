@@ -89,8 +89,8 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
           circleSize={23}                    
           barHeight={25}                     
           switchWidthMultiplier={2}          
-          switchBorderRadius={20}            
-          // switchLeftPx={2}                   
+          switchBorderRadius={20}              
+          // switchLeftPx={2}                  
           // switchRightPx={2}                  
           renderActiveText={false}           
           renderInActiveText={false}  
@@ -173,7 +173,7 @@ const SettingsScreen: React.FC = () => {
     (state: State) => state.voice.voicemail.enabled
   );
   const userData = useSelector((state: State) => state.appUser.userData);  
-  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(false)
+  const [aiAssistantEnabled, setAIAssistantEnabled] = useState<boolean>(!!userData?.client?.aiCustomerSupportEnabled || false)
   const [hasOnboarding, setHasOnboarding] = useState<boolean>(false)
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState<boolean>(true)
      
@@ -191,14 +191,13 @@ const SettingsScreen: React.FC = () => {
         const supportCheck = await fetch(`https://aidev.blingwebsocket.com/ai/support?clientId=${clientId}`)
         const supportData = await supportCheck.json()
  
-        const onboardingEnabled = supportCheck.ok 
-        console.log("onboardingEnabled",supportCheck.ok)
+        const onboardingEnabled = supportCheck.ok  
         setHasOnboarding(onboardingEnabled)
- 
-        // Set initial AI assistant state only if onboarding is available and user has account plan
         const hasAccountPlan = !!userData?.client?.accountPlan
         const initialAIState = onboardingEnabled && hasAccountPlan && !!userData?.client?.aiCustomerSupportEnabled
         setAIAssistantEnabled(initialAIState)
+ 
+        // Set initial AI assistant state only if onboarding is available and user has account plan
       } catch (error) {
         console.error("Error checking onboarding:", error)
         setHasOnboarding(false)
@@ -279,7 +278,7 @@ const SettingsScreen: React.FC = () => {
       const formData = new FormData();
     formData.append("clientId", `${clientId}`);
     formData.append("enabled",  value ? "true" : "false");
-    formData.append("operatorName", userData.agentName|| userData.name || "Unknown");
+    formData.append("operatorName", userData.agentName|| userData.name || "Unknown"); 
     formData.append("operatorId", `${userData.agentId}`);
     console.log("formData",formData)
       const response = await fetch(
@@ -290,7 +289,7 @@ const SettingsScreen: React.FC = () => {
         }
       );
 
-      if (!response.ok) throw new Error("API request failed");
+      if (!response.ok) throw new Error("API request failed"); 
 
       dispatch(
         showToast({
@@ -298,7 +297,6 @@ const SettingsScreen: React.FC = () => {
           visible: true,
         })
       );
-      console.log("userData",userData?.client)
     } catch (error) {
       console.error("API error:", error);
       setAIAssistantEnabled(!value);

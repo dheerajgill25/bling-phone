@@ -19,12 +19,13 @@ import {
   setSelectedTicketId,
 } from "./../../store/ticket";
 import useBlingTickets, { UseBlingTicketsParams } from "./hook/useTickets";
-import { appDispatch } from "../../store/app";
+import { appDispatch, State } from "../../store/app";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import AppHeader from "../../components/AppHeader";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import moment from "moment";
+import { useSelector } from "react-redux";
 
 const TicketList = () => {
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
@@ -37,6 +38,7 @@ const TicketList = () => {
   const [isFilterApplied, setIsFilterApplied] = useState<boolean>(false);
   const [selectedFilter, setSelectedFilter] = useState<any>({});
   const navigation = useNavigation();
+  const userData = useSelector((state: State) => state.appUser.userData);
   const {
     loading,
     error,
@@ -51,11 +53,13 @@ const TicketList = () => {
   useFocusEffect(
     React.useCallback(() => {
       fetchBlingTickets(requestPayload);
-    }, [requestPayload])
+    }, [requestPayload,userData.client.id])
   );
+console.log("userData.client.id",userData.client.id)
   useEffect(() => {
     fetchBlingTickets(requestPayload);
-  }, [requestPayload]);
+  }, [requestPayload,userData.client.id]);
+
   React.useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
       setRequestPayload({
@@ -69,6 +73,7 @@ const TicketList = () => {
 
     return unsubscribe;
   }, [navigation]);
+
   const filteredTickets = useMemo(() => {
     return tickets;
   }, [tickets]);

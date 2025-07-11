@@ -18,9 +18,6 @@ export const commonFetch = async <T>(
   const user_data = await AsyncStorage.getItem("loggedInUser");
   const _user = JSON.parse(String(user_data));
   try {
-    console.log("====================================");
-    // console.log(_user);
-    console.log("====================================");
     const urlWithParams = new URL(`${defaultUrl}${endpoint}`);
     if (options?.queryParams) {
       if (_user) {

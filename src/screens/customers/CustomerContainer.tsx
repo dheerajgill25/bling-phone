@@ -92,9 +92,8 @@ const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
     dataCache.current = { tableData: null, summaryData: null };
     getTableData();
-  }, [firstName, currentPage, sort, isFocused]);
-
-  // Handle Search with Debounce
+  }, [firstName, currentPage, sort, isFocused,userData?.client?.id]);
+ 
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);

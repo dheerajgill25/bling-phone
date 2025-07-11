@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Image,
   StyleSheet,
@@ -96,7 +96,7 @@ export default function DrawerContent(
     };
      
     const loadStoredProfile = async () => {
-      if (userData && !loggedInUserData) return;
+      if (userData || !loggedInUserData) return;
 
       try {
         await settlePromise(auth.verifyPlayerIdLogout())
@@ -107,8 +107,8 @@ export default function DrawerContent(
         if (result) { 
           auth.saveDeviceInformation(result?.data?.client?.id)
           await storeCompleteUserData(result.data);
-          dispatch(setUserData(result.data));
-          UserRepo.fetchUserData(); 
+          dispatch(setUserData(result.data));  
+          UserRepo.fetchUserData();
           dispatch(setCurrentBusinessId(loggedInUserData));
           await callDialerAPI(loggedInUserData.agentId);   
         }
@@ -171,8 +171,7 @@ export default function DrawerContent(
   };
 
   const handleBusinessSwitch = async (selectedUser: any) => {
-    if (loading) return; 
-    
+    if (loading) return;
     setLoading(true);
     try {
       await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
@@ -206,7 +205,7 @@ export default function DrawerContent(
     if (loggedInUserData && businessList.length > 0) {
       list.unshift({
         id: loggedInUserData.userId,
-        subClientId: loggedInUserData.agentId, // important for logic
+        subClientId: loggedInUserData.userId, // important for logic
         fullName: loggedInUserData.name,
         username: "Super Admin",
         email: loggedInUserData.email,
@@ -222,58 +221,59 @@ export default function DrawerContent(
       await handleBusinessSwitch(item); 
   };  
  
-  const renderUserItem = ({ item, index }: { item: any; index: number }) => {   
-     
-    const isSelected = (
-      item?.subClientId?.toString() === userData?.client?.id?.toString() ||
-  item?.subClientId?.toString() === userData?.client?.clientId?.toString() 
-    );
-    return (
-      <Pressable
-        onPress={() => handleUserSelect(item)}
-        style={[
-          style.modalItem,
-          index === combinedUserList.length - 1 && style.lastModalItem,
-        ]}
-        disabled={loading}
-      >
-        <View style={style.modalRow}>
-          {item?.image ? (
-            <Image
-              source={{
-                uri: `data:image/png;base64, ${item?.image}`,
-              }}
-              style={style.modalAvatar}
-            />
-          ) : (
-            <View style={style.modalAvatarPlaceholder}>
-              <AppText style={style.modalAvatarText}>
-                {(
-                  item.username?.charAt(0) ||
-                  item.fullName?.charAt(0) ||
-                  item.email?.charAt(0) ||
-                  "U"
-                ).toUpperCase()}
-              </AppText>
+  const renderUserItem = useCallback(
+    ({ item, index }: { item: any; index: number }) => {
+      const isSelected =
+        item?.subClientId?.toString() === userData?.client?.id?.toString() ||
+        item?.subClientId?.toString() === userData?.client?.clientId?.toString();
+  
+      return (
+        <Pressable
+          onPress={() => handleUserSelect(item)}
+          style={[
+            style.modalItem,
+            index === combinedUserList.length - 1 && style.lastModalItem,
+          ]}
+          disabled={loading}
+        >
+          <View style={style.modalRow}>
+            {item?.image ? (
+              <Image
+                source={{
+                  uri: `data:image/png;base64, ${item?.image}`,
+                }}
+                style={style.modalAvatar}
+              />
+            ) : (
+              <View style={style.modalAvatarPlaceholder}>
+                <AppText style={style.modalAvatarText}>
+                  {(
+                    item.username?.charAt(0) ||
+                    item.fullName?.charAt(0) ||
+                    item.email?.charAt(0) ||
+                    "U"
+                  ).toUpperCase()}
+                </AppText>
+              </View>
+            )}
+            <View style={style.modalUserInfo}>
+              <Text
+                style={style.modalUserName}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {item.isOriginal
+                  ? item.businessName || item.fullName
+                  : item.username || item.fullName || "Unnamed"}
+              </Text>
             </View>
-          )}
-          <View style={style.modalUserInfo}>
-            <Text
-              style={style.modalUserName}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {item.isOriginal
-              //@ts-ignore
-                ? item.businessName || item.fullName
-                : item.username || item.fullName || "Unnamed"}
-            </Text>
+            {isSelected && <Icon source="check-circle" color="#fff" size={20} />}
           </View>
-          {isSelected && <Icon source="check-circle" color="#fff" size={20} />}
-        </View>
-      </Pressable>
-    );
-  };   
+        </Pressable>
+      );
+    },
+    [userData, combinedUserList.length, handleUserSelect, loading, style]
+  );
 
   return (
     <View style={[style.fill, style.container]}>
@@ -304,11 +304,13 @@ export default function DrawerContent(
                 userData?.client?.fullName || user?.name)}
             </AppText>
             <AppText style={style.email}>  
-              { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (<><Icon
-              source="call-made" 
+              { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (
+              <><Icon
+              source="phone" 
               color="#fff"
-              size={20}
-            /> <AppText style={style.email}> Your Bling Phone Number </AppText></>)}  
+              size={12}
+            /> <AppText style={style.email}> Your Bling Phone Number </AppText></>
+            )}  
             </AppText> 
           </View>
           {combinedUserList.length > 1 && (

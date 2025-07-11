@@ -31,6 +31,7 @@ import { navigationRef } from "../util/navigation";
 import { setMessageModal } from "../store/appUser";
 import UserRepo from "../service/UserRepo";
 import { useSelector } from "react-redux";
+import NoticeModal from "./NoticeModal";
 
 const { width } = Dimensions.get("screen");
 
@@ -216,33 +217,18 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             </View>
           </View>
         </Modal>
-      )}
-      {isVoiceModal && (
-  <Modal
-    transparent
-    animationType="fade"
-    visible={isVoiceModal}
-    onRequestClose={() => setIsVoiceModal(false)}
-  >
-    <Pressable style={style.overlay} onPress={() => setIsVoiceModal(false)} />
-    <View style={style.voiceModal}>
-      <AppText style={style.modalText}> Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail.</AppText>
-    </View>
-  </Modal>
-)}
- {isBotModal && (
-  <Modal
-    transparent
-    animationType="fade"
-    visible={isBotModal}
-    onRequestClose={() => setIsBotModal(false)}
-  >
-    <Pressable style={style.overlay} onPress={() => setIsBotModal(false)} />
-    <View style={style.voiceModal}>
-      <AppText style={style.modalText}> Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI.</AppText>
-    </View>
-  </Modal>
-)}
+      )} 
+<NoticeModal
+  visible={isVoiceModal}
+  onClose={() => setIsVoiceModal(false)}
+  message="Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail."
+/>
+
+<NoticeModal
+  visible={isBotModal}
+  onClose={() => setIsBotModal(false)}
+  message="Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI."
+/> 
     </View>
   );
 };
