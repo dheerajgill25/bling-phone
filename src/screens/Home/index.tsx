@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     width: 250,
   },
   logoutText: {
-    color: "#0263E0",
+    color: AppColor.blueLink,
     textDecorationLine: "underline",
     padding: 0,
   },
@@ -100,7 +100,7 @@ const Home: React.FC = () => {
             onPress={() =>
               navigationRef.current?.navigate("Multiple Incoming Call")
             }
-            buttonStyle={{ backgroundColor: "#12b154" }}
+            buttonStyle={{ backgroundColor: AppColor.greenBright }}
           />
         )}
       </View>

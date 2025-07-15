@@ -8,6 +8,7 @@ import RemoteParticipant from "./Call/RemoteParticipant";
 import MakeCallButton from "../components/Call/MakeCallButton";
 import EndCallButton from "../components/Call/EndCallButton";
 import AppText from "./UI/AppText";
+import { AppColor } from "../theme/AppColor";
 const TwilioLogo = require("../../assets/icons/bling_logo.png");
 const QueueDialog = () => {
   const queueDialog = useSelector((state: State) => state.appUser.queueDialog);
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
   modal: {
     overflow: "hidden",
     height: Dimensions.get("window").height / 2.2,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
   },
   buttonContainer: {
     display: "flex",

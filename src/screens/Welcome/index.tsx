@@ -6,6 +6,8 @@ import { type Dispatch, type State } from "../../store/app";
 import { StackNavigationProp, StackParamList } from "../types";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AppColor } from "../../theme/AppColor";
+import { AppFontFamily } from "../../theme";
 
 const ArrowForward = require("../../../assets/icons/arrow-forward.png");
 const BlingLogo = require("../../../assets/icons/bling_logo.png");
@@ -27,12 +29,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 40,
   },
   label: {
-    fontFamily: "Inter",
+    fontFamily: AppFontFamily.INTER_BOLD,
     fontSize: 14,
     fontWeight: "700",
     lineHeight: 20,
     letterSpacing: 0,
-    color: "#121C2D",
+    color: AppColor.navyText,
   },
   logoContainer: {
     position: "absolute",
@@ -46,7 +48,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: "#4e3997",
+    backgroundColor: AppColor.BlueMagenta,
     borderRadius: 4,
     display: "flex",
     flexDirection: "row",
@@ -54,10 +56,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   loginText: {
-    color: "#FFFFFF",
+    color: AppColor.white,
     textAlign: "center",
-    weight: 600,
-    size: 14,
+    fontWeight: 600,
+    fontSize: 14,
   },
   arrowForward: {
     width: 20,
@@ -77,15 +79,15 @@ const styles = StyleSheet.create({
     paddingLeft: 4,
     lineHeight: 20,
     fontSize: 14,
-    color: "#D61F1F",
+    color: AppColor.redDark,
   },
   withBorder: {
-    backgroundColor: "white",
-    borderColor: "#4e3997",
+    backgroundColor: AppColor.white,
+    borderColor: AppColor.BlueMagenta,
     borderWidth: 1,
   },
   textColorMain: {
-    color: "#4e3997",
+    color: AppColor.BlueMagenta,
   },
 });
 

@@ -14,6 +14,7 @@ const ToggleClientInputButton: React.FC<Props> = ({
   onPress,
   recipientType,
 }) => (
+  //@ts-ignore
   <Button disabled={disabled} size={96} onPress={onPress}>
     <Image source={TypeSource} resizeMode="contain" style={styles.image} />
     <Text style={styles.text}>

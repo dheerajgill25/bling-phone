@@ -16,6 +16,7 @@ import { AppFontFamily } from "../theme/AppFontFamily";
 import { navigationRef } from "../util/navigation";
 import { Icon } from "react-native-paper";
 import { setHeaderData } from "../store/ChatList";
+import { AppColor } from "../theme/AppColor";
 
 const { width } = Dimensions.get("window");
 
@@ -122,18 +123,18 @@ const styles = StyleSheet.create({
   },
   card: {
     width: width,
-    backgroundColor: "#ffffff",
+    backgroundColor: AppColor.white,
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
     overflow: "hidden",
     elevation: 12,
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.24,
     shadowRadius: 32,
   },
   statusBar: {
-    backgroundColor: "#4b5563",
+    backgroundColor: AppColor.gray700,
     paddingHorizontal: 16,
     paddingVertical: 8,
     flexDirection: "row",
@@ -145,12 +146,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   time: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 14,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   statusBadge: {
-    backgroundColor: "#6b7280",
+    backgroundColor: AppColor.slate600,
     width: 20,
     height: 20,
     borderRadius: 10,
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   statusBadgeText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 10,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
@@ -168,18 +169,18 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statusText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 12,
     marginLeft: 6,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   header: {
-    backgroundColor: "#f8fafc",
+    backgroundColor: AppColor.gray50,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#e2e8f0",
+    borderBottomColor: AppColor.gray200,
     flexDirection: "row",
     justifyContent: "space-between",
   },
@@ -192,24 +193,24 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 6,
-    backgroundColor: "#8b5cf6",
+    backgroundColor: AppColor.violet500,
     justifyContent: "center",
     alignItems: "center",
     fontFamily: AppFontFamily.INTER_BOLD,
   },
   appIconText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 12,
     fontWeight: "bold",
   },
   appName: {
     fontSize: 12,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
-    color: "#374151",
+    color: AppColor.gray800,
   },
   notificationTime: {
     fontSize: 10,
-    color: "#6b7280",
+    color: AppColor.slate600,
     marginTop: 2,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   closeText: {
-    color: "#9ca3af",
+    color: AppColor.gray400,
     fontSize: 12,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
@@ -240,12 +241,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#8b5cf6",
+    backgroundColor: AppColor.violet500,
     justifyContent: "center",
     alignItems: "center",
   },
   avatarText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 14,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
   },
@@ -253,17 +254,17 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -4,
     right: -4,
-    backgroundColor: "#ef4444",
+    backgroundColor: AppColor.danger,
     borderRadius: 9,
     width: 18,
     height: 18,
     justifyContent: "center",
     alignItems: "center",
-    borderColor: "#fff",
+    borderColor: AppColor.white,
     borderWidth: 2,
   },
   unreadBadgeText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 10,
     fontFamily: AppFontFamily.INTER_BOLD,
   },
@@ -274,21 +275,21 @@ const styles = StyleSheet.create({
   senderName: {
     fontSize: 14,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
-    color: "#1f2937",
+    color: AppColor.gray900,
     marginBottom: 4,
   },
   messageText: {
     fontSize: 14,
-    color: "#4b5563",
+    color: AppColor.gray700,
     lineHeight: 20,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   moreMessages: {
     fontSize: 12,
-    color: "#8b5cf6",
+    color: AppColor.violet500,
     fontFamily: AppFontFamily.INTER_MEDIUM,
     marginTop: 4,
   },
-});
+}); 
 
 export default Toaster;

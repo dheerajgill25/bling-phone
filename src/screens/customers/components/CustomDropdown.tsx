@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../../components/UI/AppText";
+import { AppColor } from "../../../theme";
 
 interface DropdownProps {
   data: Array<{ label: string; value: string }>;
@@ -42,7 +43,7 @@ const Dropdown: React.FC<DropdownProps> = ({
         onPress={() => setVisible(true)}
       >
         <AppText style={styles.dropdownText}>{selectedLabel}</AppText>
-        <Icon name="chevron-down" size={16} color={"#000"} />
+        <Icon name="chevron-down" size={16} color={AppColor.black} />
       </TouchableOpacity>
 
       <Modal transparent={true} visible={visible} animationType="fade">
@@ -73,16 +74,16 @@ const styles = StyleSheet.create({
   dropdownButton: {
     padding: 10,
     borderWidth: 1,
-    borderColor: "#D0D5DD",
+    borderColor: AppColor.inputBorder,
     borderRadius: 8,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   dropdownText: {
     fontSize: 16,
-    color: "#000",
+    color: AppColor.black,
   },
   modalOverlay: {
     flex: 1,
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     margin: 20,
-    backgroundColor: "white",
+    backgroundColor:AppColor.white,
     borderRadius: 10,
     padding: 10,
     maxHeight: 300,
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   dropdownItem: {
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: AppColor.greyCCC,
   },
   itemText: {
     fontSize: 16,

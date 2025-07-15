@@ -1,5 +1,6 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { AppColor } from "../theme";
 
 type InheritedTouchableOpacityProps = Pick<
   TouchableOpacity["props"],
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     justifyContent: "center",
     alignItems: "center",
-    borderColor: "#AEB3BB3D",
+    borderColor:AppColor.greyBorder,
   },
 });
 

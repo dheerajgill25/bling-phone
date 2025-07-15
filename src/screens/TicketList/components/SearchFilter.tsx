@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   imgTextContainer: {
     rowGap: 15,
-    borderBottomColor: "#AEB3BB3D",
+    borderBottomColor: AppColor.greyBorder,
     paddingBottom: 30,
     borderBottomWidth: 2,
     width: "100%",

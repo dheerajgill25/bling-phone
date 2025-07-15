@@ -10,13 +10,14 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
+import { AppColor } from "../../../theme/AppColor";
 
 const colors = {
-  primary: "#7C54F7",
-  background: "#FFFFFF",
-  textPrimary: "#000000",
-  textSecondary: "#344054",
-  borderColor: "#EAECF0",
+  primary: AppColor.purple,
+  background: AppColor.white,
+  textPrimary: AppColor.black,
+  textSecondary: AppColor.Charcoal,
+  borderColor: AppColor.lightGrey,
   placeholderText: "gray",
   iconColor: "gray",
 };
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderColor: "#EAECF0",
+    borderColor: AppColor.lightGrey,
   },
   cancelButton: {
     flex: 1,

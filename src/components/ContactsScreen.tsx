@@ -195,11 +195,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 10,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
   },
   searchInput: {
     height: 40,
-    borderColor: "#ccc",
+    borderColor: AppColor.greyCCC,
     borderWidth: 1,
     borderRadius: 8,
     paddingLeft: 10,
@@ -219,12 +219,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: AppColor.greyCCC,
     paddingVertical: 5,
   },
   noContactsText: {
     textAlign: "center",
-    color: "#000",
+    color: AppColor.black,
     fontSize: 16,
   },
 });

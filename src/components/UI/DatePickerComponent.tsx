@@ -86,14 +86,14 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#CAD3DF",
+    borderColor: AppColor.lightBlueGray,
     borderRadius: 5,
     paddingRight: 10,
     height: 40,
   },
   placeholderStyle: {
     fontSize: 16,
-    color: "#CDCDCD",
+    color: AppColor.silver,
     marginHorizontal: 10,
   },
   textStyle: {

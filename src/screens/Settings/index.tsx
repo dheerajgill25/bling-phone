@@ -5,10 +5,9 @@ import {
   ScrollView,
   Text,
   TouchableOpacity,
-} from "react-native";
-import CustomSwitch from "react-native-custom-switch-new";
+} from "react-native"; 
 import { Icon } from "react-native-paper";
-import { AppFontFamily } from "../../theme";
+import { AppColor, AppFontFamily } from "../../theme";
 import { showToast } from "../../store/toast";
 import { useDispatch, useSelector } from "react-redux";
 import { setVoicemailState } from "../../store/voice/voicemailSlice";
@@ -81,11 +80,12 @@ const SettingsRow: React.FC<SettingsRowProps> = ({
           <Switch
           value={switchValue}
           disabled={disabled}
+          //@ts-ignore
           onValueChange={() => onSwitchChange(!switchValue)}  
-          backgroundInactive="#ccc"          
-          backgroundActive="#90ee90"         
-          circleInActiveColor="#fff"         
-          circleActiveColor="#fff"           
+          backgroundInactive={AppColor.greyCCC}          
+          backgroundActive={AppColor.greenPastel}         
+          circleInActiveColor={AppColor.white}         
+          circleActiveColor={AppColor.white}           
           circleSize={23}                    
           barHeight={25}                     
           switchWidthMultiplier={2}          
@@ -346,7 +346,7 @@ const SettingsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F2F2F7",
+    backgroundColor: AppColor.iosBackground,
   },
   content: {
     paddingVertical: 20,
@@ -356,23 +356,23 @@ const styles = StyleSheet.create({
   titleText: {
     fontSize: 17,
     fontWeight: "600",
-    color: "#000000",
+    color: AppColor.black,
   },
   bodyText: {
     fontSize: 15,
     fontWeight: "400",
-    color: "#000000",
+    color: AppColor.black,
   },
   captionText: {
     fontSize: 13,
     fontWeight: "400",
-    color: "#8E8E93",
+    color: AppColor.iosGray,
     lineHeight: 18,
   },
   sectionText: {
     fontSize: 13,
     fontWeight: "400",
-    color: "#8E8E93",
+    color: AppColor.iosGray,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
@@ -400,12 +400,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     minHeight: 44,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#C6C6C8",  
-    backgroundColor: "#FFFFFF",
+    borderBottomColor: AppColor.amber600,  
+    backgroundColor: AppColor.white,
     borderRadius: 10,
   },
   disabledSubtitle: {
-    color: "#d97706", // amber-600 or warning-like
+    color: AppColor.amber600, // amber-600 or warning-like
     fontStyle: "italic",
   },
   leftContent: {
@@ -429,23 +429,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   rightText: {
-    color: "#8E8E93",
+    color: AppColor.iosGray,
     marginRight: 8,
   },
   arrowText: {
     fontSize: 17,
-    color: "#C7C7CC",
+    color: AppColor.iosGrayMuted,
     fontWeight: "400",
   },
   highlightedRow: {
-    backgroundColor: "#FFF3F3",
+    backgroundColor: AppColor.lightErrorBg,
   },
   disabledRow: {
     opacity: 0.6,
-    backgroundColor: "#F8F8F8",
+    backgroundColor: AppColor.grayF8,
   },
   disabledText: {
-    color: "#C7C7CC",
+    color: AppColor.iosGrayMuted,
   },
  
   // Enhanced Custom Switch Styles
@@ -467,10 +467,10 @@ const styles = StyleSheet.create({
     width: 27,
     height: 27,
     borderRadius: 13.5,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppColor.white,
     position: "absolute",
     left: 2,
-    shadowColor: "#000000",
+    shadowColor: AppColor.black,
     shadowOffset: {
       width: 0,
       height: 2,

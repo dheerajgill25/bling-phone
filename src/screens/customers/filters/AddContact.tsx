@@ -65,7 +65,7 @@ const AddContact = ({ route }: any) => {
             onPress={navigation.goBack}
             style={style.backButton}
           >
-            <Icon name="arrow-back" size={24} color={"#000"} />
+            <Icon name="arrow-back" size={24} color={AppColor.black} />
           </TouchableOpacity>
           <Text style={style.title}>Customer Details</Text>
         </View>
@@ -332,13 +332,13 @@ const AddContact = ({ route }: any) => {
             icon={"phone"}
             style={style.buttonCall}
             mode="contained"
-            textColor="white"
+            textColor={AppColor.white}
           >
             <AppText>Call</AppText>
           </Button>
           <Button
             style={style.buttonCall}
-            textColor="white"
+            textColor={AppColor.white}
             mode="outlined"
             icon={"message"}
             onPress={() =>
@@ -357,8 +357,8 @@ const AddContact = ({ route }: any) => {
 
 export default AddContact;
 const colors = {
-  primary: "#7C54F7",
-  background: "#FFFFFF",
+  primary: AppColor.purple,
+  background: AppColor.white,
 };
 function useStyle() {
   return StyleSheet.create({
@@ -377,7 +377,7 @@ function useStyle() {
       paddingHorizontal: 16,
       paddingVertical: 10,
       borderBottomWidth: 1,
-      borderColor: "#EAECF0",
+      borderColor: AppColor.lightGrey,
     },
     backButton: {
       flex: 1,
@@ -404,7 +404,7 @@ function useStyle() {
       backgroundColor: colors.background,
       paddingTop: 20,
       borderTopWidth: 1,
-      borderColor: "#EAECF0",
+      borderColor: AppColor.lightGrey,
       gap: 10,
     },
     cancelButton: {

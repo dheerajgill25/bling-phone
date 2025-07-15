@@ -46,3 +46,24 @@ export const updateUserPassword = async (request: any) => {
     method: "POST",
   });
 };
+
+export const getDisplayName = (
+  userData?: any,
+  user?: any
+): string | undefined => {
+  return (
+    userData?.client?.businessName ||
+    userData?.client?.fullName ||
+    user?.name ||
+    undefined
+  );
+};
+
+export const getSplitFullName = (userData?: any, user?: any): string[] => {
+  return (
+    userData?.client?.fullName?.split(" ") ||
+    userData?.client?.businessName?.split(" ") ||
+    user?.name?.split(" ") ||
+    []
+  );
+};

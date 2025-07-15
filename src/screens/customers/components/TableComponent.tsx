@@ -11,6 +11,7 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 import moment from "moment";
 import { navigationRef } from "../../../util/navigation";
 import AppText from "../../../components/UI/AppText";
+import { AppColor } from "../../../theme/AppColor";
 type ClientData = {
   additionalColumns?: any;
   city?: string | null;
@@ -160,10 +161,10 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: AppColor.greyCCC,
     alignItems: "center",
     padding: 12,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: AppColor.grayBackground,
     justifyContent: "space-between",
   },
   headerCell: {
@@ -174,14 +175,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     fontFamily: AppFontFamily.INTER_REGULAR,
-    color: "#475467",
+    color: AppColor.slate700,
   },
   rowContainer: {
     flexDirection: "row",
     alignItems: "center",
     padding: 12,
     borderBottomWidth: 1,
-    borderColor: "#EAECF0",
+    borderColor: AppColor.lightGrey,
     justifyContent: "space-between",
   },
   cell: {},
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: AppFontFamily.INTER_REGULAR,
     lineHeight: 20,
-    color: "#475467",
+    color: AppColor.slate700,
   },
   noResult: {
     flex: 1,
@@ -200,11 +201,11 @@ const styles = StyleSheet.create({
   },
   noResultText: {
     fontSize: 16,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   noResultTextDescription: {
     fontSize: 13,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
 });
 

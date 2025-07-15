@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   checkmark: {
     width: 16,
     height: 16,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     borderRadius: 2,
   },
   label: {

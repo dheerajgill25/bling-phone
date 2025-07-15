@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Modal, StyleSheet, Image, Dimensions } from "react-native";
 import { loaderService } from "../service/LoaderService";
+import { AppColor } from "../theme";
 
 export type Props = { delayMs?: number };
 
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   modalContent: {
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     padding: 20,
     borderRadius: 10,
   },

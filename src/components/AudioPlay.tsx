@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import Sound from "react-native-sound";
+import { AppColor } from "../theme/AppColor";
 
 const AudioPlayer = ({ url }: { url: string }) => {
   const [playing, setPlaying] = useState();
@@ -54,7 +55,7 @@ const AudioPlayer = ({ url }: { url: string }) => {
         <Ionicons
           name={playing ? "ios-pause-outline" : "ios-play-outline"}
           size={36}
-          color={"#fff"}
+          color={AppColor.white}
         />
       </TouchableOpacity>
     </View>
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#000",
+    backgroundColor: AppColor.black,
   },
   playBtn: {
     padding: 20,

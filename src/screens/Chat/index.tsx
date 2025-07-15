@@ -163,7 +163,7 @@ const Chat = () => {
           onChangeText={onChangeSearch}
           value={searchQuery}
           inputStyle={styles.textInput}
-          placeholderTextColor={"#000"}
+          placeholderTextColor={AppColor.black}
           label=""
           containerStyle={{ marginBottom: 10 }}
         />
@@ -212,9 +212,9 @@ const Chat = () => {
 export default Chat;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", position: "relative" },
+  container: { flex: 1, backgroundColor: AppColor.white, position: "relative" },
   heading: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 24,
     lineHeight: 32,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   buttonText: { color: AppColor.white },
-  textInput: { color: "#000000" },
+  textInput: { color: AppColor.black },
   noResult: {
     flex: 1,
     flexDirection: "column",
@@ -242,6 +242,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
-  noResultText: { fontSize: 16, color: "#344054" },
-  noResultTextDescription: { fontSize: 13, color: "#344054" },
+  noResultText: { fontSize: 16, color: AppColor.Charcoal },
+  noResultTextDescription: { fontSize: 13, color: AppColor.Charcoal },
 });

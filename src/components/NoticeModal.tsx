@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import AppText from "./UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
+import { AppColor } from "../theme/AppColor";
 
 const { width } = Dimensions.get("screen");
 
@@ -45,9 +46,9 @@ const styles = StyleSheet.create({
     top: Platform.OS === "ios" ? 120 : 50,
     right: 24,
     width: width * 0.6,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     borderRadius: 8,
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 5,
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
   },
   modalText: {
     fontSize: 12,
-    color: "#000",
+    color: AppColor.black,
     fontFamily: AppFontFamily.INTER_REGULAR,
     textAlign: "center",
   },

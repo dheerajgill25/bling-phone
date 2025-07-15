@@ -16,15 +16,16 @@ import { doAddNewCLink, getClientSummary } from "../../../util/customers";
 import { useSelector } from "react-redux";
 import { State } from "../../../store/app";
 import Busy from "../../../components/Busy";
+import { AppColor } from "../../../theme/AppColor";
 
 const colors = {
-  primary: "#7C54F7",
-  background: "#FFFFFF",
-  textPrimary: "#000000",
-  textSecondary: "#344054",
-  inputBorder: "#D0D5DD",
-  linkColor: "#714AF6",
-  borderColor: "#EAECF0",
+  primary: AppColor.purple,
+  background: AppColor.white,
+  textPrimary: AppColor.black,
+  textSecondary: AppColor.Charcoal,
+  inputBorder: AppColor.inputBorder,
+  linkColor: AppColor.link,
+  borderColor: AppColor.lightGrey,
   placeholderText: "gray",
   iconColor: "gray",
 };
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     paddingTop: 20,
     borderTopWidth: 1,
-    borderColor: "#EAECF0",
+    borderColor: AppColor.lightGrey,
   },
   cancelButton: {
     flex: 1,
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   successText: {
-    color: "#17B26A",
+    color: AppColor.success,
     marginTop: 5,
     fontSize: 10,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,

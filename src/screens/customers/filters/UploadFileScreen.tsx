@@ -10,13 +10,14 @@ import DocumentPicker, {
   types,
 } from "react-native-document-picker";
 import Papa from "papaparse";
+import { AppColor } from "../../../theme/AppColor";
 const colors = {
-  primary: "#7C54F7",
-  white: "#FFFFFF",
-  grey: "#D3D3D3",
-  black: "#000000",
-  borderColor: "#EAECF0",
-  textSecondary: "#475467",
+  primary: AppColor.purple,
+  white: AppColor.white,
+  grey: AppColor.lightGray333,
+  black: AppColor.black,
+  borderColor: AppColor.lightGrey,
+  textSecondary: AppColor.slate700,
 };
 
 const UploadFileScreen = () => {
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     right: 20,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderColor: "#EAECF0",
+    borderColor: AppColor.lightGrey,
   },
   cancelButton: {
     flex: 1,

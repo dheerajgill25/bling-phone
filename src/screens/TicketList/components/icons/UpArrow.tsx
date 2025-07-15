@@ -1,10 +1,11 @@
 import React from "react";
 import Svg, { Path } from "react-native-svg";
+import { AppColor } from "../../../../theme/AppColor";
 
 const UpArrow = () => (
   <Svg width={7} height={10} fill="none">
     <Path
-      stroke="#B42318"
+      stroke={AppColor.error}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.022}

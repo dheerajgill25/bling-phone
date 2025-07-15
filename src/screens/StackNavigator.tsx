@@ -68,8 +68,8 @@ const DrawerContainer = () => {
   const style = useStyle();
 
   const drawerOptions = {
-    drawerActiveTintColor: "#855cf8",
-    drawerInactiveTintColor: "#000",
+    drawerActiveTintColor: AppColor.lavender,
+    drawerInactiveTintColor: AppColor.black,
     swipeEnabled: false,
   };
 
@@ -376,10 +376,10 @@ const useStyle = () =>
           display: "flex",
           flexDirection: "row",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           padding: 16,
           borderBottomWidth: 1,
-          borderBottomColor: "#EAECF0",
+          borderBottomColor: AppColor.lightGrey,
         },
         logo: {
           height: 42,

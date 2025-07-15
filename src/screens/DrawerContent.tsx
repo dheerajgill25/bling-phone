@@ -39,6 +39,8 @@ import { auth, getProfileResType } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import UserRepo from "../service/UserRepo";
 import { loaderService } from "../service/LoaderService";
+import { AppColor } from "../theme";
+import { getDisplayName, getSplitFullName } from "../util/profile";
 
 const USER_DATA_KEY = "completeUserData"
 
@@ -50,10 +52,7 @@ export default function DrawerContent(
   const PhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);  
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
-  ); 
-  const currentBusinessId = useSelector(
-    (state: State) => state.appUser.currentBusinessId
-  ); 
+  );  
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
   const dispatch = useDispatch();
@@ -130,10 +129,7 @@ export default function DrawerContent(
 
   useEffect(() => {
     if (user && user.status === "fulfilled" && user?.name) {
-      const [firstName = "", lastName = ""] = 
-        userData?.client?.fullName?.split(" ") ||
-        userData?.client?.businessName?.split(" ") ||
-        user?.name?.split(" ");
+      const [firstName = "", lastName = ""] = getSplitFullName(userData, user);
       setUserInitials({
         first: firstName.charAt(0),
         last: lastName.charAt(0),
@@ -267,7 +263,7 @@ export default function DrawerContent(
                   : item.username || item.fullName || "Unnamed"}
               </Text>
             </View>
-            {isSelected && <Icon source="check-circle" color="#fff" size={20} />}
+            {isSelected && <Icon source="check-circle" color={AppColor.white} size={20} />}
           </View>
         </Pressable>
       );
@@ -299,15 +295,13 @@ export default function DrawerContent(
           )}
           <View style={style.detail}>
             <AppText style={style.name}> 
-              {user.status === "fulfilled" && (
-                userData?.client?.businessName || 
-                userData?.client?.fullName || user?.name)}
+              {user.status === "fulfilled" && getDisplayName(userData, user)}
             </AppText>
             <AppText style={style.email}>  
               { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (
               <><Icon
               source="phone" 
-              color="#fff"
+              color={AppColor.white}
               size={12}
             /> <AppText style={style.email}> Your Bling Phone Number </AppText></>
             )}  
@@ -316,7 +310,7 @@ export default function DrawerContent(
           {combinedUserList.length > 1 && (
             <Icon
               source={modalVisible ? "menu-up" : "menu-down"}
-              color="#fff"
+              color={AppColor.white}
               size={20}
             />
           )}
@@ -370,7 +364,7 @@ function useStyle() {
     () =>
       StyleSheet.create({
         fill: { flex: 1 },
-        container: { backgroundColor: "#4e3896" },
+        container: { backgroundColor: AppColor.darkPurple },
         logoWrapper: {
           width: "100%",
           paddingHorizontal: 5,
@@ -380,15 +374,15 @@ function useStyle() {
         logo: {
           height: 32,
           width: 142,
-          tintColor: "white",
+          tintColor: AppColor.white,
           maxWidth: "100%",
           marginTop: 10,
         },
         wrapper: {
           padding: 10,
           marginBottom: 15,
-          backgroundColor: "#6A4E88",
-          shadowColor: "#fff",
+          backgroundColor: AppColor.royalPurple,
+          shadowColor: AppColor.yellow200,
           shadowOpacity: 0.1,
           shadowRadius: 4,
           elevation: 5,
@@ -396,23 +390,23 @@ function useStyle() {
         name: {
           marginBottom: 5,
           fontSize: 15,
-          color: "white",
+          color: AppColor.white,
           fontFamily: AppFontFamily.INTER_SEMI_BOLD,
         },
         email: {
-          color: "white",
+          color: AppColor.white,
           fontSize: 13,
           letterSpacing: 0.5,
         },
 
         businessIndicator: {
-          color: "#fef08a",
+          color: AppColor.yellow200,
           fontSize: 11,
           fontStyle: "italic",
           marginTop: 2,
         },
         nameWrapper: {
-          backgroundColor: "#855cf8",
+          backgroundColor: AppColor.lavender,
           padding: 15,
           borderRadius: 50,
           height: 50,
@@ -429,7 +423,7 @@ function useStyle() {
           alignItems: "center",
         },
         nameIcon: {
-          color: "white",
+          color: AppColor.white,
           fontSize: 15,
           letterSpacing: 0.5,
           textAlign: "center",
@@ -437,7 +431,7 @@ function useStyle() {
         },
         versionText: {
           fontFamily: AppFontFamily.INTER_MEDIUM,
-          color: "gray",
+          color: AppColor.gray500,
           letterSpacing: 0.6,
           textAlign: "center",
           fontSize: 13,
@@ -456,15 +450,15 @@ function useStyle() {
           zIndex: 1000,
         },
         modalOverlay: {
-          flex: 1, 
+          flex: 1,
           justifyContent: "flex-start",
           paddingTop: 120,
           paddingHorizontal: 16,
         },
         modalContent: {
-          backgroundColor: "#614DA6",
+          backgroundColor: AppColor.deepViolet,
           borderRadius: 12,
-          shadowColor: "#000",
+          shadowColor: AppColor.black,
           shadowOffset: {
             width: 3,
             height: 0,
@@ -511,13 +505,13 @@ function useStyle() {
           width: 40,
           height: 40,
           borderRadius: 20,
-          backgroundColor: "#7c3aed",
+          backgroundColor: AppColor.violet700,
           justifyContent: "center",
           alignItems: "center",
           marginRight: 12,
         },
         modalAvatarText: {
-          color: "#fff",
+          color: AppColor.white,
           fontSize: 16,
           fontWeight: "600",
         },
@@ -525,7 +519,7 @@ function useStyle() {
           flex: 1,
         },
         modalUserName: {
-          color: "#fff",
+          color: AppColor.white,
           fontSize: 16,
           fontWeight: "500",
           fontFamily: AppFontFamily.INTER_MEDIUM,
@@ -533,4 +527,4 @@ function useStyle() {
       }),
     []
   );
-}
+} 

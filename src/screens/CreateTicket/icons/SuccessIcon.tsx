@@ -1,15 +1,16 @@
 import React from "react";
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from "react-native-svg";
+import { AppColor } from "../../../theme/AppColor";
 
 const SuccessIcon = () => {
   return (
     <Svg width="51" height="50" viewBox="0 0 51 50" fill="none">
-      <Circle cx="25.0898" cy="25" r="25" fill="#81C771" fillOpacity="0.3" />
+      <Circle cx="25.0898" cy="25" r="25" fill={AppColor.greenSuccess} fillOpacity="0.3" />
       <Circle
         cx="25.09"
         cy="24.9999"
         r="19.697"
-        fill="#81C771"
+        fill={AppColor.greenSuccess}
         fillOpacity="0.84"
       />
       <G clipPath="url(#clip0_369_989)">

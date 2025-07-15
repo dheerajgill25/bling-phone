@@ -32,16 +32,16 @@ const WarmLeads = require("../../../assets/new/warm_leads.png");
 const NotSelected = require("../../../assets/new/not_selected.png");
 
 const colors = {
-  background: "#fff",
-  headerText: "#000",
-  statBoxBackground: "#F0F0F0",
+  background: AppColor.white,
+  headerText: AppColor.black,
+  statBoxBackground: AppColor.FlashWhite,
   statBoxBorder: "rgba(234, 236, 240, 1)",
-  statNumber: "#101828",
-  statLabel: "#475467",
-  searchInputBorder: "#ccc",
-  searchButtonBackground: "#7C54F7",
-  searchButtonText: "#fff",
-  paginationBackground: "#fff",
+  statNumber: AppColor.darkJungleGreen,
+  statLabel: AppColor.slate700,
+  searchInputBorder: AppColor.greyCCC,
+  searchButtonBackground: AppColor.purple,
+  searchButtonText: AppColor.white,
+  paginationBackground: AppColor.white,
 };
 
 const CustomerContainer: React.FC = ({ route }: any) => {

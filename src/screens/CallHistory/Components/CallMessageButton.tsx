@@ -48,7 +48,7 @@ function useStyle() {
       paddingVertical: 15,
       paddingHorizontal: 20,
       borderRadius: 5,
-      backgroundColor: "#F7F5FF99",
+      backgroundColor: AppColor.purpleLightTranslucent,
       flex: 1,
       marginHorizontal: 5,
       gap: 10,

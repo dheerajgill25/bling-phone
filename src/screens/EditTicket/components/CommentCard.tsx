@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 5,
     marginBottom: 15,
-    borderColor: "#EFEBFF",
+    borderColor: AppColor.lavenderLight,
     shadowColor: "rgba(16, 24, 40, 0.051)",
     shadowOpacity: 1,
     shadowRadius: 2,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
       height: 1,
     },
     padding: 15,
-    backgroundColor: "#EFEBFF",
+    backgroundColor: AppColor.lavenderLight,
   },
   topView: {
     flexDirection: "row",
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 100,
-    backgroundColor: "#845DF4",
+    backgroundColor: AppColor.blueTextLink,
     marginRight: 10,
   },
   cardTitle: {
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   bottomView: {
     backgroundColor: AppColor.white,
-    borderColor: "#D0D5DD",
+    borderColor: AppColor.inputBorder,
     borderRadius: 5,
     padding: 10,
     marginTop: 14,

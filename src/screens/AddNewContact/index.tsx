@@ -612,12 +612,12 @@ function useStyle() {
       fontSize: 18,
       fontFamily: AppFontFamily.INTER_MEDIUM,
       marginTop: 10,
-      color: "#344054",
+      color: AppColor.Charcoal,
     },
     textSubtitle: {
       fontSize: 14,
       fontFamily: AppFontFamily.INTER_REGULAR,
-      color: "#344054",
+      color: AppColor.Charcoal,
     },
   });
 }

@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   btnGroup: {
     backgroundColor: AppColor.white,
     padding: 20,
-    borderTopColor: "#eee",
+    borderTopColor: AppColor.lightGreyEEE,
     flexDirection: "row",
     justifyContent: "space-between",
     borderTopWidth: 1,

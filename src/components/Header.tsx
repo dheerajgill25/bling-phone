@@ -59,7 +59,7 @@ const ChatHeader = () => {
             navigationRef.navigate("ChatSupport");  
           }}
         >
-          <Icon name="arrow-back" size={20} color={"#4e3896"} />
+          <Icon name="arrow-back" size={20} color={AppColor.darkPurple} />
         </TouchableOpacity>
         <View style={styles.row}>
           <View style={styles.middle}>
@@ -106,7 +106,7 @@ const ChatHeader = () => {
             }}
             disabled={isDisabled}
           >
-            <Icon name="call-outline" size={30} color={"#4e3896"} />
+            <Icon name="call-outline" size={30} color={AppColor.darkPurple} />
           </TouchableOpacity>
         </View>
       </View>
@@ -121,10 +121,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 15,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     height: 70,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
   },
   row: {
     flex: 1,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   userThumbanil: {
-    backgroundColor: "#D7D7D7",
+    backgroundColor:   AppColor.lightSilver ,
     justifyContent: "center",
     alignItems: "center",
     flex: 1,
@@ -156,16 +156,16 @@ const styles = StyleSheet.create({
     paddingLeft: 15,
   },
   CompanyName: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 12,
   },
   userName: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 15,
     fontFamily: AppFontFamily.INTER_BOLD,
   },
   number: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 18,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },

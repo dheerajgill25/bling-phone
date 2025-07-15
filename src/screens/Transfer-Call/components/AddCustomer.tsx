@@ -156,11 +156,11 @@ const styles = StyleSheet.create({
   },
   modalView: {
     width: 350,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     borderRadius: 10,
     padding: 20,
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   label: {
     alignSelf: "center",
     marginBottom: 5,
-    color: "#666",
+    color:AppColor.gray666,
     fontSize: 14,
   },
   inputRow: {
@@ -191,13 +191,13 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     flex: 1,
     borderWidth: 1,
-    borderColor: "#F2F4F7",
+    borderColor: AppColor.border,
   },
   input: {
     width: "100%",
     height: 40,
     borderWidth: 1,
-    borderColor: "#F2F4F7",
+    borderColor: AppColor.border,
     borderRadius: 5,
     paddingHorizontal: 10,
     marginBottom: 30,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: AppColor.primary,
   },
   addButtonText: {
-    color: "white",
+    color: AppColor.white,
     textAlign: "center",
     fontSize: 16,
   },
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: -15,
     marginBottom: 30,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
 });
 

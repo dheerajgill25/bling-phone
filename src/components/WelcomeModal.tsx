@@ -1,7 +1,7 @@
 import React from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import AppText from "./UI/AppText";
-import { AppFontFamily } from "../theme";
+import { AppColor, AppFontFamily } from "../theme";
 
 interface WelcomeModalProps {
   visible: boolean;
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   modalContainer: {
     width: "80%",
     padding: 20,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     borderRadius: 10,
     elevation: 5,
   },
@@ -60,14 +60,14 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   button: {
-    backgroundColor: "#714AF6", // Customize your button color
+    backgroundColor: AppColor.link, // Customize your button color
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 5,
     alignItems: "center",
   },
   buttonText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 16,
     fontWeight: "bold",
   },

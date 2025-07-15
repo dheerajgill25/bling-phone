@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Button, { type Props as ButtonProps } from "../Button";
 import AppText from "../UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
+import { AppColor } from "../../theme/AppColor";
 
 export type Props = {
   title: string;
@@ -34,7 +35,7 @@ const DialpadButton: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   btnContainer: {
-    backgroundColor: "#F0EBFE",
+    backgroundColor: AppColor.violet100,
     width: 75,
     height: 75,
     borderRadius: 50,
@@ -47,12 +48,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 35,
     fontFamily: AppFontFamily.INTER_MEDIUM,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   subtitle: {
     fontSize: 11,
     fontFamily: AppFontFamily.INTER_THIN,
-    color: "#344054",
+    color: AppColor.Charcoal,
     textTransform: "uppercase",
   },
 });

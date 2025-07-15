@@ -551,7 +551,7 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-
+    console.log("urlWithParams", urlWithParams.searchParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -587,7 +587,7 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("saved urlWithParams", urlWithParams);
+    console.log("saved urlWithParams", urlWithParams.searchParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {

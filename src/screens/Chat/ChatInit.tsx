@@ -119,7 +119,7 @@ const ChatInit = ({
     <Dialog
       style={{
         bottom: Platform.OS == "ios" ? _keyboardHeight - height : 0,
-        backgroundColor: "#fff",
+        backgroundColor: AppColor.white,
       }}
       visible={isVisble}
       onDismiss={onClose}
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     minHeight: Platform.OS == "ios" ? 120 : 50,
     overflow: "hidden",
     height: 230,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
   },
 
   searchInput: {
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderColor: "gray",
     borderWidth: 1,
     paddingHorizontal: 10,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
   },
 
   suggestionItem: {
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
     paddingHorizontal: 20,
   },
   heading: {

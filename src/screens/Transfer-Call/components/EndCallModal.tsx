@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   modalContent: {
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     padding: 20,
     borderRadius: 10,
     width: "80%",
@@ -171,12 +171,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   endCallText: {
-    color: "#C14242",
+    color: AppColor.dangerDark,
     fontWeight: "bold",
     fontSize: 18,
   },
   callBtnContainer: {
-    backgroundColor: "#FAF9FF",
+    backgroundColor: AppColor.ghostWhite,
     padding: 5,
     borderRadius: 10,
     width: "100%",

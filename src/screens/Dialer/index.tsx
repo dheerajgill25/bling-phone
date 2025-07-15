@@ -204,11 +204,11 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderColor: "#D0D5DD",
+    borderColor: AppColor.inputBorder,
     marginHorizontal: 100,
   },
   pasteText: {
-    color: "#714AF6",
+    color:AppColor.link,
     fontSize: 18,
   },
   loaderContainer: {
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   asistentText: {
     fontSize: 14,
-    color: "#4b5563",
+    color: AppColor.gray700,
     lineHeight: 16,
     fontFamily: AppFontFamily.INTER_MEDIUM,
     textAlign: "center"
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
     borderColor: AppColor.primary,
   },
   restartButtonText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 18,
     fontWeight: "bold",
   },

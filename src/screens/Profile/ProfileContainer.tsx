@@ -208,7 +208,7 @@ const ProfileContainer: React.FC = () => {
                     </>
                   }
                   <View style={style.iconUpload}>
-                    <Ionicons name="arrow-up-sharp" size={18} color="white" />
+                    <Ionicons name="arrow-up-sharp" size={18} color={AppColor.white} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -316,12 +316,12 @@ const useStyle = () =>
           fontSize: 18,
           fontFamily: AppFontFamily.INTER_MEDIUM,
           marginTop: 10,
-          color: "#344054",
+          color: AppColor.Charcoal,
         },
         textSubtitle: {
           fontSize: 14,
           fontFamily: AppFontFamily.INTER_REGULAR,
-          color: "#344054",
+          color: AppColor.Charcoal,
         },
         changeText: {
           color: AppColor.link,
@@ -356,7 +356,7 @@ const useStyle = () =>
           height: 24,
           width: 24,
           borderRadius: 15,
-          backgroundColor: "#344054",
+          backgroundColor: AppColor.Charcoal,
           flexDirection: "row",
           justifyContent: "center",
           alignItems: "center",

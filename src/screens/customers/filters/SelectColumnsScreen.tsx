@@ -6,6 +6,7 @@ import AppText from "../../../components/UI/AppText";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
+import { AppColor } from "../../../theme/AppColor";
 const SelectColumnsScreen = () => {
   const navigation = useNavigation();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
@@ -75,19 +76,19 @@ const SelectColumnsScreen = () => {
   );
 };
 const colors = {
-  primary: "#7C54F7",
-  white: "#FFFFFF",
-  grey: "#D3D3D3",
-  black: "#000000",
-  borderColor: "#EAECF0",
-  textSecondary: "#475467",
+  primary: AppColor.purple,
+  white: AppColor.white,
+  grey: AppColor.lightGray333,
+  black: AppColor.black,
+  borderColor: AppColor.lightGrey,
+  textSecondary: AppColor.slate700,
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
   },
   buttonContainer: {
     flexDirection: "row",
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#344054",
+    color: AppColor.Charcoal,
     marginBottom: 6,
   },
   dropdownSection: {

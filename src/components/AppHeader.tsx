@@ -84,7 +84,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     },
     {
       label: "Settings",
-      icon: <Icon size={16} name="settings" color="#000" />,
+      icon: <Icon size={16} name="settings" color={AppColor.black} />,
       onPress: () => {
         navigationRef.navigate("Settings");
         setMenuVisible(false);
@@ -169,7 +169,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
            }}
          >
             <FontAwesome5 name="robot" iconStyle="solid" 
-            color="#714AF6"  />
+            color={AppColor.link}  />
             </TouchableOpacity>
         )}
        {/* <TouchableOpacity
@@ -181,7 +181,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
           <FontAwesome5
             name="voicemail"
             iconStyle="solid"
-            color= "#714AF6" 
+            color= {AppColor.link}
           />
         </TouchableOpacity> */}
         <TouchableOpacity
@@ -254,7 +254,7 @@ const useStyle = () =>
           backgroundColor: AppColor.white,
           padding: 16,
           borderBottomWidth: 1,
-          borderBottomColor: "#EAECF0",
+          borderBottomColor: AppColor.lightGrey,
         },
         logo: {
           height: 32,
@@ -271,15 +271,15 @@ const useStyle = () =>
           top: Platform.OS === "ios" ? 120 : 50,
           right: 16,
           width: width * 0.5,
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           borderRadius: 8,
-          shadowColor: "#000",
+          shadowColor: AppColor.black,
           shadowOpacity: 0.1,
           shadowRadius: 4,
           elevation: 5,
         },
         menu: {
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           borderRadius: 8,
           paddingVertical: 8,
         },
@@ -292,7 +292,7 @@ const useStyle = () =>
         menuLabel: {
           marginLeft: 8,
           fontSize: 16,
-          color: "#333",
+          color: AppColor.grey333,
         },
         icons: {
           height: 20,
@@ -302,7 +302,7 @@ const useStyle = () =>
           height: 16,
           width: 16,
           marginTop: 2,
-          color: "#000",
+          color: AppColor.black,
         },
         icon_container: {
           display: "flex",
@@ -316,9 +316,9 @@ const useStyle = () =>
           top: Platform.OS === "ios" ? 120 : 50,
           right: 24,
           width: width * 0.6,
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           borderRadius: 8,
-          shadowColor: "#000",
+          shadowColor: AppColor.black,
           shadowOpacity: 0.1,
           shadowRadius: 4,
           elevation: 5, 
@@ -326,7 +326,7 @@ const useStyle = () =>
         },
         modalText: {
           fontSize: 12,
-          color: "#000",
+          color: AppColor.black,
           fontFamily: AppFontFamily.INTER_REGULAR,
           textAlign:"center"
         }, 
