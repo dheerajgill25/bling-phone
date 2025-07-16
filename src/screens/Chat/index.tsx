@@ -12,7 +12,7 @@ import {
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { appDispatch, State } from "../../store/app";
-import { useIsFocused, useRoute } from "@react-navigation/native";
+import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -44,15 +44,24 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
+  const navigation = useNavigation(); 
   const clientId = userData?.client?.id
-  const currentRoute = useRoute();
-
+  const currentRoute = useRoute(); 
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
   }, [isFocus, currentRoute]);
  
+  useEffect(() => {
+  const unsubscribe = navigation.addListener('focus', () => {
+    appDispatch(setHeaderData(null));
+    console.log("ChatSupport re-focused — headerData cleared.");
+  });
+
+  return unsubscribe;
+}, []);
+
   useEffect(() => {
     if (
       (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") &&

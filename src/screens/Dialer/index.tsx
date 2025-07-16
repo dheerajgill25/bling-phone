@@ -27,13 +27,13 @@ import { showAlert } from "../../components/Alert";
 import VoipPushNotification from "react-native-voip-push-notification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import SocketService from "../../service/socketService";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import { setFeaturesError, setFeaturesSuccess } from "../../store/featuresSlice";
+import { AppFontFamily } from "../../theme/AppFontFamily"; 
 import { defaultUrl } from "../../util/fetch";
 import UserRepo from "../../service/UserRepo";
 
 const Dialer: React.FC = () => {
-  const PasteIcon = require("../../../assets/icons/clipboard.png");
+  const PasteIcon = require("../../../assets/icons/clipboard.png"); 
+  const dispatch = useDispatch();
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData) 
@@ -68,8 +68,7 @@ const Dialer: React.FC = () => {
   useEffect(() => {
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
   }, [clientId, user?.userId])
- 
-
+  
   const handleRestartApp = () => {
      
     appDispatch(setFirstTimeLoad(false));
@@ -105,6 +104,7 @@ const Dialer: React.FC = () => {
       outgoing.number.setValue(cleanedText);
     }
   };
+
   const backspaceButton = React.useMemo(
     () =>
       dialpad.backspace.isDisabled ? (

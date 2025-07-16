@@ -30,8 +30,7 @@ import {
   setUserData,
   setPlanEndDate,
 } from "../store/appUser";
-import { loginAndRegisterSlice } from "../store/loginAndRegister";
-import { setFeaturesSuccess } from "../store/featuresSlice";
+import { loginAndRegisterSlice } from "../store/loginAndRegister"; 
 import { defaultUrl } from "../util/fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getQuery } from "../util/query";
@@ -146,12 +145,8 @@ export default function DrawerContent(
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const dialerData = await response.json();
- 
-      dispatch(appendDialerDataToUser(dialerData));
- 
-      dispatch(setFeaturesSuccess(dialerData));
- 
+      const dialerData = await response.json(); 
+      dispatch(appendDialerDataToUser(dialerData));   
     } catch (err) {
       console.error("❌ Error calling Dialer API:", err);
     }

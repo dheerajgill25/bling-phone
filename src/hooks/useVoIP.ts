@@ -267,6 +267,7 @@ const useVoIP = () => {
   ) => {
     const data = remoteMessage?.data;
     const _user = await AsyncStorage.getItem("loggedInUser");
+    console.log("notification", headerData);
     // const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
     const currentRouteName = navigationRef.current?.getCurrentRoute();

@@ -27,7 +27,7 @@ import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { setPersonChatList } from "../../store/ChatList";
+import { setHeaderData, setPersonChatList } from "../../store/ChatList";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
@@ -48,9 +48,9 @@ const ChatSupport = ({ route }: any) => {
   const userData = useSelector((state: State) => state.appUser.userData); 
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
-  ); 
-  const flatListRef = useRef<FlatList>(null);
-  let data = headerData; 
+  );
+   let data = headerData; 
+  const flatListRef = useRef<FlatList>(null); 
   const [currentPage, setCurrentPage] = useState(0);
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -66,6 +66,7 @@ const ChatSupport = ({ route }: any) => {
   const [inputHeight, setInputHeight] = useState(40);
 
   const navigation = useNavigation(); 
+  
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) { 
       auth.getChatDetails(
@@ -77,6 +78,7 @@ const ChatSupport = ({ route }: any) => {
       setCurrentPage(0)
     }
   }; 
+
   useEffect(() => {
     getChats();
     setShowImageModal(false);
@@ -91,11 +93,13 @@ const ChatSupport = ({ route }: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]); 
+
   useEffect(() => {
     const backAction = () => { 
       const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
 
       if (currentRoute === 'ChatDetails') {
+        //@ts-ignore
       navigation.navigate('ChatSupport');  
       return true;    }
       return false; 
@@ -212,6 +216,7 @@ const ChatSupport = ({ route }: any) => {
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
+      //@ts-ignore
       if (currentPage < totalRows) {
         let cPage = (currentPage + 1)
         setCurrentPage(prev => prev + 1);
@@ -300,7 +305,7 @@ const ChatSupport = ({ route }: any) => {
             renderItem={({ item, index }) => {
               return (
                 <>
-                  {data && data.username == "WEB CHAT" && index < 1 && (
+                  {data && data?.username == "WEB CHAT" && index < 1 && (
                     <AppText style={styles.text}>
                       New web chat request to know more about the company
                     </AppText>
@@ -310,12 +315,12 @@ const ChatSupport = ({ route }: any) => {
                       <View
                         style={[
                           styles.chatTextLeftWrap,
-                          data && data.username == "WEB CHAT" && styles.blueBg,
+                          data && data?.username == "WEB CHAT" && styles.blueBg,
                         ]}
                       >
                         {item?.textType === "SMS" && (
                           <React.Fragment>
-                            {data.username == "WEB CHAT" ? (
+                            {data?.username == "WEB CHAT" ? (
                               <AppText style={styles.whiteColor}>
                                 {item?.message}
                               </AppText>
