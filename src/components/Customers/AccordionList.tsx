@@ -1,7 +1,7 @@
 import React from "react";
 import { ScrollView, StyleSheet, ViewStyle } from "react-native";
 import { List } from "react-native-paper";
-import AppText from "../../../components/UI/AppText";
+import AppText from "../UI/AppText";
 
 interface AccordionListProps {
   title: string;

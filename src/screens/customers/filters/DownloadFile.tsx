@@ -1,15 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  Platform,
-  KeyboardAvoidingView,
-  Linking,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform, KeyboardAvoidingView, Linking, } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Share from "react-native-share";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
@@ -17,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import AppText from "../../../components/UI/AppText";
 import { getCustomerTableData } from "../../../util/customers";
 import RNFS from "react-native-fs";
+
 const colors = {
   primary: "#7C54F7",
   background: "#FFFFFF",
@@ -57,6 +48,7 @@ const DownloadScreen = () => {
 
     return headers + rows;
   };
+
   const downloadCSV = async () => {
     const csvData = convertToCSV(customerData?.content || []);
     if (!csvData) {
@@ -91,6 +83,7 @@ const DownloadScreen = () => {
       Alert.alert("Error", "Failed to save or open the file.");
     }
   };
+  
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,

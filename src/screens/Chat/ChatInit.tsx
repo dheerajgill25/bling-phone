@@ -1,12 +1,4 @@
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Dimensions,
-  Platform,
-  Keyboard,
-} from "react-native";
+import { View, StyleSheet, FlatList, TouchableOpacity, Dimensions, Platform, Keyboard, } from "react-native";
 import React, { useState } from "react";
 import { Modal, TextInput, Dialog } from "react-native-paper";
 import { auth } from "../../util/auth";
@@ -20,6 +12,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import { useKeyboard } from "../../hooks/useKeyboard";
 import { showAlert } from "../../components/Alert";
 import { useHeaderHeight } from "@react-navigation/elements";
+
 const ChatInit = ({
   isVisble,
   onClose,
@@ -58,16 +51,19 @@ const ChatInit = ({
     setQuery(text);
     setPhoneNumber(text);
   };
+
   const extractNumber = (input: string): string | null => {
     const match = input?.match(/\((\d+)\)/);
     return match ? match[1] : input;
   };
+
   const handleSelectSuggestion = (item: any) => {
     const extractedNumber = extractNumber(item);
     setPhoneNumber(String(extractedNumber));
     setQuery(item);
     setSuggestions([]);
   };
+
   const handleSend = () => {
     let _phone = `+${phoneNumber}`;
     if (_phone && _phone.length >= 10 && message) {
@@ -113,8 +109,10 @@ const ChatInit = ({
     ];
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
+
   const height = useHeaderHeight();
   const _keyboardHeight = bottom > 0 ? bottom : keyboardHeight / 2;
+  
   return (
     <Dialog
       style={{

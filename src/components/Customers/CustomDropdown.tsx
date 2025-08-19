@@ -1,15 +1,7 @@
 import React, { useState } from "react";
-import {
-  Modal,
-  TouchableOpacity,
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  TouchableWithoutFeedback,
-} from "react-native";
+import {  Modal,  TouchableOpacity,  View,  Text,  FlatList,  StyleSheet,  TouchableWithoutFeedback,} from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
-import AppText from "../../../components/UI/AppText";
+import AppText from "../UI/AppText";
 
 interface DropdownProps {
   data: Array<{ label: string; value: string }>;

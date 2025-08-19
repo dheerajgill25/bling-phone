@@ -1,18 +1,9 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import {  View,  Text,  ScrollView,  StyleSheet,  TouchableOpacity,  Alert,  KeyboardAvoidingView,  Platform,} from "react-native";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import AppTextInput from "../../../components/UI/AppTextInput";
 import { AppColor } from "../../../theme/AppColor";
 import AppText from "../../../components/UI/AppText";
-import AccordionList from "../components/AccordionList";
+import AccordionList from "../../../components/Customers/AccordionList";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
@@ -56,6 +47,7 @@ const AddContact = ({ route }: any) => {
     name: "",
     phone: "",
   });
+  
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -76,13 +68,14 @@ const AddContact = ({ route }: any) => {
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
+
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
-      console.log(crmDetails);
       data.name = data?.fullName;
       setCrmDetails(data);
     });
   };
+
   const validateInputs = () => {
     const newErrors = {
       firstName: "",
@@ -118,6 +111,7 @@ const AddContact = ({ route }: any) => {
       Alert.alert("Error", "Please fill out all required fields.");
     }
   };
+
   const handlePress = (item: { to: string; recipientType: RecipientType }) => {
     if (!isDisabled) {
       setIsDisabled(true);
@@ -150,6 +144,7 @@ const AddContact = ({ route }: any) => {
     navigation.navigate("Call", {});
     setIsDisabled(false);
   };
+
  const handleLocationChange = (text: string) => {
    const [country, state, zipcode] = text.split(",").map((item) => item.trim());
    setCrmDetails({
@@ -164,6 +159,7 @@ const AddContact = ({ route }: any) => {
      location: text ? "" : prevErrors.location,
    }));
  };
+ 
   const basicInfoInputs = [
     <>
       <AppTextInput

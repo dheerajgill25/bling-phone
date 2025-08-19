@@ -1,24 +1,11 @@
-import React, {
-  useEffect,
-  useState,
-  useRef,
-  useCallback,
-  useMemo,
-} from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import React, { useEffect, useState, useRef, useCallback, useMemo, } from "react";
+import { View, Text, ScrollView, Image, TouchableOpacity, StyleSheet, } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { ActivityIndicator } from "react-native-paper";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { AppColor } from "../../theme";
-import TableComponent from "./components/TableComponent";
-import Pagination from "./components/Pagination";
+import TableComponent from "../../components/Customers/TableComponent";
+import Pagination from "../../components/Customers/Pagination";
 import AppTextInput from "../../components/UI/AppTextInput";
 import AppText from "../../components/UI/AppText";
 import { navigationRef } from "../../util/navigation";
@@ -70,7 +57,6 @@ const CustomerContainer: React.FC = ({ route }: any) => {
         getCrmSummary(),
       ]);
 
-      // Always update state
       setCustomerData({ ...tableResponse });
       setSummaryData({ ...summaryResponse?.data });
 
@@ -84,19 +70,17 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }
   }, [currentPage, firstName, sort]);
 
-  // Reset cache when filters change and fetch new data
   useEffect(() => {
     dataCache.current = { tableData: null, summaryData: null };
     getTableData();
   }, [firstName, currentPage, sort, isFocused]);
 
-  // Handle Search with Debounce
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);
     setTimeout(() => {
       getTableData();
-    }, 800); // 800ms delay
+    }, 800);
   };
 
   const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
@@ -162,11 +146,9 @@ const CustomerContainer: React.FC = ({ route }: any) => {
           </TouchableOpacity>
         </View>
 
-        {/* Customer Table */}
         <TableComponent tableData={customerData?.content} />
       </ScrollView>
 
-      {/* Pagination */}
       {customerData?.content?.length > 0 && (
         <View style={styles.paginationComponent}>
           <Pagination

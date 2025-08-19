@@ -1,15 +1,7 @@
 import React from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-  FlatList,
-  SafeAreaView,
-} from "react-native";
+import {  View,  Text,  TouchableOpacity,  StyleSheet,  Modal,  FlatList,  SafeAreaView,} from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 
 const colors = {
   primary: "#7C54F7",

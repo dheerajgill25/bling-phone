@@ -1,13 +1,6 @@
 import React from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  Modal,
-} from "react-native";
-import DeleteNoteIcon from "./DeleteNoteIcon";
+import { View, Text, TouchableOpacity, StyleSheet, Image, Modal, } from "react-native";
+import DeleteNoteIcon from "../Icons/DeleteNoteIcon";
 
 interface DeleteNoteModalProps {
   isVisible: boolean;

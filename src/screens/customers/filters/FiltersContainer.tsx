@@ -1,12 +1,12 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useLayoutEffect, useState } from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
-import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { navigationRef } from "../../../util/navigation";
-import ModalSortComponent from "../components/ModalSortComponent";
+import ModalSortComponent from "../../../components/Customers/ModalSortComponent";
 import AppText from "../../../components/UI/AppText";
 import AppHeader from "../../../components/AppHeader";
+
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
 const Upload = require("../../../../assets/icons/Upload.png");
@@ -45,6 +45,7 @@ const FiltersContainer = () => {
       header: (props) => <AppHeader {...props} />,
     });
   }, []);
+  
   return (
     <View style={styles.container}>
       <View style={styles.optionsContainer}>

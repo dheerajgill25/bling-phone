@@ -1,26 +1,16 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  TextInput,
-  StyleSheet,
-  SafeAreaView,
-  Image,
-} from "react-native";
+import { Modal, View, Text, TouchableOpacity, FlatList, TextInput, StyleSheet, SafeAreaView, Image, } from "react-native";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
-import { auth } from "../../util/auth";
+import { State } from "../store/app";
+import { auth } from "../util/auth";
 import Icon from "react-native-vector-icons/Ionicons";
-import { navigationRef } from "../../util/navigation";
+import { navigationRef } from "../util/navigation";
 import { DrawerActions } from "@react-navigation/native";
-import AppButton from "../../components/UI/AppButton";
-import { AppColor } from "../../theme/AppColor";
-import { showAlert } from "../../components/Alert";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import UserIcon from "../../components/Icons/User.icon";
+import AppButton from "./UI/AppButton";
+import { AppColor } from "../theme/AppColor";
+import { showAlert } from "./Alert";
+import { AppFontFamily } from "../theme/AppFontFamily";
+import UserIcon from "../components/Icons/User.icon";
 
 interface NewChatModalProps {
   visible: boolean;
@@ -129,7 +119,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
           <Icon name="menu" size={20} color={AppColor.primary} />
         </TouchableOpacity>
         <Image
-          source={require("../../../assets/icons/logo.png")}
+          source={require("../../assets/icons/logo.png")}
           style={styles.logo}
         />
       </View>

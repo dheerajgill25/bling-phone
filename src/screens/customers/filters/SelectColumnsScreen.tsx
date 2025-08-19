@@ -1,14 +1,15 @@
 import React, { useLayoutEffect, useState } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
-import CustomDropdown from "../components/CustomDropdown";
-import Button from "../../../components/Button";
+import CustomDropdown from "../../../components/Customers/CustomDropdown";
 import AppText from "../../../components/UI/AppText";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
+
 const SelectColumnsScreen = () => {
   const navigation = useNavigation();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -74,6 +75,7 @@ const SelectColumnsScreen = () => {
     </View>
   );
 };
+
 const colors = {
   primary: "#7C54F7",
   white: "#FFFFFF",

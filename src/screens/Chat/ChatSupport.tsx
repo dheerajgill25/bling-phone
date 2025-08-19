@@ -1,20 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  Image,
-  SafeAreaView,
-  FlatList,
-  TouchableOpacity,
-  Dimensions,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Linking,
-  TouchableWithoutFeedback,
-  Keyboard,
-} from "react-native";
+import { View, StyleSheet, TextInput, Image, SafeAreaView, FlatList, TouchableOpacity, Dimensions, KeyboardAvoidingView, Platform, ActivityIndicator, Linking, TouchableWithoutFeedback, Keyboard, } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
 import { auth } from "../../util/auth";
@@ -31,26 +16,16 @@ import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
 import { showToast } from "../../store/toast";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
+import { NotificationWillDisplayEvent, OneSignal, } from "react-native-onesignal";
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
-  let { personChatList, totalRows } = useSelector(
-    (state: State) => state?.chatListSlice?.personChatData
-  );
-  const isChatLoader = useSelector(
-    (state: State) => state?.chatListSlice?.isChatLoader
-  );
-  const phoneNumber = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
+  let { personChatList, totalRows } = useSelector((state: State) => state?.chatListSlice?.personChatData);
+  const isChatLoader = useSelector((state: State) => state?.chatListSlice?.isChatLoader);
+  const phoneNumber = useSelector((state: State) => state.callHistory?.phoneNumber);
   const userData = useSelector((state: State) => state.appUser.userData);
-  const headerData = useSelector(
-    (state: State) => state.chatListSlice.headerData
-  );
+  const headerData = useSelector((state: State) => state.chatListSlice.headerData);
   const flatListRef = useRef<FlatList>(null);
   let data = headerData;
   const [currentPage, setCurrentPage] = useState(0);
@@ -66,6 +41,7 @@ const ChatSupport = ({ route }: any) => {
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
+
   useEffect(() => {
     getChats();
     setShowImageModal(false);
@@ -80,6 +56,7 @@ const ChatSupport = ({ route }: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]);
+
   const getChats = () => {
     if (data?.clientId && data.profileIds && data.id) {
       auth.getChatDetails(
@@ -90,6 +67,7 @@ const ChatSupport = ({ route }: any) => {
       );
     }
   };
+
   useEffect(() => {
     if (
       personChatList &&
@@ -98,6 +76,7 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
+
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",
@@ -111,9 +90,11 @@ const ChatSupport = ({ route }: any) => {
       }
     );
   }, []);
+
   useEffect(() => {
     setCurrentPage(0);
   }, []);
+
   const userName = data?.userId;
 
   const pickDocument = async () => {
@@ -153,6 +134,7 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
+
   const pickImage = async () => {
     setChooseType(false);
     const result = await ImagePicker.launchImageLibrary({
@@ -184,6 +166,7 @@ const ChatSupport = ({ route }: any) => {
       }
     }
   };
+
   const sendFile = () => {
     setLoading(true);
     auth.sendFile(
@@ -207,7 +190,8 @@ const ChatSupport = ({ route }: any) => {
     setFile(null);
     setShowFileModal(false);
   };
-  const onEndReachedHandler = ({}) => {
+  
+  const onEndReachedHandler = ({ }) => {
     if (!onEndReachedCalledDuringMomentum.current) {
       let _currentPage = currentPage;
       if (_currentPage < totalRows) {
@@ -616,8 +600,7 @@ const ChatSupport = ({ route }: any) => {
               onPress={() =>
                 downloadFile(
                   selectedImage,
-                  `${new Date().getMilliseconds()}.${
-                    isPDF(selectedImage) ? "pdf" : "png"
+                  `${new Date().getMilliseconds()}.${isPDF(selectedImage) ? "pdf" : "png"
                   }`
                 )
               }
