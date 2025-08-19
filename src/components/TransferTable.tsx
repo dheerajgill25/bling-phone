@@ -1,25 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { FlatList, View, StyleSheet, TouchableOpacity } from "react-native";
-import {
-  ITransferlist,
-  setCallFromTable,
-  setConfirmationModal,
-  setOwnNumberPushed,
-  setTransferCallInfo,
-} from "../../../store/transfer";
-import AppText from "../../../components/UI/AppText";
+import { ITransferlist, setCallFromTable, setConfirmationModal, setOwnNumberPushed, setTransferCallInfo, } from "../store/transfer";
+import AppText from "./UI/AppText";
 import { useSelector } from "react-redux";
-import { appDispatch, State } from "../../../store/app";
-import { formatPhoneNumber, generateUUID } from "../../../util/behavior";
-import CallIcon from "./icons/Call-icon";
+import { appDispatch, State } from "../store/app";
+import { formatPhoneNumber, generateUUID } from "../util/behavior";
+import CallIcon from "./Icons/Call-icon";
 import Icon from "react-native-vector-icons/Ionicons";
 import AddUserModal from "./AddCustomer";
-import { getUserData } from "../../../util/customers";
+import { getUserData } from "../util/customers";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import useTransfer from "../hook/useTransfer";
-import { navigationRef } from "../../../util/navigation";
-import ActiveCallIcon from "./icons/ActiveCallIcon";
-import { showToast } from "../../../store/toast";
+import useTransfer from "../hooks/useTransfer";
+import { navigationRef } from "../util/navigation";
+import ActiveCallIcon from "./Icons/ActiveCallIcon";
+import { showToast } from "../store/toast";
 
 const TransferTable: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
@@ -31,16 +25,10 @@ const TransferTable: React.FC = () => {
   const outgoingNumber = useSelector((state: State) => state.appUser.outgoingNumber);
   const conferenceId = useSelector((state: State) => state.appUser.conferenceId);
   const { doTransferCall } = useTransfer();
-  const transferList = useSelector(
-    (state: State) => state.transferListSlice.transferList
-  );
-
-  const transferCallInfo = useSelector(
-    (state: State) => state.transferListSlice.transferCallInfo
-  );
-  const ownNumberPushed = useSelector(
-    (state: State) => state.transferListSlice.ownNumberPushed
-  );
+  const transferList = useSelector((state: State) => state.transferListSlice.transferList);
+  const transferCallInfo = useSelector((state: State) => state.transferListSlice.transferCallInfo);
+  const ownNumberPushed = useSelector((state: State) => state.transferListSlice.ownNumberPushed);
+  
   const getPayload = async () => {
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(String(_payload));
@@ -61,9 +49,9 @@ const TransferTable: React.FC = () => {
       session: user?.token,
       id: user?.agentId,
     };
+
     doTransferCall(request).then((response) => {
       if (response) {
-
         appDispatch(
           setTransferCallInfo({
             response: {
@@ -102,6 +90,7 @@ const TransferTable: React.FC = () => {
     );
     appDispatch(setOwnNumberPushed(true))
   }
+
   const handleCall = async (number: string) => {
     if (transferCallInfo && transferCallInfo?.length >= 7) {
       appDispatch(showToast({ visible: true, message: "Call room is full" }));
@@ -119,6 +108,7 @@ const TransferTable: React.FC = () => {
       session: user?.token,
       id: user?.agentId,
     };
+
     doTransferCall(request).then((response) => {
       if (response) {
         appDispatch(
@@ -142,6 +132,7 @@ const TransferTable: React.FC = () => {
       }
     });
   };
+
   const renderItem = ({ item }: { item: ITransferlist }) => {
     const isTransffered = transferCallInfo?.some(
       (element) => element?.response?.To === item.toNumber
@@ -170,6 +161,7 @@ const TransferTable: React.FC = () => {
       </TouchableOpacity>
     );
   };
+  
   return (
     <View style={styles.container}>
       <View style={styles.headingWrap}>

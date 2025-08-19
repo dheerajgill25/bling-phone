@@ -1,6 +1,7 @@
 import { useSelector } from "react-redux";
-import { State } from "../../../store/app";
-import { defaultUrl } from "../../../util/fetch";
+import { State } from "../store/app";
+import { defaultUrl } from "../util/fetch";
+
 const useTransfer = () => {
   const userData = useSelector((state: State) => state.user);
 
@@ -13,8 +14,7 @@ const useTransfer = () => {
         }
       }
       if (userData && userData.status === "fulfilled") {
-        const response = await fetch(
-          `${defaultUrl}/platform/twilio/transfercall`,
+        const response = await fetch(`${defaultUrl}/platform/twilio/transfercall`,
           {
             method: "POST",
             body: formdata, // Remove the 'Content-Type' header

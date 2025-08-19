@@ -1,30 +1,16 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  Image,
-} from "react-native";
+import {  View,  Text,  ScrollView,  StyleSheet,  TouchableOpacity,  KeyboardAvoidingView,  Platform,  Alert,  Image,} from "react-native";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
 import AppTextInput from "../../components/UI/AppTextInput";
-import {
-  doAddNewCustomer,
-  getCrmDetail,
-  getCrmStatus,
-} from "./../../util/customers";
+import {  doAddNewCustomer,  getCrmDetail,  getCrmStatus,} from "./../../util/customers";
 import AppText from "../../components/UI/AppText";
 import { formatPhoneNumber } from "../../util/behavior";
-import NotesComponent from "../customers/components/NotesComponent";
+import NotesComponent from "../../components/Customers/NotesComponent";
 import Select from "../../components/Select";
 import AppTextInputWithChips from "./AppTextInputWithChips";
-import CallMessageButton from "../CallHistory/Components/CallMessageButton";
+import CallMessageButton from "../../components/CallMessageButton";
 import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
 import { useDispatch } from "react-redux";
@@ -81,9 +67,11 @@ const AddNewContact = ({ route }: any) => {
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
+
   useEffect(() => {
     getCrmStatusforSelect();
   }, []);
+
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
       data.name = data?.fullName;
@@ -182,6 +170,7 @@ const AddNewContact = ({ route }: any) => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
+
   return (
     <>
       <KeyboardAvoidingView

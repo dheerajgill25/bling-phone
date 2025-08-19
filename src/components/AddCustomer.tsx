@@ -1,19 +1,12 @@
 import React, { useState } from "react";
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
-import AppText from "../../../components/UI/AppText";
-import { AppColor } from "../../../theme";
-import TransferConfirmActive from "./icons/TransferConfirmActive";
+import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet, } from "react-native";
+import AppText from "./UI/AppText";
+import { AppColor } from "../theme";
+import TransferConfirmActive from "./Icons/TransferConfirmActive";
 import { useSelector } from "react-redux";
-import { appDispatch, State } from "../../../store/app";
-import { setConfirmationModal } from "../../../store/transfer";
-import { showToast } from "../../../store/toast";
+import { appDispatch, State } from "../store/app";
+import { setConfirmationModal } from "../store/transfer";
+import { showToast } from "../store/toast";
 
 const AddUserModal = ({
   isVisible,

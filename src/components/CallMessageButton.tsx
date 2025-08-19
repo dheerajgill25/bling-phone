@@ -1,11 +1,11 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
-import CallIcon from "../../../components/Icons/CallIcon";
-import AppText from "../../../components/UI/AppText";
-import MessageIcon from "../../../components/Icons/MessageIcon";
+import CallIcon from "./Icons/CallIcon";
+import AppText from "./UI/AppText";
+import MessageIcon from "./Icons/MessageIcon";
 import { StyleSheet } from "react-native";
-import { AppFontFamily } from "../../../theme/AppFontFamily";
-import { AppColor } from "../../../theme";
+import { AppFontFamily } from "./../theme/AppFontFamily";
+import { AppColor } from "./../theme";
 
 interface CallMessageButtonProps {
   onPressCall?: () => void;

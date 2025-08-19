@@ -1,36 +1,33 @@
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-} from "react-native";
-import AppText from "../../../components/UI/AppText";
+import { View, Modal, TouchableOpacity, StyleSheet, FlatList, } from "react-native";
+import AppText from "./UI/AppText";
 import { useSelector } from "react-redux";
-import { appDispatch, State } from "../../../store/app";
-import CallFill from "./icons/CallFill";
-import { removeTransferCallInfo } from "../../../store/transfer";
+import { appDispatch, State } from "../store/app";
+import CallFill from "./Icons/CallFill";
+import { removeTransferCallInfo } from "../store/transfer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import useTransfer from "../hook/useTransfer";
-import { getUserData } from "../../../util/customers";
-import { ICallReceipt } from "../../../store/appUser";
-import useActiveCallScreen from "../../ActiveCall/hooks";
-import { callMap } from "../../../util/voice";
-import { navigationRef } from "../../../util/navigation";
+import useTransfer from "../hooks/useTransfer";
+import { getUserData } from "../util/customers";
+import { ICallReceipt } from "../store/appUser";
+import useActiveCallScreen from "../screens/ActiveCall/hooks";
+import { callMap } from "../util/voice";
+import { navigationRef } from "../util/navigation";
 import Icon from "react-native-vector-icons/Ionicons"
-import { AppColor } from "../../../theme";
+import { AppColor } from "../theme";
 import RNCallKeep from "react-native-callkeep";
+
 const EndCallModal: React.FC<{
   setModalVisible: () => void;
   modalVisible: boolean;
   callReceipt: ICallReceipt;
 }> = ({ setModalVisible, modalVisible, callReceipt }) => {
+
   const getPayload = async () => {
     const _payload = await AsyncStorage.getItem("payload");
     const payload = JSON.parse(String(_payload));
     return payload;
   };
+
   const { endTransferCall, endTransferCallForMe } = useTransfer();
   const userData = useSelector((state: State) => state.appUser.userData);
 
@@ -39,12 +36,10 @@ const EndCallModal: React.FC<{
     activeCall,
   } = useActiveCallScreen(undefined);
 
-  const transferCallInfo = useSelector(
-    (state: State) => state.transferListSlice.transferCallInfo
-  );
-  const outgoing = useSelector(
-    (state: State) => state.transferListSlice.outgoing
-  );
+  const transferCallInfo = useSelector((state: State) => state.transferListSlice.transferCallInfo);
+
+  const outgoing = useSelector((state: State) => state.transferListSlice.outgoing);
+
   const handleEndCall = async (option: any) => {
     const payload = await getPayload();
     appDispatch(removeTransferCallInfo(option?.response?.uuid));
@@ -58,6 +53,7 @@ const EndCallModal: React.FC<{
     endTransferCall(request);
     setModalVisible();
   };
+
   const handleEndCallForMe = async (option: any) => {
     const payload = await getPayload();
     const user = await getUserData();
@@ -81,11 +77,13 @@ const EndCallModal: React.FC<{
     RNCallKeep.endAllCalls()
     navigationRef.current?.navigate("App");
   };
+
   useEffect(() => {
     if (transferCallInfo && transferCallInfo.length == 0) {
       setModalVisible();
     }
   }, [transferCallInfo]);
+  
   return (
     <View style={styles.container}>
       <Modal

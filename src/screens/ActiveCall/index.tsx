@@ -35,7 +35,7 @@ import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
 import TransferButton from "./TransferButton";
-import EndCallModal from "../Transfer-Call/components/EndCallModal";
+import EndCallModal from "../../components/EndCallModal";
 import { setCallSid, setOwnNumberPushed } from "../../store/transfer";
 
 export type Props = StackScreenProps<"Call"> & {

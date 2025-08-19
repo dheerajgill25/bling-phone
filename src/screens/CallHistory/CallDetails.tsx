@@ -1,30 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  View,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-  ScrollView,
-} from "react-native";
-import {
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
+import { View, Image, StyleSheet, TouchableOpacity, Pressable, ScrollView, } from "react-native";
+import { useIsFocused, useNavigation, useRoute, } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
 import { Divider } from "react-native-paper";
 import AppText from "../../components/UI/AppText";
 import AppTextInput from "../../components/UI/AppTextInput";
-import CallMessageButton from "./Components/CallMessageButton";
+import CallMessageButton from "../../components/CallMessageButton";
 import InboundIcon from "../../components/Icons/InboundIcon";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-import {
-  formatCallHistoryTime,
-  formatPhoneNumber,
-  isSame,
-} from "../../util/behavior";
+import { formatCallHistoryTime, formatPhoneNumber, isSame, } from "../../util/behavior";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
 import { Dispatch } from "../../store/app";
@@ -40,6 +25,7 @@ import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { getCallTypeColor } from ".";
 import moment from "moment";
 import { setMessageModal } from "../../store/appUser";
+
 type RouteParams = {
   params?: {
     data?: {
@@ -59,7 +45,6 @@ const CallDetails: React.FC = () => {
   const isFocused = useIsFocused();
   const dispatch = useDispatch<Dispatch>();
   const navigation = useNavigation();
-
   const data = route.params?.data;
   const [crmDetails, setCrmDetails] = useState<any>({});
   const [isDisabled, setIsDisabled] = useState(false);
@@ -71,6 +56,7 @@ const CallDetails: React.FC = () => {
       getRecording();
     }
   }, [isFocused]);
+  
   const getRecording = useCallback(async () => {
     const recordingUrl = await auth.getRecording(
       data?.clientId,

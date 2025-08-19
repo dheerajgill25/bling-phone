@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { defaultUrl, fetch } from '../../../util/fetch';
-import { appDispatch, State } from '../../../store/app';
-import { ITransferlist, setTransferList } from '../../../store/transfer';
+import { defaultUrl, fetch } from '../util/fetch';
+import { appDispatch, State } from '../store/app';
+import { ITransferlist, setTransferList } from '../store/transfer';
 
 const useTransferCallList = () => {
       const dispatch = useDispatch();

@@ -1,7 +1,7 @@
 import { SafeAreaView, StyleSheet } from "react-native";
 import React from "react";
-import useTransferCallList from "./hook/useTransferCallList";
-import TransferTable from "./components/TransferTable";
+import useTransferCallList from "../../hooks/useTransferCallList";
+import TransferTable from "../../components/TransferTable";
 import { AppColor } from "../../theme";
 
 const TransferCallContainer = () => {
