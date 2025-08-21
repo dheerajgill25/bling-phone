@@ -1,4 +1,4 @@
-import {  View,  Text,  ScrollView,  StyleSheet,  TouchableOpacity,  Alert,  KeyboardAvoidingView,  Platform,} from "react-native";
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, } from "react-native";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import AppTextInput from "../../../components/UI/AppTextInput";
 import { AppColor } from "../../../theme/AppColor";
@@ -16,6 +16,13 @@ import { RecipientType } from "../../../store/voice/call";
 import { getAccessToken } from "../../../store/voice/accessToken";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../../store/voice/call/outgoingCall";
 import { navigationRef } from "../../../util/navigation";
+
+interface IErrors {
+  name?: string,
+  firstName?: string,
+  phone?: string,
+  [key: string]: any;
+}
 
 const AddContact = ({ route }: any) => {
   const style = useStyle();
@@ -43,11 +50,11 @@ const AddContact = ({ route }: any) => {
     location: ""
   });
 
-  const [errors, setErrors] = useState<any>({
+  const [errors, setErrors] = useState<IErrors>({
     name: "",
     phone: "",
   });
-  
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
@@ -145,21 +152,21 @@ const AddContact = ({ route }: any) => {
     setIsDisabled(false);
   };
 
- const handleLocationChange = (text: string) => {
-   const [country, state, zipcode] = text.split(",").map((item) => item.trim());
-   setCrmDetails({
-     ...crmDetails,
-     location: text, // Combined text for location
-     country: country || "",
-     state: state || "",
-     zipcode: zipcode || "",
-   });
-   setErrors((prevErrors: any) => ({
-     ...prevErrors,
-     location: text ? "" : prevErrors.location,
-   }));
- };
- 
+  const handleLocationChange = (text: string) => {
+    const [country, state, zipcode] = text.split(",").map((item) => item.trim());
+    setCrmDetails({
+      ...crmDetails,
+      location: text, // Combined text for location
+      country: country || "",
+      state: state || "",
+      zipcode: zipcode || "",
+    });
+    setErrors((prevErrors: any) => ({
+      ...prevErrors,
+      location: text ? "" : prevErrors.location,
+    }));
+  };
+
   const basicInfoInputs = [
     <>
       <AppTextInput

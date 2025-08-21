@@ -1,15 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  TouchableOpacity,
-  Modal,
-  Text,
-  Image,
-  ScrollView,
-  Pressable,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { View, TouchableOpacity, Modal, Text, Image, ScrollView, Pressable, StyleSheet, ActivityIndicator, } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
 import AppText from "../../components/UI/AppText";
 import { AppColor } from "../../theme";
@@ -25,17 +15,20 @@ import useDeleteTicketAttachment from "./hook/useDeleteTicketAttachment";
 import { showAlert } from "../../components/Alert";
 import { launchImageLibrary } from "react-native-image-picker";
 import { PERMISSIONS, requestMultiple } from "react-native-permissions";
-import {
-  ITicket,
-  setCreatedTicket,
-  setNewTicketCreated,
-  setSelectedTicketId,
-} from "../../store/ticket";
+import { ITicket, setCreatedTicket, setNewTicketCreated, setSelectedTicketId, } from "../../store/ticket";
+
+interface IAttachment {
+  [key: string]: string
+}
+
+interface ISelectedFile {
+  [key: string]: string
+}
 
 const Attachments = ({ ticketCreated }: { ticketCreated: boolean }) => {
-  const [attachments, setAttachments] = useState<any[]>([]);
+  const [attachments, setAttachments] = useState<IAttachment[]>([]);
   const [previewVisible, setPreviewVisible] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<any>(null);
+  const [selectedFile, setSelectedFile] = useState<ISelectedFile | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
   const { loading, uploadAttachment } = useUploadAttachment();
   const {
@@ -174,7 +167,7 @@ const Attachments = ({ ticketCreated }: { ticketCreated: boolean }) => {
         },
         {
           title: "Cancel",
-          onPress: () => {},
+          onPress: () => { },
         },
       ],
     });

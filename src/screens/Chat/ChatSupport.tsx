@@ -20,6 +20,10 @@ import { NotificationWillDisplayEvent, OneSignal, } from "react-native-onesignal
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+interface IFile {
+  uri: string;
+}
+
 const ChatSupport = ({ route }: any) => {
   let { personChatList, totalRows } = useSelector((state: State) => state?.chatListSlice?.personChatData);
   const isChatLoader = useSelector((state: State) => state?.chatListSlice?.isChatLoader);
@@ -35,11 +39,11 @@ const ChatSupport = ({ route }: any) => {
   const [showFileModal, setShowFileModal] = useState(false);
   const [selectedImage, setSelectImage] = useState("");
   const [chooseType, setChooseType] = useState(false);
-  const [file, setFile] = useState<any>(null);
+  const [file, setFile] = useState<IFile|null>(null);
   const [imageLoading, setImageLoading] = useState(true);
   const isFocus = useIsFocused();
   const [loading, setLoading] = useState(false);
-  const [text, setText] = useState<any>("");
+  const [text, setText] = useState<string>("");
   const [inputHeight, setInputHeight] = useState(40);
 
   useEffect(() => {
@@ -534,7 +538,7 @@ const ChatSupport = ({ route }: any) => {
         {showEmojiPicker && (
           <EmojiSelector
             onEmojiSelected={(emoji) =>
-              setText((prev: string | any[]) => prev.concat(emoji))
+              setText((prev) => prev.concat(emoji))
             }
             showSearchBar={false}
             shouldInclude={(e) => true}

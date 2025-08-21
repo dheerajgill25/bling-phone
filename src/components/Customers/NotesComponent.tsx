@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {  View,  Text,  TextInput,  TouchableOpacity,  FlatList,  StyleSheet,} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, } from "react-native";
 import Feather from "react-native-vector-icons/Feather";
 import { AppColor, AppFontFamily } from "../../theme";
 import DeleteIcon from "../Icons/DeleteIcon";
@@ -17,7 +17,7 @@ interface Note {
 
 const NotesComponent: React.FC<{
   request: any;
-  notes: any[];
+  notes?: Array<any>;
   onRefresh: () => void;
   scrollToEnd: () => void;
 }> = ({ request, notes: defaultNotes, onRefresh, scrollToEnd }) => {
@@ -28,6 +28,7 @@ const NotesComponent: React.FC<{
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [isFocused, setIsFocused] = useState(false); // To track focus
   const inputRef = useRef<TextInput>(null);
+
   useEffect(() => {
     if (defaultNotes) {
       setNotes(

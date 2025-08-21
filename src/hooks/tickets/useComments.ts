@@ -5,7 +5,7 @@ import { defaultUrl } from "../../util/fetch";
 import { useRoute } from "@react-navigation/native";
 
 const useComments = (type: string) => {
-  const [comments, setComments] = useState<any[]>([]);
+  const [comments, setComments] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);

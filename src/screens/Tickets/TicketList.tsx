@@ -23,7 +23,7 @@ const TicketList = () => {
         isArchive: false,
     });
     const [isFilterApplied, setIsFilterApplied] = useState<boolean>(false);
-    const [selectedFilter, setSelectedFilter] = useState<any>({});
+    const [selectedFilter, setSelectedFilter] = useState<object>({});
     const navigation = useNavigation();
     const {
         loading,

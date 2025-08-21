@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { TextInput, Chip } from "react-native-paper";
 import AppTextInput from "../../components/UI/AppTextInput";
+import { ICrmDetails } from './index'
 
 interface CrmDetails {
   labels: string[];
@@ -9,7 +10,7 @@ interface CrmDetails {
 
 interface Props {
   crmDetails: CrmDetails;
-  setCrmDetails: React.Dispatch<React.SetStateAction<CrmDetails>>;
+  setCrmDetails: React.Dispatch<React.SetStateAction<ICrmDetails>>;
 }
 
 const AppTextInputWithChips: React.FC<Props> = ({

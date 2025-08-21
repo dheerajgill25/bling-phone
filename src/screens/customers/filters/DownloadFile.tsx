@@ -21,9 +21,13 @@ const colors = {
   subtitle: "#475467",
 };
 
+interface ICustomerData {
+  content: object[]
+}
+
 const DownloadScreen = () => {
   const navigation = useNavigation();
-  const [customerData, setCustomerData] = useState<any>({});
+  const [customerData, setCustomerData] = useState<ICustomerData | null>(null);
   const [filters, setFilters] = useState({
     currentPage: "0",
     totalNumber: 20,
@@ -83,7 +87,7 @@ const DownloadScreen = () => {
       Alert.alert("Error", "Failed to save or open the file.");
     }
   };
-  
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,

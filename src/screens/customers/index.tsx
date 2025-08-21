@@ -29,13 +29,24 @@ const colors = {
   paginationBackground: "#fff",
 };
 
+interface ICustomerData {
+  content?: any,
+  totalPages: any
+}
+
+interface ISummaryData {
+  total: string;
+  hot: string;
+  warm: string;
+  other?: string; // Optional property for "Not Selected"
+}
+
 const CustomerContainer: React.FC = ({ route }: any) => {
   const sort = route?.params?.filter;
   const isFocused = useIsFocused();
 
-  // State variables
-  const [customerData, setCustomerData] = useState<any>(null);
-  const [summaryData, setSummaryData] = useState<any>(null);
+  const [customerData, setCustomerData] = useState<ICustomerData | null>(null);
+  const [summaryData, setSummaryData] = useState<ISummaryData | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -83,7 +94,9 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     }, 800);
   };
 
-  const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
+  // const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
+  const memoizedSummary = useMemo<ISummaryData>(() => summaryData || { total: "0", hot: "0", warm: "0" }, [summaryData]);
+
   if (isLoading && !customerData) {
     return (
       <View style={styles.loaderContainer}>

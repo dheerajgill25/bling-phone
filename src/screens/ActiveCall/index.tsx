@@ -286,10 +286,10 @@ const CallControlView = ({
   dialpad: { isDisabled: boolean; setIsVisible: (isVisible: boolean) => void };
   hangup: { isDisabled: boolean; handle: () => void };
   handleHold: () => void;
-  selectedDevice: any;
+  selectedDevice: boolean;
   fetchAudioDevices: () => void;
   handleEndCall: () => void;
-  transferCallInfo: any[];
+  transferCallInfo: string[];
   setOpenEndTransferModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   return (

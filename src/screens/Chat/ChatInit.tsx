@@ -22,7 +22,7 @@ const ChatInit = ({
 }) => {
   const [query, setQuery] = useState("");
   const user = useSelector((state: State) => state.user);
-  const [suggestions, setSuggestions] = useState<any>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [message, setMessage] = useState("");
   const [bottom, setBottom] = React.useState(0);

@@ -39,6 +39,10 @@ type RouteParams = {
   };
 };
 
+interface ICrmDetails {
+  [key: string]: string
+}
+
 const CallDetails: React.FC = () => {
   const styles = useStyles();
   const route = useRoute<RouteParams | any>();
@@ -46,7 +50,7 @@ const CallDetails: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const navigation = useNavigation();
   const data = route.params?.data;
-  const [crmDetails, setCrmDetails] = useState<any>({});
+  const [crmDetails, setCrmDetails] = useState<ICrmDetails>({});
   const [isDisabled, setIsDisabled] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
 
@@ -56,7 +60,7 @@ const CallDetails: React.FC = () => {
       getRecording();
     }
   }, [isFocused]);
-  
+
   const getRecording = useCallback(async () => {
     const recordingUrl = await auth.getRecording(
       data?.clientId,

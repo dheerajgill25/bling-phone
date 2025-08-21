@@ -20,9 +20,13 @@ const colors = {
   iconColor: "gray",
 };
 
+interface IClientDetails {
+  calenderLink?: any,
+}
+
 const CalendlyLinkScreen = () => {
   const navigation = useNavigation();
-  const [clientDetails, setClientDetails] = useState<any>({});
+  const [clientDetails, setClientDetails] = useState<IClientDetails | null>(null);
   const isFocused = useIsFocused();
   const [url, setUrl] = useState("");
   const [isValidUrl, setIsValidUrl] = useState(true);

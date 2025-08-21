@@ -5,12 +5,12 @@ import { defaultUrl } from "../../util/fetch";
 import { useRoute } from "@react-navigation/native";
 
 const useAttachments = () => {
-  const [attachments, setAttachments] = useState<any[]>([]);
+  const [attachments, setAttachments] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
   const route = useRoute();
-  
+
   useEffect(() => {
     fetchAttachments(route.params?.id);
   }, [userData]);
