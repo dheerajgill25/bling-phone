@@ -1,16 +1,6 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import {
-  View,
-  StyleSheet,
-  Image,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  Keyboard,
-} from "react-native";
+import { View, StyleSheet, Image, KeyboardAvoidingView, ScrollView, Platform, TouchableOpacity, TouchableWithoutFeedback, Keyboard, } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
@@ -26,8 +16,8 @@ import { useHeaderHeight } from "@react-navigation/elements";
 
 const BlingLogo = require("../../../../assets/icons/logo.png");
 
-type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
-const SignIn = ({ navigation }: singInProp): JSX.Element => {
+type TsingInProp = NativeStackScreenProps<StackParamList, "SignIn">;
+const SignIn = ({ navigation }: TsingInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
 
   const handleSignIn = async () => {

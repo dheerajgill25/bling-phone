@@ -5,7 +5,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 import { navigationRef } from "../../util/navigation";
 import AppText from "../../components/UI/AppText";
 
-type ClientData = {
+type TClientData = {
     additionalColumns?: any;
     city?: string | null;
     client?: string | null;
@@ -42,17 +42,17 @@ type ClientData = {
     zipcode?: string | null;
 };
 
-const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
+const TableComponent: React.FC<{ tableData: TClientData[] }> = ({
     tableData,
 }) => {
-    const [data, setData] = useState<ClientData[]>([]);
+    const [data, setData] = useState<TClientData[]>([]);
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
     const [sortColumn, setSortColumn] = useState<string>("phone");
 
     useEffect(() => {
         setData(tableData || []);
     }, [tableData]);
-    
+
     const sortData = (column: string) => {
         const newData = [...data];
         const order = sortOrder === "asc" ? "desc" : "asc";
@@ -60,10 +60,10 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
         setSortColumn(column);
 
         newData.sort((a, b) => {
-            if (a[column as keyof ClientData] < b[column as keyof ClientData]) {
+            if (a[column as keyof TClientData] < b[column as keyof TClientData]) {
                 return order === "asc" ? -1 : 1;
             }
-            if (a[column as keyof ClientData] > b[column as keyof ClientData]) {
+            if (a[column as keyof TClientData] > b[column as keyof TClientData]) {
                 return order === "asc" ? 1 : -1;
             }
             return 0;
@@ -105,7 +105,7 @@ const TableComponent: React.FC<{ tableData: ClientData[] }> = ({
         </View>
     );
 
-    const renderItem = ({ item }: { item: ClientData }) => (
+    const renderItem = ({ item }: { item: TClientData }) => (
         <TouchableOpacity
             onPress={() =>
                 navigationRef.navigate("AddNewContact", {

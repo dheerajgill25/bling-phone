@@ -18,6 +18,7 @@ import { Dispatch } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
+import { StackNavigationProp } from "../types";
 
 export interface ICrmDetails {
   id?: string;
@@ -49,12 +50,12 @@ interface ICrmErrors {
 }
 
 interface ICrmStatus {
-  [key: string]: string[];
+  [key: string]: string;
 }
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<"App">>();
   const isView = route?.params?.req?.isView;
   const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
@@ -78,7 +79,7 @@ const AddNewContact = ({ route }: any) => {
     name: "",
     phone: "",
   });
-  const [crmStatus, setCrmStatus] = useState<Array<ICrmStatus>>();
+  const [crmStatus, setCrmStatus] = useState<ICrmStatus[]>();
 
   // useLayoutEffect(() => {
   //   navigation.setOptions({

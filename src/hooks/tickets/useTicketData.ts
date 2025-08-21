@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import { defaultUrl } from "../../util/fetch";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, RouteProp } from "@react-navigation/native";
 
 export interface ITicket {
   id: number;
@@ -26,12 +26,18 @@ export interface ITicket {
   aiCsTicket: boolean;
 }
 
+type TRouteParams = {
+  TicketDetails: {
+    id: number;
+  };
+};
+
 const useTicketData = () => {
   const [ticketData, setTicketData] = useState<ITicket | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
-  const route = useRoute();
+  const route = useRoute<RouteProp<TRouteParams, 'TicketDetails'>>();
 
   useEffect(() => {
     if (route.params?.id) {

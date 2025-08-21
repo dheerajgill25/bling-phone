@@ -5,11 +5,11 @@ import { AppColor } from "../../theme";
 
 const transferIcon = require("../../../assets/icons/call-transfer.png");
 
-export type Props = Pick<ButtonProps, "disabled" | "onPress"> & {
+export type TProps = Pick<ButtonProps, "disabled" | "onPress"> & {
   isTransferred?: boolean;
 };
 
-const TransferButton: React.FC<Props> = ({
+const TransferButton: React.FC<TProps> = ({
   disabled,
   onPress,
   isTransferred,

@@ -10,12 +10,7 @@ import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
 import { removeCallInvite } from "../store/voice/call/callInvite";
-import {
-  chatloader,
-  setChatList,
-  setHeaderData,
-  setPersonChatList,
-} from "../store/ChatList";
+import { chatloader, setChatList, setHeaderData, setPersonChatList, } from "../store/ChatList";
 import { navigationRef } from "./navigation";
 import { logout as Signout } from "../store/user";
 import { showAlert } from "../components/Alert";
@@ -481,7 +476,7 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async () => {
+  const verifyPlayerId = async (playerId = '', userId = '') => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user));

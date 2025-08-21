@@ -196,9 +196,7 @@ const CreateTicket = (): React.JSX.Element => {
             /> */}
 
                 <DatePickerComponent
-                  date={
-                    createData?.dueDate
-                  }
+                  date={createData?.dueDate}
                   setDate={(date) => {
                     setCreateData({
                       ...createData,

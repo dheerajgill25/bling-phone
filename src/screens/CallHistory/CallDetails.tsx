@@ -26,7 +26,7 @@ import { getCallTypeColor } from ".";
 import moment from "moment";
 import { setMessageModal } from "../../store/appUser";
 
-type RouteParams = {
+type TRouteParams = {
   params?: {
     data?: {
       clientId?: string;
@@ -45,7 +45,7 @@ interface ICrmDetails {
 
 const CallDetails: React.FC = () => {
   const styles = useStyles();
-  const route = useRoute<RouteParams | any>();
+  const route = useRoute<TRouteParams | any>();
   const isFocused = useIsFocused();
   const dispatch = useDispatch<Dispatch>();
   const navigation = useNavigation();

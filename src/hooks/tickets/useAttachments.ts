@@ -2,14 +2,20 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import { defaultUrl } from "../../util/fetch";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, RouteProp } from "@react-navigation/native";
+
+type TRouteParams = {
+  TicketDetails: {
+    id: number;
+  };
+};
 
 const useAttachments = () => {
   const [attachments, setAttachments] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
-  const route = useRoute();
+  const route = useRoute<RouteProp<TRouteParams, 'TicketDetails'>>();
 
   useEffect(() => {
     fetchAttachments(route.params?.id);

@@ -2,14 +2,20 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { State } from "../../store/app";
 import { defaultUrl } from "../../util/fetch";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, RouteProp } from "@react-navigation/native";
+
+type TRouteParams = {
+  TicketDetails: {
+    id: string;
+  };
+};
 
 const useComments = (type: string) => {
   const [comments, setComments] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
-  const { params } = useRoute();
+  const { params } = useRoute<RouteProp<TRouteParams, 'TicketDetails'>>();
   const ticketId = params?.id;
 
   useEffect(() => {

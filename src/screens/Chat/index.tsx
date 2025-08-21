@@ -39,17 +39,13 @@ const Chat = () => {
   }, [isFocus, currentRoute]);
 
   useEffect(() => {
-    if (
-      user?.status === "fulfilled" &&
-      isFocus &&
-      previousRoute !== "ChatDetails"
-    ) {
+    if (user?.status === "fulfilled" && isFocus && previousRoute !== "ChatDetails") {
       setSearchQuery("");
       setIsLoading(true);
       auth.getChat(String(user?.userId), setIsLoading);
     }
   }, [isFocus, user]);
-  
+
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",
@@ -64,7 +60,7 @@ const Chat = () => {
       }
     );
   }, []);
-  
+
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);

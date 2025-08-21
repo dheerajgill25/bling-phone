@@ -4,13 +4,13 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { AppColor } from "../../theme";
 
-type PaginationProps = {
+type TPaginationProps = {
   totalPages: number;
   currentPage: number;
   setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
 };
 
-const Pagination: React.FC<PaginationProps> = ({
+const Pagination: React.FC<TPaginationProps> = ({
   totalPages,
   currentPage,
   setCurrentPage,

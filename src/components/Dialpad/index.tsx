@@ -1,9 +1,8 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
-import DialpadButton, {
-  type Props as DialpadButtonProps,
-} from "./DialpadButton";
+import DialpadButton, { type Props as DialpadButtonProps, } from "./DialpadButton";
 import Sound from "react-native-sound";
+
 let sound: Sound | null = null;
 Sound.setCategory("Playback", true);
 sound = new Sound("effecttick.mp3", Sound.MAIN_BUNDLE, (error) => {

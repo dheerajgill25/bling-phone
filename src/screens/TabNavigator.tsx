@@ -1,7 +1,4 @@
-import {
-  createBottomTabNavigator,
-  type BottomTabNavigationOptions,
-} from "@react-navigation/bottom-tabs";
+import { createBottomTabNavigator, type BottomTabNavigationOptions } from "@react-navigation/bottom-tabs";
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import ActiveCallBanner from "../components/ActiveCallBanner";

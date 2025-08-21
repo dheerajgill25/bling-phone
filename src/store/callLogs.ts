@@ -1,9 +1,4 @@
-import {
-  createAction,
-  createSlice,
-  miniSerializeError,
-  type SerializedError,
-} from "@reduxjs/toolkit";
+import { createAction, createSlice, miniSerializeError, type SerializedError, } from "@reduxjs/toolkit";
 import { match } from "ts-pattern";
 import { type AsyncStoreSlice } from "./app";
 import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";

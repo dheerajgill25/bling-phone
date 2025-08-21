@@ -5,11 +5,11 @@ import Button, { type Props as ButtonProps } from '../../components/Button';
 const BluetoothSource = require('../../../assets/icons/bluetooth.png');
 const ActiveBluetoothSource = require('../../../assets/icons/bluetooth-active.png');
 
-export type Props = {
+export type TProps = {
   active?: boolean;
 } & Pick<ButtonProps, 'disabled' | 'onPress'>;
 
-const SelectAudioOutputDeviceButton: React.FC<Props> = ({
+const SelectAudioOutputDeviceButton: React.FC<TProps> = ({
   active,
   disabled,
   onPress,

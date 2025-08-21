@@ -16,29 +16,35 @@ import useCategory from "../../hooks/tickets/useCategory";
 import useBlingTicketStatus from "../../hooks/tickets/useStatusData";
 import useUpdateTicket from "../../hooks/tickets/useUpdateTicket";
 import { debounce, isUndefined } from "lodash";
-import useTicketStatus from "../../hooks/tickets/useTicketStatus";
+import useUpdateTicketStatus from "../../hooks/tickets/useUpdateTicketStatus";
 import AutocompleteDropdown from "./AutocompleteDropdown";
 import useFetchEmail from "../../hooks/tickets/useFetchEmail";
 import AppButton from "../../components/UI/AppButton";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, RouteProp } from "@react-navigation/native";
 import { MultiSelect } from "react-native-element-dropdown";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import { appDispatch } from "../../store/app";
 import { setIsUpdate } from "../../store/ticket";
 
+type TRouteParams = {
+  TicketDetails: {
+    id: number;
+  };
+};
+
 const DescriptionTab = () => {
-  const { ticketData, setTicketData, fetchTicketData, loading } =
-    useTicketData();
+  const { ticketData, setTicketData, fetchTicketData, loading } = useTicketData();
   const { ticketsAssignees } = useAllAssignees();
   const { ticketsCategory } = useCategory();
   const { ticketStatuses } = useBlingTicketStatus();
   const { doUpdateTickets } = useUpdateTicket();
-  const { updateTicketStatus } = useTicketStatus();
+  const { updateTicketStatus } = useUpdateTicketStatus();
   const { fetchEmail, emailData } = useFetchEmail();
   const [isEditing, setIsEditing] = useState(false);
   const [descriptionEdit, setDescriptionEdit] = useState(false);
   const [height, setHeight] = useState(40);
-  const { params }: any = useRoute();
+  const { params } = useRoute<RouteProp<TRouteParams, 'TicketDetails'>>();
+
   const handleEditClick = () => {
     setIsEditing(true);
   };

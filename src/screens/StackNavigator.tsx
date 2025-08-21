@@ -2,12 +2,7 @@ import React, { memo, useMemo } from "react";
 import { Image, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import {
-  createDrawerNavigator,
-  DrawerContentComponentProps,
-  DrawerHeaderProps,
-  DrawerNavigationOptions,
-} from "@react-navigation/drawer";
+import { createDrawerNavigator, DrawerContentComponentProps, DrawerHeaderProps, DrawerNavigationOptions, } from "@react-navigation/drawer";
 import ActiveCall from "./ActiveCall";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";

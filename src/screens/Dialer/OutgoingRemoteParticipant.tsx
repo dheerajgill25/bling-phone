@@ -4,7 +4,7 @@ import { type RecipientType } from "../../store/voice/call";
 import AppText from "../../components/UI/AppText";
 import { formatPhoneNumber } from "../../util/behavior";
 
-export type Props = {
+export type TProps = {
   outgoingNumber: string;
   outgoingIdentity: string;
   recipientType: RecipientType;
@@ -13,7 +13,7 @@ export type Props = {
   onPaste?: () => void;
 };
 
-const OutgoingRemoteParticipant: React.FC<Props> = ({
+const OutgoingRemoteParticipant: React.FC<TProps> = ({
   outgoingNumber,
   outgoingIdentity,
   recipientType,

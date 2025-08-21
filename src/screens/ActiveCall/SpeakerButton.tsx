@@ -5,11 +5,11 @@ import Button, { type Props as ButtonProps } from "../../components/Button";
 const SpeakerSource = require("../../../assets/icons/speaker.png");
 const ActiveSpeakerSource = require("../../../assets/icons/speaker-active.png");
 
-export type Props = {
+export type TProps = {
   active?: boolean;
 } & Pick<ButtonProps, "disabled" | "onPress">;
 
-const SpeakerButton: React.FC<Props> = ({ active, disabled, onPress }) => (
+const SpeakerButton: React.FC<TProps> = ({ active, disabled, onPress }) => (
   <Button size={96} disabled={disabled} onPress={onPress}>
     <Image
       source={SpeakerSource}

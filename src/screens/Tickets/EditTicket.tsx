@@ -11,9 +11,9 @@ import useAddComments from "../CreateTicket/hook/useAddComment";
 import { appDispatch } from "../../store/app";
 import { showToast } from "../../store/toast";
 
-type editTicketProp = NativeStackScreenProps<StackParamList, "EditTicket">;
+type TeditTicketProp = NativeStackScreenProps<StackParamList, "EditTicket">;
 
-const EditTicket = ({ route }: editTicketProp) => {
+const EditTicket = ({ route }: TeditTicketProp) => {
     const [isOpen, setIsOpen] = useState(false);
     const [commentAdded, setCommentAdded] = useState(false);
     const [selectedValue, setSelectedValue] = useState("Description");

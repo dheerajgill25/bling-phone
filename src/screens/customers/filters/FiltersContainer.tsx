@@ -42,10 +42,10 @@ const FiltersContainer = () => {
   useLayoutEffect(() => {
     setOptions({
       headerShown: true,
-      header: (props) => <AppHeader {...props} />,
+      header: (props: any) => <AppHeader {...props} />,
     });
   }, []);
-  
+
   return (
     <View style={styles.container}>
       <View style={styles.optionsContainer}>

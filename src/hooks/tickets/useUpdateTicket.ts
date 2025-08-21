@@ -6,13 +6,19 @@ import { showToast } from "../../store/toast";
 import { getUserData } from "../../util/customers";
 import moment from "moment";
 import { setCreatedTicket } from "../../store/ticket";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, RouteProp } from "@react-navigation/native";
+
+type TRouteParams = {
+  TicketDetails: {
+    id: string;
+  };
+};
 
 const useUpdateTicket = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
-  const { params } = useRoute();
+  const { params } = useRoute<RouteProp<TRouteParams, 'TicketDetails'>>();
   const ticketId = params?.id;
 
   const doUpdateTickets = async (
