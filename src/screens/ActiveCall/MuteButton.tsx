@@ -5,12 +5,12 @@ import Button, { type Props as ButtonProps } from "../../components/Button";
 const MuteSource = require("../../../assets/icons/mute.png");
 const MuteActiveSource = require("../../../assets/icons/mute-active.png");
 
-export type Props = {
+export type TProps = {
   active?: boolean;
 } & Pick<ButtonProps, "disabled" | "onPress">;
 
-const MuteButton: React.FC<Props> = ({ active, disabled, onPress }) => (
-  <Button outline disabled={disabled} onPress={onPress} testID="mute_button">
+const MuteButton: React.FC<TProps> = ({ active, disabled, onPress }) => (
+  <Button outline disabled={disabled} onPress={onPress} testID="mute_button" size={96}>
     <Image
       accessibilityLabel="mute_passive"
       source={MuteSource}

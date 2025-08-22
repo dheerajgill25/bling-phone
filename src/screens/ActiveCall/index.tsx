@@ -15,34 +15,23 @@ import { StackScreenProps } from "../types";
 import HoldButton from "./HoldButton";
 import { auth } from "../../util/auth";
 import { getCallInfo } from "../../store/voice/call";
-import {
-  sendDigitsActiveCall,
-  setConfId,
-} from "../../store/voice/call/activeCall";
+import { sendDigitsActiveCall, setConfId, } from "../../store/voice/call/activeCall";
 import { getQuery } from "../../util/query";
-import {
-  resetDigits,
-  setCallDisConnect,
-  setCallHold,
-  setCallReceipt,
-  setHasAccept,
-  setMuteCall,
-  setRemoveMultipleCallInvity,
-} from "../../store/appUser";
+import { resetDigits, setCallDisConnect, setCallHold, setCallReceipt, setHasAccept, setMuteCall, setRemoveMultipleCallInvity, } from "../../store/appUser";
 import { AudioDevice } from "@twilio/voice-react-native-sdk";
 import AppText from "../../components/UI/AppText";
 import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useIsFocused } from "@react-navigation/native";
 import TransferButton from "./TransferButton";
-import EndCallModal from "../Transfer-Call/components/EndCallModal";
+import EndCallModal from "../../components/EndCallModal";
 import { setCallSid, setOwnNumberPushed } from "../../store/transfer";
 
-export type Props = StackScreenProps<"Call"> & {
+export type TProps = StackScreenProps<"Call"> & {
   callSid?: string;
 };
 
-const ActiveCall: React.FC<Props> = ({
+const ActiveCall: React.FC<TProps> = ({
   route: {
     params: { callSid },
   },
@@ -57,24 +46,18 @@ const ActiveCall: React.FC<Props> = ({
   const dispatch = useDispatch();
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
-  const transferCallInfo = useSelector(
-    (state: State) => state.transferListSlice.transferCallInfo
-  );
-  const incomingCount = useSelector(
-    (state: State) => state.appUser.incomingCount
-  );
+  const transferCallInfo = useSelector((state: State) => state.transferListSlice.transferCallInfo);
+  const incomingCount = useSelector((state: State) => state.appUser.incomingCount);
   const hasAccept = useSelector((state: State) => state.appUser.hasAccept);
   const isHold = useSelector((state: State) => state.appUser.isHold);
   const [selectedDevice, setSelectedDevice] = useState<boolean>(false);
   const [audioDeviceIdx, setAudioDeviceIdx] = useState<number>(1);
-  const [openEndTransferModal, setOpenEndTransferModal] =
-    useState<boolean>(false);
-  const currentCall = useSelector(
-    (state: State) => state.voice.call.activeCall
-  );
+  const [openEndTransferModal, setOpenEndTransferModal] = useState<boolean>(false);
+  const currentCall = useSelector((state: State) => state.voice.call.activeCall);
   const digits = useSelector((state: State) => state.appUser.digits);
   const userData = useSelector((state: State) => state.appUser.userData);
   const user = useSelector((state: State) => state.user);
+
   useEffect(() => {
     if (activeCall?.id) {
       const call = callMap.get(String(activeCall?.id));
@@ -82,9 +65,11 @@ const ActiveCall: React.FC<Props> = ({
       dispatch(setCallSid(String(call?.getSid())));
     }
   }, [activeCall?.id]);
+
   const profile = useSelector((state: State) => state.profile);
   const [isMuted, setIsMuted] = useState(false);
   const isFocused = useIsFocused();
+
   useEffect(() => {
     setSelectedDevice(false);
     dispatch(resetDigits());
@@ -101,6 +86,7 @@ const ActiveCall: React.FC<Props> = ({
       appDispatch(setRemoveMultipleCallInvity(callReceipt?.phoneNumber));
     }
   }, [incomingCount, hasAccept]);
+
   const handleEndCall = async () => {
     const { audioDevices, selectedDevice: _selectedDevice } =
       await voice.getAudioDevices();
@@ -125,6 +111,7 @@ const ActiveCall: React.FC<Props> = ({
     dispatch(setCallDisConnect(false));
     dispatch(setHasAccept(false));
   };
+
   useEffect(() => {
     if (callStatus === "disconnected") {
       navigationRef.navigate("App");
@@ -144,7 +131,6 @@ const ActiveCall: React.FC<Props> = ({
     const payload = JSON.parse(_payload || "{}");
     if (call) {
       const callInfo = getCallInfo(call);
-      console.log("callInfo", callInfo)
 
       if (!isHold) {
         auth.doHoldCall(
@@ -286,10 +272,10 @@ const CallControlView = ({
   dialpad: { isDisabled: boolean; setIsVisible: (isVisible: boolean) => void };
   hangup: { isDisabled: boolean; handle: () => void };
   handleHold: () => void;
-  selectedDevice: any;
+  selectedDevice: boolean;
   fetchAudioDevices: () => void;
   handleEndCall: () => void;
-  transferCallInfo: any[];
+  transferCallInfo: string[];
   setOpenEndTransferModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   return (

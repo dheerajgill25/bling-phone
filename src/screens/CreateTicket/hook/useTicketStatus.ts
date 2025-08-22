@@ -14,7 +14,7 @@ type TicketStatusParams = {
 const useTicketStatus = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [responseData, setResponseData] = useState<any>(null);
+  const [responseData, setResponseData] = useState<string[] | null>(null);
   const { params } = useRoute();
   const ticketId = params?.id;
   const userData = useSelector((state: State) => state.user);
@@ -28,10 +28,8 @@ const useTicketStatus = () => {
 
     try {
       const response = await fetch(
-        `${defaultUrl}/api/blingTickets/${ticketId}/ticketStatus?clientId=${
-          userData?.userId
-        }&ticketStatus=${ticketStatus}&operatorId=${user?.agentId}&actionById=${
-          user?.agentId
+        `${defaultUrl}/api/blingTickets/${ticketId}/ticketStatus?clientId=${userData?.userId
+        }&ticketStatus=${ticketStatus}&operatorId=${user?.agentId}&actionById=${user?.agentId
         }&actionBy=${encodeURIComponent(user?.name)}`,
         {
           method: "PATCH",

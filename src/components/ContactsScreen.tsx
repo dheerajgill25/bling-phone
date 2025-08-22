@@ -1,16 +1,7 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  PermissionsAndroid,
-  Platform,
-  TextInput,
-} from "react-native";
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, PermissionsAndroid, Platform, TextInput, } from "react-native";
 import Contacts from "react-native-contacts";
-import { Icon } from "react-native-paper";
+// import { Icon } from "react-native-paper";
 import { AppColor } from "../theme/AppColor";
 import { getAccessToken } from "../store/voice/accessToken";
 import { useDispatch } from "react-redux";
@@ -38,7 +29,7 @@ const ContactItem = ({ contact, onPress, isDisabled }: any) => {
             style={styles.contactNumber}
           >{`${contact?.phoneNumbers[0]?.number}`}</Text>
         </View>
-        <Icon source={"phone"} size={20} color={AppColor.primary} />
+        {/* <Icon source={"phone"} size={20} color={AppColor.primary} /> */}
       </TouchableOpacity>
     )
   );

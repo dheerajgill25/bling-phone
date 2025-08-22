@@ -49,7 +49,7 @@ const useDialpad = (
           },
           false,
         ])
-        .otherwise(() => [() => {}, true]),
+        .otherwise(() => [() => { }, true]),
     [dispatch, activeCall]
   );
 
@@ -79,7 +79,7 @@ const useMute = (
             isMuted,
           ];
         })
-        .otherwise(() => [() => {}, true, false]),
+        .otherwise(() => [() => { }, true, false]),
     [dispatch, activeCall]
   );
 
@@ -106,7 +106,7 @@ export const useHangup = (
           },
           false,
         ])
-        .otherwise(() => [() => {}, true]),
+        .otherwise(() => [() => { }, true]),
     [dispatch, activeCall]
   );
 
@@ -152,7 +152,7 @@ const matchOnAudioDevices = (
         false,
       ]
     )
-    .otherwise(() => [() => {}, true, false]);
+    .otherwise(() => [() => { }, true, false]);
 };
 
 /**
@@ -178,7 +178,7 @@ const useSelectAudioOutputDevice = (
           ([_, au]) =>
             matchOnAudioDevices(au.audioDevices, au?.selectedDevice, dispatch)
         )
-        .otherwise(() => [() => {}, false, false]),
+        .otherwise(() => [() => { }, false, false]),
     [dispatch, audioDevices, activeCall]
   );
 

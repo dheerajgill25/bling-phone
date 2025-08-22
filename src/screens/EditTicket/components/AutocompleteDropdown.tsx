@@ -1,13 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import {
-  View,
-  FlatList,
-  Text,
-  StyleSheet,
-  Platform,
-  TouchableOpacity,
-  TextInput,
-} from "react-native";
+import { View, FlatList, Text, StyleSheet, Platform, TouchableOpacity, TextInput, } from "react-native";
 import debounce from "lodash/debounce";
 import AppTextInput from "../../../components/UI/AppTextInput";
 import { defaultUrl } from "../../../util/fetch";
@@ -17,6 +9,10 @@ import { AppColor, AppFontFamily } from "../../../theme";
 import AppText from "../../../components/UI/AppText";
 import { useNavigation } from "@react-navigation/native";
 
+interface IResults {
+  [key: string]: string
+}
+
 const AutocompleteDropdown = ({
   onSelect,
   selected,
@@ -25,7 +21,7 @@ const AutocompleteDropdown = ({
   selected: string;
 }) => {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<IResults[]>([]);
   const [loading, setLoading] = useState(false);
   const [openList, setOpenList] = useState<boolean>(false);
   const userData = useSelector((state: State) => state.user);
@@ -56,8 +52,7 @@ const AutocompleteDropdown = ({
     setLoading(true);
     try {
       const response = await fetch(
-        `${defaultUrl}/crm/search/emailsAndIds?clientId=${
-          userData.userId
+        `${defaultUrl}/crm/search/emailsAndIds?clientId=${userData.userId
         }&emailLike=${searchQuery?.toLowerCase()}`,
         { method: "GET", signal }
       );

@@ -1,12 +1,6 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Image,
-} from "react-native";
+import { View, Text, StyleSheet, KeyboardAvoidingView, Image, } from "react-native";
 import { StackParamList } from "../../types";
 const BlingLogo = require("../../../../assets/icons/logo.png");
 import { useDispatch, useSelector } from "react-redux";
@@ -22,6 +16,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import KeyboardAvoidingWrapper from "../../../components/UI/AppKeyboardAvoidingView";
 import AppButton from "../../../components/UI/AppButton";
+
 type userLoginProp = {
   username?: string;
   password?: string;

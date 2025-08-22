@@ -4,9 +4,9 @@ import Button, { type Props as ButtonProps } from '../../components/Button';
 
 const HideDialpadSource = require('../../../assets/icons/hide-dialpad.png');
 
-export type Props = Pick<ButtonProps, 'disabled' | 'onPress'>;
+export type TProps = Pick<ButtonProps, 'disabled' | 'onPress'>;
 
-const HideDialpadButton: React.FC<Props> = ({ disabled, onPress }) => (
+const HideDialpadButton: React.FC<TProps> = ({ disabled, onPress }) => (
   <Button size={96} disabled={disabled} onPress={onPress}>
     <Image
       source={HideDialpadSource}

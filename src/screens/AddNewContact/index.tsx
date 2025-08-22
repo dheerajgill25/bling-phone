@@ -1,30 +1,16 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  Image,
-} from "react-native";
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, Image, } from "react-native";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
 import AppTextInput from "../../components/UI/AppTextInput";
-import {
-  doAddNewCustomer,
-  getCrmDetail,
-  getCrmStatus,
-} from "./../../util/customers";
+import { doAddNewCustomer, getCrmDetail, getCrmStatus, } from "./../../util/customers";
 import AppText from "../../components/UI/AppText";
 import { formatPhoneNumber } from "../../util/behavior";
-import NotesComponent from "../customers/components/NotesComponent";
+import NotesComponent from "../../components/Customers/NotesComponent";
 import Select from "../../components/Select";
 import AppTextInputWithChips from "./AppTextInputWithChips";
-import CallMessageButton from "../CallHistory/Components/CallMessageButton";
+import CallMessageButton from "../../components/CallMessageButton";
 import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
 import { useDispatch } from "react-redux";
@@ -32,22 +18,56 @@ import { Dispatch } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
+import { StackNavigationProp } from "../types";
+
+export interface ICrmDetails {
+  id?: string;
+  crmId?: string;
+  name: string;
+  firstName: string;
+  phone: string;
+  email?: string;
+  website?: string;
+  linkedin?: string;
+  labels: string[];
+  address?: string;
+  city?: string;
+  country?: string;
+  state?: string;
+  zipcode?: string;
+  fullName?: string;
+  status?: string;
+  location?: string;
+  customerNumber?: string;
+  crmNotes?: string[];
+}
+
+interface ICrmErrors {
+  name?: string,
+  firstName?: string,
+  phone?: string,
+  [key: string]: any;
+}
+
+interface ICrmStatus {
+  [key: string]: string;
+}
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<StackNavigationProp<"App">>();
   const isView = route?.params?.req?.isView;
   const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
   const scrollRef = useRef<ScrollView>(null);
-  const [crmDetails, setCrmDetails] = useState<any>({
+  const [crmDetails, setCrmDetails] = useState<ICrmDetails>({
     firstName: "",
     name: "",
     phone: "",
     email: "",
     website: "",
     linkedin: "",
-    labels: "",
+    labels: [],
     address: "", // Merged "street and city"
     location: "", // Merged "zip, state, and country"
     country: "",
@@ -55,11 +75,12 @@ const AddNewContact = ({ route }: any) => {
     zipcode: "",
     city: "",
   });
-  const [errors, setErrors] = useState<any>({
+  const [errors, setErrors] = useState<ICrmErrors>({
     name: "",
     phone: "",
   });
-  const [crmStatus, setCrmStatus] = useState<any[]>([]);
+  const [crmStatus, setCrmStatus] = useState<ICrmStatus[]>();
+
   // useLayoutEffect(() => {
   //   navigation.setOptions({
   //     headerShown: true,
@@ -78,19 +99,22 @@ const AddNewContact = ({ route }: any) => {
   //     ),
   //   });
   // }, [navigation]);
+
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
+
   useEffect(() => {
     getCrmStatusforSelect();
   }, []);
+
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
       data.name = data?.fullName;
       data.labels =
         data?.labels &&
-        data?.labels?.trim() !== "null" &&
-        data?.labels?.trim() !== ""
+          data?.labels?.trim() !== "null" &&
+          data?.labels?.trim() !== ""
           ? data.labels?.trim()?.split(/\s+/)
           : [];
       setCrmDetails(data);
@@ -142,6 +166,7 @@ const AddNewContact = ({ route }: any) => {
       Alert.alert("Error", "Name and Phone are required fields.");
     }
   };
+
   const handlePress = async ({
     to,
     recipientType,
@@ -182,6 +207,7 @@ const AddNewContact = ({ route }: any) => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
+
   return (
     <>
       <KeyboardAvoidingView
@@ -239,7 +265,7 @@ const AddNewContact = ({ route }: any) => {
                 defaultValue={crmDetails?.fullName}
                 onChangeText={(text) => {
                   setCrmDetails({ ...crmDetails, fullName: text });
-                  setErrors((prevErrors: { fullName: any }) => ({
+                  setErrors((prevErrors: { fullName: string }) => ({
                     ...prevErrors,
                     name: text ? "" : prevErrors.fullName,
                   }));
@@ -306,7 +332,7 @@ const AddNewContact = ({ route }: any) => {
                 defaultValue={crmDetails?.email}
                 onChangeText={(text) => {
                   setCrmDetails({ ...crmDetails, email: text });
-                  setErrors((prevErrors: { email: any }) => ({
+                  setErrors((prevErrors: { email: string }) => ({
                     ...prevErrors,
                     email: text ? "" : prevErrors.email,
                   }));

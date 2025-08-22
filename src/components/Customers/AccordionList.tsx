@@ -1,0 +1,50 @@
+import React from "react";
+import { ScrollView, StyleSheet, ViewStyle } from "react-native";
+import { List } from "react-native-paper";
+import AppText from "../UI/AppText";
+
+interface AccordionListProps {
+  title: string;
+  inputs: React.ReactNode[] | undefined;
+  containerStyle?: ViewStyle;
+  contentContainerStyle?: ViewStyle;
+}
+
+const AccordionList: React.FC<AccordionListProps> = ({
+  title,
+  inputs,
+  containerStyle,
+  contentContainerStyle,
+}) => {
+  return (
+    <List.Accordion
+      theme={{
+        colors: { background: "white", primary: "#000" },
+        dark: false,
+      }}
+      style={[styles.accordion, containerStyle]}
+      expanded
+      title={<AppText style={{ color: "#000" }}>{title}</AppText>}
+    >
+      <ScrollView
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={contentContainerStyle}
+      >
+        {inputs &&
+          inputs.map((input, index) => (
+            <React.Fragment key={index}>{input}</React.Fragment>
+          ))}
+      </ScrollView>
+    </List.Accordion>
+  );
+};
+
+const styles = StyleSheet.create({
+  accordion: {
+    backgroundColor: "white",
+    marginBottom: 0,
+  },
+});
+
+export default AccordionList;

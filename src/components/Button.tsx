@@ -1,10 +1,17 @@
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View, TouchableOpacityProps } from "react-native";
 
-type InheritedTouchableOpacityProps = Pick<
-  TouchableOpacity["props"],
+// type InheritedTouchableOpacityProps = Partial<Pick<
+//   TouchableOpacity["props"],
+//   "disabled" | "onPress" | "accessibilityLabel" | "testID" | "onLongPress"
+// >> & {
+//   outline?: boolean;
+// };
+
+type InheritedTouchableOpacityProps = Partial<Pick<
+  TouchableOpacityProps,
   "disabled" | "onPress" | "accessibilityLabel" | "testID" | "onLongPress"
-> & {
+>> & {
   outline?: boolean;
 };
 
@@ -19,7 +26,7 @@ const Button: React.FC<Props> = ({
   children,
   disabled,
   onPress,
-  size,
+  size = 96,
   testID,
   onLongPress,
   outline,

@@ -3,14 +3,14 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const ActiveCallSource = require('../../../assets/icons/active-call.png');
 
-export type Props = {
+export type TProps = {
   callDuration: string;
   hidden: boolean;
   onPress: () => void;
   participant: string;
 };
 
-const ActiveCallBanner: React.FC<Props> = ({
+const ActiveCallBanner: React.FC<TProps> = ({
   callDuration,
   hidden,
   onPress,

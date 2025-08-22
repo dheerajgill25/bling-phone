@@ -5,11 +5,11 @@ import { type RecipientType } from '../../store/voice/call';
 
 const TypeSource = require('../../../assets/icons/type.png');
 
-export type Props = {
+export type TProps = {
   recipientType: RecipientType;
 } & Pick<ButtonProps, 'disabled' | 'onPress'>;
 
-const ToggleClientInputButton: React.FC<Props> = ({
+const ToggleClientInputButton: React.FC<TProps> = ({
   disabled,
   onPress,
   recipientType,

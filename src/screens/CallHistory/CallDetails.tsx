@@ -1,30 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  View,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  Pressable,
-  ScrollView,
-} from "react-native";
-import {
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
+import { View, Image, StyleSheet, TouchableOpacity, Pressable, ScrollView, } from "react-native";
+import { useIsFocused, useNavigation, useRoute, } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
 import { Divider } from "react-native-paper";
 import AppText from "../../components/UI/AppText";
 import AppTextInput from "../../components/UI/AppTextInput";
-import CallMessageButton from "./Components/CallMessageButton";
+import CallMessageButton from "../../components/CallMessageButton";
 import InboundIcon from "../../components/Icons/InboundIcon";
 import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
-import {
-  formatCallHistoryTime,
-  formatPhoneNumber,
-  isSame,
-} from "../../util/behavior";
+import { formatCallHistoryTime, formatPhoneNumber, isSame, } from "../../util/behavior";
 import { auth } from "../../util/auth";
 import { navigationRef } from "../../util/navigation";
 import { Dispatch } from "../../store/app";
@@ -40,7 +25,8 @@ import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { getCallTypeColor } from ".";
 import moment from "moment";
 import { setMessageModal } from "../../store/appUser";
-type RouteParams = {
+
+type TRouteParams = {
   params?: {
     data?: {
       clientId?: string;
@@ -53,15 +39,18 @@ type RouteParams = {
   };
 };
 
+interface ICrmDetails {
+  [key: string]: string
+}
+
 const CallDetails: React.FC = () => {
   const styles = useStyles();
-  const route = useRoute<RouteParams | any>();
+  const route = useRoute<TRouteParams | any>();
   const isFocused = useIsFocused();
   const dispatch = useDispatch<Dispatch>();
   const navigation = useNavigation();
-
   const data = route.params?.data;
-  const [crmDetails, setCrmDetails] = useState<any>({});
+  const [crmDetails, setCrmDetails] = useState<ICrmDetails>({});
   const [isDisabled, setIsDisabled] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
 
@@ -71,6 +60,7 @@ const CallDetails: React.FC = () => {
       getRecording();
     }
   }, [isFocused]);
+
   const getRecording = useCallback(async () => {
     const recordingUrl = await auth.getRecording(
       data?.clientId,

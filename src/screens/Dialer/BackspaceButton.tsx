@@ -4,9 +4,9 @@ import Button, { type Props as ButtonProps } from "../../components/Button";
 
 const BackspaceSource = require("../../../assets/icons/backspace.png");
 
-export type Props = Pick<ButtonProps, "disabled" | "onPress" | "onLongPress">;
+export type TProps = Pick<ButtonProps, "disabled" | "onPress" | "onLongPress">;
 
-const BackspaceButton: React.FC<Props> = ({
+const BackspaceButton: React.FC<TProps> = ({
   disabled,
   onPress,
   onLongPress,

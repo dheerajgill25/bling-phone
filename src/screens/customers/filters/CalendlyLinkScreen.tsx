@@ -1,14 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Clipboard,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Clipboard, KeyboardAvoidingView, Platform } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -29,9 +20,13 @@ const colors = {
   iconColor: "gray",
 };
 
+interface IClientDetails {
+  calenderLink?: any,
+}
+
 const CalendlyLinkScreen = () => {
   const navigation = useNavigation();
-  const [clientDetails, setClientDetails] = useState<any>({});
+  const [clientDetails, setClientDetails] = useState<IClientDetails | null>(null);
   const isFocused = useIsFocused();
   const [url, setUrl] = useState("");
   const [isValidUrl, setIsValidUrl] = useState(true);

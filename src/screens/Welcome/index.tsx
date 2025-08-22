@@ -56,8 +56,8 @@ const styles = StyleSheet.create({
   loginText: {
     color: "#FFFFFF",
     textAlign: "center",
-    weight: 600,
-    size: 14,
+    fontWeight: '600',
+    fontSize: 14,
   },
   arrowForward: {
     width: 20,
@@ -89,8 +89,9 @@ const styles = StyleSheet.create({
   },
 });
 
-type welcomeScreenProp = NativeStackScreenProps<StackParamList, "Welcome">;
-const Welcome = ({ navigation }: welcomeScreenProp): JSX.Element => {
+type TwelcomeScreenProp = NativeStackScreenProps<StackParamList, "Welcome">;
+
+const Welcome = ({ navigation }: TwelcomeScreenProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
   const errorMessage = useSelector((state: State) => {
     if (state.voice.accessToken.status === "rejected") {

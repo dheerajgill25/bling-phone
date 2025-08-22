@@ -2,12 +2,7 @@ import React, { memo, useMemo } from "react";
 import { Image, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import {
-  createDrawerNavigator,
-  DrawerContentComponentProps,
-  DrawerHeaderProps,
-  DrawerNavigationOptions,
-} from "@react-navigation/drawer";
+import { createDrawerNavigator, DrawerContentComponentProps, DrawerHeaderProps, DrawerNavigationOptions, } from "@react-navigation/drawer";
 import ActiveCall from "./ActiveCall";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";
@@ -15,7 +10,7 @@ import SignUp from "./AuthScreen/Signup";
 import CallHistoryScreen from "./CallHistory";
 import DrawerContent from "./DrawerContent";
 import Chat from "./Chat";
-import CustomerContainer from "./customers/CustomerContainer";
+import CustomerContainer from "./customers";
 import NetworkInfo from "../components/NetInfo";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
@@ -42,10 +37,10 @@ import Contacts from "./Contacts";
 import AppHeader from "../components/AppHeader";
 import ProfileContainer from "./Profile/ProfileContainer";
 import AddNewContact from "./AddNewContact";
-import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
-import TicketList from "./TicketList/TicketList";
-import CreateTicket from "./CreateTicket/CreateTicket";
-import EditTicket from "./EditTicket/EditTicket";
+import TransferCallContainer from "./Transfer-Call";
+import TicketList from "./Tickets/TicketList";
+import CreateTicket from "./Tickets/CreateTicket";
+import EditTicket from "./Tickets/EditTicket";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();

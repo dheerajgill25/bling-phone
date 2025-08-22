@@ -19,9 +19,12 @@ import AppButton from "../../../components/UI/AppButton";
 import Icon from "react-native-vector-icons/Ionicons";
 import { auth } from "../../../util/auth";
 import { navigationRef } from "../../../util/navigation";
+
 const BlingLogo = require("../../../../assets/icons/key-01.png");
-type forgotProp = NativeStackScreenProps<StackParamList, "Forgot">;
-const Forgot = ({ navigation }: forgotProp) => {
+
+type TforgotProp = NativeStackScreenProps<StackParamList, "Forgot">;
+
+const Forgot = ({ navigation }: TforgotProp) => {
   const [username, setUsername] = React.useState("");
   const height = useHeaderHeight();
   const handleSubmit = () => {

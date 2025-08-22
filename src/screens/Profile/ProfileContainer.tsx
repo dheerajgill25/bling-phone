@@ -1,15 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  TouchableOpacity,
-  Image,
-  Alert,
-  ScrollView,
-  Platform,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, TouchableOpacity, Image, Alert, ScrollView, Platform, } from "react-native";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import AppHeader from "../../components/AppHeader";
 import AppTextInput from "../../components/UI/AppTextInput";
@@ -24,16 +14,13 @@ import { updateProfile } from "../../util/profile";
 import { formatPhoneNumber } from "../../util/behavior";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import {
-  requestMultiple,
-  PERMISSIONS,
-  request,
-} from "react-native-permissions";
+import { requestMultiple, PERMISSIONS, request, } from "react-native-permissions";
 import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { getProfile } from "../../store/profile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setUserData } from "../../store/appUser";
+
 const ProfileContainer: React.FC = () => {
   const navigation = useNavigation();
   const isFocus = useIsFocused();
@@ -46,6 +33,7 @@ const ProfileContainer: React.FC = () => {
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (

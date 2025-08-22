@@ -5,7 +5,7 @@ import moment from "moment";
 import { AppColor, AppFontFamily } from "../../theme";
 
 interface Props {
-  date?: string;
+  date?: string | Date;
   placeholder?: string;
   setDate?: (date: string) => void;
   labelIcon?: ReactNode;

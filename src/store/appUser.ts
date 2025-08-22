@@ -28,7 +28,7 @@ interface IInitialState {
   timestamp: number;
   messageModal: {
     show: boolean;
-    customerNo: "";
+    customerNo: string;
   };
   userData: any;
   outgoingNumber: string;
@@ -131,7 +131,7 @@ const appUserSlice = createSlice({
       state,
       action: PayloadAction<{
         show: boolean;
-        customerNo: "";
+        customerNo: string;
       }>
     ) {
       state.messageModal = action.payload;

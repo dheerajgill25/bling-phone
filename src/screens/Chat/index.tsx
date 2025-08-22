@@ -1,13 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import ChatCompoment from "./ChatCompomentList";
-import {
-  FlatList,
-  RefreshControl,
-  SafeAreaView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import ChatCompoment from "../../components/ChatCard";
+import { FlatList, RefreshControl, SafeAreaView, StyleSheet, TouchableOpacity, View, } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { appDispatch, State } from "../../store/app";
@@ -17,27 +10,19 @@ import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import { ActivityIndicator } from "react-native-paper";
 import { AppColor } from "../../theme/AppColor";
-import NewChatModal from "./NewChatModal";
+import NewChatModal from "../../components/NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
 import { setHeaderData } from "../../store/ChatList";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
+import { NotificationWillDisplayEvent, OneSignal, } from "react-native-onesignal";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
-  const chatList = useSelector(
-    (state: State) => state?.chatListSlice?.chatListSlice
-  );
-  const messageModal = useSelector(
-    (state: State) => state?.appUser.messageModal
-  );
+  const chatList = useSelector((state: State) => state?.chatListSlice?.chatListSlice);
+  const messageModal = useSelector((state: State) => state?.appUser.messageModal);
   const isFocus = useIsFocused();
   const flatListRef = useRef<FlatList>(null);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [isAlready, setIsAlready] = useState(false);
@@ -45,8 +30,8 @@ const Chat = () => {
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
-
   const currentRoute = useRoute();
+
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
@@ -54,16 +39,13 @@ const Chat = () => {
   }, [isFocus, currentRoute]);
 
   useEffect(() => {
-    if (
-      user?.status === "fulfilled" &&
-      isFocus &&
-      previousRoute !== "ChatDetails"
-    ) {
+    if (user?.status === "fulfilled" && isFocus && previousRoute !== "ChatDetails") {
       setSearchQuery("");
       setIsLoading(true);
       auth.getChat(String(user?.userId), setIsLoading);
     }
   }, [isFocus, user]);
+
   useEffect(() => {
     OneSignal.Notifications.addEventListener(
       "foregroundWillDisplay",
@@ -78,6 +60,7 @@ const Chat = () => {
       }
     );
   }, []);
+
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);

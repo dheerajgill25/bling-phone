@@ -1,0 +1,242 @@
+import React, { useEffect, useState, useRef, useCallback, useMemo, } from "react";
+import { View, Text, ScrollView, Image, TouchableOpacity, StyleSheet, } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
+import { ActivityIndicator } from "react-native-paper";
+import { AppFontFamily } from "../../theme/AppFontFamily";
+import { AppColor } from "../../theme";
+import TableComponent from "../../components/Customers/TableComponent";
+import Pagination from "../../components/Customers/Pagination";
+import AppTextInput from "../../components/UI/AppTextInput";
+import AppText from "../../components/UI/AppText";
+import { navigationRef } from "../../util/navigation";
+import { getCrmSummary, getCustomerTableData } from "../../util/customers";
+
+const TotalCustomer = require("../../../assets/new/total_customer.png");
+const HotLead = require("../../../assets/new/hot_leads.png");
+const WarmLeads = require("../../../assets/new/warm_leads.png");
+const NotSelected = require("../../../assets/new/not_selected.png");
+
+const colors = {
+  background: "#fff",
+  headerText: "#000",
+  statBoxBackground: "#F0F0F0",
+  statBoxBorder: "rgba(234, 236, 240, 1)",
+  statNumber: "#101828",
+  statLabel: "#475467",
+  searchInputBorder: "#ccc",
+  searchButtonBackground: "#7C54F7",
+  searchButtonText: "#fff",
+  paginationBackground: "#fff",
+};
+
+interface ICustomerData {
+  content?: any,
+  totalPages: any
+}
+
+interface ISummaryData {
+  total: string;
+  hot: string;
+  warm: string;
+  other?: string; // Optional property for "Not Selected"
+}
+
+const CustomerContainer: React.FC = ({ route }: any) => {
+  const sort = route?.params?.filter;
+  const isFocused = useIsFocused();
+
+  const [customerData, setCustomerData] = useState<ICustomerData | null>(null);
+  const [summaryData, setSummaryData] = useState<ISummaryData | null>(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [firstName, setFirstName] = useState("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const dataCache = useRef<{ tableData: any; summaryData: any }>({
+    tableData: null,
+    summaryData: null,
+  });
+
+  const getTableData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const [tableResponse, summaryResponse] = await Promise.all([
+        getCustomerTableData(
+          currentPage,
+          firstName.length > 1 ? firstName : "",
+          sort
+        ),
+        getCrmSummary(),
+      ]);
+
+      setCustomerData({ ...tableResponse });
+      setSummaryData({ ...summaryResponse?.data });
+
+      // Update cache
+      dataCache.current.tableData = tableResponse;
+      dataCache.current.summaryData = summaryResponse?.data;
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentPage, firstName, sort]);
+
+  useEffect(() => {
+    dataCache.current = { tableData: null, summaryData: null };
+    getTableData();
+  }, [firstName, currentPage, sort, isFocused]);
+
+  const handleSearchInputChange = (text: string) => {
+    setCurrentPage(0);
+    setFirstName(text);
+    setTimeout(() => {
+      getTableData();
+    }, 800);
+  };
+
+  // const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);
+  const memoizedSummary = useMemo<ISummaryData>(() => summaryData || { total: "0", hot: "0", warm: "0" }, [summaryData]);
+
+  if (isLoading && !customerData) {
+    return (
+      <View style={styles.loaderContainer}>
+        <ActivityIndicator />
+        <AppText style={{ color: AppColor.textPrimary }}>Loading</AppText>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 50 }}
+        nestedScrollEnabled={true}
+      >
+        {/* Summary Stats */}
+        <View style={styles.statsContainer}>
+          {[
+            {
+              label: "Total Customers",
+              value: memoizedSummary?.total,
+              icon: TotalCustomer,
+            },
+            { label: "Hot Leads", value: memoizedSummary?.hot, icon: HotLead },
+            {
+              label: "Warm Leads",
+              value: memoizedSummary?.warm,
+              icon: WarmLeads,
+            },
+            {
+              label: "Not Selected",
+              value: memoizedSummary?.other,
+              icon: NotSelected,
+            },
+          ].map((item, index) => (
+            <View key={index} style={styles.statBox}>
+              <Image source={item.icon} style={styles.icons} />
+              <Text style={styles.statLabel}>{item.label}</Text>
+              <Text style={styles.statNumber}>{item.value ?? 0}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <AppTextInput
+            inputStyle={styles.searchInput}
+            placeholder="Search Name"
+            value={firstName}
+            onChangeText={handleSearchInputChange}
+            placeholderTextColor={"gray"}
+            label={""}
+            containerStyle={{ flex: 1, marginBottom: 0 }}
+          />
+          <TouchableOpacity
+            onPress={() => navigationRef.navigate("Filters")}
+            style={styles.searchButton}
+          >
+            <Text style={styles.searchButtonText}>Options</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TableComponent tableData={customerData?.content} />
+      </ScrollView>
+
+      {customerData?.content?.length > 0 && (
+        <View style={styles.paginationComponent}>
+          <Pagination
+            totalPages={customerData?.totalPages}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+        </View>
+      )}
+    </View>
+  );
+};
+
+export default CustomerContainer;
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  loaderContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  statsContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    padding: 16,
+  },
+  statBox: {
+    margin: 4,
+    backgroundColor: colors.statBoxBackground,
+    borderRadius: 8,
+    minWidth: 150,
+    borderWidth: 1,
+    borderColor: colors.statBoxBorder,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    flex: 1,
+    elevation: 5,
+  },
+  statNumber: {
+    fontSize: 30,
+    color: colors.statNumber,
+    fontFamily: AppFontFamily.INTER_BOLD,
+  },
+  statLabel: {
+    fontSize: 14,
+    color: colors.statLabel,
+    fontFamily: AppFontFamily.INTER_REGULAR,
+  },
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    width: "100%",
+    gap: 10,
+  },
+  searchInput: {
+    paddingVertical: 8,
+    marginRight: 8,
+    color: colors.headerText,
+    fontFamily: AppFontFamily.INTER_REGULAR,
+  },
+  searchButton: {
+    backgroundColor: colors.searchButtonBackground,
+    padding: 8,
+    borderRadius: 8,
+  },
+  searchButtonText: {
+    color: colors.searchButtonText,
+    fontSize: 14,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+  },
+  paginationComponent: {
+    position: "absolute",
+    bottom: -10,
+    left: 0,
+    right: 0,
+    backgroundColor: colors.paginationBackground,
+  },
+  icons: { height: 20, width: 20 },
+});

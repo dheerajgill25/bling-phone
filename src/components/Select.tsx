@@ -1,31 +1,25 @@
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  TouchableOpacity,
-  Modal,
-  StyleSheet,
-  TouchableWithoutFeedback,
-  ScrollView,
-} from "react-native";
+import { View, TouchableOpacity, Modal, StyleSheet, TouchableWithoutFeedback, ScrollView, } from "react-native";
 import AppText from "./UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme";
 import Icon from "react-native-vector-icons/Ionicons";
-interface SelectOption {
+
+interface ISelectOption {
   label: string;
   value: any;
 }
 
-interface SelectProps {
+interface ISelectProps {
   label: string;
-  options: SelectOption[];
+  options: ISelectOption[];
   onSelect: (value: any) => void;
   disabled?: boolean;
   value?: string;
   empty?: boolean;
 }
 
-const Select: React.FC<SelectProps> = ({
+const Select: React.FC<ISelectProps> = ({
   label,
   options,
   onSelect,
@@ -34,11 +28,11 @@ const Select: React.FC<SelectProps> = ({
   empty,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<SelectOption | null>(
+  const [selectedOption, setSelectedOption] = useState<ISelectOption | null>(
     null
   );
 
-  const handleSelectOption = (option: SelectOption) => {
+  const handleSelectOption = (option: ISelectOption) => {
     setSelectedOption(option);
     setModalVisible(false);
     onSelect(option.value);
@@ -71,13 +65,13 @@ const Select: React.FC<SelectProps> = ({
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
-              <TouchableOpacity onPress={closeModal} style={{alignSelf:'flex-end'}}>
+              <TouchableOpacity onPress={closeModal} style={{ alignSelf: 'flex-end' }}>
                 <Icon name="close" size={24} color={AppColor.primary} />
               </TouchableOpacity>
               <ScrollView>
                 {empty ? (
                   <>
-                    <AppText style={{textAlign:'center',color:'red'}}>Add status from web portal first</AppText>
+                    <AppText style={{ textAlign: 'center', color: 'red' }}>Add status from web portal first</AppText>
                   </>
                 ) : (
                   <>

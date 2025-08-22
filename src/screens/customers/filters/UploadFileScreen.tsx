@@ -5,11 +5,9 @@ import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useNavigation } from "@react-navigation/native";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import AppText from "../../../components/UI/AppText";
-import DocumentPicker, {
-  DocumentPickerResponse,
-  types,
-} from "react-native-document-picker";
+import DocumentPicker, { DocumentPickerResponse, types, } from "react-native-document-picker";
 import Papa from "papaparse";
+
 const colors = {
   primary: "#7C54F7",
   white: "#FFFFFF",
@@ -77,7 +75,6 @@ const UploadFileScreen = () => {
   return (
     <View style={styles.container}>
       <AppText style={styles.title}>Upload CSV File</AppText>
-
       <TouchableOpacity style={styles.uploadContainer} onPress={handleUpload}>
         <Icon name="upload" size={20} color={colors.grey} />
         <AppText style={styles.uploadText}>
