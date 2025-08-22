@@ -1,6 +1,7 @@
 import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import Button, { type Props as ButtonProps } from "../../components/Button";
+import { AppColor } from "../../theme/AppColor";
 
 const BackspaceSource = require("../../../assets/icons/backspace.png");
 
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   image: {
     height: 40,
     width: 40,
-    tintColor: "#000000",
+    tintColor: AppColor.black,
   },
 });
 

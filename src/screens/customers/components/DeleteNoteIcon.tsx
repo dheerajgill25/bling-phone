@@ -1,5 +1,6 @@
 import React from "react";
 import Svg, { Circle, G, Path } from "react-native-svg";
+import { AppColor } from "../../../theme/AppColor";
 
 const DeleteNoteIcon = () => (
   <Svg
@@ -8,12 +9,12 @@ const DeleteNoteIcon = () => (
     viewBox="0 0 51 50"
     fill="none"
   >
-    <Circle cx="25.09" cy="25" r="25" fill="#B42318" fillOpacity="0.3" />
+    <Circle cx="25.09" cy="25" r="25" fill={AppColor.error} fillOpacity="0.3" />
     <Circle
       cx="25.09"
       cy="25.0001"
       r="19.697"
-      fill="#B42318"
+      fill={AppColor.error}
       fillOpacity="0.84"
     />
     <G clipPath="url(#clip0_223_1130)">

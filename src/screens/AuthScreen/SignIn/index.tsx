@@ -140,7 +140,7 @@ export const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 24,
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontFamily: AppFontFamily.INTER_BOLD,
     marginBottom: 8,
     textAlign: "center",
@@ -191,7 +191,7 @@ export const styles = StyleSheet.create({
     color: AppColor.primary,
   },
   description: {
-    color: "#475467",
+    color: AppColor.slate700,
     fontSize: 16,
     lineHeight: 24,
     textAlign: "center",
@@ -199,8 +199,8 @@ export const styles = StyleSheet.create({
   },
   forgotLogo: {
     borderWidth: 1,
-    borderColor: "#EAECF0",
-    shadowColor: "#000",
+    borderColor: AppColor.lightGrey,
+    shadowColor: AppColor.black,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -209,7 +209,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 1.84,
 
     elevation: 1,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     padding: 14,
     marginHorizontal: 125,
     borderRadius: 12,
@@ -225,7 +225,7 @@ export const styles = StyleSheet.create({
   backToLoginText: {
     fontSize: 14,
     lineHeight: 20,
-    color: "#475467",
+    color: AppColor.slate700,
   },
 });
 

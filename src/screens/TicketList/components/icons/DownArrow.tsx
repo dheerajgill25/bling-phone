@@ -1,5 +1,6 @@
 import React from "react";
 import Svg, { Path } from "react-native-svg";
+import { AppColor } from "../../../../theme/AppColor";
 
 const DownArrow = () => (
   <Svg
@@ -8,7 +9,7 @@ const DownArrow = () => (
     fill="none"
   >
     <Path
-      stroke="#81C771"
+      stroke={AppColor.greenSuccess}
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.5}

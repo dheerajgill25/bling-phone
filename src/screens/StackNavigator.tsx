@@ -46,6 +46,7 @@ import TransferCallContainer from "./Transfer-Call/TransferCallContainer";
 import TicketList from "./TicketList/TicketList";
 import CreateTicket from "./CreateTicket/CreateTicket";
 import EditTicket from "./EditTicket/EditTicket";
+import SettingsScreen from "./Settings";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -67,8 +68,8 @@ const DrawerContainer = () => {
   const style = useStyle();
 
   const drawerOptions = {
-    drawerActiveTintColor: "#855cf8",
-    drawerInactiveTintColor: "#000",
+    drawerActiveTintColor: AppColor.lavender,
+    drawerInactiveTintColor: AppColor.black,
     swipeEnabled: false,
   };
 
@@ -130,7 +131,7 @@ const DrawerContainer = () => {
           title: undefined,
           drawerItemStyle: { display: "none" },
         }}
-      />
+      /> 
       <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
@@ -339,6 +340,11 @@ const StackNavigator = () => {
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
             <Stack.Screen
+              name="Settings"
+              component={SettingsScreen}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
               name="EditTicket"
               component={EditTicket}
               options={{ header: (props) => <AppHeader {...props} /> }}
@@ -370,10 +376,10 @@ const useStyle = () =>
           display: "flex",
           flexDirection: "row",
           alignItems: "center",
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           padding: 16,
           borderBottomWidth: 1,
-          borderBottomColor: "#EAECF0",
+          borderBottomColor: AppColor.lightGrey,
         },
         logo: {
           height: 42,

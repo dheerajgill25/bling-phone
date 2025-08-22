@@ -36,9 +36,9 @@ export const handleRequest = async (url: URL, options: RequestInit = {}) => {
       data = await response.text();
     }
     loaderService.hideLoader();
+
     return data;
   } catch (error) {
-    console.log(JSON.stringify(error));
     console.error(error);
     loaderService.hideLoader();
   } finally {
@@ -50,39 +50,39 @@ export const getCustomerTableData = async (
   page: number,
   firstName?: string,
   sort?: string,
+  userData?: any,
   setIsLoading?: (load: boolean) => void
 ) => {
   const _userData = await getUserData();
-  if (!_userData) return;
+  if (!_userData || !userData) return;
+
   if (setIsLoading) setIsLoading(true);
   const params = {
-    clientId: _userData.userId,
-    combineCrm: _userData.combineCrm,
-    agentCombineCrm: _userData.agentCombineCrm,
-    agentCombineIds: _userData.agentId,
+    clientId: userData?.client?.id,
+    combineCrm: userData?.client?.combineCrm,
+    agentCombineCrm: userData?.agentCombineCrm,
+    agentCombineIds: userData?.client?.id,
     page,
     sortOrder: sort,
     firstName: firstName,
   };
-
   const url = createURLWithParams("/crm/search", params);
   return await handleRequest(url);
 };
 
-export const getCrmSummary = async () => {
+export const getCrmSummary = async (userData: any) => {
   const _userData = await getUserData();
-  if (!_userData) return;
+  if (!_userData || !userData) return;
 
   const params = {
-    clientId: _userData.userId,
-    combineCrm: _userData.combineCrm,
-    agentCombineCrm: _userData.agentCombineCrm,
-    agentCombineIds: _userData.agentId,
+    combineCrm: userData.client.combineCrm,
+    agentCombineCrm: userData.agentCombineCrm,
+    agentCombineIds: userData.client.id,
     crmLeadAssigned: _userData.crmLeadAssigned,
-    operatorId: _userData.operatorId,
+    operatorId: _userData.agentId,
   };
 
-  const url = createURLWithParams(`/crm/summary/${_userData.userId}`, params);
+  const url = createURLWithParams(`/crm/summary/${userData.client.id}`, params);
   return await handleRequest(url);
 };
 
@@ -140,7 +140,7 @@ export const doAddNewCLink = async (
 
   const url = new URL(`${defaultUrl}/crm/calendar`);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
+  // console.log(res);
 
   callBack(true);
 };
@@ -228,7 +228,7 @@ export const doAddNotes = async (
   formData.append("ownerId", null);
   const url = new URL(`${defaultUrl}/crm/notes`);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
+  // console.log(res);
 
   callBack(true);
 };
@@ -241,7 +241,6 @@ export const doUpdateNotes = async (
 ) => {
   const _userData = await getUserData();
   if (!_userData) return;
-  console.log("_userData", _userData);
   const formData = new FormData();
   formData.append("crmId", crmId);
   formData.append("clientId", _userData.userId);
@@ -251,9 +250,7 @@ export const doUpdateNotes = async (
   formData.append("operatorId", _userData?.agentId || "");
   formData.append("ownerId", null);
   const url = new URL(`${defaultUrl}/crm/notes/${noteId}`);
-  console.log(url);
   const res = await handleRequest(url, { method: "POST", body: formData });
-  console.log(res);
 
   callBack(true);
 };

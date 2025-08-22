@@ -20,16 +20,17 @@ import AppTextInput from "../../components/UI/AppTextInput";
 
 export const getCallTypeColor = (callType: string) => {
   if (callType === "Missed Call" || callType === "reject_incoming_call") {
-    return "#B42318";
+    return AppColor.error;
   } else if (callType === "incoming_call" || callType === "outgoing_call") {
-    return "#344054";
+    return AppColor.Charcoal;
   }
-  return "#344054";
+  return AppColor.Charcoal;
 };
 
 const CallHistoryScreen = () => {
   const callLogs = useSelector((state: State) => state.callHistory.callHistory);
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,19 +39,19 @@ const CallHistoryScreen = () => {
   const [isDisabled, setIsDisabled] = React.useState(false);
   const isFocus = useIsFocused();
   const fetchCallLogs = async () => {
-    if (user?.status === "fulfilled" && user?.userId) {
+    if ((userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") && userData.client.id) {
       try {
-        const data = await auth.getCallLogs(user.userId, setIsLoading);
+        const data = await auth.getCallLogs(userData.client.id, setIsLoading);
         if (data) setCallList(data);
       } catch (error) {
         console.error(error);
       }
     }
-  };
+  }; 
 
   useEffect(() => {
     fetchCallLogs();
-  }, [user, isFocus]);
+  }, [userData.client.id, isFocus]);
 
   const onChangeSearch = (query: string) => {
     setSearchQuery(query);
@@ -169,7 +170,7 @@ const CallHistoryScreen = () => {
           style={style.infoIcon}
           activeOpacity={0.7}
         >
-          <Icon name="information-circle-outline" size={24} color="#714AF6" />
+          <Icon name="information-circle-outline" size={24} color={AppColor.link} />
         </TouchableOpacity>
       </View>
     </View>
@@ -194,7 +195,7 @@ const CallHistoryScreen = () => {
           onChangeText={onChangeSearch}
           value={searchQuery}
           inputStyle={style.textInput}
-          placeholderTextColor={"#000"}
+          placeholderTextColor={AppColor.black}
           label=""
           containerStyle={{ marginBottom: 10 }}
         />
@@ -228,7 +229,7 @@ const style = StyleSheet.create({
     backgroundColor: AppColor.white,
   },
   textInput: {
-    color: "#000000",
+    color: AppColor.black,
   },
   row: {
     flexDirection: "row",
@@ -237,7 +238,7 @@ const style = StyleSheet.create({
     marginBottom: 15,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
   },
   callDetails: {
     flexDirection: "row",
@@ -247,11 +248,11 @@ const style = StyleSheet.create({
   customerName: {
     fontSize: 16,
     fontFamily: AppFontFamily.INTER_MEDIUM,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   time: {
     fontSize: 13,
-    color: "#344054",
+    color: AppColor.Charcoal,
     marginTop: 5,
   },
   infoIcon: {
@@ -274,10 +275,10 @@ const style = StyleSheet.create({
   },
   noResultText: {
     fontSize: 16,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   noResultTextDescription: {
     fontSize: 13,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
 });

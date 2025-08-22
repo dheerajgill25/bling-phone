@@ -51,7 +51,6 @@ const useTransfer = () => {
         if (!response.ok) {
           throw new Error("Failed to transfer call");
         }
-        console.log("ressssss", response);
         const responseText = await response.text();
         return responseText;
       }

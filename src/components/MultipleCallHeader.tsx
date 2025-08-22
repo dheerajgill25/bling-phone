@@ -2,6 +2,7 @@ import { View, Text, Platform } from "react-native";
 import React from "react";
 import BackButton from "./BackButton";
 import AppText from "./UI/AppText";
+import { AppColor } from "../theme/AppColor";
 
 const MultipleCallHeader = () => {
   return (
@@ -11,7 +12,7 @@ const MultipleCallHeader = () => {
         alignItems: "center",
         paddingHorizontal: 20,
         borderBottomWidth: 1,
-        borderBottomColor: "#ddd",
+        borderBottomColor: AppColor.lightBorder,
         paddingBottom: 15,
         paddingTop: Platform.OS == "android" ? 15 : 0,
       }}

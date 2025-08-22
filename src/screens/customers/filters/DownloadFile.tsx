@@ -17,17 +17,18 @@ import { useNavigation } from "@react-navigation/native";
 import AppText from "../../../components/UI/AppText";
 import { getCustomerTableData } from "../../../util/customers";
 import RNFS from "react-native-fs";
+import { AppColor } from "../../../theme/AppColor";
 const colors = {
-  primary: "#7C54F7",
-  background: "#FFFFFF",
-  textPrimary: "#000000",
-  textSecondary: "#344054",
-  inputBorder: "#D0D5DD",
-  linkColor: "#2E90FA",
-  borderColor: "#EAECF0",
+  primary: AppColor.purple,
+  background: AppColor.white,
+  textPrimary: AppColor.Charcoal,
+  textSecondary: AppColor.Charcoal,
+  inputBorder: AppColor.inputBorder,
+  linkColor: AppColor.BrilliantAzure,
+  borderColor: AppColor.lightGrey,
   placeholderText: "gray",
   iconColor: "gray",
-  subtitle: "#475467",
+  subtitle: AppColor.slate700,
 };
 
 const DownloadScreen = () => {
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderColor: "#EAECF0",
+    borderColor: AppColor.lightGrey,
   },
   input: {
     fontSize: 16,

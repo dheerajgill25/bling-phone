@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: AppColor.greyCCC,
     padding: 10,
     borderRadius: 8,
     marginBottom: 10,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 10,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: AppColor.gray100,
     borderRadius: 8,
     marginBottom: 5,
   },

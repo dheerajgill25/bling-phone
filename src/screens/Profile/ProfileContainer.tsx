@@ -33,7 +33,7 @@ import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { getProfile } from "../../store/profile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setUserData } from "../../store/appUser";
+import { setOriginalUserData, setUserData } from "../../store/appUser";
 const ProfileContainer: React.FC = () => {
   const navigation = useNavigation();
   const isFocus = useIsFocused();
@@ -44,8 +44,9 @@ const ProfileContainer: React.FC = () => {
   const [businessName, setBusinessName] = useState<string>("");
   const [image, setImage] = useState("");
   const profile = useSelector((state: State) => state.profile.data);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); 
   const userData = useSelector((state: State) => state.appUser.userData);
+  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
@@ -74,9 +75,9 @@ const ProfileContainer: React.FC = () => {
       if (userData) {
         const client = userData?.client;
         setName(client?.fullName || "");
-        setPhoneNumber(formatPhoneNumber(profile?.phone as any) || "");
+        setPhoneNumber(formatPhoneNumber(SwitchPhoneNumber || profile?.phone as any) || "");
         setBusinessName(client.businessName || "");
-        setImage(userData?.image);
+        setImage(userData?.image); 
       }
     } catch (error) {
       console.error("Failed to fetch profile data:", error);
@@ -207,7 +208,7 @@ const ProfileContainer: React.FC = () => {
                     </>
                   }
                   <View style={style.iconUpload}>
-                    <Ionicons name="arrow-up-sharp" size={18} color="white" />
+                    <Ionicons name="arrow-up-sharp" size={18} color={AppColor.white} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -315,12 +316,12 @@ const useStyle = () =>
           fontSize: 18,
           fontFamily: AppFontFamily.INTER_MEDIUM,
           marginTop: 10,
-          color: "#344054",
+          color: AppColor.Charcoal,
         },
         textSubtitle: {
           fontSize: 14,
           fontFamily: AppFontFamily.INTER_REGULAR,
-          color: "#344054",
+          color: AppColor.Charcoal,
         },
         changeText: {
           color: AppColor.link,
@@ -355,7 +356,7 @@ const useStyle = () =>
           height: 24,
           width: 24,
           borderRadius: 15,
-          backgroundColor: "#344054",
+          backgroundColor: AppColor.Charcoal,
           flexDirection: "row",
           justifyContent: "center",
           alignItems: "center",

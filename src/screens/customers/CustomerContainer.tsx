@@ -23,6 +23,8 @@ import AppTextInput from "../../components/UI/AppTextInput";
 import AppText from "../../components/UI/AppText";
 import { navigationRef } from "../../util/navigation";
 import { getCrmSummary, getCustomerTableData } from "../../util/customers";
+import { useSelector } from "react-redux";
+import { State } from "../../store/app";
 
 const TotalCustomer = require("../../../assets/new/total_customer.png");
 const HotLead = require("../../../assets/new/hot_leads.png");
@@ -30,44 +32,46 @@ const WarmLeads = require("../../../assets/new/warm_leads.png");
 const NotSelected = require("../../../assets/new/not_selected.png");
 
 const colors = {
-  background: "#fff",
-  headerText: "#000",
-  statBoxBackground: "#F0F0F0",
+  background: AppColor.white,
+  headerText: AppColor.black,
+  statBoxBackground: AppColor.FlashWhite,
   statBoxBorder: "rgba(234, 236, 240, 1)",
-  statNumber: "#101828",
-  statLabel: "#475467",
-  searchInputBorder: "#ccc",
-  searchButtonBackground: "#7C54F7",
-  searchButtonText: "#fff",
-  paginationBackground: "#fff",
+  statNumber: AppColor.darkJungleGreen,
+  statLabel: AppColor.slate700,
+  searchInputBorder: AppColor.greyCCC,
+  searchButtonBackground: AppColor.purple,
+  searchButtonText: AppColor.white,
+  paginationBackground: AppColor.white,
 };
 
 const CustomerContainer: React.FC = ({ route }: any) => {
   const sort = route?.params?.filter;
   const isFocused = useIsFocused();
-
+const userData = useSelector((state: State) => state.appUser.userData);
   // State variables
   const [customerData, setCustomerData] = useState<any>(null);
   const [summaryData, setSummaryData] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const dataCache = useRef<{ tableData: any; summaryData: any }>({
     tableData: null,
     summaryData: null,
   });
 
-  const getTableData = useCallback(async () => {
+  const getTableData = useCallback(async () => { 
     setIsLoading(true);
     try {
       const [tableResponse, summaryResponse] = await Promise.all([
-        getCustomerTableData(
+         getCustomerTableData(
           currentPage,
           firstName.length > 1 ? firstName : "",
-          sort
+          sort,
+          userData // Pass userData here
         ),
-        getCrmSummary(),
+        getCrmSummary(userData),
       ]);
 
       // Always update state
@@ -82,21 +86,24 @@ const CustomerContainer: React.FC = ({ route }: any) => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, firstName, sort]);
+  }, [currentPage, firstName, sort,userData?.client?.id]);
 
   // Reset cache when filters change and fetch new data
   useEffect(() => {
     dataCache.current = { tableData: null, summaryData: null };
     getTableData();
-  }, [firstName, currentPage, sort, isFocused]);
-
-  // Handle Search with Debounce
+  }, [firstName, currentPage, sort, isFocused,userData?.client?.id]);
+ 
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);
-    setTimeout(() => {
-      getTableData();
-    }, 800); // 800ms delay
+      if (searchTimeoutRef.current) {
+    clearTimeout(searchTimeoutRef.current);
+  }
+
+  searchTimeoutRef.current = setTimeout(() => {
+    getTableData();
+  }, 800);
   };
 
   const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);

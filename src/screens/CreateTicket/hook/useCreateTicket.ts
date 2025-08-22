@@ -39,7 +39,6 @@ const useCreateTicket = () => {
         request?.ticketCategoryIds?.toString()
       );
       formdata.append("crmId", request?.crmId);
-      console.log(formdata);
       setLoading(true);
       const response = await fetch(`${defaultUrl}/api/blingTickets`, {
         method: "POST",

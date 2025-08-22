@@ -10,6 +10,7 @@ import RNCallKeep from "react-native-callkeep";
 import useUUID from "../hooks/useUUID";
 import { useSelector } from "react-redux";
 import { State } from "../store/app";
+import { AppColor } from "../theme/AppColor";
 
 const VoipIncoming = () => {
   const { uuid } = useUUID();
@@ -80,15 +81,15 @@ const VoipIncoming = () => {
   return (
     showLoader && (
       <LinearGradient
-        colors={["#7e66cf", "#9281c2", "#8b63d3"]}
+        colors={[AppColor.violet600, AppColor.softViolet, AppColor.richViolet]}
         style={{
           flex: 1,
           justifyContent: "center",
           alignItems: "center",
         }}
       >
-        <ActivityIndicator size="large" color="#fff" />
-        <Text style={{ color: "#fff", marginTop: 10 }}>{currentMessage}</Text>
+        <ActivityIndicator size="large" color={AppColor.white} />
+        <Text style={{ color: AppColor.white, marginTop: 10 }}>{currentMessage}</Text>
       </LinearGradient>
     )
   );

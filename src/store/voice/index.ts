@@ -1,9 +1,10 @@
-import { combineReducers } from '@reduxjs/toolkit';
-import { accessTokenSlice } from './accessToken';
-import { audioDevicesSlice } from './audioDevices';
-import { activeCallSlice } from './call/activeCall';
-import { callInviteSlice } from './call/callInvite';
-import { registrationSlice } from './registration';
+import { combineReducers } from "@reduxjs/toolkit";
+import { accessTokenSlice } from "./accessToken";
+import { audioDevicesSlice } from "./audioDevices";
+import { activeCallSlice } from "./call/activeCall";
+import { callInviteSlice } from "./call/callInvite";
+import { registrationSlice } from "./registration";
+import voicemailReducer from "./voicemailSlice";
 
 export const voiceReducer = combineReducers({
   [accessTokenSlice.name]: accessTokenSlice.reducer,
@@ -13,4 +14,5 @@ export const voiceReducer = combineReducers({
     [callInviteSlice.name]: callInviteSlice.reducer,
   }),
   [registrationSlice.name]: registrationSlice.reducer,
+  voicemail: voicemailReducer,
 });

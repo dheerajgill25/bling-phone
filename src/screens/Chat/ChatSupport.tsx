@@ -14,6 +14,7 @@ import {
   Linking,
   TouchableWithoutFeedback,
   Keyboard,
+  BackHandler,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -25,16 +26,13 @@ import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useIsFocused } from "@react-navigation/native";
-import { setPersonChatList } from "../../store/ChatList";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
+import { setHeaderData, setPersonChatList } from "../../store/ChatList";
 import * as ImagePicker from "react-native-image-picker";
 import RNFetchBlob from "rn-fetch-blob";
 import ChatHeader from "../../components/Header";
 import { showToast } from "../../store/toast";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
+import { navigationRef } from "../../util/navigation";
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ChatSupport = ({ route }: any) => {
@@ -47,12 +45,12 @@ const ChatSupport = ({ route }: any) => {
   const phoneNumber = useSelector(
     (state: State) => state.callHistory?.phoneNumber
   );
-  const userData = useSelector((state: State) => state.appUser.userData);
+  const userData = useSelector((state: State) => state.appUser.userData); 
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
   );
-  const flatListRef = useRef<FlatList>(null);
-  let data = headerData;
+   let data = headerData; 
+  const flatListRef = useRef<FlatList>(null); 
   const [currentPage, setCurrentPage] = useState(0);
   const onEndReachedCalledDuringMomentum = useRef(true);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -66,6 +64,21 @@ const ChatSupport = ({ route }: any) => {
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState<any>("");
   const [inputHeight, setInputHeight] = useState(40);
+
+  const navigation = useNavigation(); 
+  
+  const getChats = () => {
+    if (data?.clientId && data.profileIds && data.id) { 
+      auth.getChatDetails(
+        data?.clientId,
+        data?.profileIds,
+        data?.id,
+        0 
+      );
+      setCurrentPage(0)
+    }
+  }; 
+
   useEffect(() => {
     getChats();
     setShowImageModal(false);
@@ -79,17 +92,27 @@ const ChatSupport = ({ route }: any) => {
       setSelectImage("");
       Keyboard.dismiss();
     };
-  }, [isFocus, data]);
-  const getChats = () => {
-    if (data?.clientId && data.profileIds && data.id) {
-      auth.getChatDetails(
-        data?.clientId,
-        data?.profileIds,
-        data?.id,
-        currentPage
-      );
-    }
-  };
+  }, [isFocus, data]); 
+
+  useEffect(() => {
+    const backAction = () => { 
+      const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
+
+      if (currentRoute === 'ChatDetails') {
+        //@ts-ignore
+      navigation.navigate('ChatSupport');  
+      return true;    }
+      return false; 
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, [navigation]);
+  
   useEffect(() => {
     if (
       personChatList &&
@@ -98,24 +121,15 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
-  useEffect(() => {
-    OneSignal.Notifications.addEventListener(
-      "foregroundWillDisplay",
-      async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
-        const notification = notificationReceivedEvent.getNotification() as any;
+    useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => { 
+         console.log("ChatSupport re-focused — headerData cleared.");
+        appDispatch(setHeaderData(null)); 
+    });  
+    return unsubscribe; 
+  }, []);
 
-        appDispatch(showToast({ message: notification.body, visible: true }));
-        if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-          getChats();
-        }
-      }
-    );
-  }, []);
-  useEffect(() => {
-    setCurrentPage(0);
-  }, []);
   const userName = data?.userId;
-
   const pickDocument = async () => {
     try {
       setChooseType(false);
@@ -209,16 +223,16 @@ const ChatSupport = ({ route }: any) => {
   };
   const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
-      let _currentPage = currentPage;
-      if (_currentPage < totalRows) {
-        _currentPage = _currentPage + 1;
+      //@ts-ignore
+      if (currentPage < totalRows) {
+        let cPage = (currentPage + 1)
+        setCurrentPage(prev => prev + 1);
         auth.getChatDetails(
           data?.clientId,
           data?.profileIds,
           data?.id,
-          _currentPage
+          cPage
         );
-        setCurrentPage(_currentPage);
         onEndReachedCalledDuringMomentum.current = true;
       }
     }
@@ -271,7 +285,6 @@ const ChatSupport = ({ route }: any) => {
       </View>
     );
   };
-
   return (
     <>
       <KeyboardAvoidingView
@@ -292,13 +305,14 @@ const ChatSupport = ({ route }: any) => {
             }}
             keyboardShouldPersistTaps="handled"
             data={personChatList}
+            extraData={personChatList}
             onTouchStart={() => {
               setChooseType(false);
             }}
             renderItem={({ item, index }) => {
               return (
                 <>
-                  {data && data.username == "WEB CHAT" && index < 1 && (
+                  {data && data?.username == "WEB CHAT" && index < 1 && (
                     <AppText style={styles.text}>
                       New web chat request to know more about the company
                     </AppText>
@@ -308,12 +322,12 @@ const ChatSupport = ({ route }: any) => {
                       <View
                         style={[
                           styles.chatTextLeftWrap,
-                          data && data.username == "WEB CHAT" && styles.blueBg,
+                          data && data?.username == "WEB CHAT" && styles.blueBg,
                         ]}
                       >
                         {item?.textType === "SMS" && (
                           <React.Fragment>
-                            {data.username == "WEB CHAT" ? (
+                            {data?.username == "WEB CHAT" ? (
                               <AppText style={styles.whiteColor}>
                                 {item?.message}
                               </AppText>
@@ -438,7 +452,7 @@ const ChatSupport = ({ route }: any) => {
                 </>
               );
             }}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(item, i) => `${i + item?.id}_chat+${i}`}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews
             onEndReached={onEndReachedHandler}
@@ -519,11 +533,11 @@ const ChatSupport = ({ route }: any) => {
             </View>
             <TouchableOpacity
               style={styles.sendBtn}
-              onPress={() => {
+              onPress={() => { 
                 if (text) {
                   auth.sendMessage(
                     data?.profileIds,
-                    userData?.phoneNumber,
+                    phoneNumber,
                     text,
                     data?.clientId,
                     userName,
@@ -541,7 +555,7 @@ const ChatSupport = ({ route }: any) => {
               <Icon
                 name="send-outline"
                 size={20}
-                color={"#fff"}
+                color={AppColor.white}
                 style={{ transform: [{ rotate: "-45deg" }], marginTop: -2 }}
               />
             </TouchableOpacity>
@@ -564,7 +578,7 @@ const ChatSupport = ({ route }: any) => {
           setImageLoading(true);
         }}
         contentContainerStyle={{
-          backgroundColor: "white",
+          backgroundColor:AppColor.white,
           padding: 20,
           marginHorizontal: 10,
           borderRadius: 20,
@@ -606,7 +620,7 @@ const ChatSupport = ({ route }: any) => {
         />
         {imageLoading && (
           <View style={styles.imageLoading}>
-            <ActivityIndicator animating={imageLoading} color="#4e3896" />
+            <ActivityIndicator animating={imageLoading} color={AppColor.darkPurple} />
           </View>
         )}
 
@@ -623,7 +637,7 @@ const ChatSupport = ({ route }: any) => {
               }
               style={styles.downloadButton}
             >
-              <Icon name="download" size={35} color={"#4e3896"} />
+              <Icon name="download" size={35} color={AppColor.darkPurple} />
             </TouchableOpacity>
           </View>
         )}
@@ -632,7 +646,7 @@ const ChatSupport = ({ route }: any) => {
         visible={showFileModal}
         onDismiss={() => setShowFileModal(false)}
         contentContainerStyle={{
-          backgroundColor: "white",
+          backgroundColor:AppColor.white,
           padding: 20,
           marginHorizontal: 20,
           borderRadius: 20,
@@ -666,7 +680,7 @@ const ChatSupport = ({ route }: any) => {
           }}
         />
         <TouchableOpacity onPress={sendFile} style={styles.sendButton}>
-          <Icon name="send-outline" size={25} color={"#4e3896"} />
+          <Icon name="send-outline" size={25} color={AppColor.darkPurple} />
         </TouchableOpacity>
       </Modal>
     </>
@@ -678,7 +692,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 15,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
   },
   column: {
     flex: 1,
@@ -698,7 +712,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   timeText: {
-    color: "#838383",
+    color: AppColor.gray500,
     fontSize: 12,
     marginTop: 3,
   },
@@ -721,7 +735,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   chatTextLeftWrap: {
-    backgroundColor: "#F5F5F5",
+    backgroundColor: AppColor.gray100,
     borderTopLeftRadius: 33.11,
     borderTopRightRadius: 33.11,
     borderBottomLeftRadius: 0,
@@ -740,25 +754,25 @@ const styles = StyleSheet.create({
   },
 
   chatText: {
-    color: "#000",
+    color: AppColor.black,
     fontSize: 15,
     fontWeight: "400",
     lineHeight: 26,
   },
   chatRightText: {
-    color: "#FFF",
+    color: AppColor.white,
     fontSize: 15,
     fontWeight: "400",
     lineHeight: 26,
   },
   dateText: {
-    color: "#838383",
+    color: AppColor.gray500,
     fontSize: 14,
     fontWeight: "400",
   },
   mainContent: {},
   inputContainer: {
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
@@ -769,9 +783,9 @@ const styles = StyleSheet.create({
   },
   textInput: {
     backgroundColor: "transparent",
-    color: "#000",
+    color: AppColor.grayExtraLight,
     borderWidth: 3,
-    borderColor: "#E2E8F0",
+    borderColor: AppColor.grayExtraLight,
     paddingHorizontal: 16,
     paddingVertical: Platform.OS == "ios" ? 8 : 0,
     borderRadius: 8,
@@ -812,12 +826,12 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 60,
     left: 20,
-    backgroundColor: "#4e3896",
+    backgroundColor: AppColor.darkPurple,
     zIndex: 999999,
     elevation: 11,
     padding: 10,
     width: 240,
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -832,12 +846,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   buttonText: {
-    color: "white",
+    color:AppColor.white,
   },
   sendButton: {
     marginTop: 20,
     alignSelf: "center",
-    backgroundColor: "#4e389630",
+    backgroundColor: AppColor.purple30,
     padding: 10,
     elevation: 5,
     borderRadius: 50,
@@ -854,7 +868,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   downloadButton: {
-    backgroundColor: "white",
+    backgroundColor:AppColor.white,
     height: 60,
     width: 60,
     flexDirection: "row",
@@ -863,11 +877,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   view: {
-    color: "#fff",
+    color: AppColor.white,
     textDecorationLine: "underline",
   },
   imageView: {
-    color: "#000",
+    color: AppColor.black,
     textDecorationLine: "underline",
   },
   imageLoading: {
@@ -881,18 +895,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   blueBg: {
-    backgroundColor: "#4122a0",
+    backgroundColor: AppColor.darkIndigo,
   },
   whiteColor: {
     fontSize: 15,
     fontWeight: "400",
     lineHeight: 26,
-    color: "#fff",
+    color: AppColor.white,
   },
   text: {
     color: "black",
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: AppColor.lightBorder,
     borderRadius: 8,
     textAlign: "center",
     fontSize: 14,

@@ -2,7 +2,7 @@ import { getEnvVariable } from "./env";
 import Auth0, { type SaveCredentialsParams } from "react-native-auth0";
 import { fetch, defaultUrl } from "./fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { appDispatch } from "../store/app";
+import { appDispatch, State } from "../store/app";
 import { showToast } from "../store/toast";
 import { OneSignal } from "react-native-onesignal";
 import { setCallHold, setChannel, setPlanEndDate } from "../store/appUser";
@@ -24,6 +24,7 @@ import { Platform } from "react-native";
 import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
 import VoipPushNotification from "react-native-voip-push-notification";
+import { useSelector } from "react-redux";
 
 export type loginParam = {
   username: string;
@@ -107,34 +108,83 @@ export function initializeAuth() {
       .map((param) => `${param}=${params[param]}`)
       .join("&");
   };
+  // const login = async (params: loginParam) => {
+  //   loaderService.showLoader();
+  //   const _parms = new URLSearchParams({
+  //     username: params.username,
+  //     password: encodeURIComponent(params.password),
+  //   });
+  //   const authData = _paramsToString(_parms);
+  //   console.log("authData", authData);
+  //   const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
+  //     method: "POST",
+  //   });
+  //   if (res && res.status == 502) {
+  //     await doPostError({
+  //       message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+  //     });
+  //     throw new Error("502 Bad Gateway Error");
+  //   }
+  //   const { data } = await res.json();
+  //   if (data.status !== "success") {
+  //     await doPostError({
+  //       message: `SIGN_IN ERROR ${data?.status} / ${params.username}`,
+  //     });
+  //     loaderService.hideLoader();
+  //     throw new Error("Failed to Login");
+  //   }
+  //   if (Platform.OS === "ios") {
+  //     saveIosToken(data?.userId);
+  //   }
+  //   return data;
+  // };
   const login = async (params: loginParam) => {
     loaderService.showLoader();
-    const _parms = {
-      username: params.username,
-      password: encodeURIComponent(params.password),
-    };
-    const authData = _paramsToString(_parms);
-    const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
-      method: "POST",
-    });
-    if (res && res.status == 502) {
-      await doPostError({
-        message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+
+    try {
+      // Prepare form data
+      const formData = new URLSearchParams({
+        username: params.username,
+        password: params.password, // no need to encode yourself; URLSearchParams does it
       });
-      throw new Error("502 Bad Gateway Error");
-    }
-    const { data } = await res.json();
-    if (data.status !== "success") {
-      await doPostError({
-        message: `SIGN_IN ERROR ${data?.status} / ${params.username}`,
+
+      // Call API
+      const res = await fetch(`${defaultUrl}/platform/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formData.toString(),
       });
-      loaderService.hideLoader();
-      throw new Error("Failed to Login");
+
+      if (res.status === 502) {
+        await doPostError({
+          message: `SIGN_IN ERROR 502 Bad Gateway Error / ${params.username}`,
+        });
+        throw new Error("502 Bad Gateway Error");
+      }
+
+      const { data } = await res.json();
+
+      if (!data || data.status !== "success") {
+        await doPostError({
+          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${
+            params.username
+          }`,
+        });
+        throw new Error("Failed to Login");
+      }
+
+      if (Platform.OS === "ios") {
+        saveIosToken(data.userId);
+      }
+
+      return data;
+    } catch (err) {
+      throw err; // Let caller handle if needed
+    } finally {
+      loaderService.hideLoader(); // Always hide loader
     }
-    if (Platform.OS === "ios") {
-      saveIosToken(data?.userId);
-    }
-    return data;
   };
 
   //data handling client
@@ -170,7 +220,6 @@ export function initializeAuth() {
       await doPostError({
         message: `PROFILE CHECK CLIENT_ID ${JSON.stringify(error)}`,
       });
-      console.log("s", error?.response);
       appDispatch(Signout());
     }
   };
@@ -184,7 +233,6 @@ export function initializeAuth() {
       const response = await fetch(url, {
         method: "POST",
       });
-
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
@@ -205,6 +253,7 @@ export function initializeAuth() {
       })}`
     );
     const data = await res.json();
+    appDispatch(setPhoneNumber(data?.blingPhoneNumber));
     return data as phoneResponseType;
   };
   // data handling phone
@@ -231,6 +280,7 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/platform/callRecords/?clientId=${userId}`
       );
+      // https://dashback.bling-test.xyz/platform/callRecords/?clientId=9553
       const data: CallLog[] = await res.json();
 
       if (!data) {
@@ -388,7 +438,7 @@ export function initializeAuth() {
     }
   };
 
-  const logout = async () => {
+  const logout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
 
@@ -396,7 +446,10 @@ export function initializeAuth() {
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", null);
     }
-    urlWithParams.searchParams.append("userId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("userId", userId);
     urlWithParams.searchParams.append("iosBkToken", null);
     urlWithParams.searchParams.append("playerId", null);
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
@@ -481,22 +534,60 @@ export function initializeAuth() {
   };
 
   //Verifies oneSignal device player-id and userId with backend
-  const verifyPlayerId = async () => {
+  const verifyPlayerId = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const voipToken = await AsyncStorage.getItem("iosToken");
     const _userData = JSON.parse(String(_user));
     // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    if (!userId) {
+      userId = _userData?.userId;
+    }
     const _playerId = await AsyncStorage.getItem("firebaseToken");
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
     }
-    urlWithParams.searchParams.append("userId", _userData?.userId);
+    urlWithParams.searchParams.append("userId", userId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("urlWithParams", urlWithParams);
-
+    console.log("urlWithParams", urlWithParams.searchParams);
+    fetch(urlWithParams, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then(async (response) => {
+        if (response.status == 200) {
+          await AsyncStorage.setItem("oneSignalId", String(_playerId));
+          // await AsyncStorage.setItem("iosBkToken", String(iosBkToken));
+        }
+      })
+      .catch(async (err) => {
+        await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
+        console.log("Store player Id Error: ", err);
+      });
+  };
+  const saveDeviceInformation = async (userId?: string) => {
+    const _user = await AsyncStorage.getItem("loggedInUser");
+    const voipToken = await AsyncStorage.getItem("iosToken");
+    const _userData = JSON.parse(String(_user));
+    // const iosBkToken = await OneSignal.User.pushSubscription.getTokenAsync();
+    if (!userId) {
+      userId = _userData?.userId;
+    }
+    const _playerId = await AsyncStorage.getItem("firebaseToken");
+    const urlWithParams: any = new URL(`${defaultUrl}/phone/player/v2`);
+    if (Platform.OS == "ios") {
+      urlWithParams.searchParams.append("iosToken", voipToken);
+    }
+    urlWithParams.searchParams.append("userId", userId);
+    urlWithParams.searchParams.append("agentId", _userData?.agentId);
+    // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
+    urlWithParams.searchParams.append("playerId", String(_playerId));
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
+    console.log("saved urlWithParams", urlWithParams.searchParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -517,12 +608,11 @@ export function initializeAuth() {
   const verifyPlayerIdLogout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-
     // Set default values for the parameters
-    const voipToken = ""; // Empty string for voipToken
-    const iosBkToken = ""; // Empty string for iosBkToken
-    const playerId = ""; // Empty string for playerId
-    const phoneDevice = ""; // Empty string for phoneDevice
+    const voipToken = "";
+    const iosBkToken = "";
+    const playerId = null;
+    const phoneDevice = "";
 
     if (!userId) {
       userId = _userData?.userId;
@@ -532,12 +622,11 @@ export function initializeAuth() {
 
     // Append only the userId to the URL, other parameters will be blank
     urlWithParams.searchParams.append("userId", userId);
+    urlWithParams.searchParams.append("agentId", _userData.agentId);
     urlWithParams.searchParams.append("iosToken", voipToken); // Empty string for iosToken
     urlWithParams.searchParams.append("iosBkToken", iosBkToken); // Empty string for iosBkToken
     urlWithParams.searchParams.append("playerId", playerId); // Empty string for playerId
     urlWithParams.searchParams.append("phoneDevice", phoneDevice); // Empty string for phoneDevice
-
-    console.log("urlWithParam.sfsssffsffs", urlWithParams);
 
     fetch(urlWithParams, {
       method: "POST",
@@ -547,6 +636,7 @@ export function initializeAuth() {
     })
       .then(async (response) => {
         if (response.status == 200) {
+          //@ts-ignore
           await AsyncStorage.setItem("oneSignalId", playerId);
           await AsyncStorage.setItem("iosBkToken", iosBkToken);
         }
@@ -557,13 +647,16 @@ export function initializeAuth() {
       });
   };
 
-  const rejectCall = async (confId: string) => {
+  const rejectCall = async (confId: string, userId?: string) => {
     const urlWithParams: any = new URL(
       `${defaultUrl}/platform/twilio/rejectCall`
     );
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-    urlWithParams.searchParams.append("clientId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("clientId", userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("callType", "reject_incoming_call");
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
@@ -584,11 +677,14 @@ export function initializeAuth() {
     }
   };
 
-  const endCall = async (confId: string, Caller: string) => {
+  const endCall = async (confId: string, Caller: string, userId?: string) => {
     const urlWithParams: any = new URL(`${defaultUrl}/platform/endcall/update`);
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
-    urlWithParams.searchParams.append("clientId", _userData?.userId);
+    if (!userId) {
+      userId = _userData.userId;
+    }
+    urlWithParams.searchParams.append("clientId", userId);
     urlWithParams.searchParams.append("confId", confId);
     urlWithParams.searchParams.append("Caller", Caller);
     urlWithParams.searchParams.append("operatorId", _userData?.agentId);
@@ -625,6 +721,7 @@ export function initializeAuth() {
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
       formdata.append("source", "New Message");
+      console.log("formdata", formdata);
       const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
         method: "POST",
         body: formdata,
@@ -789,7 +886,7 @@ export function initializeAuth() {
   const doSeenMessage = async (id: any) => {
     const formdata = new FormData();
     formdata.append("socialId", id);
-    formdata.append("seen", "true");
+    // formdata.append("seen", "true");
     const data = await fetch(`${defaultUrl}/social/fb/newcount`, {
       method: "POST",
       headers: {
@@ -797,6 +894,7 @@ export function initializeAuth() {
       },
       body: formdata,
     });
+
     if (data && data.status == 502) {
       await doPostError({ message: "SEEN MESSAGE 502 Bad Gateway Error" });
       throw new Error("502 Bad Gateway Error");
@@ -896,6 +994,7 @@ export function initializeAuth() {
     getCallLogs,
     getPhone,
     verifyPlayerId,
+    saveDeviceInformation,
     rejectCall,
     getCallReceipt,
     doHoldCall,

@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     flex: 1,
     borderBottomWidth: 1,
-    borderColor: "#ddd",
+    borderColor: AppColor.lightBorder,
   },
   imagePreview: {
     width: 150,
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: "80%",
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     padding: 20,
     borderRadius: 10,
     alignItems: "center",

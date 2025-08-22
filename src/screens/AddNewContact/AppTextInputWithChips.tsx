@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { TextInput, Chip } from "react-native-paper";
 import AppTextInput from "../../components/UI/AppTextInput";
+import { AppColor } from "../../theme";
 
 interface CrmDetails {
   labels: string[];
@@ -46,7 +47,7 @@ const AppTextInputWithChips: React.FC<Props> = ({
       <AppTextInput
         label="Labels"
         placeholder="Search or Add Label"
-        placeholderTextColor="#888"
+        placeholderTextColor={AppColor.gray888}
         value={text}
         onChangeText={setText}
         onSubmitEditing={handleAddLabels}

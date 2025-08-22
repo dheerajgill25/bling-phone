@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     width: 250,
   },
   logoutText: {
-    color: "#0263E0",
+    color: AppColor.blueLink,
     textDecorationLine: "underline",
     padding: 0,
   },
@@ -63,12 +63,12 @@ const styles = StyleSheet.create({
 const Home: React.FC = () => {
   const dispatch = useDispatch<Dispatch>();
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const planEndDate = useSelector((state: State) => state.appUser.planEndDate);
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
 
   useEffect(() => {
-    auth.verifyPlayerId();
-
+    auth.verifyPlayerId(userData.client.id); 
     // dispatch(getProfile());
   }, []);
   useEffect(() => {
@@ -100,7 +100,7 @@ const Home: React.FC = () => {
             onPress={() =>
               navigationRef.current?.navigate("Multiple Incoming Call")
             }
-            buttonStyle={{ backgroundColor: "#12b154" }}
+            buttonStyle={{ backgroundColor: AppColor.greenBright }}
           />
         )}
       </View>

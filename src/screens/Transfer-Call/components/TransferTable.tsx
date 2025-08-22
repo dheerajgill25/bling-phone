@@ -20,6 +20,7 @@ import useTransfer from "../hook/useTransfer";
 import { navigationRef } from "../../../util/navigation";
 import ActiveCallIcon from "./icons/ActiveCallIcon";
 import { showToast } from "../../../store/toast";
+import { AppColor } from "../../../theme/AppColor";
 
 const TransferTable: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
@@ -159,7 +160,7 @@ const TransferTable: React.FC = () => {
       >
         <View style={styles.leftRow}>
           {!isTransffered ? <CallIcon /> : <ActiveCallIcon />}
-          <AppText style={[styles.cell, { color: "#344054" }]}>
+          <AppText style={[styles.cell, { color: AppColor.Charcoal }]}>
             {formatPhoneNumber(item.toNumber as any)}
           </AppText>
         </View>
@@ -175,7 +176,7 @@ const TransferTable: React.FC = () => {
       <View style={styles.headingWrap}>
         <AppText>Transfer Live Call</AppText>
         <TouchableOpacity onPress={() => setShowModal(true)}>
-          <Icon name="add-circle-outline" color="#000000" size={20} />
+          <Icon name="add-circle-outline" color={AppColor.black} size={20} />
         </TouchableOpacity>
       </View>
       <FlatList
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    backgroundColor: "#f1f1f1",
+    backgroundColor: AppColor.grayF1,
     padding: 10,
     borderRadius: 10,
   },
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
     alignItems: "center",
   },
   cell: {
@@ -242,11 +243,11 @@ const styles = StyleSheet.create({
   },
   noResultText: {
     fontSize: 16,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   noResultTextDescription: {
     fontSize: 13,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
   leftRow: {
     flexDirection: "row",

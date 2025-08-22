@@ -25,6 +25,7 @@ export type StackParamList = {
   Filters: undefined;
   ChatSupport: { data: any };
   CallDetails: { data: any };
+  Settings: undefined;
   Calendly: { req?: any };
   Download: { req?: any };
   UploadFile: { req?: any };

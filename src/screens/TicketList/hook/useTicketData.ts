@@ -37,7 +37,7 @@ const useTicketData = () => {
     if (route.params?.id) {
       fetchTicketData(route.params?.id);
     }
-  }, [route.params?.id]); // Depend on route.params?.id
+  }, [route.params?.id]);
 
   const fetchTicketData = async (ticketId: number) => {
     setLoading(true);

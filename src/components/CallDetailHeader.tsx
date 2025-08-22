@@ -13,7 +13,7 @@ const CallDetailHeader = ({ route, navigation }: NativeStackHeaderProps) => {
         }}
         style={{ flex: 0.6 }}
       >
-        <Icon name="arrow-back" size={20} color={"#4e3896"} />
+        <Icon name="arrow-back" size={20} color={AppColor.darkPurple} />
       </TouchableOpacity>
       <AppText style={styles.crmDetail}>Customers Details</AppText>
     </View>
@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 15,
     paddingVertical: 10,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
   },
   crmDetail: {
     flex: 1,
-    color: "black",
+    color: AppColor.black,
   },
 });

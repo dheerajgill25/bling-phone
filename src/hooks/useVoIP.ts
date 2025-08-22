@@ -78,12 +78,13 @@ interface NotificationData {
 
 export const configureNotificationsWithCallKeep = () => {
   messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+    const userData = useSelector((state: State) => state.appUser.userData);
     if (remoteMessage && remoteMessage.data) {
       const _user = await AsyncStorage.getItem("loggedInUser");
-      const userData = _user ? JSON.parse(_user) : null;
+      // const userData = _user ? JSON.parse(_user) : null;
       const _uuid = generateUUID();
       const phoneNumberResult = await settlePromise(
-        auth.getPhone(String(userData?.userId as any))
+        auth.getPhone(String(userData?.client.id as any))
       );
       if (phoneNumberResult.status === "rejected") {
         return isRejectedWithValue({
@@ -144,23 +145,25 @@ const useVoIP = () => {
   const headerData = useSelector(
     (state: State) => state.chatListSlice.headerData
   );
+
+  const userData = useSelector((state: State) => state.appUser.userData);
   const handleTextMessage = (meta: any, foreground: boolean) => {
-    console.log(meta);
-    const chat = meta;
-    const userId =
-      user && user.status == "fulfilled" ? (user?.userId as string) : null;
-    const currentRoute = headerData;
-    auth.getChat(String(chat?.clientId));
-    if (Number(currentRoute?.parentId) === Number(chat?.parentId)) {
-      auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
-    } else {
-      if (!foreground) {
-        setTimeout(() => {
-          navigationRef.current?.navigate("ChatSupport", { data: chat });
-          auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
-        }, 3000);
-      }
-    }
+    // console.log(meta);
+    // const chat = meta;
+    // const userId =
+    //   user && user.status == "fulfilled" ? (user?.userId as string) : null;
+    // const currentRoute = headerData;
+    // auth.getChat(String(chat?.clientId));
+    // if (Number(currentRoute?.parentId) === Number(chat?.parentId)) {
+    //   auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+    // } else {
+    //   if (!foreground) {
+    //     setTimeout(() => {
+    //       navigationRef.current?.navigate("ChatSupport", { data: chat });
+    //       auth.getChatDetails(chat.clientId, chat.profileIds, chat.id, 0);
+    //     }, 3000);
+    //   }
+    // }
   };
 
   const handleMissedCall = (meta: NotificationMeta) => {
@@ -264,13 +267,26 @@ const useVoIP = () => {
   ) => {
     const data = remoteMessage?.data;
     const _user = await AsyncStorage.getItem("loggedInUser");
-    const userData = _user ? JSON.parse(_user) : null;
+    console.log("notification", headerData);
+    // const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
+    const currentRouteName = navigationRef.current?.getCurrentRoute();
     appDispatch(
-      showToast({ message: remoteMessage?.notification?.body, visible: true })
+      showToast({
+        visible:
+          currentRouteName?.name !== "ChatSupport" &&
+          headerData?.profileIds !== data.profileIds &&
+          true,
+        message:
+          data.message || remoteMessage?.notification.body || "New Message",
+        avatar: "",
+        senderName: data.userId || "System",
+        unreadCount: parseInt(data.newMsgCount || "1"),
+        data,
+      })
     );
     const phoneNumberResult = await settlePromise(
-      auth.getPhone(String(userData?.userId as any))
+      auth.getPhone(String(userData?.client.id as any))
     );
     if (phoneNumberResult.status === "rejected") {
       return isRejectedWithValue({
@@ -390,7 +406,7 @@ const useVoIP = () => {
       unsubscribeBackground();
       loaderService.hideLoader();
     };
-  }, [user, navigationRef.current]);
+  }, [user, navigationRef.current, headerData, userData]);
 
   return null;
 };

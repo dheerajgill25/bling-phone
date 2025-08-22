@@ -28,7 +28,7 @@ const TransferButton: React.FC<Props> = ({
     <Image
       source={transferIcon}
       resizeMode="contain"
-      style={[styles.image, { tintColor: isTransferred ? "#F49E2D" : "#000" }]}
+      style={[styles.image, { tintColor: isTransferred ? AppColor.orange : AppColor.black }]}
     />
   </Button>
 );

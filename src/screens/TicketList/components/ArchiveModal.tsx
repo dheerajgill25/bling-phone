@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   archeiveBtn: {
-    backgroundColor: "#7C54F71A",
+    backgroundColor: AppColor.purpleTranslucent,
     borderRadius: 5,
     width: 112,
     height: 30,

@@ -34,7 +34,7 @@ const Pagination: React.FC<PaginationProps> = ({
         disabled={currentPage === 0}
         style={[styles.button, { opacity: currentPage === 0 ? 0.5 : 1 }]}
       >
-        <Icon name="arrow-back" size={11} color="#344054" />
+        <Icon name="arrow-back" size={11} color={AppColor.Charcoal} />
       </TouchableOpacity>
       <Text style={styles.pageText}>
         Page {currentPage + 1} of {totalPages}
@@ -47,7 +47,7 @@ const Pagination: React.FC<PaginationProps> = ({
           { opacity: currentPage >= totalPages - 1 ? 0.5 : 1 },
         ]}
       >
-        <Icon name="arrow-forward" size={11} color="#344054" />
+        <Icon name="arrow-forward" size={11} color={AppColor.Charcoal} />
       </TouchableOpacity>
     </View>
   );
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   button: {
     padding: 8,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: AppColor.greyCCC,
     borderRadius: 8,
   },
   pageText: {

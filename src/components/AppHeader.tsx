@@ -19,16 +19,19 @@ import React, {
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { AppColor } from "../theme/AppColor";
 import Icon from "react-native-vector-icons/Ionicons";
+import FontAwesome5 from "@react-native-vector-icons/fontawesome5";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { DrawerActions } from "@react-navigation/native";
 import AppText from "./UI/AppText";
 import { showAlert } from "./Alert";
 import { logout } from "../store/user";
-import { appDispatch } from "../store/app";
+import { appDispatch, State } from "../store/app";
 import { navigationRef } from "../util/navigation";
 import { setMessageModal } from "../store/appUser";
 import UserRepo from "../service/UserRepo";
+import { useSelector } from "react-redux";
+import NoticeModal from "./NoticeModal";
 
 const { width } = Dimensions.get("screen");
 
@@ -38,8 +41,12 @@ interface MenuItem {
   onPress: () => void;
 }
 
-const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
-  const [isMenuVisible, setMenuVisible] = useState(false);
+const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => { 
+  const data = useSelector((state: State) => state.appUser.userData);
+  const [isMenuVisible, setMenuVisible] = useState(false); 
+  const [isVoiceMail, setIsVoiceMail] = useState(true);  
+  const [isVoiceModal, setIsVoiceModal] = useState(false);
+  const [isBotModal, setIsBotModal] = useState(false);
   const modalRef = useRef<View>(null);
   const style = useStyle();
   const icons = useMemo(
@@ -48,10 +55,11 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       profile: require("../../assets/new/profile.png"),
       support: require("../../assets/new/support.png"),
       logout: require("../../assets/new/logout.png"),
+      chat: require("../../assets/new/chat_icon.jpg"),
+      vs: require("../../assets/Svgs/voice_mail_dbf0cdxs59k4.svg"),
     }),
     []
-  );
-
+  ); 
   const menuItems: MenuItem[] = [
     {
       label: "Profile",
@@ -71,6 +79,14 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       ),
       onPress: () => {
         Linking.openURL(`https://form.jotform.com/221361128738152`);
+        setMenuVisible(false);
+      },
+    },
+    {
+      label: "Settings",
+      icon: <Icon size={16} name="settings" color={AppColor.black} />,
+      onPress: () => {
+        navigationRef.navigate("Settings");
         setMenuVisible(false);
       },
     },
@@ -104,7 +120,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       "ChatSupport",
       "Customers",
       "App",
-      "TicketList"
+      "TicketList",
     ],
     []
   );
@@ -120,14 +136,10 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       props.navigation.dispatch(DrawerActions.toggleDrawer());
       return;
     }
-
     props.navigation.canGoBack()
       ? handleBackPress()
       : props.navigation.dispatch(DrawerActions.toggleDrawer());
-  };
-  useEffect(() => {
-    UserRepo.fetchUserData();
-  }, []);
+  }; 
   return (
     <View style={style.row}>
       <TouchableOpacity
@@ -148,12 +160,37 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       </TouchableOpacity>
 
       <Image source={icons.logo} style={style.logo} />
-      <TouchableOpacity
-        style={[style.fill, { maxWidth: 20 }]}
-        onPress={() => setMenuVisible(true)}
-      >
-        <Icon name="ellipsis-vertical-sharp" size={20} color="black" />
-      </TouchableOpacity>
+      <View style={style.icon_container}>
+        {data?.client?.isAiCustomerSupportEnabled && (
+           <TouchableOpacity
+           style={[style.fill, { maxWidth: 20 }]}
+           onPress={() => {
+             if (isVoiceMail) setIsBotModal(true);
+           }}
+         >
+            <FontAwesome5 name="robot" iconStyle="solid" 
+            color={AppColor.link}  />
+            </TouchableOpacity>
+        )}
+       {/* <TouchableOpacity
+           style={[style.fill, { maxWidth: 20 }]}
+           onPress={() => {
+             if (isVoiceMail) setIsVoiceModal(true);
+           }}
+         >
+          <FontAwesome5
+            name="voicemail"
+            iconStyle="solid"
+            color= {AppColor.link}
+          />
+        </TouchableOpacity> */}
+        <TouchableOpacity
+          style={[style.fill, { maxWidth: 20 }]}
+          onPress={() => setMenuVisible(true)}
+        >
+          <Icon name="ellipsis-vertical-sharp" size={20} color="black" />
+        </TouchableOpacity>
+      </View>
       {isMenuVisible && (
         <Modal
           transparent={true}
@@ -180,7 +217,18 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             </View>
           </View>
         </Modal>
-      )}
+      )} 
+<NoticeModal
+  visible={isVoiceModal}
+  onClose={() => setIsVoiceModal(false)}
+  message="Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail."
+/>
+
+<NoticeModal
+  visible={isBotModal}
+  onClose={() => setIsBotModal(false)}
+  message="Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI."
+/> 
     </View>
   );
 };
@@ -206,7 +254,7 @@ const useStyle = () =>
           backgroundColor: AppColor.white,
           padding: 16,
           borderBottomWidth: 1,
-          borderBottomColor: "#EAECF0",
+          borderBottomColor: AppColor.lightGrey,
         },
         logo: {
           height: 32,
@@ -223,15 +271,15 @@ const useStyle = () =>
           top: Platform.OS === "ios" ? 120 : 50,
           right: 16,
           width: width * 0.5,
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           borderRadius: 8,
-          shadowColor: "#000",
+          shadowColor: AppColor.black,
           shadowOpacity: 0.1,
           shadowRadius: 4,
           elevation: 5,
         },
         menu: {
-          backgroundColor: "#fff",
+          backgroundColor: AppColor.white,
           borderRadius: 8,
           paddingVertical: 8,
         },
@@ -244,12 +292,44 @@ const useStyle = () =>
         menuLabel: {
           marginLeft: 8,
           fontSize: 16,
-          color: "#333",
+          color: AppColor.grey333,
         },
         icons: {
           height: 20,
           width: 20,
         },
+        chat_icons: {
+          height: 16,
+          width: 16,
+          marginTop: 2,
+          color: AppColor.black,
+        },
+        icon_container: {
+          display: "flex",
+          gap: 10,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        },
+        voiceModal: {
+          position: "absolute",
+          top: Platform.OS === "ios" ? 120 : 50,
+          right: 24,
+          width: width * 0.6,
+          backgroundColor: AppColor.white,
+          borderRadius: 8,
+          shadowColor: AppColor.black,
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 5, 
+          padding: 12, 
+        },
+        modalText: {
+          fontSize: 12,
+          color: AppColor.black,
+          fontFamily: AppFontFamily.INTER_REGULAR,
+          textAlign:"center"
+        }, 
       }),
     []
   );

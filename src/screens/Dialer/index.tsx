@@ -11,7 +11,7 @@ import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
@@ -21,70 +21,62 @@ import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
 import { auth } from "../../util/auth";
-import { setFirstTimeLoad } from "../../store/appUser";
+import { appendDialerDataToUser, setFirstTimeLoad } from "../../store/appUser";
 import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeModal
 import { showAlert } from "../../components/Alert";
 import VoipPushNotification from "react-native-voip-push-notification";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import SocketService from "../../service/socketService";
+import { AppFontFamily } from "../../theme/AppFontFamily"; 
+import { defaultUrl } from "../../util/fetch";
+import UserRepo from "../../service/UserRepo";
 
 const Dialer: React.FC = () => {
-  const PasteIcon = require("../../../assets/icons/clipboard.png");
+  const PasteIcon = require("../../../assets/icons/clipboard.png");  
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData) 
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
-  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false); 
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
+  const clientId = userData?.client?.id  
+  // || user?.userId
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
-
+    
   useEffect(() => {
     if (firstTimeLoad) {
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        setShowWelcomeModal(true); // Show Welcome Modal instead of alert
-      }, 2000); // Show loader for 2 seconds
+        setShowWelcomeModal(true);
+      }, 2000);
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
     defaultStore.dispatch(getProfile());
     if (Platform.OS == "ios") {
       auth.saveIosToken();
     } else {
-      auth.verifyPlayerId();
+      auth.verifyPlayerId(clientId);
     }
   }, [isFocus, firstTimeLoad]);
-
+ 
+  useEffect(() => {
+    console.log("user?.userId, clientId, userData?.phoneNumber",user?.userId, clientId, userData?.phoneNumber)
+    SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
+  }, [clientId, user?.userId])
+  
   const handleRestartApp = () => {
-    // VoipPushNotification.registerVoipToken();
-
-    // VoipPushNotification.addEventListener("register", async (token) => {
-    //   if (token) {
-    //     await AsyncStorage.getItem("iosToken");
-    //   }
-    // });
+     
     appDispatch(setFirstTimeLoad(false));
     if (Platform.OS == "ios") {
       auth.saveIosToken();
     }
     setShowWelcomeModal(false); // Hide Welcome Modal
   };
-
-  const backspaceButton = React.useMemo(
-    () =>
-      dialpad.backspace.isDisabled ? (
-        <View style={styles.emptyButton} />
-      ) : (
-        <BackspaceButton
-          onLongPress={() => outgoing.number.setValue("")}
-          onPress={dialpad.backspace.handle}
-          disabled={false}
-        />
-      ),
-    [dialpad.backspace.isDisabled, dialpad.backspace.handle]
-  );
 
   const handleDoCall = () => {
     if (!subscriptionExpired) {
@@ -112,6 +104,20 @@ const Dialer: React.FC = () => {
       outgoing.number.setValue(cleanedText);
     }
   };
+
+  const backspaceButton = React.useMemo(
+    () =>
+      dialpad.backspace.isDisabled ? (
+        <View style={styles.emptyButton} />
+      ) : (
+        <BackspaceButton
+          onLongPress={() => outgoing.number.setValue("")}
+          onPress={dialpad.backspace.handle}
+          disabled={false}
+        />
+      ),
+    [dialpad.backspace.isDisabled, dialpad.backspace.handle]
+  );
   return (
     <View style={styles.container} testID="dialer">
       {loading && (
@@ -125,7 +131,7 @@ const Dialer: React.FC = () => {
       {!loading && (
         <>
           <View style={styles.spacer} />
-          <View style={styles.remoteParticipant}>
+          <View style={styles.remoteParticipant}> 
             <OutgoingRemoteParticipant
               outgoingIdentity={outgoing.client.value?.replace("+1", "")}
               outgoingNumber={outgoing.number.value}
@@ -160,6 +166,7 @@ const Dialer: React.FC = () => {
       <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
     </View>
   );
+
 };
 
 const styles = StyleSheet.create({
@@ -197,11 +204,11 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderColor: "#D0D5DD",
+    borderColor: AppColor.inputBorder,
     marginHorizontal: 100,
   },
   pasteText: {
-    color: "#714AF6",
+    color:AppColor.link,
     fontSize: 18,
   },
   loaderContainer: {
@@ -217,6 +224,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: AppColor.primary,
   },
+  asistentBox: {
+    textAlign: "center"
+  },
+  asistentText: {
+    fontSize: 14,
+    color: AppColor.gray700,
+    lineHeight: 16,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+    textAlign: "center"
+  },
   restartButton: {
     marginTop: 20,
     paddingVertical: 10,
@@ -227,10 +244,9 @@ const styles = StyleSheet.create({
     borderColor: AppColor.primary,
   },
   restartButtonText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 18,
     fontWeight: "bold",
   },
 });
-
 export default Dialer;

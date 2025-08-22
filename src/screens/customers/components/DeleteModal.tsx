@@ -8,6 +8,7 @@ import {
   Modal,
 } from "react-native";
 import DeleteNoteIcon from "./DeleteNoteIcon";
+import { AppColor } from "../../../theme/AppColor";
 
 interface DeleteNoteModalProps {
   isVisible: boolean;
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContainer: {
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     padding: 20,
     borderRadius: 10,
     alignItems: "center",
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   deleteText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 16,
   },
 });

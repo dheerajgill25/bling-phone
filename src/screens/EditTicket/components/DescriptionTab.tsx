@@ -34,6 +34,7 @@ import { MultiSelect } from "react-native-element-dropdown";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import { appDispatch } from "../../../store/app";
 import { setIsUpdate } from "../../../store/ticket";
+import { AppColor } from "../../../theme/AppColor";
 
 const DescriptionTab = () => {
   const { ticketData, setTicketData, fetchTicketData, loading } =
@@ -178,7 +179,7 @@ const DescriptionTab = () => {
             numberOfLines={10}
             style={{
               height: 200,
-              color: "#000",
+              color: AppColor.black,
               textAlignVertical: "top",
               width: "100%"
 

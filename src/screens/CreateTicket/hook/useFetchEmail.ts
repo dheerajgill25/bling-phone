@@ -33,7 +33,6 @@ const useFetchEmail = () => {
       }
 
       const data = await response.json();
-      console.log(data.data?.data);
 
       if (data.status === 200 && data.data?.data) {
         setEmailData(data.data.data);

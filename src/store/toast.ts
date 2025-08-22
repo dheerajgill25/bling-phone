@@ -4,6 +4,12 @@ export const sliceName = "toast" as const;
 export interface IToast {
   visible: boolean;
   message: string;
+  appName?: string;
+  avatar?: string;
+  senderName?: string;
+  unreadCount?: number;
+  timestamp?: any;
+  data?: any;
 }
 interface IInitialState {
   toast: IToast;

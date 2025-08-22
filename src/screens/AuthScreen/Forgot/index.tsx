@@ -70,7 +70,7 @@ const Forgot = ({ navigation }: forgotProp) => {
             onPress={() => navigationRef.goBack()}
             style={styles.backToLogin}
           >
-            <Icon name="arrow-back" size={20} color="#475467" />
+            <Icon name="arrow-back" size={20} color={AppColor.slate700} />
             <AppText style={styles.backToLoginText}>Back to log in</AppText>
           </TouchableOpacity>
         </KeyboardAvoidingView>

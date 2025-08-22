@@ -2,6 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, ViewStyle } from "react-native";
 import { List } from "react-native-paper";
 import AppText from "../../../components/UI/AppText";
+import { AppColor } from "../../../theme";
 
 interface AccordionListProps {
   title: string;
@@ -19,12 +20,12 @@ const AccordionList: React.FC<AccordionListProps> = ({
   return (
     <List.Accordion
       theme={{
-        colors: { background: "white", primary: "#000" },
+        colors: { background: AppColor.white, primary: AppColor.black },
         dark: false,
       }}
       style={[styles.accordion, containerStyle]}
       expanded
-      title={<AppText style={{ color: "#000" }}>{title}</AppText>}
+      title={<AppText style={{ color: AppColor.black }}>{title}</AppText>}
     >
       <ScrollView
         bounces={false}
@@ -42,7 +43,7 @@ const AccordionList: React.FC<AccordionListProps> = ({
 
 const styles = StyleSheet.create({
   accordion: {
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     marginBottom: 0,
   },
 });

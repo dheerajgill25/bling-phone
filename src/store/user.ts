@@ -9,7 +9,7 @@ import { createTypedAsyncThunk, generateThunkActionTypes } from "./common";
 import { auth, loginResponse } from "../util/auth";
 import { settlePromise } from "../util/settlePromise";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setAppUserToken, setFirstTimeLoad } from "./appUser";
+import { setAppUserToken, setFirstTimeLoad, setUserData } from "./appUser";
 import { navigationRef } from "../util/navigation";
 import { setTimeout } from "../util/setTimeout";
 import { showToast } from "./toast";
@@ -40,13 +40,11 @@ export const login = createTypedAsyncThunk<
   { username: string; password: string },
   { rejectValue: RejectValue }
 >(loginActionTypes.prefix, async (params, { rejectWithValue, dispatch }) => {
-  ;
   const loginResult = await settlePromise(auth.login(params));
   if (loginResult.status === "rejected") {
     dispatch(
       showToast({ message: String(loginResult?.reason), visible: true })
     );
-    ;
     return rejectWithValue({
       reason: "AUTH_REJECTED",
       error: miniSerializeError(loginResult.reason),
@@ -57,11 +55,12 @@ export const login = createTypedAsyncThunk<
       "user",
       JSON.stringify({ username: params.username, password: params.password })
     );
-    await defaultStore.dispatch(getProfile());
+    console.log("login data", params);
     await AsyncStorage.setItem(
       "loggedInUser",
       JSON.stringify(loginResult.value)
     );
+    await defaultStore.dispatch(getProfile());
     let playerId: any = await AsyncStorage.getItem("oneSignalId");
     if (!playerId) {
       const deviceState = await OneSignal.User.pushSubscription.getTokenAsync();
@@ -71,10 +70,8 @@ export const login = createTypedAsyncThunk<
       );
       AsyncStorage.setItem("oneSignalId", playerId || "");
     }
-    dispatch(setFirstTimeLoad(true))
+    dispatch(setFirstTimeLoad(true));
   }
-  ;
-
   return loginResult.value;
 });
 
@@ -122,14 +119,17 @@ export const logout = createTypedAsyncThunk<
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = JSON.parse(String(_user));
     const userId = userData?.userId as string;
-    const verifyDevice = await settlePromise(auth.verifyPlayerIdLogout());
+    await settlePromise(auth.verifyPlayerIdLogout());
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
     await AsyncStorage.removeItem("loggedInUser");
     await AsyncStorage.removeItem("oneSignalId");
     await AsyncStorage.removeItem("profileData");
+    await AsyncStorage.removeItem("completeUserData");
+    await AsyncStorage.removeItem("payload");
     await AsyncStorage.clear;
     dispatch(setAppUserToken(undefined));
+    dispatch(setUserData(undefined));
     dispatch(resetProfile());
     dispatch(resetCallLogs());
     setTimeout(() => navigationRef.current?.navigate("SignIn"), 1000);

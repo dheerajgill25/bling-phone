@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React , { useEffect, useState } from "react";
 import { AppState, PermissionsAndroid, Platform } from "react-native";
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
@@ -8,7 +8,7 @@ import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import QueueDialog from "./components/QueueDialog";
 import useVoIP from "./hooks/useVoIP";
-import { defaultStore } from "./store/app";
+import { defaultStore, State } from "./store/app";
 import {
   bootstrapUser,
   bootstrapCalls,
@@ -22,24 +22,25 @@ import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
 import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
-import UserRepo from "./service/UserRepo";
+import UserRepo from "./service/UserRepo"; 
+import { AppColor } from "./theme";
 
 const deviceAPiLevel = Platform.Version;
 
-const App = () => {
-  useVoIP();
-  useEffect(() => {
-    const bootstrap = async () => {
-      try {
-        await auth.getChannel();
-        await defaultStore.dispatch(bootstrapUser());
-        await defaultStore.dispatch(getProfile());
-        await defaultStore.dispatch(bootstrapCalls());
-        await defaultStore.dispatch(bootstrapCallInvites());
-        await defaultStore.dispatch(bootstrapNavigation());
-        await defaultStore.dispatch(bootstrapOneSignal());
-        loaderService.hideLoader();
-        UserRepo.fetchUserData();
+const App = () => { 
+    useVoIP(); 
+    useEffect(() => {
+      const bootstrap = async () => {
+        try {
+          await auth.getChannel();
+          await defaultStore.dispatch(bootstrapUser());
+          await defaultStore.dispatch(getProfile());
+          await defaultStore.dispatch(bootstrapCalls());
+          await defaultStore.dispatch(bootstrapCallInvites());
+          await defaultStore.dispatch(bootstrapNavigation());
+          await defaultStore.dispatch(bootstrapOneSignal());
+          loaderService.hideLoader();
+          UserRepo.fetchUserData(); 
       } catch (error) {
         console.error("Error in bootstrap:", error);
       }
@@ -60,7 +61,7 @@ const App = () => {
     };
   }, []);
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: "white" }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: AppColor.white }}>
       <SafeAreaView style={{ flex: 1 }}>
         <PaperProvider>
           <StackNavigator />

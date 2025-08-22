@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   item: {
     padding: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: AppColor.greyCCC,
   },
   flatlistContainer: {
     maxHeight: 200,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     ...Platform.select({
       ios: {
-        shadowColor: "#000",
+        shadowColor: AppColor.black,
         shadowOffset: { width: 5, height: 1 },
         shadowOpacity: 0.9,
         shadowRadius: 10,
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   selectedEmail: {
-    borderColor: "#ecdfdf",
-    backgroundColor: "#f3c5c5",
+    borderColor: AppColor.lightRose,
+    backgroundColor: AppColor.softPink,
     padding: 5,
     borderRadius: 10,
     width: 240,

@@ -57,7 +57,7 @@ const UserItem: React.FC<UserItemProps> = ({
           Do you want Accept? if you Accept active call will be disconnect
         </AppText>
       </View>
-      <View style={styles.buttonsContainer}>
+      <View style={styles.buttonsContainer}> 
         <Button
           accessibilityLabel="make call"
           size={60}
@@ -69,7 +69,7 @@ const UserItem: React.FC<UserItemProps> = ({
             resizeMode="contain"
             style={styles.outgoingImg}
           />
-        </Button>
+        </Button> 
         <Button
           accessibilityLabel="make call"
           size={60}
@@ -90,6 +90,7 @@ const UserItem: React.FC<UserItemProps> = ({
 const MultipleCallInvite = () => {
   const dispatch = useDispatch();
   const callInvites = useSelector((state: State) => state.appUser.callInvites);
+  const userData = useSelector((state: State) => state.appUser.userData);
 
   const {
     button: { hangup },
@@ -185,7 +186,7 @@ const MultipleCallInvite = () => {
         const _userData = JSON.parse(String(_user));
         const userId = _userData.userId as string;
         const response = await settlePromise(
-          auth.rejectCall(callInviteEntity.info.callSid)
+          auth.rejectCall(callInviteEntity.info.callSid,userData.client.id)
         );
         dispatch(setRemoveMultipleCallInvity(phoneNumber));
         dispatch(setHasAccept(false));
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     height: "100%",
     paddingHorizontal: 15,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white ,
   },
   logo: {
     maxWidth: "40%",
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 10,
     borderBottomWidth: 1,
-    borderColor: "#ccc",
+    borderColor: AppColor.greyCCC,
   },
   userIcon: {
     marginRight: 10,
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
   },
   phoneNumber: {
     fontSize: 14,
-    color: "#666",
+    color: AppColor.gray666,
   },
   buttonsContainer: {
     flexDirection: "row",
@@ -271,7 +272,7 @@ const styles = StyleSheet.create({
     width: 50,
   },
   text: {
-    color: "#000",
+    color: AppColor.black,
     fontSize: 10,
     marginVertical: 1,
     opacity: 0.5,

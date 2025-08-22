@@ -106,11 +106,11 @@ const TicketCard = ({
             {
               backgroundColor:
                 priorityStatus === "high"
-                  ? "#B423181A"
+                  ? AppColor.errorTranslucent
                   : priorityStatus === "low"
-                  ? "#81C7711A"
+                  ? AppColor.successTranslucent
                   : priorityStatus === "medium"
-                  ? "#F790091A"
+                  ? AppColor.warningTranslucent
                   : "",
             },
           ]}
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 20,
     paddingHorizontal: 15,
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOpacity: 1,
     shadowRadius: 1,
     elevation: 4,
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   initialsBox: {
     marginLeft: "auto",
-    backgroundColor: "#845DF4",
+    backgroundColor: AppColor.blueTextLink,
     alignItems: "center",
     justifyContent: "center",
     width: 25,

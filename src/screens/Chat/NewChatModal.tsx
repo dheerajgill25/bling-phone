@@ -42,11 +42,10 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   let chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
   );
-  const userData = useSelector((state: State) => state.appUser.userData);
-
+  const userData = useSelector((state: State) => state.appUser.userData); 
   const phoneBling = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
+    (state: State) => state.callHistory.phoneNumber
+  ); 
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
@@ -54,13 +53,13 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
   }, []);
   useEffect(() => {
     //@ts-ignore
-    auth.getChat(user?.userId);
+    auth.getChat(userData?.client?.id);
   }, [visible]);
   const handleInputChange = (text: string) => {
     let timeout: any = 0;
     timeout = setTimeout(async () => {
       //@ts-ignore
-      const filteredData = await auth.getCrmContacts(user?.userId, text);
+      const filteredData = await auth.getCrmContacts(userData?.client?.id, text);
       const resultArray = Object.keys(filteredData).map((element) => {
         return element.trim() != ""
           ? `${element}(${filteredData[element]})`
@@ -140,10 +139,10 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
     if (_phone && _phone.length >= 10 && message) {
       auth.sendMessage(
         _phone,
-        userData?.phoneNumber,
+        phoneBling,
         message,
         //@ts-ignore
-        user?.userId,
+        userData?.client?.id,
         "",
         "",
         1,
@@ -177,7 +176,7 @@ const NewChatModal: React.FC<NewChatModalProps> = ({
         <TextInput
           style={styles.input}
           placeholder="To"
-          placeholderTextColor="#ccc"
+          placeholderTextColor={AppColor.greyCCC}
           value={query}
           onChangeText={handleInputChange}
           onFocus={() => {
@@ -228,22 +227,22 @@ export default NewChatModal;
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: "#6200EE",
+    backgroundColor: AppColor.indigo600,
     padding: 10,
     borderRadius: 5,
   },
   buttonText: {
-    color: "white",
+    color: AppColor.white,
     fontSize: 16,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     padding: 15,
-    backgroundColor: "white",
+    backgroundColor:AppColor.white,
   },
   cancelButton: {
-    color: "#6200EE",
+    color: AppColor.indigo600,
     fontSize: 16,
   },
   modalTitle: {
@@ -255,7 +254,7 @@ const styles = StyleSheet.create({
     margin: 15,
     padding: 10,
     height: 40,
-    borderColor: "#ddd",
+    borderColor: AppColor.lightBorder,
     borderWidth: 1,
     borderRadius: 8,
     color: AppColor.textPrimary,
@@ -265,14 +264,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 15,
     paddingHorizontal: 10,
-    borderBottomColor: "#eee",
+    borderBottomColor: AppColor.lightGreyEEE,
     borderBottomWidth: 1,
   },
   circle: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#ddd",
+    backgroundColor: AppColor.lightBorder,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10,
@@ -287,17 +286,17 @@ const styles = StyleSheet.create({
   },
   contactPhone: {
     fontSize: 14,
-    color: "#555",
+    color: AppColor.darkGrey,
   },
   row: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#EAECF0",
+    borderBottomColor: AppColor.lightGrey,
   },
   logo: {
     height: 42,
@@ -314,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
+    borderBottomColor: AppColor.lightBorder,
     paddingHorizontal: 20,
   },
   heading: {

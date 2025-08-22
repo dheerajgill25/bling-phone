@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedProps,
   withTiming,
 } from 'react-native-reanimated';
+import { AppColor } from '../theme/AppColor';
 
 type AnimatedBarsProps = {
   values: number[];
@@ -35,7 +36,7 @@ const AnimatedBars: React.FC<AnimatedBarsProps> = ({values}) => {
           <AnimatedPath
             key={index}
             animatedProps={props}
-            stroke="#344054"
+            stroke={AppColor.Charcoal}
             strokeWidth="1.90728"
             strokeLinecap="round"
             strokeLinejoin="round"

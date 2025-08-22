@@ -7,7 +7,8 @@ import { navigationRef } from "../../util/navigation";
 import UserIcon from "../../components/Icons/User.icon";
 import { appDispatch } from "../../store/app";
 import { setHeaderData } from "../../store/ChatList";
-import Icon from "react-native-vector-icons/Ionicons";
+import Icon from "react-native-vector-icons/Ionicons"; 
+import { auth } from "../../util/auth";
 
 const ChatCompoment = ({ data, isAlready, selected }: any) => {
   const getInitials = (name: string) => {
@@ -15,7 +16,7 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
     const firstNameInitial = nameParts[0]?.[0] || "";
     const lastNameInitial = nameParts[1]?.[0] || "";
     return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
-  };
+  }; 
 
   const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
     day: "numeric",
@@ -49,15 +50,18 @@ const ChatCompoment = ({ data, isAlready, selected }: any) => {
 
   const borderAnimation = borderColor.interpolate({
     inputRange: [0, 1],
-    outputRange: ["#D7D7D7", AppColor.primary],
+    outputRange: [AppColor.lightSilver, AppColor.primary],
   });
-
+  
+  const handleChatPress = () => {  
+    
+    appDispatch(setHeaderData(data))
+    //@ts-ignore
+    navigationRef.current?.navigate("ChatDetails")  
+  }
   return (
     <TouchableOpacity
-      onPress={() => {
-        appDispatch(setHeaderData(data));
-        navigationRef.current?.navigate("ChatDetails");
-      }}
+      onPress={handleChatPress}
     >
       <View style={styles.row}>
         <Animated.View
@@ -117,13 +121,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     padding: 15,
-    backgroundColor: "#fff",
+    backgroundColor: AppColor.white,
     borderTopWidth: 1,
-    borderTopColor: "#DFDFDF",
+    borderTopColor: AppColor.lightGrayBorder,
     alignItems: "flex-start",
   },
   userThumbnail: {
-    backgroundColor: "#D7D7D7",
+    backgroundColor: AppColor.lightSilver,
     justifyContent: "center",
     alignItems: "center",
     flex: 1,
@@ -144,7 +148,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   numberText: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 18,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
     marginBottom: 5,
@@ -157,17 +161,17 @@ const styles = StyleSheet.create({
   messageText: {
     fontSize: 14,
     overflow: "hidden",
-    color: "#475467",
+    color: AppColor.slate700,
   },
   time: {
     fontSize: 12,
     marginBottom: 2,
-    color: "#475467",
+    color: AppColor.slate700,
   },
   round: {
     backgroundColor: AppColor.primary,
     borderRadius: 26 / 2,
-    color: "white",
+    color:AppColor.white,
     paddingHorizontal: 5,
     paddingVertical: 5,
     width: 26,

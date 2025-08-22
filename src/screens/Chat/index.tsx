@@ -1,3 +1,4 @@
+ 
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import {
@@ -11,7 +12,7 @@ import {
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { appDispatch, State } from "../../store/app";
-import { useIsFocused, useRoute } from "@react-navigation/native";
+import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -21,17 +22,15 @@ import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
-import { setHeaderData } from "../../store/ChatList";
-import {
-  NotificationWillDisplayEvent,
-  OneSignal,
-} from "react-native-onesignal";
+import { setHeaderData } from "../../store/ChatList"; 
+import { navigationRef } from "../../util/navigation";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
   const chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
-  );
+  ); 
   const messageModal = useSelector(
     (state: State) => state?.appUser.messageModal
   );
@@ -46,38 +45,31 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
-  const currentRoute = useRoute();
+  const navigation = useNavigation(); 
+  const clientId = userData?.client?.id
+  const currentRoute = useRoute(); 
+
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
   }, [isFocus, currentRoute]);
+ 
+
 
   useEffect(() => {
     if (
-      user?.status === "fulfilled" &&
+      (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") &&
       isFocus &&
       previousRoute !== "ChatDetails"
     ) {
-      setSearchQuery("");
       setIsLoading(true);
-      auth.getChat(String(user?.userId), setIsLoading);
+      auth.getChat(String(userData?.client?.id), setIsLoading);
+      setSearchQuery("");
     }
-  }, [isFocus, user]);
-  useEffect(() => {
-    OneSignal.Notifications.addEventListener(
-      "foregroundWillDisplay",
-      async (notificationReceivedEvent: NotificationWillDisplayEvent) => {
-        const notification = notificationReceivedEvent.getNotification() as any;
+  }, [isFocus, userData?.client?.id]);
+ 
 
-        appDispatch(showToast({ message: notification.body, visible: true }));
-        if (notification?.additionalData?.name === "TEXT_MESSAGE") {
-          auth.getChat(String(user?.userId), setIsLoading);
-          setIsLoading(false);
-        }
-      }
-    );
-  }, []);
   useEffect(() => {
     if (messageModal?.show) {
       setShowModal(true);
@@ -98,8 +90,8 @@ const Chat = () => {
       );
     }
     return chatList;
-  }, [searchQuery, chatList]);
-
+  }, [searchQuery, chatList]); 
+  
   useEffect(() => {
     if (selectedNumber && filteredChatList?.length > 0) {
       const findIndex = filteredChatList?.findIndex(
@@ -143,7 +135,7 @@ const Chat = () => {
   const onRefresh = () => {
     if (user?.status === "fulfilled") {
       setRefreshing(true);
-      auth.getChat(String(user?.userId), setIsLoading);
+      auth.getChat(String(userData?.client?.id), setIsLoading);
       setTimeout(() => {
         setRefreshing(false);
       }, 2000);
@@ -175,7 +167,7 @@ const Chat = () => {
           onChangeText={onChangeSearch}
           value={searchQuery}
           inputStyle={styles.textInput}
-          placeholderTextColor={"#000"}
+          placeholderTextColor={AppColor.black}
           label=""
           containerStyle={{ marginBottom: 10 }}
         />
@@ -183,14 +175,15 @@ const Chat = () => {
       <FlatList
         ref={flatListRef}
         data={filteredChatList || []}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => { 
+          return(
           <ChatCompoment
             data={item}
             isAlready={isAlready}
             selected={selectedNumber}
           />
-        )}
-        keyExtractor={(item) => item.id.toString()}
+        )}}
+        keyExtractor={(item,i) => `${i}-${item.id?.toString()}-chat`}
         refreshControl={
           <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
         }
@@ -223,9 +216,9 @@ const Chat = () => {
 export default Chat;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", position: "relative" },
+  container: { flex: 1, backgroundColor: AppColor.white, position: "relative" },
   heading: {
-    color: "#101828",
+    color: AppColor.darkJungleGreen,
     fontSize: 24,
     lineHeight: 32,
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,
@@ -245,7 +238,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   buttonText: { color: AppColor.white },
-  textInput: { color: "#000000" },
+  textInput: { color: AppColor.black },
   noResult: {
     flex: 1,
     flexDirection: "column",
@@ -253,6 +246,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
-  noResultText: { fontSize: 16, color: "#344054" },
-  noResultTextDescription: { fontSize: 13, color: "#344054" },
+  noResultText: { fontSize: 16, color: AppColor.Charcoal },
+  noResultTextDescription: { fontSize: 13, color: AppColor.Charcoal },
 });

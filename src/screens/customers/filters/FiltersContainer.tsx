@@ -7,6 +7,7 @@ import { navigationRef } from "../../../util/navigation";
 import ModalSortComponent from "../components/ModalSortComponent";
 import AppText from "../../../components/UI/AppText";
 import AppHeader from "../../../components/AppHeader";
+import { AppColor } from "../../../theme";
 const userAdd = require("../../../../assets/icons/useradd.png");
 const Calendar = require("../../../../assets/icons/Calendar.png");
 const Upload = require("../../../../assets/icons/Upload.png");
@@ -104,7 +105,7 @@ const FiltersContainer = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: AppColor.white,
     paddingHorizontal: 16,
   },
   header: {
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: AppColor.grayBorder,
     paddingBottom: 8,
   },
   backButton: {
@@ -122,11 +123,11 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 24,
-    color: "#6B7280",
+    color: AppColor.slate600,
   },
   headerTitle: {
     fontSize: 18,
-    color: "#000000",
+    color: AppColor.black,
     fontFamily: AppFontFamily.INTER_REGULAR,
   },
   optionsContainer: {
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: AppColor.grayBorder,
   },
   icon: {
     width: 20,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 16,
-    color: "#000000",
+    color: AppColor.black,
   },
   footer: {
     position: "absolute",
@@ -155,10 +156,10 @@ const styles = StyleSheet.create({
     right: 0,
     borderTopWidth: 1,
     paddingTop: 10,
-    borderColor: "#F2F4F7",
+    borderColor: AppColor.border,
   },
   footerButton: {
-    borderColor: "#7C54F7",
+    borderColor: AppColor.purple,
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: 8,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 24,
   },
   footerButtonText: {
-    color: "#7C54F7",
+    color: AppColor.purple,
     fontSize: 16,
     textAlign: "center",
     fontFamily: AppFontFamily.INTER_SEMI_BOLD,

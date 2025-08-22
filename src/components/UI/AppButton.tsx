@@ -30,7 +30,7 @@ const AppButton: React.FC<AppButtonProps> = ({
   ...props
 }) => {
   const buttonColor = variant === "fill" ? AppColor.primary : "transparent";
-  const textColor = variant === "fill" ? "white" : AppColor.primary;
+  const textColor = variant === "fill" ? AppColor.white : AppColor.primary;
 
   return (
     <TouchableOpacity

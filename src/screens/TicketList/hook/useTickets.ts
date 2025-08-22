@@ -29,7 +29,8 @@ const useTickets = () => {
   const [totalLength, setTotalLength] = useState<number>(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const isUpdate = useSelector((state: State) => state.ticketSlice.isUpdate);
-  const userData = useSelector((state: State) => state.user);
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const user = useSelector((state: State) => state.user);
 
   const buildQueryString = (params: UseBlingTicketsParams) => {
     const {
@@ -112,13 +113,17 @@ const useTickets = () => {
   const fetchBlingTickets = useCallback(
     async (params: UseBlingTicketsParams) => {
       try {
-        if (userData && userData.status !== "fulfilled") return;
+        if (!userData) return;
+
+        const statusToCheck = userData.client?.status || user.status;
+        if (statusToCheck !== "fulfilled") return;
+        console.log("data", userData.client);
 
         const queryString = buildQueryString(params);
-        const url = `/api/blingTickets/filter?${queryString}&clientIds=${userData.userId}`;
+        const url = `/api/blingTickets/filter?${queryString}&clientIds=${userData.client.id}`;
         const response = await axiosInstance.get(url);
         const data = response.data;
-
+        console.log("data", data);
         setTotalPages(data?.totalPages - 1);
         setTotalLength(data?.totalElements);
 
@@ -145,7 +150,7 @@ const useTickets = () => {
       }
     },
     [
-      userData,
+      userData.client.id,
       setTotalPages,
       setTotalLength,
       setTickets,

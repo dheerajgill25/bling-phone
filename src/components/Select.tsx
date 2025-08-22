@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   option: {
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: AppColor.greyCCC,
   },
 });
 

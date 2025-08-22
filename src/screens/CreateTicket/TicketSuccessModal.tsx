@@ -3,6 +3,7 @@ import React from "react";
 import SuccessIcon from "./icons/SuccessIcon";
 import AppText from "../../components/UI/AppText";
 import AppButton from "../../components/UI/AppButton";
+import { AppColor } from "../../theme/AppColor";
 
 const TicketSuccessModal = ({
   isVisible,
@@ -21,7 +22,7 @@ const TicketSuccessModal = ({
       <View style={styles.centeredView}>
         <View style={styles.modalView}>
           <SuccessIcon />
-          <AppText style={[styles.modalTitle, { color: "#81C771" }]}>
+          <AppText style={[styles.modalTitle, { color: AppColor.greenSuccess }]}>
             Ticket Created!
           </AppText>
           <AppText style={styles.description}>
@@ -30,9 +31,9 @@ const TicketSuccessModal = ({
           <AppButton
             label="Go to Ticket List"
             buttonStyle={{
-              backgroundColor: "#81C771",
+              backgroundColor: AppColor.greenSuccess,
               borderWidth: 0.88,
-              borderColor: "#81C771",
+              borderColor: AppColor.greenSuccess,
             }}
             onPress={onClose}
           />
@@ -53,11 +54,11 @@ const styles = StyleSheet.create({
   },
   modalView: {
     width: 350,
-    backgroundColor: "white",
+    backgroundColor: AppColor.white,
     borderRadius: 10,
     padding: 20,
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: AppColor.black,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -74,6 +75,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: -15,
     marginBottom: 30,
-    color: "#344054",
+    color: AppColor.Charcoal,
   },
 });
