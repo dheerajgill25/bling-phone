@@ -25,8 +25,12 @@ import AppHeader from "../../components/AppHeader";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import moment from "moment";
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
+import { getApp } from '@react-native-firebase/app';
+import { getCrashlytics, crash } from '@react-native-firebase/crashlytics';
 
 const TicketList = () => {
+  const analytics = getAnalytics(getApp());
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
     page: 0,
     pageSize: 10,
@@ -53,9 +57,11 @@ const TicketList = () => {
       fetchBlingTickets(requestPayload);
     }, [requestPayload])
   );
+
   useEffect(() => {
     fetchBlingTickets(requestPayload);
   }, [requestPayload]);
+
   React.useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
       setRequestPayload({
@@ -69,6 +75,7 @@ const TicketList = () => {
 
     return unsubscribe;
   }, [navigation]);
+
   const filteredTickets = useMemo(() => {
     return tickets;
   }, [tickets]);
@@ -143,6 +150,11 @@ const TicketList = () => {
     );
   }
 
+  const triggerCrash = () => {
+    const crashlyticsInstance = getCrashlytics(getApp());
+    crash(crashlyticsInstance); // This will crash the app
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.mainContentContainer}>
@@ -197,9 +209,15 @@ const TicketList = () => {
           <Text style={styles.pageHeading}>Tickets List ({totalLength})</Text>
           <TouchableOpacity
             style={styles.createListBtn}
-            onPress={() => {
+            onPress={async () => {
               navigationRef.navigate("CreateTicket");
               appDispatch(setSelectedTicketId(-1));
+              await logEvent(analytics, 'event_on_crash', {
+                id: 3745092,
+                description: "User clicked on create ticket",
+              });
+             await triggerCrash()
+             console.log('app crash')
             }}
           >
             <Icon
