@@ -23,6 +23,7 @@ import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
 import { setHeaderData } from "../../store/ChatList"; 
+import { navigationRef } from "../../util/navigation";
 
 const Chat = () => {
   const user = useSelector((state: State) => state.user);
@@ -47,20 +48,14 @@ const Chat = () => {
   const navigation = useNavigation(); 
   const clientId = userData?.client?.id
   const currentRoute = useRoute(); 
+
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
   }, [isFocus, currentRoute]);
  
-  useEffect(() => {
-  const unsubscribe = navigation.addListener('focus', () => {
-    appDispatch(setHeaderData(null));
-    console.log("ChatSupport re-focused — headerData cleared.");
-  });
 
-  return unsubscribe;
-}, []);
 
   useEffect(() => {
     if (

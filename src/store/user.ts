@@ -56,11 +56,11 @@ export const login = createTypedAsyncThunk<
       JSON.stringify({ username: params.username, password: params.password })
     );
     console.log("login data", params);
-    await defaultStore.dispatch(getProfile());
     await AsyncStorage.setItem(
       "loggedInUser",
       JSON.stringify(loginResult.value)
     );
+    await defaultStore.dispatch(getProfile());
     let playerId: any = await AsyncStorage.getItem("oneSignalId");
     if (!playerId) {
       const deviceState = await OneSignal.User.pushSubscription.getTokenAsync();

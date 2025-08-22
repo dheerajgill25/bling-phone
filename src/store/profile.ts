@@ -37,8 +37,10 @@ export const getProfile = createTypedAsyncThunk<
         });
       }
 
+      console.log("userDataId", userData.client.id);
       const userId = user.userId as string;
       const userDataId = userData.client.id as string;
+
       const [profileResult, phoneNumberResult] = await Promise.all([
         settlePromise(auth.getProfile(userDataId ? userDataId : userId)),
         settlePromise(auth.getPhone(userDataId)),

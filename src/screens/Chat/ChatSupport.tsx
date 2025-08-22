@@ -121,6 +121,13 @@ const ChatSupport = ({ route }: any) => {
       auth.doSeenMessage(data?.id);
     }
   }, [personChatList]);
+    useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => { 
+         console.log("ChatSupport re-focused — headerData cleared.");
+        appDispatch(setHeaderData(null)); 
+    });  
+    return unsubscribe; 
+  }, []);
 
   const userName = data?.userId;
   const pickDocument = async () => {

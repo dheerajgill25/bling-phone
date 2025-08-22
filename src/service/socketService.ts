@@ -42,6 +42,13 @@ class SocketService {
     phoneNumber: string
   ): Promise<void> {
     return new Promise((resolve, reject) => {
+      console.log(
+        "this.socket && this.isConnected",
+        this.socket,
+        this.isConnected
+      );
+
+      console.log("about", userId, clientId, phoneNumber);
       if (this.socket && this.isConnected) {
         return resolve();
       }
@@ -49,7 +56,6 @@ class SocketService {
       this.userId = userId;
       this.clientId = clientId;
       this.phoneNumber = phoneNumber;
-
       this.socket = io(this.serverUrl, {
         transports: ["websocket", "polling"],
         timeout: 10000,
@@ -83,15 +89,8 @@ class SocketService {
     });
   }
 
-  onConnect(callback: () => void): void {
-    if (this.isConnected) {
-      callback();
-    } else {
-      this.onConnectCallbacks.push(callback);
-    }
-  }
-
   private subscribeToChats(clientId: string): void {
+    console.log(!this.socket, !this.isConnected, clientId);
     if (!this.socket || !this.isConnected || !clientId) return;
     console.log("✅ Subscribing to events for client:", clientId);
 

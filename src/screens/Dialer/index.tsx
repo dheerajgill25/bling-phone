@@ -32,8 +32,7 @@ import { defaultUrl } from "../../util/fetch";
 import UserRepo from "../../service/UserRepo";
 
 const Dialer: React.FC = () => {
-  const PasteIcon = require("../../../assets/icons/clipboard.png"); 
-  const dispatch = useDispatch();
+  const PasteIcon = require("../../../assets/icons/clipboard.png");  
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData) 
@@ -43,8 +42,8 @@ const Dialer: React.FC = () => {
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
-
-  const clientId = userData?.client?.id 
+  const clientId = userData?.client?.id  
+  // || user?.userId
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
     
@@ -66,6 +65,7 @@ const Dialer: React.FC = () => {
   }, [isFocus, firstTimeLoad]);
  
   useEffect(() => {
+    console.log("user?.userId, clientId, userData?.phoneNumber",user?.userId, clientId, userData?.phoneNumber)
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
   }, [clientId, user?.userId])
   
