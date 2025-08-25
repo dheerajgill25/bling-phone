@@ -1,21 +1,8 @@
-import {
-  SafeAreaView,
-  StyleSheet,
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  TouchableWithoutFeedback,
-} from "react-native";
+import { SafeAreaView, StyleSheet, ScrollView, View, Text, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, } from "react-native";
 import React, { useState } from "react";
 import { AppColor, AppFontFamily } from "../../theme";
 import AppTextInput from "../../components/UI/AppTextInput";
-import SelectDropdown, {
-  dropdownStyles,
-} from "../../components/SelectDropdown";
+import SelectDropdown, { dropdownStyles, } from "../../components/SelectDropdown";
 import useCategory from "../TicketList/hook/useCategory";
 import useAllAssignees from "../TicketList/hook/useAllAssignees";
 import DatePickerComponent from "../../components/UI/DatePickerComponent";
@@ -30,6 +17,8 @@ import { setNewTicketCreated } from "../../store/ticket";
 import { MultiSelect } from "react-native-element-dropdown";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import CategoryIcon from "../EditTicket/components/icons/CategoryIcon";
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
+import { getApp } from '@react-native-firebase/app';
 
 interface CreateTicketData {
   ticketStatus: string;
@@ -45,6 +34,7 @@ interface CreateTicketData {
 }
 
 const CreateTicket = (): React.JSX.Element => {
+  const analytics = getAnalytics(getApp());
   const { ticketsAssignees } = useAllAssignees();
   const { ticketsCategory } = useCategory();
   const { doCreateTickets, loading } = useCreateTicket();
@@ -95,6 +85,7 @@ const CreateTicket = (): React.JSX.Element => {
       dueDate: "",
     });
   };
+
   const validateForm = () => {
     let valid = true;
     let errorMessages = {
@@ -133,18 +124,23 @@ const CreateTicket = (): React.JSX.Element => {
   // Handle form submission
   const handleCreateTicket = () => {
     if (validateForm()) {
-      doCreateTickets(createData, (success) => {
+      doCreateTickets(createData, async (success) => {
         if (success) {
+          await logEvent(analytics, 'ticket_created', {
+            description: "User created a ticket",
+          });
           clearState();
           setTicketCreated(success);
         }
       });
     }
   };
+
   const handleContentSizeChange = (e: any) => {
     const contentHeight = e.nativeEvent.contentSize.height; // Extract contentHeight
     setHeight(contentHeight);
   };
+
   React.useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
       setTicketCreated(false);
@@ -154,6 +150,7 @@ const CreateTicket = (): React.JSX.Element => {
 
     return unsubscribe;
   }, [navigation]);
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView

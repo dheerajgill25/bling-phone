@@ -1,27 +1,23 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
-import {
-  DrawerContentComponentProps,
-  DrawerContentScrollView,
-  DrawerItemList,
-} from "@react-navigation/drawer";
+import { DrawerContentComponentProps, DrawerContentScrollView, DrawerItemList, } from "@react-navigation/drawer";
 import { useSelector } from "react-redux";
 import { type State } from "../store/app";
 import AppText from "../components/UI/AppText";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
+import { getApp } from '@react-native-firebase/app';
+import { getCrashlytics, crash } from '@react-native-firebase/crashlytics';
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
-
+  const crashlytics = getCrashlytics(getApp());
   const style = useStyle();
-
   const BlingLogo = require("../../assets/icons/Logowrap.png");
-
   const [userInitials, setUserInitials] = useState({ first: "", last: "" });
 
   useEffect(() => {
@@ -33,6 +29,11 @@ export default function DrawerContent(
       });
     }
   }, [user]);
+
+  useEffect(() => {
+    crashlytics.setUserId(userData?.phoneNumber || '')
+  }, [userData])
+
   return (
     <View style={[style.fill, style.container]}>
       <View style={style.logoWrapper}>

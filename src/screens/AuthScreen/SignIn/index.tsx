@@ -1,16 +1,6 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useState } from "react";
-import {
-  View,
-  StyleSheet,
-  Image,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  Keyboard,
-} from "react-native";
+import { View, StyleSheet, Image, KeyboardAvoidingView, ScrollView, Platform, TouchableOpacity, TouchableWithoutFeedback, Keyboard, } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
@@ -23,12 +13,16 @@ import AppTextInput from "../../../components/UI/AppTextInput";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useHeaderHeight } from "@react-navigation/elements";
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
+import { getApp } from '@react-native-firebase/app';
 
 const BlingLogo = require("../../../../assets/icons/logo.png");
 
 type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
+
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
+  const analytics = getAnalytics(getApp());
 
   const handleSignIn = async () => {
     if (username && password) {
@@ -37,6 +31,9 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         password: password,
       };
       dispatch(loginAndRegister(params));
+      await logEvent(analytics, 'login', {
+        description: "User clicked on login button",
+      });
     } else {
       dispatch(
         showToast({ visible: true, message: "Email and password required" })
@@ -47,6 +44,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const [password, setPassword] = React.useState("");
   const [isSecureEntry, setIsSecureEntry] = useState(false);
   const height = useHeaderHeight();
+
   return (
     <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
       <View style={styles.container}>

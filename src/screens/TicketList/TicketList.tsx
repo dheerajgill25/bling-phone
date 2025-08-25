@@ -19,6 +19,10 @@ import { getCrashlytics, crash } from '@react-native-firebase/crashlytics';
 
 const TicketList = () => {
   const analytics = getAnalytics(getApp());
+  const crashlytics = getCrashlytics(getApp());
+  crashlytics.setCrashlyticsCollectionEnabled(true);
+  // crashlytics.setUserId('abcd1234')
+
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
     page: 0,
     pageSize: 10,
@@ -138,13 +142,6 @@ const TicketList = () => {
     );
   }
 
-  const triggerCrash = () => {
-    console.log('hiiiiiiiiiiiiii')
-    const crashlytics = getCrashlytics(getApp());
-    crashlytics.setCrashlyticsCollectionEnabled(true);
-    crash(crashlytics);
-  };
-
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.mainContentContainer}>
@@ -202,11 +199,11 @@ const TicketList = () => {
             onPress={async () => {
               navigationRef.navigate("CreateTicket");
               appDispatch(setSelectedTicketId(-1));
-              await logEvent(analytics, 'app_crash_event', {
-                id: 3745092,
-                description: "User clicked on create ticket",
-              });
-              await triggerCrash()
+              // await logEvent(analytics, 'app_crash_event', {
+              //   id: 3745092,
+              //   description: "User clicked on create ticket",
+              // });
+            //  await crash(crashlytics);
             }}
           >
             <Icon
