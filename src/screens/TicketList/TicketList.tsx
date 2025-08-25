@@ -1,23 +1,11 @@
-import {
-  SafeAreaView,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { SafeAreaView, StyleSheet, View, Text, TouchableOpacity, FlatList, ActivityIndicator, } from "react-native";
 import React, { useState, useEffect, useCallback, useMemo, useLayoutEffect } from "react";
 import { AppColor, AppFontFamily } from "../../theme";
 import SearchFilter from "./components/SearchFilter";
 import Icon from "react-native-vector-icons/Ionicons";
 import TicketCard from "./components/TicketCard";
 import { navigationRef } from "./../../util/navigation";
-import {
-  ITicketStatus,
-  setIsUpdate,
-  setSelectedTicketId,
-} from "./../../store/ticket";
+import { ITicketStatus, setIsUpdate, setSelectedTicketId, } from "./../../store/ticket";
 import useBlingTickets, { UseBlingTicketsParams } from "./hook/useTickets";
 import { appDispatch } from "../../store/app";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -151,8 +139,10 @@ const TicketList = () => {
   }
 
   const triggerCrash = () => {
-    const crashlyticsInstance = getCrashlytics(getApp());
-    crash(crashlyticsInstance); // This will crash the app
+    console.log('hiiiiiiiiiiiiii')
+    const crashlytics = getCrashlytics(getApp());
+    crashlytics.setCrashlyticsCollectionEnabled(true);
+    crash(crashlytics);
   };
 
   return (
@@ -212,12 +202,11 @@ const TicketList = () => {
             onPress={async () => {
               navigationRef.navigate("CreateTicket");
               appDispatch(setSelectedTicketId(-1));
-              await logEvent(analytics, 'event_on_crash', {
+              await logEvent(analytics, 'app_crash_event', {
                 id: 3745092,
                 description: "User clicked on create ticket",
               });
-             await triggerCrash()
-             console.log('app crash')
+              await triggerCrash()
             }}
           >
             <Icon
