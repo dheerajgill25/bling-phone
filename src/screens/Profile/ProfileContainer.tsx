@@ -20,11 +20,9 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { getProfile } from "../../store/profile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setUserData } from "../../store/appUser";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
-import { getApp } from '@react-native-firebase/app';
+import { eventAnalytics } from "../../hooks/eventAnalytics";
 
 const ProfileContainer: React.FC = () => {
-  const analytics = getAnalytics(getApp());
   const navigation = useNavigation();
   const isFocus = useIsFocused();
   const dispatch = useDispatch();
@@ -145,9 +143,7 @@ const ProfileContainer: React.FC = () => {
       if (response && response.data && response.data.status === "Success") {
         dispatch(setUserData({ userData: null }));
         AsyncStorage.removeItem("profileData");
-        await logEvent(analytics, 'profile_updated', {
-          description: "User updated their profile",
-        });
+        await eventAnalytics("profile_updated", "User updated their profile");
         setTimeout(() => {
           Alert.alert("Success", "Profile updated successfully!", [
             {

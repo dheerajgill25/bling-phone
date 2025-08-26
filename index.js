@@ -55,8 +55,6 @@ const BlingApp = () => {
         const currentRouteName = navigationRef.current.getCurrentRoute().name;
 
         if (previousRouteName && previousRouteName !== currentRouteName) {
-          console.log(previousRouteName)
-          console.log(currentRouteName, 'llllllllllllll')
           logScreenView({
             screen_name: currentRouteName,
             screen_class: currentRouteName,

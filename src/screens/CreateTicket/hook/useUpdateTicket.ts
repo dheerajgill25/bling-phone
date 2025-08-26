@@ -7,11 +7,9 @@ import { getUserData } from "../../../util/customers";
 import moment from "moment";
 import { setCreatedTicket } from "../../../store/ticket";
 import { useRoute } from "@react-navigation/native";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
-import { getApp } from '@react-native-firebase/app';
+import { eventAnalytics } from "../../../hooks/eventAnalytics";
 
 const useUpdateTicket = () => {
-  const analytics = getAnalytics(getApp());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.user);
@@ -55,9 +53,7 @@ const useUpdateTicket = () => {
       if (data) {
         callback(true);
         setLoading(false);
-        await logEvent(analytics, 'ticket_updated', {
-          description: "User updated a ticket",
-        });
+        await eventAnalytics('ticket_updated', "User updated a ticket");
         appDispatch(
           showToast({ message: "Ticket Updated successfully", visible: true })
         );

@@ -18,11 +18,9 @@ import { Dispatch } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
-import { getApp } from '@react-native-firebase/app';
+import { eventAnalytics } from "../../hooks/eventAnalytics";
 
 const AddNewContact = ({ route }: any) => {
-  const analytics = getAnalytics(getApp());
   const style = useStyle();
   const navigation = useNavigation<any>();
   const isView = route?.params?.req?.isView;
@@ -128,9 +126,7 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.location;
       _details.labels = _details.labels?.toString();
       doAddNewCustomer(_details, async () => {
-        await logEvent(analytics, 'customer_created', {
-          description: "User created a customer",
-        });
+        await eventAnalytics('customer_created', "User created a customer");
         navigation.navigate("Customers");
       });
     } else {

@@ -17,8 +17,7 @@ import { setNewTicketCreated } from "../../store/ticket";
 import { MultiSelect } from "react-native-element-dropdown";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import CategoryIcon from "../EditTicket/components/icons/CategoryIcon";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
-import { getApp } from '@react-native-firebase/app';
+import { eventAnalytics } from "../../hooks/eventAnalytics";
 
 interface CreateTicketData {
   ticketStatus: string;
@@ -34,7 +33,6 @@ interface CreateTicketData {
 }
 
 const CreateTicket = (): React.JSX.Element => {
-  const analytics = getAnalytics(getApp());
   const { ticketsAssignees } = useAllAssignees();
   const { ticketsCategory } = useCategory();
   const { doCreateTickets, loading } = useCreateTicket();
@@ -126,9 +124,7 @@ const CreateTicket = (): React.JSX.Element => {
     if (validateForm()) {
       doCreateTickets(createData, async (success) => {
         if (success) {
-          await logEvent(analytics, 'ticket_created', {
-            description: "User created a ticket",
-          });
+          await eventAnalytics('ticket_created', "User created a ticket");
           clearState();
           setTicketCreated(success);
         }

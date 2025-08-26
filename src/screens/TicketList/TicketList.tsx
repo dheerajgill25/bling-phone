@@ -13,15 +13,12 @@ import AppHeader from "../../components/AppHeader";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import moment from "moment";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
 import { getApp } from '@react-native-firebase/app';
 import { getCrashlytics, crash } from '@react-native-firebase/crashlytics';
 
 const TicketList = () => {
-  const analytics = getAnalytics(getApp());
   const crashlytics = getCrashlytics(getApp());
   crashlytics.setCrashlyticsCollectionEnabled(true);
-  // crashlytics.setUserId('abcd1234')
 
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
     page: 0,
@@ -199,10 +196,6 @@ const TicketList = () => {
             onPress={async () => {
               navigationRef.navigate("CreateTicket");
               appDispatch(setSelectedTicketId(-1));
-              // await logEvent(analytics, 'app_crash_event', {
-              //   id: 3745092,
-              //   description: "User clicked on create ticket",
-              // });
             //  await crash(crashlytics);
             }}
           >

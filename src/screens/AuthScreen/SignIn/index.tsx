@@ -13,8 +13,7 @@ import AppTextInput from "../../../components/UI/AppTextInput";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
-import { getApp } from '@react-native-firebase/app';
+import { eventAnalytics } from "../../../hooks/eventAnalytics";
 
 const BlingLogo = require("../../../../assets/icons/logo.png");
 
@@ -22,7 +21,6 @@ type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
 
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
-  const analytics = getAnalytics(getApp());
 
   const handleSignIn = async () => {
     if (username && password) {
@@ -31,9 +29,7 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
         password: password,
       };
       dispatch(loginAndRegister(params));
-      await logEvent(analytics, 'login', {
-        description: "User clicked on login button",
-      });
+      await eventAnalytics('login',"User clicked on login button");
     } else {
       dispatch(
         showToast({ visible: true, message: "Email and password required" })
