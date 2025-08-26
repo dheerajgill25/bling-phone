@@ -1,15 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  TouchableOpacity,
-  Image,
-  Alert,
-  ScrollView,
-  Platform,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, TouchableOpacity, Image, Alert, ScrollView, Platform, } from "react-native";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import AppHeader from "../../components/AppHeader";
 import AppTextInput from "../../components/UI/AppTextInput";
@@ -24,16 +14,14 @@ import { updateProfile } from "../../util/profile";
 import { formatPhoneNumber } from "../../util/behavior";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
-import {
-  requestMultiple,
-  PERMISSIONS,
-  request,
-} from "react-native-permissions";
+import { requestMultiple, PERMISSIONS, request, } from "react-native-permissions";
 import { KeyboardAvoidingView } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { getProfile } from "../../store/profile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setUserData } from "../../store/appUser";
+import { eventAnalytics } from "../../hooks/eventAnalytics";
+
 const ProfileContainer: React.FC = () => {
   const navigation = useNavigation();
   const isFocus = useIsFocused();
@@ -141,6 +129,7 @@ const ProfileContainer: React.FC = () => {
   const handleSave = async () => {
     updateProfileSave();
   };
+
   const updateProfileSave = async () => {
     try {
       setLoading(true);
@@ -154,6 +143,7 @@ const ProfileContainer: React.FC = () => {
       if (response && response.data && response.data.status === "Success") {
         dispatch(setUserData({ userData: null }));
         AsyncStorage.removeItem("profileData");
+        await eventAnalytics("profile_updated", "User updated their profile");
         setTimeout(() => {
           Alert.alert("Success", "Profile updated successfully!", [
             {

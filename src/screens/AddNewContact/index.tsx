@@ -1,24 +1,10 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  Image,
-} from "react-native";
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, Image, } from "react-native";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
 import AppTextInput from "../../components/UI/AppTextInput";
-import {
-  doAddNewCustomer,
-  getCrmDetail,
-  getCrmStatus,
-} from "./../../util/customers";
+import { doAddNewCustomer, getCrmDetail, getCrmStatus, } from "./../../util/customers";
 import AppText from "../../components/UI/AppText";
 import { formatPhoneNumber } from "../../util/behavior";
 import NotesComponent from "../customers/components/NotesComponent";
@@ -32,6 +18,7 @@ import { Dispatch } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
+import { eventAnalytics } from "../../hooks/eventAnalytics";
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
@@ -78,19 +65,22 @@ const AddNewContact = ({ route }: any) => {
   //     ),
   //   });
   // }, [navigation]);
+
   useEffect(() => {
     if (isView) getCustomerSummary();
   }, [isView]);
+
   useEffect(() => {
     getCrmStatusforSelect();
   }, []);
+
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
       data.name = data?.fullName;
       data.labels =
         data?.labels &&
-        data?.labels?.trim() !== "null" &&
-        data?.labels?.trim() !== ""
+          data?.labels?.trim() !== "null" &&
+          data?.labels?.trim() !== ""
           ? data.labels?.trim()?.split(/\s+/)
           : [];
       setCrmDetails(data);
@@ -135,13 +125,15 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.lastName;
       delete _details?.location;
       _details.labels = _details.labels?.toString();
-      doAddNewCustomer(_details, () => {
+      doAddNewCustomer(_details, async () => {
+        await eventAnalytics('customer_created', "User created a customer");
         navigation.navigate("Customers");
       });
     } else {
       Alert.alert("Error", "Name and Phone are required fields.");
     }
   };
+
   const handlePress = async ({
     to,
     recipientType,
@@ -177,11 +169,13 @@ const AddNewContact = ({ route }: any) => {
       console.error(error);
     }
   };
+
   const scrollToEnd = () => {
     setTimeout(() => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
+
   return (
     <>
       <KeyboardAvoidingView

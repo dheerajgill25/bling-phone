@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "898376218859",
     "project_id": "blingphoneapp",
-    "storage_bucket": "blingphoneapp.appspot.com"
+    "storage_bucket": "blingphoneapp.firebasestorage.app"
   },
   "client": [
     {

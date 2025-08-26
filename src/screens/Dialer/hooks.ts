@@ -11,7 +11,8 @@ import { useActiveCall } from "../../hooks/activeCall";
 import { showToast } from "../../store/toast";
 import { voice } from "../../util/voice";
 import { resetDigits, setDigits } from "../../store/appUser";
-
+import { getAnalytics, logEvent } from '@react-native-firebase/analytics';
+import { getApp } from '@react-native-firebase/app';
 /**
  * Hook for the dialpad.
  * @param recipientType - The recipient type. A string with value "client" or
@@ -103,6 +104,7 @@ const useMakeOutgoingCall = (
   isDialerDisabled: boolean,
   setOutgoingNumber: React.Dispatch<React.SetStateAction<string>>
 ) => {
+  const analytics = getAnalytics(getApp());
   const to = recipientType === "client" ? outgoingClient : outgoingNumber;
   const handle = React.useCallback(async () => {
     if (to.length >= 10) {
@@ -134,6 +136,9 @@ const useMakeOutgoingCall = (
       await dev.select();
       setOutgoingNumber("");
       dispatch(resetDigits())
+      await logEvent(analytics, 'call_initiated', {
+        description: "User initiated a call",
+      });
       navigation.navigate("Call", {});
     } else {
       dispatch(

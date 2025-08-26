@@ -7,6 +7,7 @@ import { getUserData } from "../../../util/customers";
 import moment from "moment";
 import { setCreatedTicket } from "../../../store/ticket";
 import { useRoute } from "@react-navigation/native";
+import { eventAnalytics } from "../../../hooks/eventAnalytics";
 
 const useUpdateTicket = () => {
   const [loading, setLoading] = useState(false);
@@ -14,6 +15,7 @@ const useUpdateTicket = () => {
   const userData = useSelector((state: State) => state.user);
   const { params } = useRoute();
   const ticketId = params?.id;
+
   const doUpdateTickets = async (
     request: any,
     callback: (success: boolean) => void
@@ -51,6 +53,7 @@ const useUpdateTicket = () => {
       if (data) {
         callback(true);
         setLoading(false);
+        await eventAnalytics('ticket_updated', "User updated a ticket");
         appDispatch(
           showToast({ message: "Ticket Updated successfully", visible: true })
         );

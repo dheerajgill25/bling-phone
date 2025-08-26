@@ -1,23 +1,11 @@
-import {
-  SafeAreaView,
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { SafeAreaView, StyleSheet, View, Text, TouchableOpacity, FlatList, ActivityIndicator, } from "react-native";
 import React, { useState, useEffect, useCallback, useMemo, useLayoutEffect } from "react";
 import { AppColor, AppFontFamily } from "../../theme";
 import SearchFilter from "./components/SearchFilter";
 import Icon from "react-native-vector-icons/Ionicons";
 import TicketCard from "./components/TicketCard";
 import { navigationRef } from "./../../util/navigation";
-import {
-  ITicketStatus,
-  setIsUpdate,
-  setSelectedTicketId,
-} from "./../../store/ticket";
+import { ITicketStatus, setIsUpdate, setSelectedTicketId, } from "./../../store/ticket";
 import useBlingTickets, { UseBlingTicketsParams } from "./hook/useTickets";
 import { appDispatch } from "../../store/app";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -25,8 +13,13 @@ import AppHeader from "../../components/AppHeader";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import moment from "moment";
+import { getApp } from '@react-native-firebase/app';
+import { getCrashlytics, crash } from '@react-native-firebase/crashlytics';
 
 const TicketList = () => {
+  const crashlytics = getCrashlytics(getApp());
+  crashlytics.setCrashlyticsCollectionEnabled(true);
+
   const [requestPayload, setRequestPayload] = useState<UseBlingTicketsParams>({
     page: 0,
     pageSize: 10,
@@ -53,9 +46,11 @@ const TicketList = () => {
       fetchBlingTickets(requestPayload);
     }, [requestPayload])
   );
+
   useEffect(() => {
     fetchBlingTickets(requestPayload);
   }, [requestPayload]);
+
   React.useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
       setRequestPayload({
@@ -69,6 +64,7 @@ const TicketList = () => {
 
     return unsubscribe;
   }, [navigation]);
+
   const filteredTickets = useMemo(() => {
     return tickets;
   }, [tickets]);
@@ -197,9 +193,10 @@ const TicketList = () => {
           <Text style={styles.pageHeading}>Tickets List ({totalLength})</Text>
           <TouchableOpacity
             style={styles.createListBtn}
-            onPress={() => {
+            onPress={async () => {
               navigationRef.navigate("CreateTicket");
               appDispatch(setSelectedTicketId(-1));
+            //  await crash(crashlytics);
             }}
           >
             <Icon
