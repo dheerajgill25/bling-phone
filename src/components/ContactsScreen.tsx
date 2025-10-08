@@ -10,6 +10,7 @@ import {
   TextInput,
   Linking,
   Alert,
+  AppState,
 } from "react-native";
 import Contacts from "react-native-contacts";
 import { Icon } from "react-native-paper";
@@ -24,6 +25,24 @@ import { StackNavigationProp } from "../screens/types";
 import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
 import AppText from "./UI/AppText";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export interface CallLog {
+  id: string;
+  customerNumber: string;
+  customerName: string;
+  callType: string;
+  startTime: string;
+  endTime?: string;
+  duration?: number; // in seconds
+  callStatus?: "completed" | "no_call_made" | "pending";
+}
+
+interface ContactItemProps {
+  contact: any;
+  onPress: (contact: any) => void;
+  isDisabled: boolean;
+}
 
 const ContactItem = ({ contact, onPress, isDisabled }: ContactItemProps) => {
   return (
@@ -62,13 +81,76 @@ const ContactsScreen = () => {
   const [contacts, setContacts] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredContacts, setFilteredContacts] = useState<any[]>([]);
+  const [callHistory, setCallHistory] = useState<CallLog[]>([]);
   const dispatch = useDispatch<Dispatch>();
   const [isDisabled, setIsDisabled] = useState(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
+  // Track dialer usage to infer whether a call was made or canceled quickly
+  const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
+  const [currentCallId, setCurrentCallId] = useState<string | null>(null);
 
   useEffect(() => {
     requestReadContactsPermission();
+    loadCallHistory();
   }, []);
+
+  // Monitor app state to detect when user returns from dialer
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", async (nextAppState) => {
+      if (nextAppState === "active" && dialerOpenTime && currentCallId) {
+        const timeSpent = Date.now() - dialerOpenTime;
+
+        // Determine status based on how quickly the user returns
+        if (timeSpent < 3000) {
+          const updated = callHistory.map((c) =>
+            c.id === currentCallId ? { ...c, callStatus: "no_call_made" as const } : c
+          );
+          setCallHistory(updated);
+          await saveCallHistory(updated);
+        } else {
+          const endTime = new Date().toISOString();
+          const callStartTime = callHistory.find((c) => c.id === currentCallId)?.startTime;
+          const duration = callStartTime
+            ? Math.floor((new Date(endTime).getTime() - new Date(callStartTime).getTime()) / 1000)
+            : 0;
+          const updated = callHistory.map((c) =>
+            c.id === currentCallId ? { ...c, callStatus: "completed" as const, endTime, duration } : c
+          );
+          setCallHistory(updated);
+          await saveCallHistory(updated);
+        }
+
+        // Reset tracking
+        setDialerOpenTime(null);
+        setCurrentCallId(null);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [dialerOpenTime, currentCallId, callHistory]);
+
+  // Load call history from AsyncStorage
+  const loadCallHistory = async () => {
+    try {
+      const stored = await AsyncStorage.getItem("callHistory");
+      if (stored) {
+        setCallHistory(JSON.parse(stored));
+      }
+    } catch (error) {
+      console.error("Error loading call history:", error);
+    }
+  };
+
+  // Save call history to AsyncStorage
+  const saveCallHistory = async (history: CallLog[]) => {
+    try {
+      await AsyncStorage.setItem("callHistory", JSON.stringify(history));
+    } catch (error) {
+      console.error("Error saving call history:", error);
+    }
+  };
 
   useEffect(() => {
     if (searchQuery === "") {
@@ -145,11 +227,32 @@ const ContactsScreen = () => {
     });
   };
 
-  // Modified toggle function to open dialer instead of making app call
-  const toggleSelectContact = (contact: any) => {
+  // Modified toggle function to open dialer and add to call history
+  const toggleSelectContact = async (contact: any) => {
     const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
+    const contactName = `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown";
     
     if (_number && _number.length > 0) {
+      // Create new call log entry
+      const newCallId = `call-${Date.now()}`;
+      const newCall: CallLog = {
+        id: newCallId,
+        customerNumber: _number,
+        customerName: contactName,
+        callType: "outgoing_call",
+        startTime: new Date().toISOString(),
+        callStatus: "pending",
+      };
+
+      // Add to call history
+      const updatedHistory = [newCall, ...callHistory];
+      setCallHistory(updatedHistory);
+      await saveCallHistory(updatedHistory);
+
+      // Start tracking dialer session for this call
+      setDialerOpenTime(Date.now());
+      setCurrentCallId(newCallId);
+
       // Open phone dialer with the contact number
       openDialPad(_number);
     } else {

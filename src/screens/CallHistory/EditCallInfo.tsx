@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   Alert,
-  Platform,
+  Modal,
+  Animated,
 } from "react-native";
 import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import AppText from "../../components/UI/AppText";
@@ -22,6 +23,11 @@ type RouteParams = {
       id: string;
       customerNumber?: string;
       customerName?: string;
+      callType?: string;
+      startTime?: string;
+      endTime?: string;
+      duration?: number;
+      callStatus?: string;
     };
   };
 };
@@ -35,12 +41,14 @@ interface CallInfoData {
     uri: string;
     size: number;
   } | null;
+  notes: string;
+  callPurpose: string;
 }
 
 const EditCallInfo: React.FC = () => {
   const styles = useStyles();
-  const route = useRoute<RouteParams>();
-  const navigation = useNavigation();
+  const route = useRoute<any>();
+  const navigation: any = useNavigation();
   const isFocused = useIsFocused();
   const data = route.params?.data;
 
@@ -49,15 +57,20 @@ const EditCallInfo: React.FC = () => {
     email: "",
     phoneNumber: "",
     recording: null,
+    notes: "",
+    callPurpose: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [lastPickerPath, setLastPickerPath] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showDeleteWarning, setShowDeleteWarning] = useState(false);
 
   useEffect(() => {
     if (isFocused && data?.id) {
       loadSavedData();
       loadLastPickerPath();
+      setShowConfirmModal(true);
     }
   }, [isFocused, data?.id]);
 
@@ -68,12 +81,13 @@ const EditCallInfo: React.FC = () => {
         const parsedData = JSON.parse(saved);
         setFormData(parsedData);
       } else {
-        // Initialize with existing data if available
         setFormData({
           name: data?.customerName || "",
           email: "",
           phoneNumber: data?.customerNumber || "",
           recording: null,
+          notes: "",
+          callPurpose: "",
         });
       }
     } catch (error) {
@@ -81,7 +95,6 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
-  // Load the last picker path from AsyncStorage
   const loadLastPickerPath = async () => {
     try {
       const savedPath = await AsyncStorage.getItem("lastPickerPath");
@@ -93,14 +106,11 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
-  // Save the last picker path to AsyncStorage
   const saveLastPickerPath = async (uri: string) => {
     try {
-      // Extract directory path from the full URI
-      const pathParts = uri.split('/');
-      pathParts.pop(); // Remove filename
-      const directoryPath = pathParts.join('/');
-      
+      const pathParts = uri.split("/");
+      pathParts.pop();
+      const directoryPath = pathParts.join("/");
       await AsyncStorage.setItem("lastPickerPath", directoryPath);
       setLastPickerPath(directoryPath);
     } catch (error) {
@@ -109,36 +119,24 @@ const EditCallInfo: React.FC = () => {
   };
 
   const validateEmail = (email: string): boolean => {
+    if (!email.trim()) return true;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
-  };
-
-  const validatePhoneNumber = (phone: string): boolean => {
-    const phoneRegex = /^[+]?[\d\s\-()]{10,}$/;
-    return phoneRegex.test(phone);
   };
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!validateEmail(formData.email)) {
+    if (formData.email && !validateEmail(formData.email)) {
       newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!formData.phoneNumber.trim()) {
-      newErrors.phoneNumber = "Phone number is required";
-    } else if (!validatePhoneNumber(formData.phoneNumber)) {
-      newErrors.phoneNumber = "Please enter a valid phone number";
     }
 
     if (!formData.recording) {
       newErrors.recording = "Recording is required";
+    }
+
+    if (!formData.callPurpose.trim()) {
+      newErrors.callPurpose = "Call purpose is required";
     }
 
     setErrors(newErrors);
@@ -147,21 +145,12 @@ const EditCallInfo: React.FC = () => {
 
   const handleUploadRecording = async () => {
     try {
-      const pickerOptions: any = {
+      const res = await DocumentPicker.pickSingle({
         type: [types.audio, types.allFiles],
-        copyTo: 'cachesDirectory',
-      };
-
-      // If we have a last path and it's not the first time, try to use it
-      // Note: DocumentPicker doesn't support setting initial directory directly,
-      // but we can store the path for reference
-      
-      const res = await DocumentPicker.pickSingle(pickerOptions);
+      });
 
       if (res) {
-        // Save the path for next time
         await saveLastPickerPath(res.uri);
-
         setFormData({
           ...formData,
           recording: {
@@ -171,10 +160,7 @@ const EditCallInfo: React.FC = () => {
           },
         });
         setErrors({ ...errors, recording: "" });
-
-        // Show a toast or message indicating the path is saved
         console.log("File selected from:", res.uri);
-        console.log("Path saved for next time");
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -186,164 +172,357 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
-  const handleSave = async () => {
-    if (validateForm()) {
-      try {
-        // Save form data to AsyncStorage
-        await AsyncStorage.setItem(
-          `call_info_${data?.id}`,
-          JSON.stringify(formData)
-        );
+  const formatDuration = (seconds?: number): string => {
+    if (!seconds) return "00:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
 
-        // Mark this form as completed
+  const handleDeleteLog = async () => {
+    try {
+      const id = data?.id;
+      if (!id) return;
+      const stored = await AsyncStorage.getItem("callHistory");
+      if (stored) {
+        const history = JSON.parse(stored);
+        const updatedHistory = history.filter((call: any) => call.id !== id);
+        await AsyncStorage.setItem("callHistory", JSON.stringify(updatedHistory));
+        await AsyncStorage.removeItem(`call_info_${id}`);
+
         const completedForms = await AsyncStorage.getItem("completedForms");
-        const completed = completedForms ? JSON.parse(completedForms) : {};
-        completed[data?.id] = true;
-        await AsyncStorage.setItem("completedForms", JSON.stringify(completed));
+        if (completedForms) {
+          const completed = JSON.parse(completedForms);
+          delete completed[id];
+          await AsyncStorage.setItem("completedForms", JSON.stringify(completed));
+        }
 
-        Alert.alert("Success", "Information saved successfully!", [
+        Alert.alert("Deleted", "Call log has been removed successfully", [
           {
             text: "OK",
             onPress: () => navigation.goBack(),
           },
         ]);
-      } catch (error) {
-        console.error("Error saving data:", error);
-        Alert.alert("Error", "Failed to save information.");
       }
+    } catch (error) {
+      console.error("Error deleting log:", error);
+      Alert.alert("Error", "Failed to delete call log");
+    }
+  };
+
+  const handleSaveConfirmation = () => {
+    if (validateForm()) {
+      Alert.alert(
+        "Confirm Save",
+        "Do you want to save the details or continue editing?",
+        [
+          {
+            text: "Continue Editing",
+            style: "cancel",
+          },
+          {
+            text: "Save Details",
+            onPress: handleSave,
+          },
+        ]
+      );
     } else {
       Alert.alert("Validation Error", "Please fill all required fields correctly.");
     }
   };
 
-  return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.header}>
-        <Icon name="document-text-outline" size={40} color={AppColor.primary} />
-        <AppText style={styles.headerTitle}>Edit Call Information</AppText>
-        <AppText style={styles.headerSubtitle}>
-          Fill in the required details below
-        </AppText>
-        {/* {lastPickerPath && (
-          <AppText style={styles.pathInfo}>
-            📁 Last location saved
+  const handleSave = async () => {
+    try {
+      const id = data?.id;
+      if (!id) return;
+      await AsyncStorage.setItem(`call_info_${id}`, JSON.stringify(formData));
+
+      const completedForms = await AsyncStorage.getItem("completedForms");
+      const completed = completedForms ? JSON.parse(completedForms) : {};
+      completed[id] = true;
+      await AsyncStorage.setItem("completedForms", JSON.stringify(completed));
+
+      Alert.alert("Success", "Information saved successfully!", [
+        {
+          text: "OK",
+          onPress: () => navigation.goBack(),
+        },
+      ]);
+    } catch (error) {
+      console.error("Error saving data:", error);
+      Alert.alert("Error", "Failed to save information.");
+    }
+  };
+
+  // Enhanced First Modal: Did this call happen?
+  const CallConfirmationModal = () => (
+    <Modal
+      visible={showConfirmModal}
+      transparent={true}
+      animationType="fade"
+      onRequestClose={() => {}}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContainer}>
+          {/* Icon with background circle */}
+          <View style={styles.iconCircle}>
+            <Icon name="call" size={32} color={AppColor.primary} />
+          </View>
+
+          {/* Title and Message */}
+          <AppText style={styles.modalTitle}>Call Verification</AppText>
+          <AppText style={styles.modalMessage}>
+            Did this call actually happen?
           </AppText>
-        )} */}
+          <AppText style={styles.modalSubMessage}>
+            This helps maintain accurate call records
+          </AppText>
+
+          {/* Action Buttons - Full Width Stack */}
+          <View style={styles.modalButtonStack}>
+            <TouchableOpacity
+              style={[styles.modalButtonFull, styles.modalButtonPrimary]}
+              onPress={() => setShowConfirmModal(false)}
+              activeOpacity={0.8}
+            >
+              <Icon name="checkmark-circle" size={20} color={AppColor.white} />
+              <AppText style={styles.modalButtonTextPrimary}>Yes, Call Happened</AppText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.modalButtonFull, styles.modalButtonSecondary]}
+              onPress={() => {
+                setShowConfirmModal(false);
+                setShowDeleteWarning(true);
+              }}
+              activeOpacity={0.8}
+            >
+              <Icon name="close-circle-outline" size={20} color={AppColor.error} />
+              <AppText style={styles.modalButtonTextSecondary}>No, Delete This Log</AppText>
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
+    </Modal>
+  );
 
-      <View style={styles.formContainer}>
-        {/* Name Field */}
-        <View style={styles.fieldContainer}>
-          <AppText style={styles.label}>
-            Name <AppText style={styles.required}>*</AppText>
+  // Enhanced Second Modal: Delete Warning
+  const DeleteWarningModal = () => (
+    <Modal
+      visible={showDeleteWarning}
+      transparent={true}
+      animationType="fade"
+      onRequestClose={() => {}}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContainer}>
+          {/* Warning Icon with background */}
+          <View style={[styles.iconCircle, styles.iconCircleWarning]}>
+            <Icon name="warning" size={32} color={AppColor.error} />
+          </View>
+
+          {/* Title and Message */}
+          <AppText style={styles.modalTitle}>Delete Call Log?</AppText>
+          <AppText style={styles.modalMessage}>
+            This will permanently remove this call from your history
           </AppText>
-          <AppTextInput
-            placeholder="Enter name"
-            value={formData.name}
-            onChangeText={(text) => {
-              setFormData({ ...formData, name: text });
-              setErrors({ ...errors, name: "" });
-            }}
-            style={styles.input}
-          />
-          {errors.name && <AppText style={styles.errorText}>{errors.name}</AppText>}
+          <AppText style={styles.modalWarningNote}>
+            This action cannot be undone
+          </AppText>
+
+          {/* Action Buttons - Side by Side */}
+          <View style={styles.modalButtonRow}>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.modalButtonCancel]}
+              onPress={() => {
+                setShowDeleteWarning(false);
+                // Navigate to Call History screen in Drawer
+                navigation.navigate("Drawer", { screen: "Call History" });
+              }}
+              activeOpacity={0.8}
+            >
+              <AppText style={styles.modalButtonTextCancel}>Keep It</AppText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.modalButton, styles.modalButtonDelete]}
+              onPress={() => {
+                setShowDeleteWarning(false);
+                handleDeleteLog();
+              }}
+              activeOpacity={0.8}
+            >
+              <AppText style={styles.modalButtonTextDelete}>Delete</AppText>
+            </TouchableOpacity>
+          </View>
         </View>
+      </View>
+    </Modal>
+  );
 
-        {/* Email Field */}
-        <View style={styles.fieldContainer}>
-          <AppText style={styles.label}>
-            Email <AppText style={styles.required}>*</AppText>
-          </AppText>
-          <AppTextInput
-            placeholder="Enter email address"
-            value={formData.email}
-            onChangeText={(text) => {
-              setFormData({ ...formData, email: text });
-              setErrors({ ...errors, email: "" });
-            }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            style={styles.input}
-          />
-          {errors.email && <AppText style={styles.errorText}>{errors.email}</AppText>}
-        </View>
+  return (
+    <View style={styles.container}>
+      <CallConfirmationModal />
+      <DeleteWarningModal />
 
-        {/* Phone Number Field */}
-        <View style={styles.fieldContainer}>
-          <AppText style={styles.label}>
-            Phone Number <AppText style={styles.required}>*</AppText>
+      <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Icon name="document-text" size={40} color={AppColor.primary} />
+          <AppText style={styles.headerTitle}>Edit Call Information</AppText>
+          <AppText style={styles.headerSubtitle}>
+            Fill in the required details below
           </AppText>
-          <AppTextInput
-            placeholder="Enter phone number"
-            value={formData.phoneNumber}
-            onChangeText={(text) => {
-              setFormData({ ...formData, phoneNumber: text });
-              setErrors({ ...errors, phoneNumber: "" });
-            }}
-            keyboardType="phone-pad"
-            style={styles.input}
-          />
-          {errors.phoneNumber && (
-            <AppText style={styles.errorText}>{errors.phoneNumber}</AppText>
+          {data?.callStatus === "no_call_made" && (
+            <View style={styles.warningBadge}>
+              <Icon name="alert-circle" size={16} color={AppColor.error} />
+              <AppText style={styles.warningText}>No call was made</AppText>
+            </View>
           )}
-        </View>
-
-        {/* Upload Recording Field */}
-        <View style={styles.fieldContainer}>
-          <AppText style={styles.label}>
-            Upload Recording <AppText style={styles.required}>*</AppText>
-          </AppText>
-          <TouchableOpacity
-            style={styles.uploadContainer}
-            onPress={handleUploadRecording}
-            activeOpacity={0.7}
-          >
-            <Icon name="cloud-upload-outline" size={32} color={AppColor.primary} />
-            <AppText style={styles.uploadText}>
-              {formData.recording ? "Change Recording" : "Click to upload recording"}
-            </AppText>
-            <AppText style={styles.uploadSubText}>
-              Audio files only (max. 50MB)
-            </AppText>
-            {lastPickerPath && !formData.recording && (
-              <AppText style={styles.uploadHint}>
-                Will open at last location
+        </View> 
+        <View style={styles.formContainer}> 
+          <View style={styles.callDetailsSection}>
+            <AppText style={styles.sectionTitle}>Call Details</AppText>
+            <View style={styles.detailRow}>
+              <AppText style={styles.detailLabel}>Duration:</AppText>
+              <AppText style={styles.detailValue}>
+                {formatDuration(data?.duration)}
               </AppText>
+            </View>
+            <View style={styles.detailRow}>
+              <AppText style={styles.detailLabel}>Call Type:</AppText>
+              <AppText style={styles.detailValue}>
+                {data?.callType?.replace("_", " ").toUpperCase()}
+              </AppText>
+            </View>
+          </View>
+
+          {/* Name Field (Read-only) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>Name (Read-only)</AppText>
+            <AppTextInput
+              value={formData.name}
+              editable={false}
+              style={[styles.input, styles.readOnlyInput]}
+            />
+          </View>
+
+          {/* Phone Number Field (Read-only) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>Phone Number (Read-only)</AppText>
+            <AppTextInput
+              value={formData.phoneNumber}
+              editable={false}
+              style={[styles.input, styles.readOnlyInput]}
+            />
+          </View>
+
+          {/* Email Field (Read-only) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>Email (Optional, Read-only)</AppText>
+            <AppTextInput
+              value={formData.email}
+              onChangeText={(text) => {
+                setFormData({ ...formData, email: text });
+                setErrors({ ...errors, email: "" });
+              }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              editable={false}
+              style={[styles.input, styles.readOnlyInput]}
+            />
+            {errors.email && <AppText style={styles.errorText}>{errors.email}</AppText>}
+          </View>
+
+          {/* Call Purpose Field (Editable) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>
+              Call Purpose <AppText style={styles.required}>*</AppText>
+            </AppText>
+            <AppTextInput
+              value={formData.callPurpose}
+              onChangeText={(text) => {
+                setFormData({ ...formData, callPurpose: text });
+                setErrors({ ...errors, callPurpose: "" });
+              }}
+              style={styles.input}
+              placeholder="E.g., Sales inquiry, Support request"
+            />
+            {errors.callPurpose && (
+              <AppText style={styles.errorText}>{errors.callPurpose}</AppText>
             )}
-          </TouchableOpacity>
-          {errors.recording && (
-            <AppText style={styles.errorText}>{errors.recording}</AppText>
-          )}
+          </View>
+
+          {/* Notes Field (Editable) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>Notes (Optional)</AppText>
+            <AppTextInput
+              value={formData.notes}
+              onChangeText={(text) => setFormData({ ...formData, notes: text })}
+              multiline
+              numberOfLines={4}
+              style={[styles.input, styles.textArea]}
+              placeholder="Add any additional notes about this call"
+            />
+          </View>
+
+          {/* Upload Recording Field */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>
+              Upload Recording <AppText style={styles.required}>*</AppText>
+            </AppText>
+            <TouchableOpacity
+              style={styles.uploadContainer}
+              onPress={handleUploadRecording}
+              activeOpacity={0.7}
+            >
+              <Icon name="cloud-upload-outline" size={40} color={AppColor.primary} />
+              <AppText style={styles.uploadText}>
+                {formData.recording ? "Change Recording" : "Tap to upload recording"}
+              </AppText>
+              <AppText style={styles.uploadSubText}>
+                Audio files only • Max 50MB
+              </AppText>
+            </TouchableOpacity>
+            {errors.recording && <AppText style={styles.errorText}>{errors.recording}</AppText>}
+          </View>
 
           {/* Display uploaded file */}
           {formData.recording && (
             <View style={styles.fileContainer}>
-              <Icon name="musical-notes" size={24} color={AppColor.primary} />
+              <View style={styles.fileIconContainer}>
+                <Icon name="musical-notes" size={24} color={AppColor.primary} />
+              </View>
               <View style={styles.fileInfo}>
-                <AppText style={styles.fileName}>{formData.recording.name}</AppText>
+                <AppText style={styles.fileName} numberOfLines={1}>
+                  {formData.recording.name}
+                </AppText>
                 <AppText style={styles.fileSize}>
-                  {(formData.recording.size / 1024).toFixed(2)} KB - Uploaded
+                  {(formData.recording.size / 1024).toFixed(2)} KB
                 </AppText>
               </View>
               <TouchableOpacity
                 onPress={() => setFormData({ ...formData, recording: null })}
+                style={styles.fileDeleteButton}
+                activeOpacity={0.7}
               >
-                <Icon name="close-circle" size={24} color={AppColor.error} />
+                <Icon name="trash-outline" size={20} color={AppColor.error} />
               </TouchableOpacity>
             </View>
           )}
-        </View>
 
-        {/* Save Button */}
-        <TouchableOpacity
-          style={styles.saveButton}
-          onPress={handleSave}
-          activeOpacity={0.8}
-        >
-          <AppText style={styles.saveButtonText}>Save Information</AppText>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          {/* Save Button */}
+          <TouchableOpacity 
+            style={styles.saveButton} 
+            onPress={handleSaveConfirmation}
+            activeOpacity={0.8}
+          >
+            <Icon name="checkmark-circle" size={20} color={AppColor.white} />
+            <AppText style={styles.saveButtonText}>Save Information</AppText>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 
@@ -370,14 +549,52 @@ const useStyles = () =>
       color: AppColor.Charcoal,
       marginTop: 6,
     },
-    pathInfo: {
+    warningBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: AppColor.error + "20",
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+      marginTop: 10,
+      gap: 5,
+    },
+    warningText: {
       fontSize: 12,
-      color: AppColor.primary,
-      marginTop: 8,
-      fontFamily: AppFontFamily.INTER_REGULAR,
+      color: AppColor.error,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
     },
     formContainer: {
       padding: 20,
+    },
+    callDetailsSection: {
+      backgroundColor: AppColor.ghostWhite,
+      padding: 15,
+      borderRadius: 12,
+      marginBottom: 20,
+      borderWidth: 1,
+      borderColor: AppColor.lightBorder,
+    },
+    sectionTitle: {
+      fontSize: 16,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.Charcoal,
+      marginBottom: 10,
+    },
+    detailRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 8,
+    },
+    detailLabel: {
+      fontSize: 14,
+      color: AppColor.Charcoal,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+    },
+    detailValue: {
+      fontSize: 14,
+      color: AppColor.primary,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
     },
     fieldContainer: {
       marginBottom: 20,
@@ -394,6 +611,14 @@ const useStyles = () =>
     input: {
       color: AppColor.black,
     },
+    readOnlyInput: {
+      backgroundColor: AppColor.ghostWhite,
+      opacity: 0.7,
+    },
+    textArea: {
+      height: 100,
+      textAlignVertical: "top",
+    },
     errorText: {
       fontSize: 12,
       color: AppColor.error,
@@ -405,7 +630,7 @@ const useStyles = () =>
       alignItems: "center",
       borderWidth: 2,
       borderColor: AppColor.primary,
-      borderRadius: 10,
+      borderRadius: 12,
       padding: 30,
       borderStyle: "dashed",
       backgroundColor: AppColor.ghostWhite,
@@ -422,22 +647,24 @@ const useStyles = () =>
       marginTop: 4,
       fontFamily: AppFontFamily.INTER_REGULAR,
     },
-    uploadHint: {
-      fontSize: 11,
-      color: AppColor.primary,
-      marginTop: 6,
-      fontStyle: "italic",
-      fontFamily: AppFontFamily.INTER_REGULAR,
-    },
     fileContainer: {
       flexDirection: "row",
       alignItems: "center",
       borderWidth: 1,
       borderColor: AppColor.lightBorder,
-      borderRadius: 10,
+      borderRadius: 12,
       padding: 12,
-      backgroundColor: AppColor.white,
-      marginTop: 12,
+      backgroundColor: AppColor.ghostWhite,
+      marginTop: -8,
+      marginBottom: 12,
+    },
+    fileIconContainer: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: AppColor.primary + "20",
+      justifyContent: "center",
+      alignItems: "center",
     },
     fileInfo: {
       flex: 1,
@@ -454,12 +681,18 @@ const useStyles = () =>
       marginTop: 2,
       fontFamily: AppFontFamily.INTER_REGULAR,
     },
+    fileDeleteButton: {
+      padding: 8,
+    },
     saveButton: {
+      flexDirection: "row",
       backgroundColor: AppColor.primary,
       paddingVertical: 16,
-      borderRadius: 10,
+      borderRadius: 12,
       alignItems: "center",
+      justifyContent: "center",
       marginTop: 20,
+      gap: 8,
       shadowColor: AppColor.black,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.1,
@@ -468,6 +701,144 @@ const useStyles = () =>
     },
     saveButtonText: {
       fontSize: 16,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.white,
+    },
+    
+    // Enhanced Modal Styles
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.6)",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+    },
+    modalContainer: {
+      backgroundColor: AppColor.white,
+      borderRadius: 20,
+      padding: 28,
+      width: "100%",
+      maxWidth: 400,
+      alignItems: "center",
+      shadowColor: AppColor.black,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 8,
+    },
+    iconCircle: {
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      backgroundColor: AppColor.primary + "20",
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 20,
+    },
+    iconCircleWarning: {
+      backgroundColor: AppColor.error + "20",
+    },
+    modalTitle: {
+      fontSize: 22,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.Charcoal,
+      marginBottom: 12,
+      textAlign: "center",
+    },
+    modalMessage: {
+      fontSize: 16,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+      color: AppColor.Charcoal,
+      textAlign: "center",
+      lineHeight: 24,
+      marginBottom: 8,
+    },
+    modalSubMessage: {
+      fontSize: 13,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+      color: AppColor.Charcoal + "99",
+      textAlign: "center",
+      marginBottom: 28,
+    },
+    modalWarningNote: {
+      fontSize: 13,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.error,
+      textAlign: "center",
+      marginBottom: 28,
+    },
+    
+    // Full Width Stack Buttons (Confirmation Modal)
+    modalButtonStack: {
+      width: "100%",
+      gap: 12,
+    },
+    modalButtonFull: {
+      flexDirection: "row",
+      width: "100%",
+      paddingVertical: 16,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+    },
+    modalButtonPrimary: {
+      backgroundColor: AppColor.primary,
+      shadowColor: AppColor.primary,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    modalButtonSecondary: {
+      backgroundColor: AppColor.white,
+      borderWidth: 1.5,
+      borderColor: AppColor.error,
+    },
+    modalButtonTextPrimary: {
+      fontSize: 16,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.white,
+    },
+    modalButtonTextSecondary: {
+      fontSize: 16,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.error,
+    },
+    
+    // Side by Side Buttons (Delete Warning Modal)
+    modalButtonRow: {
+      flexDirection: "row",
+      gap: 12,
+      width: "100%",
+    },
+    modalButton: {
+      flex: 1,
+      paddingVertical: 14,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    modalButtonCancel: {
+      backgroundColor: AppColor.ghostWhite,
+      borderWidth: 1.5,
+      borderColor: AppColor.lightBorder,
+    },
+    modalButtonDelete: {
+      backgroundColor: AppColor.error,
+      shadowColor: AppColor.error,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    modalButtonTextCancel: {
+      fontSize: 15,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.Charcoal,
+    },
+    modalButtonTextDelete: {
+      fontSize: 15,
       fontFamily: AppFontFamily.INTER_MEDIUM,
       color: AppColor.white,
     },

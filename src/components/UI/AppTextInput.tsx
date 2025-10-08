@@ -13,6 +13,7 @@ import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface AppTextInputProps extends TextInputProps {
   label?: string;
+  required?: boolean;
   value?: string;
   onChangeText?: (text: string) => void;
   errorText?: string;
@@ -25,6 +26,7 @@ interface AppTextInputProps extends TextInputProps {
 
 const AppTextInput: React.FC<AppTextInputProps> = ({
   label,
+  required,
   value,
   onChangeText,
   errorText,
@@ -37,7 +39,12 @@ const AppTextInput: React.FC<AppTextInputProps> = ({
 }) => {
   return (
     <View style={[styles.container, containerStyle]}>
-      {label ? <AppText style={styles.label}>{label}</AppText> : ""}
+      {label ? (
+        <View style={styles.labelContainer}>
+          <AppText style={styles.label}>{label}</AppText>
+          {required && <AppText style={styles.requiredSign}>*</AppText>}
+        </View>
+      ) : ""}
       <View style={[styles.inputContainer, inputContainerStyle]}>
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
@@ -57,11 +64,21 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: 16,
   },
+  labelContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+  },
   label: {
     fontSize: 14,
-    marginBottom: 8,
     color: AppColor.textPrimary,
     letterSpacing: 0.5,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
+  },
+  requiredSign: {
+    fontSize: 14,
+    color: "red",
+    marginLeft: 2,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   inputContainer: {
