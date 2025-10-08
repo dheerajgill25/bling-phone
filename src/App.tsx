@@ -28,7 +28,7 @@ import { AppColor } from "./theme";
 const deviceAPiLevel = Platform.Version;
 
 const App = () => { 
-    useVoIP(); 
+    // useVoIP(); 
     useEffect(() => {
       const bootstrap = async () => {
         try {

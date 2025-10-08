@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Pressable,
   ScrollView,
+  Alert,
 } from "react-native";
 import {
   useIsFocused,
@@ -37,9 +38,16 @@ import UserIcon from "../../components/Icons/User.icon";
 import Icon from "react-native-vector-icons/Ionicons";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
+import FeatherIcon from "react-native-vector-icons/Feather";
 import { getCallTypeColor } from ".";
 import moment from "moment";
 import { setMessageModal } from "../../store/appUser";
+import DocumentPicker, {
+  DocumentPickerResponse,
+  types,
+} from "react-native-document-picker";
+import Papa from "papaparse";
+
 type RouteParams = {
   params?: {
     data?: {
@@ -64,6 +72,8 @@ const CallDetails: React.FC = () => {
   const [crmDetails, setCrmDetails] = useState<any>({});
   const [isDisabled, setIsDisabled] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
+  const [csv, setCSV] = useState<DocumentPickerResponse>();
+  const [isFileUploaded, setIsFileUploaded] = useState(false);
 
   useEffect(() => {
     if (isFocused) {
@@ -71,6 +81,7 @@ const CallDetails: React.FC = () => {
       getRecording();
     }
   }, [isFocused]);
+
   const getRecording = useCallback(async () => {
     const recordingUrl = await auth.getRecording(
       data?.clientId,
@@ -126,6 +137,42 @@ const CallDetails: React.FC = () => {
     }
   };
 
+  const handleUpload = async () => {
+    try {
+      const res = await DocumentPicker.pickSingle({
+        type: [types.csv],
+      });
+      if (res) {
+        const file = res;
+        const fileUri = file.uri;
+
+        const response = await fetch(fileUri);
+        const text = await response.text();
+        setCSV(file);
+
+        Papa.parse(text, {
+          header: true,
+          complete: (results) => {
+            console.log("Parsed CSV Data:", results.data);
+            Alert.alert("Success", "CSV file uploaded successfully!");
+          },
+          error: (error: any) => {
+            console.error("Error parsing CSV:", error);
+            Alert.alert("Error", "Failed to parse CSV file.");
+          },
+        });
+      }
+      setIsFileUploaded(true);
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log("Canceled from picker");
+      } else {
+        console.log("Unknown Error: ", err);
+        Alert.alert("Error", "Failed to upload file.");
+      }
+    }
+  };
+
   const RecordingWrapper: React.FC = () => (
     <View style={[styles.rowContainer, styles.recordingWrapper]}>
       <View style={{ flex: 1, gap: 4 }}>
@@ -170,7 +217,6 @@ const CallDetails: React.FC = () => {
               size={15}
             />
           )}
-          {/* <InboundIcon /> */}
           <AppText style={styles.inboundText}>
             {data.callType?.replace("_", " ")}
           </AppText>
@@ -178,10 +224,10 @@ const CallDetails: React.FC = () => {
       </View>
       <View style={[styles.rowContainer, styles.iconTextWrapper, { flex: 1 }]}>
         <Player recordingUrl={recordingUrl} />
-        {/* <AppText style={styles.inboundText}>No recordings to show</AppText> */}
       </View>
     </View>
   );
+
   const sections = [
     {
       title: "Basic Information",
@@ -213,6 +259,7 @@ const CallDetails: React.FC = () => {
       const [firstName = "", lastName = ""] = data?.customerName?.split(" ");
     }
   }, [data?.customerName]);
+
   return (
     <View style={styles.container}>
       <ScrollView>
@@ -269,9 +316,6 @@ const CallDetails: React.FC = () => {
           ]}
         >
           <AppText style={styles.contactHeaderText}>Contact Details</AppText>
-          {/* <Pressable>
-            <AppText style={styles.editText}>Edit</AppText>
-          </Pressable> */}
         </View>
 
         <View style={styles.contactWrap}>
@@ -290,11 +334,54 @@ const CallDetails: React.FC = () => {
                   value={crmDetails?.[field.key]}
                   editable={false}
                   inputStyle={styles.inputStyle}
-                  inputContainerStyle={styles.inputContainerStyle}
                 />
               ))}
             </ScrollView>
           ))}
+
+          {/* Upload CSV File Section */}
+          <View style={styles.uploadSection}>
+            <AppText style={styles.uploadLabel}>Upload CSV File</AppText>
+            <TouchableOpacity
+              style={styles.uploadContainer}
+              onPress={handleUpload}
+            >
+              <FeatherIcon
+                name="upload"
+                size={20}
+                color={AppColor.textSecondary}
+              />
+              <AppText style={styles.uploadText}>
+                Click to upload{" "}
+                <AppText style={styles.dragDrop}>CSV file</AppText>
+              </AppText>
+              <AppText style={styles.uploadSubText}>
+                CSV files only (max. 5MB)
+              </AppText>
+            </TouchableOpacity>
+
+            {isFileUploaded && csv && (
+              <View style={styles.fileContainer}>
+                <Image
+                  source={{
+                    uri: "https://img.icons8.com/color/48/000000/csv.png",
+                  }}
+                  style={styles.fileIcon}
+                />
+                <View style={styles.fileInfo}>
+                  <AppText style={styles.fileName}>{csv?.name}</AppText>
+                  <AppText style={styles.fileSize}>
+                    {(csv?.size! / 1024).toFixed(2)} KB - 100% uploaded
+                  </AppText>
+                </View>
+                <FeatherIcon
+                  name="check-circle"
+                  size={24}
+                  color={AppColor.purple}
+                />
+              </View>
+            )}
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -388,23 +475,75 @@ const useStyles = () =>
       borderRadius: 10,
     },
     inputStyle: {},
-    inputContainerStyle: {
-      paddingLeft: 10,
-      paddingRight: 0,
-      borderWidth: 0,
-      shadowColor: AppColor.black,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 1,
-      elevation: 0,
-      borderRadius: 5,
-      backgroundColor: AppColor.white,
-    },
     recordingWrapper: {
       marginBottom: 15,
     },
     iconTextWrapper: {
       gap: 5,
+    },
+    uploadSection: {
+      marginTop: 20,
+      paddingHorizontal: 5,
+    },
+    uploadLabel: {
+      fontSize: 14,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+      color: AppColor.textPrimary,
+      marginBottom: 8,
+    },
+    uploadContainer: {
+      justifyContent: "center",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: AppColor.lightGrey,
+      borderRadius: 10,
+      padding: 20,
+      marginBottom: 10,
+      borderStyle: "dashed",
+      backgroundColor: AppColor.white,
+    },
+    uploadText: {
+      fontSize: 14,
+      color: AppColor.purple,
+      marginTop: 10,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+    },
+    uploadSubText: {
+      fontSize: 12,
+      color: AppColor.textSecondary,
+      marginTop: 4,
+      fontFamily: AppFontFamily.INTER_REGULAR,
+    },
+    dragDrop: {
+      color: AppColor.textSecondary,
+    },
+    fileContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: AppColor.lightGrey,
+      borderRadius: 10,
+      padding: 12,
+      backgroundColor: AppColor.white,
+    },
+    fileIcon: {
+      width: 32,
+      height: 32,
+      marginRight: 12,
+    },
+    fileInfo: {
+      flex: 1,
+    },
+    fileName: {
+      fontSize: 14,
+      color: AppColor.textPrimary,
+      fontFamily: AppFontFamily.INTER_MEDIUM,
+    },
+    fileSize: {
+      fontSize: 12,
+      color: AppColor.textSecondary,
+      marginTop: 2,
+      fontFamily: AppFontFamily.INTER_REGULAR,
     },
   });
 

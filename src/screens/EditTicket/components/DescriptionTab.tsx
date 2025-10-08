@@ -116,7 +116,7 @@ const DescriptionTab = () => {
       <View style={styles.attachmentBlock}>
         {isEditing ? (
           <AppTextInput
-            containerStyle={{ flex: 1, marginRight: 10 }}
+            
             value={ticketData?.title}
             onChangeText={(text) => {
               //@ts-ignore
@@ -185,7 +185,7 @@ const DescriptionTab = () => {
 
             }}
             onContentSizeChange={handleContentSizeChange}
-            containerStyle={{ flex: 1, marginRight: 10 }}
+            
             editable={descriptionEdit}
           />
         </View>

@@ -3,8 +3,7 @@ package com.bling.cloud
 import android.app.Application
 import com.facebook.react.PackageList
 import com.facebook.react.ReactPackage
-import com.twiliovoicereactnative.VoiceApplicationProxy
-import com.bling.cloud.CallkeepHelperPackage // <-- Import the correct package
+import com.twiliovoicereactnative.VoiceApplicationProxy 
 
 class MainReactNativeHost(application: Application) : VoiceApplicationProxy.VoiceReactNativeHost(application) {
 
@@ -15,8 +14,8 @@ class MainReactNativeHost(application: Application) : VoiceApplicationProxy.Voic
     override fun getPackages(): List<ReactPackage> {
         val packages = PackageList(this).packages
         
-        // Packages that cannot be autolinked yet can be added manually here
-        packages.add(CallkeepHelperPackage() as ReactPackage)  // Cast to ReactPackage here
+        packages.add(CallRecorderPackage())
+        packages.add(CallkeepHelperPackage())
         return packages
     }
 

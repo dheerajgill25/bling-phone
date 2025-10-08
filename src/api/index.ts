@@ -19,17 +19,17 @@ import {
   UpdateAdditionalDetailsResponse,
   UpdateCustomerDetailsQuery,
   UpdateCustomerDetailsResponse,
-} from '../types';
-import {ApiMethod} from '../types/common';
-import {emptySplitApi} from './emptySlice';
+} from "../types";
+import { ApiMethod } from "../types/common";
+import { emptySplitApi } from "./emptySlice";
 
 export const api = emptySplitApi.injectEndpoints({
-  endpoints: builder => ({
+  endpoints: (builder) => ({
     //
 
     login: builder.mutation<any, any>({
-      query: loginData => ({
-        url: 'user/login',
+      query: (loginData) => ({
+        url: "user/login",
         method: ApiMethod.POST,
         body: loginData,
       }),
@@ -39,8 +39,8 @@ export const api = emptySplitApi.injectEndpoints({
       GetSpecificContactResponse,
       GetSpecificContactQuery
     >({
-      query: data => ({
-        url: 'crm/data',
+      query: (data) => ({
+        url: "crm/data",
         params: data,
       }),
     }),
@@ -49,7 +49,7 @@ export const api = emptySplitApi.injectEndpoints({
       GetAdditionalDetailsResponse,
       GetAdditionalDetailsQuery
     >({
-      query: ({clientId, crmid}) => ({
+      query: ({ clientId, crmid }) => ({
         url: `crm/extend/data/100/${crmid}`,
       }),
     }),
@@ -58,10 +58,10 @@ export const api = emptySplitApi.injectEndpoints({
       AddAdditionalDetailsResponse,
       AddAdditionalDetailsQuery
     >({
-      query: ({clientId, fields}) => ({
-        url: 'crm/extend/fields/save',
+      query: ({ clientId, fields }) => ({
+        url: "crm/extend/fields/save",
         method: ApiMethod.POST,
-        body: {clientId, fields},
+        body: { clientId, fields },
       }),
     }),
 
@@ -69,8 +69,8 @@ export const api = emptySplitApi.injectEndpoints({
       UpdateCustomerDetailsResponse,
       UpdateCustomerDetailsQuery
     >({
-      query: payload => ({
-        url: 'crm/details',
+      query: (payload) => ({
+        url: "crm/details",
         method: ApiMethod.POST,
         body: payload,
       }),
@@ -80,23 +80,23 @@ export const api = emptySplitApi.injectEndpoints({
       UpdateAdditionalDetailsResponse,
       UpdateAdditionalDetailsQuery
     >({
-      query: payload => ({
-        url: 'crm/extend/extended/save',
+      query: (payload) => ({
+        url: "crm/extend/extended/save",
         method: ApiMethod.POST,
         body: payload,
       }),
     }),
 
     addNote: builder.mutation<AddNoteResponse, AddNoteQuery>({
-      query: payload => ({
-        url: 'crm/notes',
+      query: (payload) => ({
+        url: "crm/notes",
         method: ApiMethod.POST,
         body: payload,
       }),
     }),
 
     editNote: builder.mutation<EditNoteResponse, EditNoteQuery>({
-      query: ({noteId, ...payload}) => ({
+      query: ({ noteId, ...payload }) => ({
         url: `crm/notes/${noteId}`,
         method: ApiMethod.POST,
         body: payload,
@@ -104,8 +104,8 @@ export const api = emptySplitApi.injectEndpoints({
     }),
 
     deleteNote: builder.mutation<DeleteNoteResponse, DeleteNoteQuery>({
-      query: payload => ({
-        url: 'crm/notes',
+      query: (payload) => ({
+        url: "crm/notes",
         method: ApiMethod.DELETE,
         body: payload,
       }),
@@ -115,8 +115,8 @@ export const api = emptySplitApi.injectEndpoints({
       EditAdditionalFieldResponse,
       EditAdditionalFieldQuery
     >({
-      query: payload => ({
-        url: 'crm/extend/fields/edit',
+      query: (payload) => ({
+        url: "crm/extend/fields/edit",
         method: ApiMethod.POST,
         body: payload,
       }),
@@ -126,8 +126,8 @@ export const api = emptySplitApi.injectEndpoints({
       DeleteAdditionalFieldResponse,
       DeleteAdditionalFieldQuery
     >({
-      query: payload => ({
-        url: 'crm/extend/fields/delete',
+      query: (payload) => ({
+        url: "crm/extend/fields/delete",
         method: ApiMethod.DELETE,
         body: payload,
       }),
@@ -137,4 +137,4 @@ export const api = emptySplitApi.injectEndpoints({
   }),
 });
 
-export const {useLoginMutation} = api;
+export const { useLoginMutation } = api;

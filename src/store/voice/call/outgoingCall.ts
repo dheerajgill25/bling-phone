@@ -43,6 +43,8 @@ export const makeOutgoingCall = createTypedAsyncThunk<
     const token = getState().voice.accessToken;
     const userData = getState().user;
     const profile = getState().profile;
+    console.log("userData", userData);
+    console.log("profile", profile);
     if (token?.status !== "fulfilled") {
       return rejectWithValue({ reason: "TOKEN_UNFULFILLED" });
     }

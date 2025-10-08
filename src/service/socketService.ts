@@ -42,13 +42,13 @@ class SocketService {
     phoneNumber: string
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      console.log(
-        "this.socket && this.isConnected",
-        this.socket,
-        this.isConnected
-      );
+      // console.log(
+      //   "this.socket && this.isConnected",
+      //   this.socket,
+      //   this.isConnected
+      // );
 
-      console.log("about", userId, clientId, phoneNumber);
+      // console.log("about", userId, clientId, phoneNumber);
       if (this.socket && this.isConnected) {
         return resolve();
       }
@@ -72,25 +72,24 @@ class SocketService {
       });
 
       this.socket.on("connect_error", (err: any) => {
-        console.error("❌ Connection error", err);
+        // console.error("❌ Connection error", err);
         this.handleConnectionError();
         reject(err);
       });
 
       this.socket.on("disconnect", (reason: any) => {
-        console.warn("🔌 Disconnected:", reason);
+        // console.warn("🔌 Disconnected:", reason);
         this.isConnected = false;
         this.handleConnectionError();
       });
 
       this.socket.on("error", (err: any) => {
-        console.error("❌ Socket error:", err);
+        // console.error("❌ Socket error:", err);
       });
     });
   }
 
   private subscribeToChats(clientId: string): void {
-    console.log(!this.socket, !this.isConnected, clientId);
     if (!this.socket || !this.isConnected || !clientId) return;
     console.log("✅ Subscribing to events for client:", clientId);
 
@@ -98,12 +97,11 @@ class SocketService {
     const conversationEvent = `topic/conversation/${clientId}`;
     // this.socket.emit("subscribe", { clientId: clientId });
     this.socket.on(chatEvent, (message: any) => {
-      console.log("message", message);
       try {
         const parsedMessage = JSON.parse(message);
         appDispatch(upDateChatList(parsedMessage));
       } catch (e) {
-        console.error("Failed to parse chat message", e);
+        // console.error("Failed to parse chat message", e);
       }
     });
 
@@ -113,7 +111,7 @@ class SocketService {
         const parsedMessage = JSON.parse(message);
         appDispatch(updatePersonChatList({ personChatList: parsedMessage }));
       } catch (e) {
-        console.error("Failed to parse conversation update", e);
+        // console.error("Failed to parse conversation update", e);
       }
     });
   }
@@ -141,7 +139,7 @@ class SocketService {
         }
       }, this.reconnectDelay);
     } else {
-      console.error("❌ Max reconnection attempts reached");
+      // console.error("❌ Max reconnection attempts reached");
       this.disconnect();
     }
   }

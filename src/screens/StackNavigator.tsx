@@ -47,6 +47,7 @@ import TicketList from "./TicketList/TicketList";
 import CreateTicket from "./CreateTicket/CreateTicket";
 import EditTicket from "./EditTicket/EditTicket";
 import SettingsScreen from "./Settings";
+import EditCallInfo from "./CallHistory/EditCallInfo";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -93,7 +94,7 @@ const DrawerContainer = () => {
         <DrawerContent {...props} />
       )}
     >
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="App"
         options={
           {
@@ -112,26 +113,7 @@ const DrawerContainer = () => {
           } as DrawerNavigationOptions
         }
         component={Dialer}
-      />
-      <Drawer.Screen
-        name="Call"
-        component={ActiveCall}
-        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
-      />
-      <Drawer.Screen
-        name="Incoming Call"
-        component={CallInvite}
-        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
-      />
-      <Drawer.Screen
-        name="ChatDetails"
-        component={ChatSupport}
-        options={{
-          header: (props) => <Header {...props} />,
-          title: undefined,
-          drawerItemStyle: { display: "none" },
-        }}
-      /> 
+      /> */}
       <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
@@ -151,6 +133,44 @@ const DrawerContainer = () => {
           } as DrawerNavigationOptions
         }
       />
+      <Drawer.Screen
+        name="Call"
+        component={ActiveCall}
+        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+      />
+      <Drawer.Screen
+        name="Incoming Call" 
+        component={CallInvite}
+        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+      />
+      <Drawer.Screen
+        name="ChatDetails"
+        component={ChatSupport}
+        options={{
+          header: (props) => <Header {...props} />,
+          title: undefined,
+          drawerItemStyle: { display: "none" },
+        }}
+      /> 
+      {/* <Drawer.Screen
+        name="Call History"
+        component={CallHistoryScreen}
+        options={
+          {
+            ...commonScreenOptions,
+            header: (props: DrawerHeaderProps) => <Header {...props} />,
+            drawerLabel: () =>
+              (
+                <AppText style={style.logoutText}>Call history</AppText>
+              ) as React.ReactNode,
+            drawerIcon: () =>
+              (
+                <Image source={icons.history} style={styles.icon} />
+              ) as React.ReactNode,
+            headerTitle: "Call History",
+          } as DrawerNavigationOptions
+        }
+      /> */}
 
       <Drawer.Screen
         name="Contacts"
@@ -171,7 +191,7 @@ const DrawerContainer = () => {
           } as DrawerNavigationOptions
         }
       />
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="ChatSupport"
         component={Chat}
         options={
@@ -189,7 +209,7 @@ const DrawerContainer = () => {
             headerTitle: "Messages",
           } as DrawerNavigationOptions
         }
-      />
+      /> */}
       <Drawer.Screen
         name="Customers"
         component={CustomerContainer}
@@ -270,6 +290,14 @@ const StackNavigator = () => {
                 headerBackTitleVisible: false,
               }}
             />
+             <Stack.Screen
+            name="EditCallInfo" 
+            component={EditCallInfo}
+            options={{
+              header: (props) => <CallDetailHeader {...props} />,
+              headerTitle: "Edit Call Info",
+            }}
+          />
             <Stack.Screen
               name="Multiple Incoming Call"
               component={MultipleCallInvite}
@@ -308,11 +336,11 @@ const StackNavigator = () => {
               component={SelectColumnsScreen}
               options={{ headerShown: false }}
             />
-            <Stack.Screen
+            {/* <Stack.Screen
               name="VoipIncoming"
               component={VoipIncoming}
               options={{ headerShown: false }}
-            />
+            /> */}
             <Stack.Screen
               name="ProfileContainer"
               component={ProfileContainer}

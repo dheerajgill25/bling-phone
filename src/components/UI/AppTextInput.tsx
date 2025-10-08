@@ -12,7 +12,7 @@ import { AppColor } from "../../theme/AppColor";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 
 interface AppTextInputProps extends TextInputProps {
-  label: string;
+  label?: string;
   value?: string;
   onChangeText?: (text: string) => void;
   errorText?: string;

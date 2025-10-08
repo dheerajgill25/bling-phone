@@ -159,7 +159,7 @@ const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
             onChangeText={handleSearchInputChange}
             placeholderTextColor={"gray"}
             label={""}
-            containerStyle={{ flex: 1, marginBottom: 0 }}
+            
           />
           <TouchableOpacity
             onPress={() => navigationRef.navigate("Filters")}
