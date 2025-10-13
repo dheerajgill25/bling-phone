@@ -40,6 +40,7 @@ const CallHistoryScreen = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [callList, setCallList] = useState<CallLog[]>([]);
   const [completedForms, setCompletedForms] = useState<Record<string, boolean>>({});
+  const [iconStatusMap, setIconStatusMap] = useState<Record<string, string>>({});
   const dispatch = useDispatch<Dispatch>();
   const isFocus = useIsFocused();
 

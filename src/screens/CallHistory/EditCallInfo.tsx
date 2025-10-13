@@ -60,6 +60,15 @@ const EditCallInfo: React.FC = () => {
     notes: "",
     callPurpose: "",
   });
+  const [durationText, setDurationText] = useState<string>("");
+
+  const secondsToHmsText = (totalSeconds?: number) => {
+    if (typeof totalSeconds !== "number" || isNaN(totalSeconds)) return "";
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  };
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [lastPickerPath, setLastPickerPath] = useState<string | null>(null);
@@ -70,7 +79,19 @@ const EditCallInfo: React.FC = () => {
     if (isFocused && data?.id) {
       loadSavedData();
       loadLastPickerPath();
-      setShowConfirmModal(true);
+      if (typeof data?.duration === "number" && !isNaN(data.duration)) {
+        setDurationText(secondsToHmsText(data.duration));
+      } else {
+        setDurationText("");
+      }
+      
+      // Check if this is a call that should be deleted (close-circle-outline icon)
+      if (data?.callStatus === "no_call_made") {
+        setShowDeleteWarning(true);
+      } else {
+        // Check if this is a completed form (information-circle-outline icon)
+        checkIfFormCompleted();
+      }
     }
   }, [isFocused, data?.id]);
 
@@ -106,6 +127,25 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
+  const checkIfFormCompleted = async () => {
+    try {
+      const completedForms = await AsyncStorage.getItem("completedForms");
+      if (completedForms) {
+        const completed = JSON.parse(completedForms);
+        if (completed[data?.id]) {
+          // Form is completed, don't show modal, go directly to screen
+          return;
+        }
+      }
+      // Form is not completed, show confirmation modal
+      setShowConfirmModal(true);
+    } catch (error) {
+      console.error("Error checking form completion:", error);
+      // Default to showing modal if there's an error
+      setShowConfirmModal(true);
+    }
+  };
+
   const saveLastPickerPath = async (uri: string) => {
     try {
       const pathParts = uri.split("/");
@@ -129,10 +169,6 @@ const EditCallInfo: React.FC = () => {
 
     if (formData.email && !validateEmail(formData.email)) {
       newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!formData.recording) {
-      newErrors.recording = "Recording is required";
     }
 
     if (!formData.callPurpose.trim()) {
@@ -159,7 +195,6 @@ const EditCallInfo: React.FC = () => {
             size: res.size || 0,
           },
         });
-        setErrors({ ...errors, recording: "" });
         console.log("File selected from:", res.uri);
       }
     } catch (err) {
@@ -210,22 +245,65 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
+  const handleKeepCall = async () => {
+    try {
+      const id = data?.id;
+      if (!id) return;
+      
+      // Preserve call status as "no_call_made" so the icon stays close-circle-outline
+      const stored = await AsyncStorage.getItem("callHistory");
+      if (stored) {
+        const history = JSON.parse(stored);
+        const updatedHistory = history.map((call: any) => {
+          if (call.id === id) {
+            return { ...call, callStatus: "no_call_made" };
+          }
+          return call;
+        });
+        await AsyncStorage.setItem("callHistory", JSON.stringify(updatedHistory));
+      }
+
+      // Navigate to Call History screen
+      navigation.navigate("Drawer", { screen: "Call History" });
+    } catch (error) {
+      console.error("Error keeping call:", error);
+      Alert.alert("Error", "Failed to update call status");
+    }
+  };
+
   const handleSaveConfirmation = () => {
     if (validateForm()) {
-      Alert.alert(
-        "Confirm Save",
-        "Do you want to save the details or continue editing?",
-        [
-          {
-            text: "Continue Editing",
-            style: "cancel",
-          },
-          {
-            text: "Save Details",
-            onPress: handleSave,
-          },
-        ]
-      );
+      if (!formData.recording) {
+        Alert.alert(
+          "No Recording Selected",
+          "You haven't selected any recording. Do you want to save without a recording?",
+          [
+            {
+              text: "Cancel",
+              style: "cancel",
+            },
+            {
+              text: "Save Without Recording",
+              onPress: handleSave,
+            },
+          ]
+        );
+      } else {
+        Alert.alert(
+          "Confirm Save",
+          "Do you want to save the details or continue editing?",
+          [
+            {
+              text: "Continue Editing",
+              style: "cancel",
+            },
+            {
+              text: "Save Details",
+              onPress: handleSave,
+            },
+          ]
+        );
+      }
     } else {
       Alert.alert("Validation Error", "Please fill all required fields correctly.");
     }
@@ -235,6 +313,32 @@ const EditCallInfo: React.FC = () => {
     try {
       const id = data?.id;
       if (!id) return;
+      // Persist duration into call history
+      const stored = await AsyncStorage.getItem("callHistory");
+      if (stored) {
+        const history = JSON.parse(stored);
+        const parsedDuration = (() => {
+          if (!durationText) return undefined;
+          const parts = durationText.split(":");
+          if (parts.length === 3) {
+            const hours = parseInt(parts[0] || "0", 10) || 0;
+            const mins = parseInt(parts[1] || "0", 10) || 0;
+            const secs = parseInt(parts[2] || "0", 10) || 0;
+            if ([hours, mins, secs].some((n) => isNaN(n))) return undefined;
+            return hours * 3600 + Math.min(mins, 59) * 60 + Math.min(secs, 59);
+          } else if (parts.length === 2) {
+            const mins = parseInt(parts[0] || "0", 10) || 0;
+            const secs = parseInt(parts[1] || "0", 10) || 0;
+            if ([mins, secs].some((n) => isNaN(n))) return undefined;
+            return Math.min(mins, 59) * 60 + Math.min(secs, 59);
+          }
+          return undefined;
+        })();
+        const updatedHistory = history.map((call: any) =>
+          call.id === id ? { ...call, duration: parsedDuration } : call
+        );
+        await AsyncStorage.setItem("callHistory", JSON.stringify(updatedHistory));
+      }
       await AsyncStorage.setItem(`call_info_${id}`, JSON.stringify(formData));
 
       const completedForms = await AsyncStorage.getItem("completedForms");
@@ -336,8 +440,7 @@ const EditCallInfo: React.FC = () => {
               style={[styles.modalButton, styles.modalButtonCancel]}
               onPress={() => {
                 setShowDeleteWarning(false);
-                // Navigate to Call History screen in Drawer
-                navigation.navigate("Drawer", { screen: "Call History" });
+                handleKeepCall();
               }}
               activeOpacity={0.8}
             >
@@ -386,7 +489,7 @@ const EditCallInfo: React.FC = () => {
             <View style={styles.detailRow}>
               <AppText style={styles.detailLabel}>Duration:</AppText>
               <AppText style={styles.detailValue}>
-                {formatDuration(data?.duration)}
+                {durationText ? durationText : secondsToHmsText(data?.duration)}
               </AppText>
             </View>
             <View style={styles.detailRow}>
@@ -401,6 +504,7 @@ const EditCallInfo: React.FC = () => {
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>Name (Read-only)</AppText>
             <AppTextInput
+              label=""
               value={formData.name}
               editable={false}
               style={[styles.input, styles.readOnlyInput]}
@@ -411,6 +515,7 @@ const EditCallInfo: React.FC = () => {
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>Phone Number (Read-only)</AppText>
             <AppTextInput
+              label=""
               value={formData.phoneNumber}
               editable={false}
               style={[styles.input, styles.readOnlyInput]}
@@ -421,6 +526,7 @@ const EditCallInfo: React.FC = () => {
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>Email (Optional, Read-only)</AppText>
             <AppTextInput
+              label=""
               value={formData.email}
               onChangeText={(text) => {
                 setFormData({ ...formData, email: text });
@@ -434,12 +540,40 @@ const EditCallInfo: React.FC = () => {
             {errors.email && <AppText style={styles.errorText}>{errors.email}</AppText>}
           </View>
 
+          {/* Duration Field (Editable, hh:mm:ss) */}
+          <View style={styles.fieldContainer}>
+            <AppText style={styles.label}>Duration (hh:mm:ss)</AppText>
+            <AppTextInput
+              label=""
+              value={durationText}
+              onChangeText={(raw) => {
+                const digits = raw.replace(/[^0-9]/g, "");
+                if (digits.length === 0) {
+                  setDurationText("");
+                  return;
+                }
+                const s = digits.slice(-2);
+                const m = digits.slice(-4, -2);
+                const h = digits.slice(0, Math.max(0, digits.length - 4));
+                const secs = Math.min(parseInt(s || "0", 10), 59);
+                const mins = Math.min(parseInt(m || "0", 10), 59);
+                const hours = parseInt(h || "0", 10) || 0;
+                const formatted = `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+                setDurationText(formatted);
+              }}
+              keyboardType="number-pad"
+              placeholder="e.g., 01:20:30"
+              style={styles.input}
+            />
+          </View>
+
           {/* Call Purpose Field (Editable) */}
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>
               Call Purpose <AppText style={styles.required}>*</AppText>
             </AppText>
             <AppTextInput
+              label=""
               value={formData.callPurpose}
               onChangeText={(text) => {
                 setFormData({ ...formData, callPurpose: text });
@@ -457,6 +591,7 @@ const EditCallInfo: React.FC = () => {
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>Notes (Optional)</AppText>
             <AppTextInput
+              label=""
               value={formData.notes}
               onChangeText={(text) => setFormData({ ...formData, notes: text })}
               multiline
@@ -469,7 +604,7 @@ const EditCallInfo: React.FC = () => {
           {/* Upload Recording Field */}
           <View style={styles.fieldContainer}>
             <AppText style={styles.label}>
-              Upload Recording <AppText style={styles.required}>*</AppText>
+              Upload Recording (Optional)
             </AppText>
             <TouchableOpacity
               style={styles.uploadContainer}
@@ -484,7 +619,6 @@ const EditCallInfo: React.FC = () => {
                 Audio files only • Max 50MB
               </AppText>
             </TouchableOpacity>
-            {errors.recording && <AppText style={styles.errorText}>{errors.recording}</AppText>}
           </View>
 
           {/* Display uploaded file */}
