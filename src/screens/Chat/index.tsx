@@ -169,6 +169,7 @@ const Chat = () => {
           inputStyle={styles.textInput}
           placeholderTextColor={AppColor.black}
           label=""
+          containerStyle={{ marginBottom: 10 }}
         />
       </View>
       <FlatList

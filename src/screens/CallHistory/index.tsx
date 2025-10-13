@@ -36,7 +36,7 @@ export const getCallTypeColor = (callType: string) => {
 };
 
 const CallHistoryScreen = () => {
-  const navigation = useNavigation<StackNavigationProp>();
+  const navigation = useNavigation<StackNavigationProp>(); 
   const [searchQuery, setSearchQuery] = useState("");
   const [callList, setCallList] = useState<CallLog[]>([]);
   const [completedForms, setCompletedForms] = useState<Record<string, boolean>>({});
@@ -303,7 +303,7 @@ const style = StyleSheet.create({
     gap: 5,
   },
   timeContainer: {
-    width: 55,
+    width: 70,
   },
   time: {
     fontSize: 12,
@@ -320,7 +320,7 @@ const style = StyleSheet.create({
     fontFamily: AppFontFamily.INTER_MEDIUM,
     color: AppColor.Charcoal,
     marginBottom: 2,
-    width: 190,
+    width: 185,
   },
   phoneNumber: {
     fontSize: 14,
