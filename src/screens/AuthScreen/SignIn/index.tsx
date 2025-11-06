@@ -16,13 +16,13 @@ import { loginAndRegister } from "../../../store/loginAndRegister";
 import { StackParamList } from "../../types";
 import { type Dispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
-import AppText from "../../../components/UI/AppText";
-import AppButton from "../../../components/UI/AppButton";
 import { AppColor } from "../../../theme/AppColor";
-import AppTextInput from "../../../components/UI/AppTextInput";
 import Icon from "react-native-vector-icons/Ionicons";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { useHeaderHeight } from "@react-navigation/elements";
+import AppText from "../../../components/UI/AppText";
+import AppTextInput from "../../../components/UI/AppTextInput";
+import AppButton from "../../../components/UI/AppButton";
 
 const BlingLogo = require("../../../../assets/icons/logo.png");
 

@@ -168,9 +168,8 @@ export function initializeAuth() {
 
       if (!data || data.status !== "success") {
         await doPostError({
-          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${
-            params.username
-          }`,
+          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${params.username
+            }`,
         });
         throw new Error("Failed to Login");
       }
@@ -437,7 +436,6 @@ export function initializeAuth() {
       throw new Error("Request Failed");
     }
   };
-
   const logout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));

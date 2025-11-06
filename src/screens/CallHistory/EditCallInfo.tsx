@@ -84,7 +84,7 @@ const EditCallInfo: React.FC = () => {
       } else {
         setDurationText("");
       }
-      
+
       // Check if this is a call that should be deleted (close-circle-outline icon)
       if (data?.callStatus === "no_call_made") {
         setShowDeleteWarning(true);
@@ -249,7 +249,7 @@ const EditCallInfo: React.FC = () => {
     try {
       const id = data?.id;
       if (!id) return;
-      
+
       // Preserve call status as "no_call_made" so the icon stays close-circle-outline
       const stored = await AsyncStorage.getItem("callHistory");
       if (stored) {
@@ -364,7 +364,7 @@ const EditCallInfo: React.FC = () => {
       visible={showConfirmModal}
       transparent={true}
       animationType="fade"
-      onRequestClose={() => {}}
+      onRequestClose={() => { }}
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
@@ -416,7 +416,7 @@ const EditCallInfo: React.FC = () => {
       visible={showDeleteWarning}
       transparent={true}
       animationType="fade"
-      onRequestClose={() => {}}
+      onRequestClose={() => { }}
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
@@ -482,8 +482,8 @@ const EditCallInfo: React.FC = () => {
               <AppText style={styles.warningText}>No call was made</AppText>
             </View>
           )}
-        </View> 
-        <View style={styles.formContainer}> 
+        </View>
+        <View style={styles.formContainer}>
           <View style={styles.callDetailsSection}>
             <AppText style={styles.sectionTitle}>Call Details</AppText>
             <View style={styles.detailRow}>
@@ -646,8 +646,8 @@ const EditCallInfo: React.FC = () => {
           )}
 
           {/* Save Button */}
-          <TouchableOpacity 
-            style={styles.saveButton} 
+          <TouchableOpacity
+            style={styles.saveButton}
             onPress={handleSaveConfirmation}
             activeOpacity={0.8}
           >
@@ -838,7 +838,7 @@ const useStyles = () =>
       fontFamily: AppFontFamily.INTER_MEDIUM,
       color: AppColor.white,
     },
-    
+
     // Enhanced Modal Styles
     modalOverlay: {
       flex: 1,
@@ -901,7 +901,7 @@ const useStyles = () =>
       textAlign: "center",
       marginBottom: 28,
     },
-    
+
     // Full Width Stack Buttons (Confirmation Modal)
     modalButtonStack: {
       width: "100%",
@@ -939,7 +939,7 @@ const useStyles = () =>
       fontFamily: AppFontFamily.INTER_MEDIUM,
       color: AppColor.error,
     },
-    
+
     // Side by Side Buttons (Delete Warning Modal)
     modalButtonRow: {
       flexDirection: "row",

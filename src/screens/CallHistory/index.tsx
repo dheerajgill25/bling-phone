@@ -36,7 +36,7 @@ export const getCallTypeColor = (callType: string) => {
 };
 
 const CallHistoryScreen = () => {
-  const navigation = useNavigation<StackNavigationProp>(); 
+  const navigation = useNavigation<StackNavigationProp>();
   const [searchQuery, setSearchQuery] = useState("");
   const [callList, setCallList] = useState<CallLog[]>([]);
   const [completedForms, setCompletedForms] = useState<Record<string, boolean>>({});
@@ -95,7 +95,7 @@ const CallHistoryScreen = () => {
       if (nextAppState === "active" && dialerOpenTime && currentCallId) {
         // User returned from dialer
         const timeSpent = Date.now() - dialerOpenTime;
-        
+
         // If user spent less than 3 seconds, assume no call was made
         if (timeSpent < 3000) {
           // Mark as no call made
@@ -194,7 +194,7 @@ const CallHistoryScreen = () => {
   };
 
   const renderCallItem = ({ item }: { item: CallLog }) => (
-    <View style={style.row}> 
+    <View style={style.row}>
       <TouchableOpacity
         onPress={() => handlePress(item.customerNumber, item.customerName)}
         style={style.callDetails}
@@ -225,24 +225,24 @@ const CallHistoryScreen = () => {
           )} */}
         </View>
       </TouchableOpacity>
-  
-      <View style={style.timeAndActionGroup}> 
+
+      <View style={style.timeAndActionGroup}>
         <View style={style.timeContainer}>
           <AppText style={style.time}>{formatCallHistoryTime(item.startTime)}</AppText>
         </View>
-      <TouchableOpacity
-        onPress={() => navigation.navigate("EditCallInfo", { data: item })}
-        style={style.actionIcon}
-        activeOpacity={0.7}
-      >
-        {item.callStatus === "no_call_made" ? (
-          <Icon name="close-circle-outline" size={26} color={AppColor.error} />
-        ) : completedForms[item.id] ? (
-          <Icon name="information-circle-outline" size={26} color={AppColor.primary} />
-        ) : (
-          <Icon name="create-outline" size={26} color={AppColor.Charcoal} />
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("EditCallInfo", { data: item })}
+          style={style.actionIcon}
+          activeOpacity={0.7}
+        >
+          {item.callStatus === "no_call_made" ? (
+            <Icon name="close-circle-outline" size={26} color={AppColor.error} />
+          ) : completedForms[item.id] ? (
+            <Icon name="information-circle-outline" size={26} color={AppColor.primary} />
+          ) : (
+            <Icon name="create-outline" size={26} color={AppColor.Charcoal} />
+          )}
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -296,7 +296,7 @@ const style = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: AppColor.lightBorder,
-  }, 
+  },
   timeAndActionGroup: {
     flexDirection: "row",
     alignItems: "center",

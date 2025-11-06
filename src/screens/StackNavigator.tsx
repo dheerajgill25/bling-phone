@@ -139,7 +139,7 @@ const DrawerContainer = () => {
         options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
       />
       <Drawer.Screen
-        name="Incoming Call" 
+        name="Incoming Call"
         component={CallInvite}
         options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
       />
@@ -151,7 +151,7 @@ const DrawerContainer = () => {
           title: undefined,
           drawerItemStyle: { display: "none" },
         }}
-      /> 
+      />
       {/* <Drawer.Screen
         name="Call History"
         component={CallHistoryScreen}
@@ -290,14 +290,14 @@ const StackNavigator = () => {
                 headerBackTitleVisible: false,
               }}
             />
-             <Stack.Screen
-            name="EditCallInfo" 
-            component={EditCallInfo}
-            options={{
-              header: (props) => <CallDetailHeader {...props} />,
-              headerTitle: "Edit Call Info",
-            }}
-          />
+            <Stack.Screen
+              name="EditCallInfo"
+              component={EditCallInfo}
+              options={{
+                header: (props) => <CallDetailHeader {...props} />,
+                headerTitle: "Edit Call Info",
+              }}
+            />
             <Stack.Screen
               name="Multiple Incoming Call"
               component={MultipleCallInvite}

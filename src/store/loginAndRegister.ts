@@ -14,25 +14,25 @@ const sliceName = "authAndRegister" as const;
 
 export type SignUpRegisterRejectValue =
   | {
-      reason: "SIGNUP_REJECTED";
-    }
+    reason: "SIGNUP_REJECTED";
+  }
   | {
-      reason: "GET_ACCESS_TOKEN_REJECTED";
-    }
+    reason: "GET_ACCESS_TOKEN_REJECTED";
+  }
   | {
-      reason: "REGISTER_REJECTED";
-    };
+    reason: "REGISTER_REJECTED";
+  };
 
 export type LoginAndRegisterRejectValue =
   | {
-      reason: "LOGIN_REJECTED";
-    }
+    reason: "LOGIN_REJECTED";
+  }
   | {
-      reason: "GET_ACCESS_TOKEN_REJECTED";
-    }
+    reason: "GET_ACCESS_TOKEN_REJECTED";
+  }
   | {
-      reason: "REGISTER_REJECTED";
-    };
+    reason: "REGISTER_REJECTED";
+  };
 
 const loginAndRegisterActionTypes = generateThunkActionTypes(
   `${sliceName}/loginAndRegister`

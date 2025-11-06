@@ -41,10 +41,10 @@ interface MenuItem {
   onPress: () => void;
 }
 
-const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => { 
+const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const data = useSelector((state: State) => state.appUser.userData);
-  const [isMenuVisible, setMenuVisible] = useState(false); 
-  const [isVoiceMail, setIsVoiceMail] = useState(true);  
+  const [isMenuVisible, setMenuVisible] = useState(false);
+  const [isVoiceMail, setIsVoiceMail] = useState(true);
   const [isVoiceModal, setIsVoiceModal] = useState(false);
   const [isBotModal, setIsBotModal] = useState(false);
   const modalRef = useRef<View>(null);
@@ -59,7 +59,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       vs: require("../../assets/Svgs/voice_mail_dbf0cdxs59k4.svg"),
     }),
     []
-  ); 
+  );
   const menuItems: MenuItem[] = [
     {
       label: "Profile",
@@ -139,7 +139,7 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     props.navigation.canGoBack()
       ? handleBackPress()
       : props.navigation.dispatch(DrawerActions.toggleDrawer());
-  }; 
+  };
   return (
     <View style={style.row}>
       <TouchableOpacity
@@ -162,17 +162,17 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
       <Image source={icons.logo} style={style.logo} />
       <View style={style.icon_container}>
         {data?.client?.isAiCustomerSupportEnabled && (
-           <TouchableOpacity
-           style={[style.fill, { maxWidth: 20 }]}
-           onPress={() => {
-             if (isVoiceMail) setIsBotModal(true);
-           }}
-         >
-            <FontAwesome5 name="robot" iconStyle="solid" 
-            color={AppColor.link}  />
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={[style.fill, { maxWidth: 20 }]}
+            onPress={() => {
+              if (isVoiceMail) setIsBotModal(true);
+            }}
+          >
+            <FontAwesome5 name="robot" iconStyle="solid"
+              color={AppColor.link} />
+          </TouchableOpacity>
         )}
-       {/* <TouchableOpacity
+        {/* <TouchableOpacity
            style={[style.fill, { maxWidth: 20 }]}
            onPress={() => {
              if (isVoiceMail) setIsVoiceModal(true);
@@ -217,18 +217,18 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             </View>
           </View>
         </Modal>
-      )} 
-<NoticeModal
-  visible={isVoiceModal}
-  onClose={() => setIsVoiceModal(false)}
-  message="Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail."
-/>
+      )}
+      <NoticeModal
+        visible={isVoiceModal}
+        onClose={() => setIsVoiceModal(false)}
+        message="Voice Mail is turned on, If you are not receiving incoming calls, then please check the settings for Voice Mail."
+      />
 
-<NoticeModal
-  visible={isBotModal}
-  onClose={() => setIsBotModal(false)}
-  message="Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI."
-/> 
+      <NoticeModal
+        visible={isBotModal}
+        onClose={() => setIsBotModal(false)}
+        message="Voice Assistance is turned on, If you are not receiving incoming calls, then please check the settings for voice AI."
+      />
     </View>
   );
 };
@@ -321,15 +321,15 @@ const useStyle = () =>
           shadowColor: AppColor.black,
           shadowOpacity: 0.1,
           shadowRadius: 4,
-          elevation: 5, 
-          padding: 12, 
+          elevation: 5,
+          padding: 12,
         },
         modalText: {
           fontSize: 12,
           color: AppColor.black,
           fontFamily: AppFontFamily.INTER_REGULAR,
-          textAlign:"center"
-        }, 
+          textAlign: "center"
+        },
       }),
     []
   );
