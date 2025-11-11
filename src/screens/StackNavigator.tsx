@@ -49,6 +49,7 @@ import CreateTicket from "./CreateTicket/CreateTicket";
 import EditTicket from "./EditTicket/EditTicket";
 import SettingsScreen from "./Settings";
 import EditCallInfo from "./CallHistory/EditCallInfo";
+import AddCallInformation from "./AddCallInformation";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -67,7 +68,7 @@ const DrawerContainer = () => {
   );
   useEffect(() => {
     const code = RNLocalize.getCountry(); // 'PH' for Philippines, 'IN' for India, etc.
-    // setCountry(code);
+    setCountry(code);
     console.log("code", code);
 
   }, []);
@@ -337,9 +338,16 @@ const DrawerContainer = () => {
 };
 
 const StackNavigator = () => {
+  const [country, setCountry] = useState("PH");
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
+  useEffect(() => {
+    const code = RNLocalize.getCountry(); // 'PH' for Philippines, 'IN' for India, etc.
+    setCountry(code);
+    console.log("code", code);
 
+  }, []);
+  const isPhilippines = country === "PH" || "PHL";
   return (
     <NetworkInfo>
       <Stack.Navigator>
@@ -435,7 +443,7 @@ const StackNavigator = () => {
             />
             <Stack.Screen
               name="AddNewContact"
-              component={AddNewContact}
+              component={isPhilippines ? AddCallInformation : AddNewContact}
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
 

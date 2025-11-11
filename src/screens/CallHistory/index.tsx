@@ -30,7 +30,6 @@ import { navigationRef } from '../../util/navigation';
 
 type NavigationProp = NativeStackNavigationProp<StackParamList>;
 
-
 type CallLog = CallRecordApi;
 
 const CallHistory: React.FC = () => {
@@ -46,6 +45,15 @@ const CallHistory: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
   const clientId = userData?.client?.id;
+
+  // --- Custom search hook values must be declared first so setDropdownVisible is available before use ---
+  const {
+    searchLoading,
+    filteredContacts,
+    dropdownVisible,
+    setDropdownVisible,
+    handleSearch,
+  } = useSearchContacts();
 
   const getCallTypeApiValue = useCallback((filter: string) => {
     switch (filter) {
@@ -66,10 +74,14 @@ const CallHistory: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
+      // Clear search query and dropdown/model state
+      setSearchQuery('');
+      setDropdownVisible(false); // clear the filtered contacts as well
       refetchCallHistory?.();
-    }, [refetchCallHistory]),
+    }, [refetchCallHistory, setDropdownVisible])
   );
 
+  // Remove the previous useEffect that just setSearchQuery('')
 
   const [mergedData, setMergedData] = useState<CallLog[]>(callData);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -157,15 +169,6 @@ const CallHistory: React.FC = () => {
     await refetchCallHistory?.();
     setRefreshing(false);
   };
-
-  // using custom search hook
-  const {
-    searchLoading,
-    filteredContacts,
-    dropdownVisible,
-    setDropdownVisible,
-    handleSearch,
-  } = useSearchContacts();
 
   const handleAddContact = () => {
     //@ts-ignore
