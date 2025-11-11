@@ -58,12 +58,12 @@ const AddCallInformation: React.FC = () => {
 
   const route = useRoute<any>();
   React.useEffect(() => {
-    const incoming = route?.params?.data;
-    if (incoming && (incoming.name || incoming.phoneNumber || incoming.email)) {
+    const incoming = route?.params?.req;
+    if (incoming && (incoming.name || incoming.phone || incoming.email)) {
       setContactData({
         name: incoming.name ?? null,
         email: incoming.email ?? null,
-        phoneNumber: incoming.phoneNumber ?? null,
+        phoneNumber: incoming.phone ?? null,
       });
     } else {
       setContactData({ name: null, email: null, phoneNumber: null });

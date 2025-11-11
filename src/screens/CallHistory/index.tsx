@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { View, FlatList, RefreshControl } from 'react-native';
+import { View, FlatList, RefreshControl, Text } from 'react-native';
 import AppHeader from '../../components/AppHeader';
 import { AppColor } from '../../theme';
 import AppModalDesign from '../../components/AppModalDesign';
@@ -74,13 +74,13 @@ const CallHistory: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // Clear search query and dropdown/model state
-      setSearchQuery('');
-      setDropdownVisible(false); // clear the filtered contacts as well
       refetchCallHistory?.();
-    }, [refetchCallHistory, setDropdownVisible])
+    }, [refetchCallHistory])
   );
-
+  useEffect(() => {
+    setSearchQuery('');
+    setDropdownVisible(false);
+  }, [setDropdownVisible])
   // Remove the previous useEffect that just setSearchQuery('')
 
   const [mergedData, setMergedData] = useState<CallLog[]>(callData);
@@ -194,6 +194,20 @@ const CallHistory: React.FC = () => {
     )
   ), [callHistoryLoading, phoneLoading, refetchCallHistory]);
 
+  // Fallback component for empty call history
+  const renderEmptyComponent = () => {
+    if (callHistoryLoading || phoneLoading) {
+      return null;
+    }
+    return (
+      <View style={{ alignItems: 'center', marginTop: 40 }}>
+        <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
+          You don't have any call history.
+        </Text>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
@@ -224,7 +238,12 @@ const CallHistory: React.FC = () => {
         renderItem={renderItem}
         keyExtractor={(item, index) => index.toString()}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contentContainer}
+        contentContainerStyle={[
+          styles.contentContainer,
+          (!callHistoryLoading && !phoneLoading && (!listData || listData.length === 0))
+            ? { flex: 1, justifyContent: 'center', alignItems: 'center' }
+            : undefined
+        ]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -238,6 +257,7 @@ const CallHistory: React.FC = () => {
         initialNumToRender={12}
         maxToRenderPerBatch={8}
         updateCellsBatchingPeriod={50}
+        ListEmptyComponent={renderEmptyComponent}
       />
 
       <AppModalDesign
