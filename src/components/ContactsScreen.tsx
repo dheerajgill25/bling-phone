@@ -92,40 +92,48 @@ const ContactsScreen = () => {
   // Track dialer usage to infer whether a call was made or canceled quickly
   const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState<string>("");
+  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const [selectedContact, setSelectedContact] = useState<any>(null);
   const createCallRecordAndDial = useCreateCallRecord({
-    contact: null,
+    contact: selectedContact,
     userData,
     crmDetails
   });
-  // useEffect(() => {
-  //   const fetchCrmDetails = async () => {
-  //     try {
-  //       // Use your actual API endpoint and method
-  //       const response = await auth.getCrmPhoneDetailsProd({
-  //         clientId: userData?.clientId,
-  //         phone: userData?.phoneNumber,
-  //         dataType: "",
-  //         name: userData?.name,
-  //         blingNumber: userData?.phoneNumber || "",
-  //         combineCrm: false,
-  //         agentCombineCrm: false,
-  //         agentCombineIds: userData?.clientId,
-  //       });
-  //       const data = await response.json();
-  //       setCrmDetails(data); // Save to state
-  //     } catch (error) {
-  //       // console.error('Error fetching CRM details:', error);
-  //     }
-  //   };
-  //   fetchCrmDetails();
-  // }, [userData]);
+  useEffect(() => {
+    const fetchCrmDetails = async () => {
+      try {
+        const response = await auth.getCrmPhoneDetailsProd({
+          clientId: userData?.clientId || userData?.client?.id,
+          phone: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+          dataType: "",
+          name: userData?.name || userData?.client?.name,
+          blingNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+          combineCrm: false,
+          agentCombineCrm: false,
+          agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
+        });
+
+        const data = await response?.crm;
+        setCrmDetails(data);
+      } catch (error) {
+        // console.error('Error fetching CRM details:', error);
+      }
+    };
+    fetchCrmDetails();
+  }, [userData]);
 
   useEffect(() => {
     requestReadContactsPermission();
     loadCallHistory();
   }, []);
 
-  // Monitor app state to detect when user returns from dialer
+  // useEffect(() => {
+  //   if (selectedContact) {
+  //     createCallRecordAndDial();
+  //   }
+  // }, [selectedContact]);
+
   useEffect(() => {
     const subscription = AppState.addEventListener("change", async (nextAppState) => {
       if (nextAppState === "active" && dialerOpenTime && currentCallId) {
@@ -249,7 +257,7 @@ const ContactsScreen = () => {
     if (Platform.OS === "android") {
       url = `tel:${phoneNumber}`;
     } else {
-      url = `telprompt:${phoneNumber}`; // iOS shows confirmation dialog
+      url = `telprompt:${phoneNumber}`;
     }
 
     Linking.openURL(url).catch((err: Error) => {
@@ -259,36 +267,55 @@ const ContactsScreen = () => {
   };
 
   // Modified toggle function to open dialer and add to call history
+  // const toggleSelectContact = async (contact: any) => {
+  //   if (!contact) return;
+  //   const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
+  //   const contactName = `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown";
+
+  //   if (_number && _number.length > 0) {
+  //     // Create new call log entry
+  //     const newCallId = `call-${Date.now()}`;
+  //     const newCall: CallLog = {
+  //       id: newCallId,
+  //       customerNumber: _number,
+  //       customerName: contactName,
+  //       callType: "outgoing_call",
+  //       startTime: new Date().toISOString(),
+  //       callStatus: "pending",
+  //     };
+
+  //     // Add to call history
+  //     const updatedHistory = [newCall, ...callHistory];
+  //     setCallHistory(updatedHistory);
+  //     await saveCallHistory(updatedHistory);
+
+  //     // Start tracking dialer session for this call
+  //     setDialerOpenTime(Date.now());
+  //     setCurrentCallId(newCallId);
+
+  //     // Open phone dialer with the contact number
+  //     openDialPad(_number);
+  //   } else {
+  //     showAlert({ message: "No valid phone number available" });
+  //   }
+  // };
   const toggleSelectContact = async (contact: any) => {
+    if (!contact) return;
+
+    // Build payload like before (if you were modifying keys/names, can do here)
     const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
-    const contactName = `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown";
+    const newContact = {
+      ...contact,
+      customerNumber: _number,
+      customerName: `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown",
+      clientId: userData?.clientId || userData?.client?.id,
+      toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+      operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
+    };
 
-    if (_number && _number.length > 0) {
-      // Create new call log entry
-      const newCallId = `call-${Date.now()}`;
-      const newCall: CallLog = {
-        id: newCallId,
-        customerNumber: _number,
-        customerName: contactName,
-        callType: "outgoing_call",
-        startTime: new Date().toISOString(),
-        callStatus: "pending",
-      };
-
-      // Add to call history
-      const updatedHistory = [newCall, ...callHistory];
-      setCallHistory(updatedHistory);
-      await saveCallHistory(updatedHistory);
-
-      // Start tracking dialer session for this call
-      setDialerOpenTime(Date.now());
-      setCurrentCallId(newCallId);
-
-      // Open phone dialer with the contact number
-      openDialPad(_number);
-    } else {
-      showAlert({ message: "No valid phone number available" });
-    }
+    setSelectedContact(newContact);
+    openDialPad(_number);
+    await createCallRecordAndDial();
   };
 
   // Keep the original function if you want to provide option to choose

@@ -56,7 +56,13 @@ const FileRecord: React.FC<FileRecordProps> = ({
                 /> */}
                 <View style={styles.fileInfoRow}>
                     <View style={styles.fileInfoColumn}>
-                        <Text style={styles.fileName}>{fileName}</Text>
+                        <Text
+                            style={styles.fileName}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {fileName}
+                        </Text>
                         {fileSize && <Text style={styles.fileSize}>{fileSize}</Text>}
                         {audioUrl && (
                             <Text style={styles.playHint}>Tap to play</Text>
@@ -105,7 +111,8 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: "row",
         justifyContent: "space-between",
-        alignItems: "center"
+        alignItems: "center",
+        marginLeft: 8,
     },
     fileInfoColumn: {
         paddingVertical: 2,

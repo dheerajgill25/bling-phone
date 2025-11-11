@@ -21,9 +21,12 @@ export function useCreateCallRecord({
     onCallRecordCreated,
     onRefreshRequest,
 }: Params) {
+
     const createCallRecordAndDial = useCallback(async () => {
-        const phoneNumber = contact.customerNumber;
-        const name = contact.customerName || 'Unknown Name';
+
+        const phoneNumber = contact?.customerNumber;
+        const name = contact?.customerName || 'Unknown Name';
+
         try {
             const operatorName = userData?.name || 'Unknown Operator';
             const newConferenceId = `clicked_${Date.now()}_${Math.random()
@@ -33,9 +36,9 @@ export function useCreateCallRecord({
 
             const callRecordPayload = {
                 clientId:
-                    (userData?.clientId as unknown as number) || contact.clientId,
+                    contact?.clientId || userData?.clientId || userData?.client?.id,
                 customerNumber: phoneNumber,
-                toNumber: contact.toNumber,
+                toNumber: contact?.toNumber,
                 operatorName,
                 recordUrl: null,
                 callType: 'OUTBOUND',
@@ -43,7 +46,7 @@ export function useCreateCallRecord({
                 startTime,
                 endTime: '',
                 conferenceId: newConferenceId,
-                operatorId: contact.operatorId,
+                operatorId: contact?.operatorId || userData?.agentId,
                 notes: '',
                 crmId: crmDetails?.id ?? crmSummaryData?.data?.crm?.id,
                 addedByClick: true,
@@ -51,7 +54,7 @@ export function useCreateCallRecord({
 
             const storageKey = `call_record_${newConferenceId}`;
             await LocalStorage.setItem(storageKey, callRecordPayload);
-            console.log(callRecordPayload, 'callRecordPayload');
+            console.log("callRecordPayload", callRecordPayload);
 
             try {
                 await axios.post(

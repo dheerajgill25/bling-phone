@@ -13,7 +13,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DocumentPicker from 'react-native-document-picker';
 import Sound from 'react-native-sound';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import AppText from '../../components/UI/AppText';
 import AppTextInput from '../../components/UI/AppTextInput';
 import AppButton from '../../components/UI/AppButton';
@@ -566,7 +565,7 @@ const EditCallInfo: React.FC = () => {
                 <Icon name="musical-notes" size={24} color={AppColor.primary} />
               )
             }
-            audioUrl={initialData.recordUrl}
+            audioUrl={""}
             showDelete={false}
             progress={100}
           />

@@ -44,7 +44,7 @@ const ProfileContainer: React.FC = () => {
   const [businessName, setBusinessName] = useState<string>("");
   const [image, setImage] = useState("");
   const profile = useSelector((state: State) => state.profile.data);
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
   const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   useLayoutEffect(() => {
@@ -73,11 +73,13 @@ const ProfileContainer: React.FC = () => {
   const getProfileData = async () => {
     try {
       if (userData) {
+        console.log("userData", userData);
+
         const client = userData?.client;
         setName(client?.fullName || "");
         setPhoneNumber(formatPhoneNumber(SwitchPhoneNumber || profile?.phone as any) || "");
-        setBusinessName(client.businessName || "");
-        setImage(userData?.image); 
+        setBusinessName(client?.businessName || "");
+        setImage(userData?.image);
       }
     } catch (error) {
       console.error("Failed to fetch profile data:", error);

@@ -23,6 +23,8 @@ export const useCallHistory = (callType: string = '') => {
             const res = await fetch(
                 `${defaultUrl}/platform/callRecords/?callType=${callType}&clientId=${clientId}`,
             );
+            console.log("res", res);
+
             if (!res.ok) throw new Error('Failed to fetch call history.');
             const json = await res.json();
             setData(json ?? []);

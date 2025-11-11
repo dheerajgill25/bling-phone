@@ -59,9 +59,11 @@ const AddCallInformation: React.FC = () => {
   const route = useRoute<any>();
   React.useEffect(() => {
     const incoming = route?.params?.req;
-    if (incoming && (incoming.name || incoming.phone || incoming.email)) {
+    console.log("incoming", incoming);
+
+    if (incoming && (incoming.fullName || incoming.name || incoming.phone || incoming.email)) {
       setContactData({
-        name: incoming.name ?? null,
+        name: incoming.fullName ?? incoming.name ?? null,
         email: incoming.email ?? null,
         phoneNumber: incoming.phone ?? null,
       });
@@ -214,19 +216,17 @@ const AddCallInformation: React.FC = () => {
   // };
 
   const renderContactSection = () => {
-    if (contactData.name || contactData.email || contactData.phoneNumber) {
+    if (contactData.name || contactData.phoneNumber) {
       return (
         <>
-          {contactData.name && (
-            <View style={styles.nameRow}>
-              <AppText variant="body" color={AppColor.Charcoal}>
-                Name
-              </AppText>
-              <AppText variant="menuLabel" color={AppColor.Charcoal}>
-                {contactData.name}
-              </AppText>
-            </View>
-          )}
+          <View style={styles.nameRow}>
+            <AppText variant="body" color={AppColor.Charcoal}>
+              Name
+            </AppText>
+            <AppText variant="menuLabel" color={AppColor.Charcoal}>
+              {contactData.name}
+            </AppText>
+          </View>
           <AppTextInput
             label="Phone number"
             readOnly
@@ -236,14 +236,7 @@ const AddCallInformation: React.FC = () => {
             keyboardType="phone-pad"
           // maxLength={10}
           />
-          <AppTextInput
-            label="Email (optional)"
-            readOnly
-            value={contactData.email || ''}
-            editable={false}
-            keyboardType="email-address"
-            errorText={errors?.email}
-          />
+
         </>
       );
     }
@@ -267,14 +260,6 @@ const AddCallInformation: React.FC = () => {
           errorText={errors.phoneNumber}
           keyboardType="phone-pad"
         // maxLength={10}
-        />
-        <AppTextInput
-          label="Email (optional)"
-          placeholder="Enter email"
-          value={formData.email}
-          onChangeText={text => setFormData({ ...formData, email: text })}
-          keyboardType="email-address"
-          errorText={errors?.email}
         />
       </>
     );
@@ -331,6 +316,14 @@ const AddCallInformation: React.FC = () => {
           <View style={styles.formWrapper}>
             {renderContactSection()}
 
+            <AppTextInput
+              label="Email (optional)"
+              placeholder="Enter email"
+              value={contactData?.email ? contactData.email : formData.email}
+              onChangeText={text => setFormData({ ...formData, email: text })}
+              keyboardType="email-address"
+              errorText={errors?.email}
+            />
             <AppTextInput
               label="Notes (optional)"
               value={formData.notes}

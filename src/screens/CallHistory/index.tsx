@@ -72,11 +72,11 @@ const CallHistory: React.FC = () => {
     refetch: refetchCallHistory,
   } = useCallHistory(getCallTypeApiValue(callFilter));
 
-  useFocusEffect(
-    useCallback(() => {
-      refetchCallHistory?.();
-    }, [refetchCallHistory])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     refetchCallHistory?.();
+  //   }, [refetchCallHistory])
+  // );
   useEffect(() => {
     setSearchQuery('');
     setDropdownVisible(false);
