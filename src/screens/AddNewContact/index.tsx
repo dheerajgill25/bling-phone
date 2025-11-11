@@ -40,6 +40,16 @@ const AddNewContact = ({ route }: any) => {
   const style = useStyle();
   const navigation = useNavigation<any>();
   const isView = route?.params?.req?.isView;
+  const routeDataName =
+    route?.params?.req?.fullName ||
+    route?.params?.req?.name ||
+    route?.params?.req?.firstName ||
+    "";
+  const routeDataPhone =
+    route?.params?.req?.phone ||
+    route?.params?.req?.customerNumber ||
+    "";
+
   const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
   const scrollRef = useRef<ScrollView>(null);
@@ -57,8 +67,9 @@ const AddNewContact = ({ route }: any) => {
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
   const [crmDetails, setCrmDetails] = useState<any>({
     firstName: "",
-    name: "",
-    phone: "",
+    name: routeDataName || "",
+    fullName: routeDataName || "",
+    phone: routeDataPhone || "",
     email: "",
     website: "",
     linkedin: "",
@@ -70,6 +81,7 @@ const AddNewContact = ({ route }: any) => {
     zipcode: "",
     city: "",
   });
+
   const [errors, setErrors] = useState<any>({
     name: "",
     phone: "",
@@ -150,19 +162,33 @@ const AddNewContact = ({ route }: any) => {
   }, [dialerOpenTime, currentCallId, callHistory]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
-      data.name = data?.fullName;
-      data.labels =
-        data?.labels &&
-        data?.labels?.trim() !== "null" &&
-        data?.labels?.trim() !== ""
-          ? data.labels?.trim()?.split(/\s+/)
-          : [];
-      setCrmDetails(data);
+      data.name = data?.fullName || data?.name;
+      // labels can also be in data.label if not in data.labels
+      const labelsStr =
+        (typeof data?.labels === "string" && data?.labels?.trim() !== "null" && data?.labels?.trim() !== "")
+          ? data.labels
+          : (typeof data?.label === "string" && data?.label?.trim() !== "null" && data?.label?.trim() !== "")
+            ? data.label
+            : "";
+      data.labels = labelsStr ? labelsStr.trim().split(/\s+/) : [];
+      setCrmDetails((prev: any) => ({
+        ...prev,
+        ...data,
+        // Prefer info in CRM detail, fallback to route data
+        name: data?.name || prev.name,
+        fullName: data?.fullName || data?.name || prev.fullName || prev.name,
+        phone: data?.phone || prev.phone,
+      }));
     });
   };
 
   const getCrmStatusforSelect = () => {
-    getCrmStatus(route?.params?.req).then((respnse) => {
+
+    let request = { ...route?.params?.req };
+    if (!request?.phone && crmDetails?.phone) {
+      request.phone = crmDetails.phone;
+    }
+    getCrmStatus(request).then((respnse) => {
       setCrmStatus(respnse);
     });
   };
@@ -181,13 +207,13 @@ const AddNewContact = ({ route }: any) => {
     if (!crmDetails.phone) {
       newErrors.phone = "Phone is required";
       isValid = false;
-    } 
+    }
 
     setErrors(newErrors);
     return isValid;
   };
 
-  const handleSave = () => { 
+  const handleSave = () => {
     if (validateInputs()) {
       let _details: any = { ...crmDetails };
       _details.name = `${_details.fullName}`;
@@ -198,7 +224,7 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.lastName;
       delete _details?.location;
       _details.labels = _details.labels?.toString();
-      console.log("_details",_details)
+      console.log("_details", _details)
       doAddNewCustomer(_details, () => {
         navigation.navigate("Customers");
       });
@@ -274,6 +300,11 @@ const AddNewContact = ({ route }: any) => {
       scrollRef.current?.scrollToEnd({ animated: true });
     }, 1000);
   };
+
+  // --- Show Name and Phone from route data if available, else fallback to CRM details; hide if not present ---
+  const nameToShow = routeDataName || crmDetails?.firstName || crmDetails?.fullName || crmDetails?.name;
+  const phoneToShow = routeDataPhone || crmDetails?.phone;
+
   return (
     <>
       <KeyboardAvoidingView
@@ -288,11 +319,11 @@ const AddNewContact = ({ route }: any) => {
           keyboardShouldPersistTaps="always"
           ref={scrollRef}
         >
-          {crmDetails?.firstName && crmDetails?.phone ? (
+          {(!!nameToShow && !!phoneToShow) ? (
             <View style={style.imageContainer}>
-              <AppText style={style.textTitle}>{crmDetails?.firstName}</AppText>
+              <AppText style={style.textTitle}>{nameToShow}</AppText>
               <AppText style={style.textSubtitle}>
-                {formatPhoneNumber(crmDetails?.phone)}
+                {formatPhoneNumber(phoneToShow)}
               </AppText>
               <AppText style={style.textSubtitle}>{crmDetails?.email}</AppText>
             </View>
@@ -300,12 +331,21 @@ const AddNewContact = ({ route }: any) => {
 
           {isView && (
             <CallMessageButton
-              onPressCall={() => handlePress({ to: crmDetails?.phone || crmDetails?.customerNumber || "" })}
+              onPressCall={() =>
+                handlePress({
+                  to:
+                    crmDetails?.phone ||
+                    route?.params?.req?.phone ||
+                    crmDetails?.customerNumber ||
+                    ""
+                })
+              }
               onPressMessage={() => {
+                const msgPhone = crmDetails.phone || route?.params?.req?.phone || "";
                 dispatch(
                   setMessageModal({
                     show: true,
-                    customerNo: crmDetails.phone,
+                    customerNo: msgPhone,
                   })
                 );
                 navigationRef.current?.navigate("ChatSupport", {
@@ -323,7 +363,7 @@ const AddNewContact = ({ route }: any) => {
                 label="Name"
                 placeholder="Full Name"
                 placeholderTextColor={AppColor.textSecondary}
-                defaultValue={crmDetails?.fullName}
+                defaultValue={nameToShow}
                 onChangeText={(text) => {
                   setCrmDetails({ ...crmDetails, fullName: text });
                   setErrors((prevErrors: { fullName: any }) => ({
@@ -342,7 +382,7 @@ const AddNewContact = ({ route }: any) => {
                 label="Phone Number"
                 placeholder="Contact Number"
                 placeholderTextColor={AppColor.textSecondary}
-                value={crmDetails?.phone}
+                value={phoneToShow}
                 onChangeText={(text) => {
                   const numericText = text.replace(/[^0-9]/g, "");
 
@@ -555,7 +595,7 @@ const AddNewContact = ({ route }: any) => {
           </View>
           {isView && (
             <NotesComponent
-              request={route?.params?.req}
+              request={{ ...route?.params?.req, phone: route?.params?.req?.phone || crmDetails?.phone }}
               notes={crmDetails?.crmNotes}
               onRefresh={() => getCustomerSummary()}
               scrollToEnd={scrollToEnd}

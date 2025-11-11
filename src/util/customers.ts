@@ -110,6 +110,7 @@ export const getCrmDetail = async (request: any) => {
   const url = createURLWithParams("/crm/data", params);
 
   const data = await handleRequest(url);
+
   return data?.data?.crm;
 };
 export const getCrmStatus = async (request: any) => {
