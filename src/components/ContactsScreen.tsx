@@ -17,8 +17,8 @@ import { Icon } from "react-native-paper";
 import FontAwesome5 from "react-native-vector-icons/FontAwesome5";
 import { AppColor } from "../theme/AppColor";
 import { getAccessToken } from "../store/voice/accessToken";
-import { useDispatch } from "react-redux";
-import { Dispatch } from "../store/app";
+import { useDispatch, useSelector } from "react-redux";
+import { Dispatch, State } from "../store/app";
 import { type RecipientType } from "../store/voice/call";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../store/voice/call/outgoingCall";
 import { StackNavigationProp } from "../screens/types";
@@ -26,6 +26,8 @@ import { useNavigation } from "@react-navigation/native";
 import { showAlert } from "./Alert";
 import AppText from "./UI/AppText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCreateCallRecord } from "../screens/CallHistory/hooks/useCreateCallRecord";
+import { auth } from "../util/auth";
 
 export interface CallLog {
   id: string;
@@ -85,9 +87,38 @@ const ContactsScreen = () => {
   const dispatch = useDispatch<Dispatch>();
   const [isDisabled, setIsDisabled] = useState(false);
   const navigation = useNavigation<StackNavigationProp<"App">>();
+  const [crmDetails, setCrmDetails] = useState(null);
+  const userData = useSelector((state: State) => state.appUser.userData);
   // Track dialer usage to infer whether a call was made or canceled quickly
   const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
+  const createCallRecordAndDial = useCreateCallRecord({
+    contact: null,
+    userData,
+    crmDetails
+  });
+  // useEffect(() => {
+  //   const fetchCrmDetails = async () => {
+  //     try {
+  //       // Use your actual API endpoint and method
+  //       const response = await auth.getCrmPhoneDetailsProd({
+  //         clientId: userData?.clientId,
+  //         phone: userData?.phoneNumber,
+  //         dataType: "",
+  //         name: userData?.name,
+  //         blingNumber: userData?.phoneNumber || "",
+  //         combineCrm: false,
+  //         agentCombineCrm: false,
+  //         agentCombineIds: userData?.clientId,
+  //       });
+  //       const data = await response.json();
+  //       setCrmDetails(data); // Save to state
+  //     } catch (error) {
+  //       // console.error('Error fetching CRM details:', error);
+  //     }
+  //   };
+  //   fetchCrmDetails();
+  // }, [userData]);
 
   useEffect(() => {
     requestReadContactsPermission();
@@ -231,7 +262,7 @@ const ContactsScreen = () => {
   const toggleSelectContact = async (contact: any) => {
     const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
     const contactName = `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown";
-    
+
     if (_number && _number.length > 0) {
       // Create new call log entry
       const newCallId = `call-${Date.now()}`;

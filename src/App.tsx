@@ -24,8 +24,12 @@ import { OneSignal } from "react-native-onesignal";
 import { PERMISSIONS, request } from "react-native-permissions";
 import UserRepo from "./service/UserRepo";
 import { AppColor } from "./theme";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const deviceAPiLevel = Platform.Version;
+
+// Create a QueryClient instance
+const queryClient = new QueryClient();
 
 const App = () => {
   // useVoIP(); 
@@ -61,16 +65,18 @@ const App = () => {
     };
   }, []);
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: AppColor.white }}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <PaperProvider>
-          <StackNavigator />
-          <Toaster />
-          {/* <Busy /> */}
-          <QueueDialog />
-        </PaperProvider>
-      </SafeAreaView>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: AppColor.white }}>
+        <SafeAreaView style={{ flex: 1 }}>
+          <PaperProvider>
+            <StackNavigator />
+            <Toaster />
+            {/* <Busy /> */}
+            <QueueDialog />
+          </PaperProvider>
+        </SafeAreaView>
+      </GestureHandlerRootView>
+    </QueryClientProvider>
   );
 };
 

@@ -91,6 +91,7 @@ const CallDetails: React.FC = () => {
   }, [data]);
 
   const fetchCrmDetails = useCallback(async () => {
+
     if (data?.clientId && data?.customerNumber && data?.callType) {
       const response = await auth.getCrmPhoneDetails(
         data.clientId,

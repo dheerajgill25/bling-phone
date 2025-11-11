@@ -47,34 +47,33 @@ const colors = {
 const CustomerContainer: React.FC = ({ route }: any) => {
   const sort = route?.params?.filter;
   const isFocused = useIsFocused();
-const userData = useSelector((state: State) => state.appUser.userData);
+  const userData = useSelector((state: State) => state.appUser.userData);
   // State variables
   const [customerData, setCustomerData] = useState<any>(null);
   const [summaryData, setSummaryData] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
-const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const dataCache = useRef<{ tableData: any; summaryData: any }>({
     tableData: null,
     summaryData: null,
   });
 
-  const getTableData = useCallback(async () => { 
+  const getTableData = useCallback(async () => {
     setIsLoading(true);
     try {
       const [tableResponse, summaryResponse] = await Promise.all([
-         getCustomerTableData(
+        getCustomerTableData(
           currentPage,
           firstName.length > 1 ? firstName : "",
           sort,
-          userData // Pass userData here
+          userData
         ),
         getCrmSummary(userData),
       ]);
 
-      // Always update state
       setCustomerData({ ...tableResponse });
       setSummaryData({ ...summaryResponse?.data });
 
@@ -86,24 +85,24 @@ const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, firstName, sort,userData?.client?.id]);
+  }, [currentPage, firstName, sort, userData?.client?.id]);
 
   // Reset cache when filters change and fetch new data
   useEffect(() => {
     dataCache.current = { tableData: null, summaryData: null };
     getTableData();
-  }, [firstName, currentPage, sort, isFocused,userData?.client?.id]);
- 
+  }, [firstName, currentPage, sort, isFocused, userData?.client?.id]);
+
   const handleSearchInputChange = (text: string) => {
     setCurrentPage(0);
     setFirstName(text);
-      if (searchTimeoutRef.current) {
-    clearTimeout(searchTimeoutRef.current);
-  }
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
 
-  searchTimeoutRef.current = setTimeout(() => {
-    getTableData();
-  }, 800);
+    searchTimeoutRef.current = setTimeout(() => {
+      getTableData();
+    }, 800);
   };
 
   const memoizedSummary = useMemo(() => summaryData || {}, [summaryData]);

@@ -14,12 +14,16 @@ export const AppColor = {
   Charcoal: "#344054",
   darkJungleGreen: "#101828",
   ghostWhite: "#FAF9FF",
+  ghostWhiteTwo: "#F9F9F9",
   platinum: "#ECEDEF",
   darkpurple: "#A98DFA",
   greyBlue: "#A98DFA",
+  blueRYB: "#0037FF",
   blueTextLink: "#845DF4",
   black: "#000",
+  Gainsboro: "#DEDEDE",
   // Newly Added Colors
+  greenCall: "#00B65B",
   lightGrey: "#EAECF0",
   lightGray333: "#D3D3D3",
   grey333: "#333333",
@@ -28,6 +32,7 @@ export const AppColor = {
   lightBorder: "#dddddd",
   greyCCC: "#cccccc",
   lightSilver: "#D7D7D7",
+  lightSilvertwo: "#D9D9D9",
   slate600: "#6b7280",
   gray50: "#f8fafc",
   gray200: "#e2e8f0",
@@ -84,6 +89,7 @@ export const AppColor = {
   grayF8: "#F8F8F8",
   FlashWhite: "#f0f0f0",
   BrilliantAzure: "#2E90FA",
+  gray888F9A: "#888F9A",
 
   // Translucent variants
   purpleTranslucent: "#7C54F71A",
@@ -98,4 +104,7 @@ export const AppColor = {
   navyText: "#121C2D",
   redDark: "#D61F1F",
   BlueMagenta: "#4e3997",
+  BlueCrayola: "#2977F6",
+  SunsetOrange: "#FF5555",
+  RDCColor: "rgba(0,0,0,0.5)"
 };

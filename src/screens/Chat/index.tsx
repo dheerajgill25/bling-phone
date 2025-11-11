@@ -1,4 +1,4 @@
- 
+
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import {
@@ -22,7 +22,7 @@ import NewChatModal from "./NewChatModal";
 import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
-import { setHeaderData } from "../../store/ChatList"; 
+import { setHeaderData } from "../../store/ChatList";
 import { navigationRef } from "../../util/navigation";
 
 const Chat = () => {
@@ -30,7 +30,7 @@ const Chat = () => {
   const userData = useSelector((state: State) => state.appUser.userData);
   const chatList = useSelector(
     (state: State) => state?.chatListSlice?.chatListSlice
-  ); 
+  );
   const messageModal = useSelector(
     (state: State) => state?.appUser.messageModal
   );
@@ -45,16 +45,16 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
-  const navigation = useNavigation(); 
+  const navigation = useNavigation();
   const clientId = userData?.client?.id
-  const currentRoute = useRoute(); 
+  const currentRoute = useRoute();
 
   useEffect(() => {
     if (!isFocus && currentRoute) {
       setPreviousRoute(currentRoute.name);
     }
   }, [isFocus, currentRoute]);
- 
+
 
 
   useEffect(() => {
@@ -68,7 +68,7 @@ const Chat = () => {
       setSearchQuery("");
     }
   }, [isFocus, userData?.client?.id]);
- 
+
 
   useEffect(() => {
     if (messageModal?.show) {
@@ -90,8 +90,8 @@ const Chat = () => {
       );
     }
     return chatList;
-  }, [searchQuery, chatList]); 
-  
+  }, [searchQuery, chatList]);
+
   useEffect(() => {
     if (selectedNumber && filteredChatList?.length > 0) {
       const findIndex = filteredChatList?.findIndex(
@@ -175,15 +175,16 @@ const Chat = () => {
       <FlatList
         ref={flatListRef}
         data={filteredChatList || []}
-        renderItem={({ item }) => { 
-          return(
-          <ChatCompoment
-            data={item}
-            isAlready={isAlready}
-            selected={selectedNumber}
-          />
-        )}}
-        keyExtractor={(item,i) => `${i}-${item.id?.toString()}-chat`}
+        renderItem={({ item }) => {
+          return (
+            <ChatCompoment
+              data={item}
+              isAlready={isAlready}
+              selected={selectedNumber}
+            />
+          )
+        }}
+        keyExtractor={(item, i) => `${i}-${item.id?.toString()}-chat`}
         refreshControl={
           <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
         }

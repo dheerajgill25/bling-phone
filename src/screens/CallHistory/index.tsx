@@ -1,274 +1,277 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { View, FlatList, StyleSheet, TouchableOpacity, Alert, Linking, AppState } from "react-native";
-import { useDispatch, useSelector } from "react-redux";
-import AppText from "../../components/UI/AppText";
-import { AppColor } from "../../theme/AppColor";
-import { AppFontFamily } from "../../theme/AppFontFamily";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import { StackNavigationProp } from "../types";
-import { formatCallHistoryTime, formatPhoneNumber } from "../../util/behavior";
-import Icon from "react-native-vector-icons/Ionicons";
-import MatIcon from "react-native-vector-icons/MaterialIcons";
-import MatCIcon from "react-native-vector-icons/MaterialCommunityIcons";
-import { Dispatch, State } from "../../store/app";
-import { RecipientType } from "../../store/voice/call";
-import AppTextInput from "../../components/UI/AppTextInput";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { View, FlatList, RefreshControl } from 'react-native';
+import AppHeader from '../../components/AppHeader';
+import { AppColor } from '../../theme';
+import AppModalDesign from '../../components/AppModalDesign';
+import AppButton from '../../components/UI/AppButton';
+import FrameCallPhone from '../../../assets/Svgs/FrameCallPhone.svg';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { StackParamList } from '../types';
+import { defaultUrl } from '../../util/fetch';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LocalStorage } from '../../util/LocalStorage';
+import SearchDropdown from '../../components/SearchBar';
+import SkeletonItem from './Components/SkeletonItem';
+import { useSearchContacts } from './hooks/useSearchContacts';
+import { styles } from './hooks/styles';
+import { useCallHistory } from './hooks/useCallHistory';
+import { useSelector } from 'react-redux';
+import { State } from '../../store/app';
+import { CallRecordApi } from './types';
+import ContactItem from './Components/ContactItem';
+import { navigationRef } from '../../util/navigation';
 
-export interface CallLog {
-  id: string;
-  customerNumber: string;
-  customerName: string;
-  callType: string;
-  startTime: string;
-  endTime?: string;
-  duration?: number; // in seconds
-  callStatus?: "completed" | "no_call_made" | "pending";
-}
+type NavigationProp = NativeStackNavigationProp<StackParamList>;
 
-export const getCallTypeColor = (callType: string) => {
-  if (callType === "Missed Call" || callType === "reject_incoming_call") {
-    return AppColor.error;
-  } else if (callType === "incoming_call" || callType === "outgoing_call") {
-    return AppColor.Charcoal;
-  }
-  return AppColor.Charcoal;
-};
 
-const CallHistoryScreen = () => {
-  const navigation = useNavigation<StackNavigationProp>();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [callList, setCallList] = useState<CallLog[]>([]);
-  const [completedForms, setCompletedForms] = useState<Record<string, boolean>>({});
-  const [iconStatusMap, setIconStatusMap] = useState<Record<string, string>>({});
-  const dispatch = useDispatch<Dispatch>();
-  const isFocus = useIsFocused();
+type CallLog = CallRecordApi;
 
-  // Track when dialer is opened
-  const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
-  const [currentCallId, setCurrentCallId] = useState<string | null>(null);
+const CallHistory: React.FC = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [savedVisible, setSavedVisible] = useState(false);
+  const [callFilter, setCallFilter] = useState<
+    'all' | 'incoming_call' | 'Missed Call'
+  >('all');
+  const [listDataOverride, setListDataOverride] = useState<CallLog[] | null>(
+    null,
+  );
+  const [phoneLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const clientId = userData?.client?.id;
 
-  // Load call history from AsyncStorage
-  const loadCallHistory = async () => {
-    try {
-      const stored = await AsyncStorage.getItem("callHistory");
-      if (stored) {
-        const history = JSON.parse(stored);
-        setCallList(history);
-      }
-    } catch (error) {
-      console.error("Error loading call history:", error);
+  const getCallTypeApiValue = useCallback((filter: string) => {
+    switch (filter) {
+      case 'incoming_call':
+        return 'incoming_call';
+      case 'Missed Call':
+        return 'Missed Call';
+      default:
+        return '';
     }
-  };
+  }, []);
 
-  // Save call history to AsyncStorage
-  const saveCallHistory = async (history: CallLog[]) => {
-    try {
-      await AsyncStorage.setItem("callHistory", JSON.stringify(history));
-    } catch (error) {
-      console.error("Error saving call history:", error);
-    }
-  };
+  const {
+    data: callData,
+    loading: callHistoryLoading,
+    refetch: refetchCallHistory,
+  } = useCallHistory(getCallTypeApiValue(callFilter));
 
-  // Load completed forms status from AsyncStorage
-  const loadCompletedForms = async () => {
-    try {
-      const stored = await AsyncStorage.getItem("completedForms");
-      if (stored) {
-        setCompletedForms(JSON.parse(stored));
-      }
-    } catch (error) {
-      console.error("Error loading completed forms:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (isFocus) {
-      loadCallHistory();
-      loadCompletedForms();
-    }
-  }, [isFocus]);
-
-  // Monitor app state for detecting when user returns from dialer
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", async (nextAppState) => {
-      if (nextAppState === "active" && dialerOpenTime && currentCallId) {
-        // User returned from dialer
-        const timeSpent = Date.now() - dialerOpenTime;
-
-        // If user spent less than 3 seconds, assume no call was made
-        if (timeSpent < 3000) {
-          // Mark as no call made
-          const updatedList = callList.map((call) =>
-            call.id === currentCallId
-              ? { ...call, callStatus: "no_call_made" as const }
-              : call
-          );
-          setCallList(updatedList);
-          await saveCallHistory(updatedList);
-        } else {
-          // Assume call was completed
-          const endTime = new Date().toISOString();
-          const callStartTime = callList.find((c) => c.id === currentCallId)?.startTime;
-          const duration = callStartTime
-            ? Math.floor((new Date(endTime).getTime() - new Date(callStartTime).getTime()) / 1000)
-            : 0;
-
-          const updatedList = callList.map((call) =>
-            call.id === currentCallId
-              ? { ...call, callStatus: "completed" as const, endTime, duration }
-              : call
-          );
-          setCallList(updatedList);
-          await saveCallHistory(updatedList);
-        }
-
-        // Reset tracking
-        setDialerOpenTime(null);
-        setCurrentCallId(null);
-
-        // Navigate to EditCallInfo for this call
-        const callData = callList.find((c) => c.id === currentCallId);
-        if (callData) {
-          setTimeout(() => {
-            navigation.navigate("EditCallInfo", { data: callData });
-          }, 500);
-        }
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, [dialerOpenTime, currentCallId, callList]);
-
-  const onChangeSearch = (query: string) => {
-    setSearchQuery(query);
-    if (query.length > 2) {
-      const filteredData = callList.filter(
-        (ele) =>
-          String(ele.customerNumber).includes(query) ||
-          (ele.customerName &&
-            ele.customerName.toLowerCase().includes(query.toLowerCase()))
-      );
-      setCallList(filteredData || []);
-    } else {
-      loadCallHistory();
-    }
-  };
-
-  const handlePress = async (phoneNumber: string, name: string) => {
-    // Create new call log entry
-    const newCallId = `call-${Date.now()}`;
-    const newCall: CallLog = {
-      id: newCallId,
-      customerNumber: phoneNumber,
-      customerName: name || "Unknown",
-      callType: "outgoing_call",
-      startTime: new Date().toISOString(),
-      callStatus: "pending",
-    };
-
-    // Add to call history
-    const updatedHistory = [newCall, ...callList];
-    setCallList(updatedHistory);
-    await saveCallHistory(updatedHistory);
-
-    // Track dialer open time
-    setDialerOpenTime(Date.now());
-    setCurrentCallId(newCallId);
-
-    // Open dialer
-    const url = `tel:${phoneNumber}`;
-    Linking.openURL(url).catch((err: Error) => {
-      Alert.alert("Error", "Unable to open dial pad");
-      console.error("Dial pad error:", err);
-    });
-  };
-
-  const formatDuration = (seconds?: number): string => {
-    if (!seconds) return "00:00";
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const renderCallItem = ({ item }: { item: CallLog }) => (
-    <View style={style.row}>
-      <TouchableOpacity
-        onPress={() => handlePress(item.customerNumber, item.customerName)}
-        style={style.callDetails}
-      >
-        <View style={style.iconWrap}>
-          {item.callType === "Missed Call" && (
-            <MatIcon name="call-missed" size={20} color={getCallTypeColor(item.callType)} />
-          )}
-          {item.callType === "incoming_call" && (
-            <MatIcon name="call-received" size={20} color={getCallTypeColor(item.callType)} />
-          )}
-          {item.callType === "outgoing_call" && (
-            <MatIcon name="call-made" size={20} color={getCallTypeColor(item.callType)} />
-          )}
-          {item.callType === "Voicemail" && (
-            <MatCIcon name="voicemail" size={20} color={getCallTypeColor(item.callType)} />
-          )}
-        </View>
-        <View style={style.callDetailsWrap}>
-          {!!item.customerName && (
-            <AppText style={style.customerName} numberOfLines={1} ellipsizeMode="tail">
-              {item.customerName}
-            </AppText>
-          )}
-          <AppText style={style.phoneNumber}>{formatPhoneNumber(item.customerNumber)}</AppText>
-          {/* {item.duration !== undefined && (
-            <AppText style={style.duration}>Duration: {formatDuration(item.duration)}</AppText>
-          )} */}
-        </View>
-      </TouchableOpacity>
-
-      <View style={style.timeAndActionGroup}>
-        <View style={style.timeContainer}>
-          <AppText style={style.time}>{formatCallHistoryTime(item.startTime)}</AppText>
-        </View>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("EditCallInfo", { data: item })}
-          style={style.actionIcon}
-          activeOpacity={0.7}
-        >
-          {item.callStatus === "no_call_made" ? (
-            <Icon name="close-circle-outline" size={26} color={AppColor.error} />
-          ) : completedForms[item.id] ? (
-            <Icon name="information-circle-outline" size={26} color={AppColor.primary} />
-          ) : (
-            <Icon name="create-outline" size={26} color={AppColor.Charcoal} />
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
+  useFocusEffect(
+    useCallback(() => {
+      refetchCallHistory?.();
+    }, [refetchCallHistory]),
   );
 
-  const memoizedCallList = useMemo(() => callList, [callList]);
+
+  const [mergedData, setMergedData] = useState<CallLog[]>(callData);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  useEffect(() => {
+    const mergeLocalStorageData = async () => {
+      try {
+        const allKeys = await LocalStorage.getAllKeys();
+        const callRecordKeys = allKeys.filter(key =>
+          key.startsWith('call_record_'),
+        );
+
+        const localStorageRecords = await LocalStorage.multiGet(callRecordKeys);
+
+        const localRecords: CallLog[] = localStorageRecords
+          .map(entry => {
+            if (!entry || !entry[1]) return null;
+            const value = entry[1];
+            try {
+              const parsed =
+                typeof value === 'string' ? JSON.parse(value) : value;
+              // Only include records that were added by clicking (addedByClick: true)
+              if (parsed.addedByClick === true) {
+                return {
+                  callType: parsed.callType || 'outgoing_call',
+                  checked: parsed.checked || false,
+                  clientId: parsed.clientId,
+                  conferenceId: parsed.conferenceId,
+                  customerName: parsed.customerName,
+                  customerNumber: parsed.customerNumber,
+                  endTime: parsed.endTime || '',
+                  operatorId: parsed.operatorId,
+                  recordUrl: parsed.recordUrl || null,
+                  startTime: parsed.startTime,
+                  toNumber: parsed.toNumber || parsed.customerNumber,
+                } as CallLog;
+              }
+              return null;
+            } catch (e) {
+              console.error('Error parsing local storage record:', e);
+              return null;
+            }
+          })
+          .filter((record): record is CallLog => record !== null);
+
+        // Merge with API data, avoiding duplicates by conferenceId
+        const apiConferenceIds = new Set(
+          callData.map(item => item.conferenceId),
+        );
+        const uniqueLocalRecords = localRecords.filter(
+          record => !apiConferenceIds.has(record.conferenceId),
+        );
+
+        // Combine and sort by startTime (newest first)
+        const combined = [...callData, ...uniqueLocalRecords].sort((a, b) => {
+          const dateA = new Date(a.startTime).getTime();
+          const dateB = new Date(b.startTime).getTime();
+          return dateB - dateA;
+        });
+
+        setMergedData(combined);
+      } catch (error) {
+        console.error('Error merging local storage data:', error);
+        setMergedData(callData);
+      }
+    };
+
+    if (!callHistoryLoading && callData.length >= 0) {
+      mergeLocalStorageData();
+    }
+  }, [callData, callHistoryLoading, refreshTrigger]);
+
+  useFocusEffect(
+    useCallback(() => {
+      setRefreshTrigger(prev => prev + 1);
+    }, []),
+  );
+
+  const flatListData: CallLog[] = listDataOverride ?? mergedData;
+
+  const navigation = useNavigation<NavigationProp>();
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refetchCallHistory?.();
+    setRefreshing(false);
+  };
+
+  // using custom search hook
+  const {
+    searchLoading,
+    filteredContacts,
+    dropdownVisible,
+    setDropdownVisible,
+    handleSearch,
+  } = useSearchContacts();
+
+  const handleAddContact = () => {
+    //@ts-ignore
+    navigationRef.navigate("AddNewContact")
+  };
+
+  const listData = useMemo(() => (
+    callHistoryLoading || phoneLoading
+      ? Array.from({ length: 8 }).map((_, idx) => ({ __key: `s-${idx}` }))
+      : callFilter === 'all'
+        ? flatListData
+        : flatListData.filter(item => item.callType === callFilter)
+  ), [callHistoryLoading, phoneLoading, callFilter, flatListData]);
+
+  const renderItem = useCallback(({ item }: { item: any }) => (
+    callHistoryLoading || phoneLoading ? (
+      <SkeletonItem />
+    ) : (
+      <ContactItem
+        contact={item as CallLog}
+        onCallRecordCreated={refetchCallHistory}
+      />
+    )
+  ), [callHistoryLoading, phoneLoading, refetchCallHistory]);
 
   return (
-    <View style={style.container}>
-      <AppTextInput
-        placeholder="Search"
-        value={searchQuery}
-        onChangeText={onChangeSearch}
-        style={style.textInput}
-      />
+    <View style={styles.container}>
+      <View style={styles.content}>
+        <SearchDropdown
+          data={filteredContacts}
+          searchQuery={searchQuery}
+          onChangeSearch={(query: string) => {
+            setSearchQuery(query);
+            handleSearch(query);
+          }}
+          onSelect={contact => {
+            // console.log('Selected contact:', contact);
+            setDropdownVisible(false);
+            navigationRef.navigate("AddNewContact", {
+              req: { isView: true, ...contact },
+            });
+          }}
+          onAddContact={handleAddContact}
+          onDropdownVisibleChange={setDropdownVisible}
+          loading={searchLoading}
+          onPress={() => setSavedVisible(true)}
+        />
+      </View>
+
       <FlatList
-        data={memoizedCallList}
-        keyExtractor={(item) => item.id.toString()}
-        bounces={false}
+        data={listData}
+        scrollEnabled
+        renderItem={renderItem}
+        keyExtractor={(item, index) => index.toString()}
         showsVerticalScrollIndicator={false}
-        renderItem={renderCallItem}
-        ListEmptyComponent={
-          <View style={style.noResult}>
-            <AppText style={style.noResultText}>No Results</AppText>
-            <AppText style={style.noResultTextDescription}>
-              There were no results found.
-            </AppText>
+        contentContainerStyle={styles.contentContainer}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[AppColor.gray400]}
+            tintColor={AppColor.gray400}
+          />
+        }
+        removeClippedSubviews
+        windowSize={7}
+        initialNumToRender={12}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={50}
+      />
+
+      <AppModalDesign
+        visible={savedVisible}
+        SvgIcon={FrameCallPhone}
+        imageHeight={85}
+        imageWidth={85}
+        message="Call alert"
+        onRequestClose={() => setSavedVisible(false)}
+        buttons={
+          <View style={{ gap: 10 }}>
+            <AppButton
+              label="Incoming calls"
+              variant="outline"
+              onPress={() => {
+                setCallFilter('incoming_call');
+                setSavedVisible(false);
+              }}
+              buttonStyle={styles.blueOutline}
+              style={{ borderColor: AppColor.blueRYB }}
+              width="100%"
+              leftIconColor={AppColor.blueRYB}
+              leftImageSource={require('../../../assets/icons/incomingCallIcon2.png')}
+            />
+            <AppButton
+              label="Missed calls"
+              variant="fill"
+              onPress={() => {
+                setCallFilter('Missed Call');
+                setSavedVisible(false);
+              }}
+              buttonStyle={styles.secondry}
+              width="100%"
+              textStyle={{ color: AppColor.white }}
+              leftImageSource={require('../../../assets/icons/missedCallIcon.png')}
+              leftIconColor={AppColor.white}
+            />
           </View>
         }
       />
@@ -276,92 +279,4 @@ const CallHistoryScreen = () => {
   );
 };
 
-export default CallHistoryScreen;
-
-const style = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    backgroundColor: AppColor.white,
-  },
-  textInput: {
-    color: AppColor.black,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 15,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: AppColor.lightBorder,
-  },
-  timeAndActionGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-  },
-  timeContainer: {
-    width: 70,
-  },
-  time: {
-    fontSize: 12,
-    color: AppColor.Charcoal,
-    fontFamily: AppFontFamily.INTER_REGULAR,
-  },
-  callDetails: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  customerName: {
-    fontSize: 16,
-    fontFamily: AppFontFamily.INTER_MEDIUM,
-    color: AppColor.Charcoal,
-    marginBottom: 2,
-    width: 185,
-  },
-  phoneNumber: {
-    fontSize: 14,
-    color: AppColor.Charcoal,
-    fontFamily: AppFontFamily.INTER_REGULAR,
-  },
-  duration: {
-    fontSize: 12,
-    color: AppColor.primary,
-    fontFamily: AppFontFamily.INTER_REGULAR,
-    marginTop: 2,
-  },
-  actionIcon: {
-    padding: 5,
-  },
-  iconWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  callDetailsWrap: {
-    flexDirection: "column",
-    gap: 2,
-  },
-  noResult: {
-    flex: 1,
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 5,
-    marginTop: 50,
-  },
-  noResultText: {
-    fontSize: 16,
-    color: AppColor.Charcoal,
-    fontFamily: AppFontFamily.INTER_MEDIUM,
-  },
-  noResultTextDescription: {
-    fontSize: 13,
-    color: AppColor.Charcoal,
-    fontFamily: AppFontFamily.INTER_REGULAR,
-  },
-});
+export default CallHistory;

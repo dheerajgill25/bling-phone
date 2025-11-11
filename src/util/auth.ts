@@ -955,20 +955,85 @@ export function initializeAuth() {
       console.log("error in post error", error);
     }
   };
+  const sanitizePhone = (value: string) =>
+    String(value || "").trim().replace(/\s+/g, "").replace(/\+/g, "");
+
   const getCrmPhoneDetails = async (
     clientId: string,
     phone: string,
     dataType: string
   ) => {
-    const params = _paramsToString({ clientId, phone, dataType });
+    const cleanPhone = sanitizePhone(phone);
+    const cleanDataType = String(dataType || "").trim();
+    const params = _paramsToString({
+      clientId,
+      phone: cleanPhone,
+      dataType: cleanDataType,
+    });
+
     const data = await fetch(`${defaultUrl}/crm/phone?${params}`, {
       method: "GET",
     });
+
     if (data && data.status == 502) {
       throw new Error("502 Bad Gateway Error");
     }
     const res = await data.json();
     return res?.data;
+  };
+
+  const getCrmPhoneDetailsProd = async ({
+    clientId,
+    phone,
+    dataType,
+    name,
+    blingNumber,
+    combineCrm,
+    agentCombineCrm,
+    agentCombineIds,
+  }: {
+    clientId: string | number;
+    phone: string | number;
+    dataType?: string;
+    name?: string;
+    blingNumber?: string;
+    combineCrm?: boolean;
+    agentCombineCrm?: boolean;
+    agentCombineIds?: string | number;
+  }) => {
+    const params = new URLSearchParams({
+      clientId: String(clientId),
+      phone: sanitizePhone(String(phone)),
+      dataType: dataType ? String(dataType).trim() : "",
+      name: name ? String(name).trim() : "",
+      blingNumber: blingNumber || "13476869515",
+      combineCrm: String(combineCrm ?? false),
+      agentCombineCrm: String(agentCombineCrm ?? false),
+      agentCombineIds:
+        agentCombineIds !== undefined
+          ? String(agentCombineIds)
+          : String(clientId),
+    }).toString();
+
+    const response = await fetch(
+      `https://www.bling-center.com/crm/phone?${params}`,
+      {
+        method: "GET",
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `CRM phone lookup failed (${response.status}): ${errorText.slice(
+          0,
+          200
+        )}`
+      );
+    }
+
+    const json = await response.json();
+    return json?.data ?? json;
   };
   const getRecording = async (clientId: string, confId: string) => {
     const data = await fetch(
@@ -1009,6 +1074,7 @@ export function initializeAuth() {
     getCrmContacts,
     endCall,
     getCrmPhoneDetails,
+    getCrmPhoneDetailsProd,
     getRecording,
     registerIosToken,
     forgotPassword,

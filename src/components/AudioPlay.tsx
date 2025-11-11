@@ -50,7 +50,7 @@ const AudioPlayer = ({ url }: { url: string }) => {
     <View style={styles.container}>
       <TouchableOpacity
         style={styles.playBtn}
-        // onPress={playPause}
+      // onPress={playPause}
       >
         <Ionicons
           name={playing ? "ios-pause-outline" : "ios-play-outline"}

@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -8,6 +8,7 @@ import {
   DrawerHeaderProps,
   DrawerNavigationOptions,
 } from "@react-navigation/drawer";
+import * as RNLocalize from "react-native-localize";
 import ActiveCall from "./ActiveCall";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";
@@ -53,6 +54,7 @@ const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
 const DrawerContainer = () => {
+  const [country, setCountry] = useState("PH");
   const icons = useMemo(
     () => ({
       home: require("../../assets/icons/home.png"),
@@ -63,6 +65,14 @@ const DrawerContainer = () => {
     }),
     []
   );
+  useEffect(() => {
+    const code = RNLocalize.getCountry(); // 'PH' for Philippines, 'IN' for India, etc.
+    // setCountry(code);
+    console.log("code", code);
+
+  }, []);
+  const isPhilippines = country === "PH" || "PHL";
+
   const Header = memo((props: DrawerHeaderProps) => {
     return <AppHeader {...props} />;
   });
@@ -93,159 +103,236 @@ const DrawerContainer = () => {
       drawerContent={(props: DrawerContentComponentProps) => (
         <DrawerContent {...props} />
       )}
+      initialRouteName={isPhilippines ? "Call History" : "App"}
     >
-      {/* <Drawer.Screen
-        name="App"
-        options={
-          {
-            ...commonScreenOptions,
-            headerShown: true,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
+      {isPhilippines ? <>
+        <Drawer.Screen
+          name="Call History"
+          component={CallHistoryScreen}
+          options={
+            {
+              ...commonScreenOptions,
+              header: (props: DrawerHeaderProps) => <Header {...props} />,
+              drawerLabel: () =>
+                (
+                  <AppText style={style.logoutText}>Call history</AppText>
+                ) as React.ReactNode,
+              drawerIcon: () =>
+                (
+                  <Image source={icons.history} style={styles.icon} />
+                ) as React.ReactNode,
+              headerTitle: "Call History",
+            } as DrawerNavigationOptions
+          }
+        />
+        <Drawer.Screen
+          name="Call"
+          component={ActiveCall}
+          options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+        />
+        <Drawer.Screen
+          name="Incoming Call"
+          component={CallInvite}
+          options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+        />
+        <Drawer.Screen
+          name="ChatDetails"
+          component={ChatSupport}
+          options={{
+            header: (props) => <Header {...props} />,
+            title: undefined,
+            drawerItemStyle: { display: "none" },
+          }}
+        />
+        <Drawer.Screen
+          name="Contacts"
+          component={Contacts}
+          options={
+            {
+              ...commonScreenOptions,
+              header: (props: DrawerHeaderProps) => <Header {...props} />,
+              drawerLabel: () =>
+                (
+                  <AppText style={style.logoutText}>Contacts</AppText>
+                ) as React.ReactNode,
+              drawerIcon: () =>
+                (
+                  <MatIcon name="contacts" size={20} color="white" />
+                ) as React.ReactNode,
+              headerTitle: "Contacts",
+            } as DrawerNavigationOptions
+          }
+        />
+        <Drawer.Screen
+          name="Customers"
+          component={CustomerContainer}
+          options={
+            {
+              ...commonScreenOptions,
+              header: (props: DrawerHeaderProps) => <Header {...props} />,
+              drawerLabel: () =>
+                (
+                  <AppText style={style.logoutText}>Customers</AppText>
+                ) as React.ReactNode,
+              drawerIcon: () =>
+                (
+                  <Image source={icons.users} style={styles.icon} />
+                ) as React.ReactNode,
+              headerTitle: "Customers",
+            } as DrawerNavigationOptions
+          }
+        />
+        <Drawer.Screen
+          name="TicketList"
+          component={TicketList}
+          options={{
+            header: (props) => <Header {...props} />,
             drawerLabel: () =>
               (
-                <AppText style={style.logoutText}>DialPad</AppText>
+                <AppText style={style.logoutText}>Tickets</AppText>
               ) as React.ReactNode,
             drawerIcon: () =>
               (
-                <MatIcon name="dialpad" size={20} color="white" />
+                <IonIcon size={20} name="ticket-outline" color="white" />
               ) as React.ReactNode,
-            headerTitle: "Home",
-          } as DrawerNavigationOptions
-        }
-        component={Dialer}
-      /> */}
-      <Drawer.Screen
-        name="Call History"
-        component={CallHistoryScreen}
-        options={
-          {
-            ...commonScreenOptions,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
-            drawerLabel: () =>
-              (
-                <AppText style={style.logoutText}>Call history</AppText>
-              ) as React.ReactNode,
-            drawerIcon: () =>
-              (
-                <Image source={icons.history} style={styles.icon} />
-              ) as React.ReactNode,
-            headerTitle: "Call History",
-          } as DrawerNavigationOptions
-        }
-      />
-      <Drawer.Screen
-        name="Call"
-        component={ActiveCall}
-        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
-      />
-      <Drawer.Screen
-        name="Incoming Call"
-        component={CallInvite}
-        options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
-      />
-      <Drawer.Screen
-        name="ChatDetails"
-        component={ChatSupport}
-        options={{
-          header: (props) => <Header {...props} />,
-          title: undefined,
-          drawerItemStyle: { display: "none" },
-        }}
-      />
-      {/* <Drawer.Screen
-        name="Call History"
-        component={CallHistoryScreen}
-        options={
-          {
-            ...commonScreenOptions,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
-            drawerLabel: () =>
-              (
-                <AppText style={style.logoutText}>Call history</AppText>
-              ) as React.ReactNode,
-            drawerIcon: () =>
-              (
-                <Image source={icons.history} style={styles.icon} />
-              ) as React.ReactNode,
-            headerTitle: "Call History",
-          } as DrawerNavigationOptions
-        }
-      /> */}
+            headerTitle: "Ticket List",
+          }}
+        /></>
+        : <>
+          <Drawer.Screen
+            name="App"
+            options={
+              {
+                ...commonScreenOptions,
+                headerShown: true,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>DialPad</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <MatIcon name="dialpad" size={20} color="white" />
+                  ) as React.ReactNode,
+                headerTitle: "Home",
+              } as DrawerNavigationOptions
+            }
+            component={Dialer}
+          />
+          <Drawer.Screen
+            name="Call"
+            component={ActiveCall}
+            options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+          />
+          <Drawer.Screen
+            name="Incoming Call"
+            component={CallInvite}
+            options={{ headerShown: false, drawerItemStyle: { display: "none" } }}
+          />
+          <Drawer.Screen
+            name="ChatDetails"
+            component={ChatSupport}
+            options={{
+              header: (props) => <Header {...props} />,
+              title: undefined,
+              drawerItemStyle: { display: "none" },
+            }}
+          />
+          <Drawer.Screen
+            name="Call History"
+            component={CallHistoryScreen}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Call history</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <Image source={icons.history} style={styles.icon} />
+                  ) as React.ReactNode,
+                headerTitle: "Call History",
+              } as DrawerNavigationOptions
+            }
+          />
 
-      <Drawer.Screen
-        name="Contacts"
-        component={Contacts}
-        options={
-          {
-            ...commonScreenOptions,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
-            drawerLabel: () =>
-              (
-                <AppText style={style.logoutText}>Contacts</AppText>
-              ) as React.ReactNode,
-            drawerIcon: () =>
-              (
-                <MatIcon name="contacts" size={20} color="white" />
-              ) as React.ReactNode,
-            headerTitle: "Contacts",
-          } as DrawerNavigationOptions
-        }
-      />
-      {/* <Drawer.Screen
-        name="ChatSupport"
-        component={Chat}
-        options={
-          {
-            ...commonScreenOptions,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
-            drawerLabel: () =>
-              (
-                <AppText style={style.logoutText}>Messages</AppText>
-              ) as React.ReactNode,
-            drawerIcon: () =>
-              (
-                <Image source={icons.messages} style={styles.icon} />
-              ) as React.ReactNode,
-            headerTitle: "Messages",
-          } as DrawerNavigationOptions
-        }
-      /> */}
-      <Drawer.Screen
-        name="Customers"
-        component={CustomerContainer}
-        options={
-          {
-            ...commonScreenOptions,
-            header: (props: DrawerHeaderProps) => <Header {...props} />,
-            drawerLabel: () =>
-              (
-                <AppText style={style.logoutText}>Customers</AppText>
-              ) as React.ReactNode,
-            drawerIcon: () =>
-              (
-                <Image source={icons.users} style={styles.icon} />
-              ) as React.ReactNode,
-            headerTitle: "Customers",
-          } as DrawerNavigationOptions
-        }
-      />
-      <Drawer.Screen
-        name="TicketList"
-        component={TicketList}
-        options={{
-          header: (props) => <Header {...props} />,
-          drawerLabel: () =>
-            (
-              <AppText style={style.logoutText}>Tickets</AppText>
-            ) as React.ReactNode,
-          drawerIcon: () =>
-            (
-              <IonIcon size={20} name="ticket-outline" color="white" />
-            ) as React.ReactNode,
-          headerTitle: "Ticket List",
-        }}
-      />
-    </Drawer.Navigator>
+          <Drawer.Screen
+            name="Contacts"
+            component={Contacts}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Contacts</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <MatIcon name="contacts" size={20} color="white" />
+                  ) as React.ReactNode,
+                headerTitle: "Contacts",
+              } as DrawerNavigationOptions
+            }
+          />
+          <Drawer.Screen
+            name="ChatSupport"
+            component={Chat}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Messages</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <Image source={icons.messages} style={styles.icon} />
+                  ) as React.ReactNode,
+                headerTitle: "Messages",
+              } as DrawerNavigationOptions
+            }
+          />
+          <Drawer.Screen
+            name="Customers"
+            component={CustomerContainer}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Customers</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <Image source={icons.users} style={styles.icon} />
+                  ) as React.ReactNode,
+                headerTitle: "Customers",
+              } as DrawerNavigationOptions
+            }
+          />
+          <Drawer.Screen
+            name="TicketList"
+            component={TicketList}
+            options={{
+              header: (props) => <Header {...props} />,
+              drawerLabel: () =>
+                (
+                  <AppText style={style.logoutText}>Tickets</AppText>
+                ) as React.ReactNode,
+              drawerIcon: () =>
+                (
+                  <IonIcon size={20} name="ticket-outline" color="white" />
+                ) as React.ReactNode,
+              headerTitle: "Ticket List",
+            }}
+          /></>}
+
+    </Drawer.Navigator >
   );
 };
 
