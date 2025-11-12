@@ -49,6 +49,7 @@ export const loginAndRegister = createTypedAsyncThunk<
   async (params, { dispatch, rejectWithValue }) => {
     dispatch(clearOriginalUserData());
     const loginActionResult = await dispatch(login(params));
+    console.log(loginActionResult, "loginActionResult");
     if (login.rejected.match(loginActionResult)) {
       await dispatch(logout());
       return rejectWithValue({ reason: "LOGIN_REJECTED" });
