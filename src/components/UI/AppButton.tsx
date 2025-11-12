@@ -1,11 +1,9 @@
 import React from "react";
 import {
   TouchableOpacity,
-  Text,
   ViewStyle,
   TextStyle,
   StyleSheet,
-  TouchableOpacityProps,
   ActivityIndicator,
   Image,
   View,
@@ -13,18 +11,19 @@ import {
 import AppText from "./AppText";
 import { AppColor } from "../../theme/AppColor";
 
-interface AppButtonProps extends TouchableOpacityProps {
+interface AppButtonProps {
   label: string;
   onPress?: () => void;
   variant?: "fill" | "outline";
   buttonStyle?: ViewStyle;
   textStyle?: TextStyle;
   loading?: boolean;
-  width?: string;
+  width?: string | number;
   height?: string | number;
   leftIconColor?: string;
   leftImageSource?: any;
   leftSvg?: any;
+  disabled?: boolean;
 }
 
 const AppButton: React.FC<AppButtonProps> = ({
@@ -33,19 +32,20 @@ const AppButton: React.FC<AppButtonProps> = ({
   variant = "fill",
   buttonStyle,
   textStyle,
-  width,
+  width = "100%",
   height,
   leftIconColor = AppColor.white,
   leftImageSource,
   leftSvg,
-  loading = false, // Default loading is false
-  ...props
+  loading = false,
+  disabled = false,
 }) => {
-  const buttonColor = variant === "fill" ? AppColor.primary : "transparent";
-  const textColor = variant === "fill" ? AppColor.white : AppColor.primary;
+  const isOutline = variant === "outline";
+  const buttonColor = isOutline ? "transparent" : AppColor.primary;
+  const textColor = isOutline ? AppColor.primary : AppColor.white;
+
   const IconView = () => {
-    if (leftSvg)
-      return <View style={{ marginRight: 8 }}>{leftSvg}</View>;
+    if (leftSvg) return <View style={{ marginRight: 8 }}>{leftSvg}</View>;
     if (leftImageSource)
       return (
         <Image
@@ -61,23 +61,36 @@ const AppButton: React.FC<AppButtonProps> = ({
       );
     return null;
   };
+
   return (
     <TouchableOpacity
-      {...props}
-      style={[styles.button, { backgroundColor: buttonColor, width: width ? width : '100%', height: height && height } as ViewStyle, buttonStyle]}
-      onPress={() => (onPress && !loading ? onPress() : null)}
-      disabled={loading}
+      style={[
+        styles.button,
+        {
+          backgroundColor: buttonColor,
+          borderColor: AppColor.primary,
+          borderWidth: isOutline ? 1.5 : 0,
+          width: width as ViewStyle["width"],
+          height: height as ViewStyle["height"],
+          opacity: disabled ? 0.6 : 1,
+        } as ViewStyle,
+        buttonStyle,
+      ]}
+      onPress={() => (onPress && !loading && !disabled ? onPress() : null)}
+      disabled={loading || disabled}
     >
       {loading ? (
         <ActivityIndicator size="small" color={textColor} />
       ) : (
-        // 
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={styles.row}>
           <IconView />
-          <AppText style={{ color: textColor, ...textStyle }}>{label}</AppText>
-          {/* <Text style={[styles.text, { color: getTextColor() }, textStyle]}>
-          {title}
-        </Text> */}
+          <AppText
+            style={[{ color: textColor }, textStyle].filter(
+              (s) => s !== undefined
+            )}
+          >
+            {label}
+          </AppText>
         </View>
       )}
     </TouchableOpacity>
@@ -90,8 +103,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: "center",
-    marginVertical: 5,
     justifyContent: "center",
+    marginVertical: 5,
+    flexDirection: "row",
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
   },
 });
 
