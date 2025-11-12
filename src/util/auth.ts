@@ -1014,9 +1014,10 @@ export function initializeAuth() {
           ? String(agentCombineIds)
           : String(clientId),
     }).toString();
+    console.log("params", params);
 
     const response = await fetch(
-      `https://www.bling-center.com/crm/phone?${params}`,
+      `${defaultUrl}/crm/phone?${params}`,
       {
         method: "GET",
       }

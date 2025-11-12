@@ -56,4 +56,12 @@ export const LocalStorage = {
             return [];
         }
     },
+    multiRemove: async (keys: string[]) => {
+        try {
+            return await AsyncStorage.multiRemove(keys);
+        } catch (e) {
+            console.error('Error getting multiple items:', e);
+            return [];
+        }
+    },
 };

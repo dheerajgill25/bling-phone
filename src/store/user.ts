@@ -119,6 +119,11 @@ export const logout = createTypedAsyncThunk<
     const _user = await AsyncStorage.getItem("loggedInUser");
     const userData = JSON.parse(String(_user));
     const userId = userData?.userId as string;
+    const allKeys = await AsyncStorage.getAllKeys();
+    const callRecordKeys = allKeys.filter(key =>
+      key.startsWith('call_record_'),
+    );
+    console.log("callRecordKeys", callRecordKeys);
     await settlePromise(auth.verifyPlayerIdLogout());
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");
@@ -127,6 +132,7 @@ export const logout = createTypedAsyncThunk<
     await AsyncStorage.removeItem("profileData");
     await AsyncStorage.removeItem("completeUserData");
     await AsyncStorage.removeItem("payload");
+    await AsyncStorage.multiRemove(callRecordKeys);
     await AsyncStorage.clear;
     dispatch(setAppUserToken(undefined));
     dispatch(setUserData(undefined));

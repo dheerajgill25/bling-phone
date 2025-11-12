@@ -71,6 +71,7 @@ const CallHistory: React.FC = () => {
     loading: callHistoryLoading,
     refetch: refetchCallHistory,
   } = useCallHistory(getCallTypeApiValue(callFilter));
+  console.log("callData", JSON.stringify(callData));
 
   // useFocusEffect(
   //   useCallback(() => {
@@ -81,76 +82,77 @@ const CallHistory: React.FC = () => {
     setSearchQuery('');
     setDropdownVisible(false);
   }, [setDropdownVisible])
-  // Remove the previous useEffect that just setSearchQuery('')
 
   const [mergedData, setMergedData] = useState<CallLog[]>(callData);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   useEffect(() => {
-    const mergeLocalStorageData = async () => {
-      try {
-        const allKeys = await LocalStorage.getAllKeys();
-        const callRecordKeys = allKeys.filter(key =>
-          key.startsWith('call_record_'),
-        );
+    // const mergeLocalStorageData = async () => {
+    //   try {
+    //     const allKeys = await LocalStorage.getAllKeys();
+    //     const callRecordKeys = allKeys.filter(key =>
+    //       key.startsWith('call_record_'),
+    //     );
+    //     console.log("callRecordKeys", callRecordKeys);
 
-        const localStorageRecords = await LocalStorage.multiGet(callRecordKeys);
+    //     const localStorageRecords = await LocalStorage.multiGet(callRecordKeys);
 
-        const localRecords: CallLog[] = localStorageRecords
-          .map(entry => {
-            if (!entry || !entry[1]) return null;
-            const value = entry[1];
-            try {
-              const parsed =
-                typeof value === 'string' ? JSON.parse(value) : value;
-              // Only include records that were added by clicking (addedByClick: true)
-              if (parsed.addedByClick === true) {
-                return {
-                  callType: parsed.callType || 'outgoing_call',
-                  checked: parsed.checked || false,
-                  clientId: parsed.clientId,
-                  conferenceId: parsed.conferenceId,
-                  customerName: parsed.customerName,
-                  customerNumber: parsed.customerNumber,
-                  endTime: parsed.endTime || '',
-                  operatorId: parsed.operatorId,
-                  recordUrl: parsed.recordUrl || null,
-                  startTime: parsed.startTime,
-                  toNumber: parsed.toNumber || parsed.customerNumber,
-                } as CallLog;
-              }
-              return null;
-            } catch (e) {
-              console.error('Error parsing local storage record:', e);
-              return null;
-            }
-          })
-          .filter((record): record is CallLog => record !== null);
+    //     const localRecords: CallLog[] = localStorageRecords
+    //       .map(entry => {
+    //         if (!entry || !entry[1]) return null;
+    //         const value = entry[1];
+    //         try {
+    //           const parsed =
+    //             typeof value === 'string' ? JSON.parse(value) : value;
+    //           // Only include records that were added by clicking (addedByClick: true)
+    //           if (parsed.addedByClick === true) {
+    //             return {
+    //               callType: parsed.callType || 'outgoing_call',
+    //               checked: parsed.checked || false,
+    //               clientId: parsed.clientId,
+    //               conferenceId: parsed.conferenceId,
+    //               customerName: parsed.customerName,
+    //               customerNumber: parsed.customerNumber,
+    //               endTime: parsed.endTime || '',
+    //               operatorId: parsed.operatorId,
+    //               recordUrl: parsed.recordUrl || null,
+    //               startTime: parsed.startTime,
+    //               toNumber: parsed.toNumber || parsed.customerNumber,
+    //             } as CallLog;
+    //           }
+    //           return null;
+    //         } catch (e) {
+    //           console.error('Error parsing local storage record:', e);
+    //           return null;
+    //         }
+    //       })
+    //       .filter((record): record is CallLog => record !== null);
 
-        // Merge with API data, avoiding duplicates by conferenceId
-        const apiConferenceIds = new Set(
-          callData.map(item => item.conferenceId),
-        );
-        const uniqueLocalRecords = localRecords.filter(
-          record => !apiConferenceIds.has(record.conferenceId),
-        );
+    //     const apiConferenceIds = new Set(
+    //       callData.map(item => item.conferenceId),
+    //     );
+    //     const uniqueLocalRecords = localRecords.filter(
+    //       record => !apiConferenceIds.has(record.conferenceId),
+    //     );
 
-        // Combine and sort by startTime (newest first)
-        const combined = [...callData, ...uniqueLocalRecords].sort((a, b) => {
-          const dateA = new Date(a.startTime).getTime();
-          const dateB = new Date(b.startTime).getTime();
-          return dateB - dateA;
-        });
+    //     const combined = [...callData, ...uniqueLocalRecords].sort((a, b) => {
+    //       const dateA = new Date(a.startTime).getTime();
+    //       const dateB = new Date(b.startTime).getTime();
+    //       return dateB - dateA;
+    //     });
 
-        setMergedData(combined);
-      } catch (error) {
-        console.error('Error merging local storage data:', error);
-        setMergedData(callData);
-      }
-    };
+    //     setMergedData(combined);
+    //   } catch (error) {
+    //     console.error('Error merging local storage data:', error);
+    //     setMergedData(callData);
+    //   }
+    // };
 
-    if (!callHistoryLoading && callData.length >= 0) {
-      mergeLocalStorageData();
+    // if (!callHistoryLoading && callData.length >= 0) {
+    //   mergeLocalStorageData();
+    // }
+    if (callData) {
+      setMergedData(callData)
     }
   }, [callData, callHistoryLoading, refreshTrigger]);
 

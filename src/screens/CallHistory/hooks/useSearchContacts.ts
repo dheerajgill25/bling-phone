@@ -1,11 +1,16 @@
 import { useState, useRef } from 'react';
 import { Contact } from '../types';
+import { defaultUrl } from '../../../util/fetch';
+import { useSelector } from 'react-redux';
+import { State } from '../../../store/app';
 
 
 export const useSearchContacts = () => {
     const [searchLoading, setSearchLoading] = useState(false);
     const [filteredContacts, setFilteredContacts] = useState<Contact[]>([]);
     const [dropdownVisible, setDropdownVisible] = useState(false);
+    const userData = useSelector((state: State) => state.appUser.userData);
+    const clientId = userData?.client?.id || userData?.clientId;
     const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const fetchSearchResults = async (term: string) => {
@@ -13,9 +18,9 @@ export const useSearchContacts = () => {
             setSearchLoading(true);
             setDropdownVisible(true);
 
-            const url = `https://dashback.bling-test.xyz/crm/searchname?clientId=602&search=${encodeURIComponent(
+            const url = `${defaultUrl}/crm/searchname?clientId=${clientId}&search=${encodeURIComponent(
                 term,
-            )}&combineCrm=false&agentCombineCrm=false&agentCombineIds=602`;
+            )}&combineCrm=false&agentCombineCrm=false&agentCombineIds=${userData?.agentId || userData?.client?.id}`;
 
             const res = await fetch(url);
             if (!res.ok) throw new Error('Failed to search');
@@ -37,8 +42,6 @@ export const useSearchContacts = () => {
                         return {
                             id: `${idx}-${i}-${phone}`,
                             name: label ? `${label} - ${num}` : num,
-                            imageUrl:
-                                'https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/mm15grva_expires_30_days.png',
                             phone,
                             label: label || undefined,
                         } as Contact;

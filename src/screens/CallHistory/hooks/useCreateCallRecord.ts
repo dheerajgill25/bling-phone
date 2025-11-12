@@ -38,7 +38,7 @@ export function useCreateCallRecord({
                 clientId:
                     contact?.clientId || userData?.clientId || userData?.client?.id,
                 customerNumber: phoneNumber,
-                toNumber: contact?.toNumber,
+                toNumber: contact?.toNumber || userData?.client?.phoneNumber,
                 operatorName,
                 recordUrl: null,
                 callType: 'OUTBOUND',

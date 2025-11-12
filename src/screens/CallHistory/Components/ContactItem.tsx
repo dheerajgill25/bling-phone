@@ -84,12 +84,12 @@ const ContactItemComponent: React.FC<{
     useEffect(() => {
         const fetchCrmDetails = async () => {
             try {
-                const clientId = contact.clientId ?? userData?.clientId;
+                const clientId = contact.clientId || userData?.clientId || userData?.client?.id;
                 const phoneNumber =
                     contact.customerNumber ?? contact.toNumber ?? '';
-                const dataType = contact.callType ?? '';
+                const dataType = '';
                 const name = contact.customerName ?? '';
-                const blingNumber = contact.toNumber ?? '13476869515';
+                const blingNumber = contact.toNumber || userData?.client?.phoneNumber || '13476869515';
 
                 if (!clientId || !phoneNumber) {
                     setCrmDetails(null);
