@@ -73,7 +73,6 @@ const REQUIRED_FIELDS = [
   'customerNumber',
   'clientId',
   'toNumber',
-  'callType',
   'startTime',
   'endTime',
   'conferenceId',
@@ -85,6 +84,19 @@ const sanitizePhone = (value?: string | number) =>
     .trim()
     .replace(/\s+/g, '')
     .replace(/\+/g, '');
+function formatUtcIsoToUtcString(isoString: string): string {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return isoString;
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const hours = String(date.getUTCHours()).padStart(2, '0');
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}`;
+  // return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
 
 const buildCrmStorageKey = (
   phone?: string | number,
@@ -94,47 +106,24 @@ const buildCrmStorageKey = (
   const id = clientId ?? 'unknown';
   return `crm_phone_${sanitizedPhone}_${id}`;
 };
-const formatIsoToDisplay = (value: string): string => {
-  if (!value) return value;
-
-  try {
-    // Parse the ISO string and convert to local time
-    const date = new Date(value);
-
-    // Check if date is valid
-    if (isNaN(date.getTime())) {
-      return value;
-    }
-
-    // Format to 'YYYY-MM-DD HH:mm:ss' in local timezone
-    return format(date, 'yyyy-MM-dd HH:mm:ss');
-  } catch (error) {
-    console.log('Error formatting date:', error);
-    return value;
-  }
-};
+const formatIsoToDisplay = (value: string): string =>
+  formatUtcIsoToUtcString(value);
 
 const EditCallInfo: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation();
-  const { mutate: uploadCallRecord } = useUploadCallRecord();
-
   const initialData = route.params?.data || {};
-  const { uploadRecording } = useUploadRecording(initialData);
-
   const [localCrmData, setLocalCrmData] = useState<any>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isRecordingUploaded, setIsRecordingUploaded] = useState(false);
   const [recording, setRecording] = useState<any>(null);
   const [crmDetails, setCrmDetails] = useState<any>({});
   const [isPlaying, setIsPlaying] = useState(false);
-
   const [showNoRecordingModal, setShowNoRecordingModal] = useState(false);
   const [showConfirmSaveModal, setShowConfirmSaveModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showApiErrorModal, setShowApiErrorModal] = useState(false);
-  const soundRef = useRef<Sound | null>(null);
-
+  const [recordingFileName, setRecordingFileName] = useState('');
   const [formData, setFormData] = useState<FormData>({
     customerName: initialData.customerName || '',
     customerNumber: initialData.customerNumber || '',
@@ -150,8 +139,13 @@ const EditCallInfo: React.FC = () => {
     notes: initialData.notes || '',
     crmId: crmDetails?.id,
   });
-
+  const [playbackTime, setPlaybackTime] = useState(0);
+  const playbackInterval = useRef(null);
   const hasExistingRecording = !!initialData?.recordUrl;
+  const soundRef = useRef<Sound | null>(null);
+  const { mutate: uploadCallRecord } = useUploadCallRecord();
+  const { uploadRecording } = useUploadRecording(initialData);
+  const isReadOnly = !!initialData?.endTime;
 
   const getFileNameFromUrl = (url: string): string => {
     try {
@@ -188,7 +182,6 @@ const EditCallInfo: React.FC = () => {
   const fetchCrmDetails = useCallback(async () => {
     const clientId = formData?.clientId;
     const phoneNumber = formData.toNumber;
-    console.log("formData", formData);
 
     if (!clientId || !phoneNumber) return;
 
@@ -218,7 +211,7 @@ const EditCallInfo: React.FC = () => {
         await LocalStorage.setItem(key, crmData);
       }
     } catch (error) {
-      console.error('Error fetching CRM details:', error);
+      // console.error('Error fetching CRM details:', error);
       setCrmDetails({});
     }
   }, [
@@ -239,148 +232,67 @@ const EditCallInfo: React.FC = () => {
         isValid = false;
       }
     });
+    console.log("newErrors", newErrors);
 
     setErrors(newErrors);
     return isValid;
   };
 
-  const toIsoStringIfPossible = (value: string): string => {
-    if (!value) return value;
-
-    // If already ISO-like with 'T', return as is
-    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
-
-    // If matches 'YYYY-MM-DD HH:mm' or 'YYYY-MM-DD HH:mm:ss' (local time format)
-    const match = value.match(
-      /^(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2})(?::(\d{2}))?$/
-    );
-    if (match) {
-      const [, y, m, d, hh, mm, ss] = match;
-      const sec = ss ?? '00';
-
-      // Create a Date object from local time components
-      const localDate = new Date(
-        parseInt(y),
-        parseInt(m) - 1, // months are 0-indexed
-        parseInt(d),
-        parseInt(hh),
-        parseInt(mm),
-        parseInt(sec)
-      );
-
-      // Convert to ISO string (which converts to UTC)
-      return localDate.toISOString();
-    }
-
-    // Fallback: try parsing as date string
-    const parsed = Date.parse(value);
-    if (!isNaN(parsed)) {
-      return new Date(parsed).toISOString();
-    }
-
-    return value;
-  };
-
-
-
-
-  const getFullRecordingUrl = (url: string): string => {
-    if (!url) return '';
-
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-
-    const cleanPath = url.startsWith('/') ? url.slice(1) : url;
-    return `${defaultUrl}/${cleanPath}`;
-  };
-
   const playRecording = async () => {
     let recordUrl = initialData?.recordUrl || formData.recordUrl;
+    console.log("recordUrl", recordUrl);
 
     if (!recordUrl) {
       Alert.alert('Error', 'No recording URL available');
       return;
     }
 
-    if (formData.conferenceId && formData.clientId && !recordUrl.startsWith('http')) {
-      try {
-        const clientIdString = String(formData.clientId);
-        const apiRecordUrl = await auth.getRecording(clientIdString, formData.conferenceId);
-        if (apiRecordUrl) {
-          recordUrl = apiRecordUrl;
-        }
-      } catch (error) {
-        console.log('Could not fetch recording from API, using provided URL:', error);
-      }
-    }
-
-    const fullUrl = getFullRecordingUrl(recordUrl);
-    console.log('Playing recording from URL:', fullUrl);
-
-    if (!fullUrl) {
-      Alert.alert('Error', 'Invalid recording URL');
-      return;
-    }
-
     try {
+      // Stop and release any existing sound before creating a new one
       if (soundRef.current) {
         soundRef.current.stop();
         soundRef.current.release();
         soundRef.current = null;
+        setIsPlaying(false);
       }
 
       Sound.setCategory('Playback');
 
-      const isRemoteUrl = fullUrl.startsWith('http://') || fullUrl.startsWith('https://');
-      const soundBase = isRemoteUrl ? '' : Sound.MAIN_BUNDLE;
-      const sound = new Sound(fullUrl, soundBase, error => {
+      const sound = new Sound(recordUrl, "", (error) => {
         if (error) {
           console.log('Error loading sound:', error);
-          console.log('Attempted URL:', fullUrl);
-
-          if (!fullUrl.startsWith('http')) {
-            Alert.alert(
-              'Error',
-              'Could not load audio file. The recording may not be available or the URL is invalid.'
-            );
-          } else {
-            Alert.alert(
-              'Error',
-              'Could not load audio file. Please check your internet connection or try again later.'
-            );
-          }
+          // Alert.alert('Error', 'Could not load audio file. Please check your internet connection.');
           setIsPlaying(false);
           return;
         }
 
-        console.log('Sound loaded successfully. Duration:', sound.getDuration());
 
-        sound.play(success => {
+        sound.play((success) => {
           if (success) {
             console.log('Successfully finished playing');
-            setIsPlaying(false);
           } else {
             console.log('Playback failed due to audio decoding errors');
             Alert.alert('Error', 'Playback failed. The audio file may be corrupted.');
-            setIsPlaying(false);
           }
+
+          // Always release the sound and reset state when done
           sound.release();
           soundRef.current = null;
+          setIsPlaying(false);
         });
 
-        setIsPlaying(true);
+        // Store the sound reference and update playing state
         soundRef.current = sound;
+        setIsPlaying(true);
       });
+
     } catch (error: any) {
       console.log('Error playing audio:', error);
-      Alert.alert(
-        'Error',
-        error?.message || 'Could not play audio file. Please try again.'
-      );
+      // Alert.alert('Error', error?.message || 'Could not play audio file. Please try again.');
       setIsPlaying(false);
     }
   };
+
 
   const stopPlayback = () => {
     try {
@@ -401,7 +313,15 @@ const EditCallInfo: React.FC = () => {
       const result = await DocumentPicker.pickSingle({
         type: [DocumentPicker.types.audio],
       });
-      setRecording(result);
+      const ext = result?.name?.split('.').pop() || 'mp3';
+      const newFileName = `recording_${Date.now()}.${ext}`;
+      setRecordingFileName(newFileName); // <-- update state
+      const newRecording = { ...result, name: newFileName };
+      setRecording(newRecording);
+      setFormData((prev) => ({
+        ...prev,
+        recordUrl: `bling-attachment/${prev.clientId}/call-recordings/${newFileName}`,
+      }));
       setIsRecordingUploaded(true);
     } catch (error) {
       console.log('Document picker cancelled or error:', error);
@@ -413,16 +333,46 @@ const EditCallInfo: React.FC = () => {
     setIsRecordingUploaded(false);
     setFormData({ ...formData, recordUrl: '' });
   };
+  const toIsoStringIfPossible = (value: string): string => {
+    if (!value) return value;
+
+    // If already ISO-like with 'T', return as is
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
+
+    // If matches 'YYYY-MM-DD HH:mm' or 'YYYY-MM-DD HH:mm:ss' (local time)
+    const match = value.match(
+      /^(\d{4})-(\d{2})-(\d{2})[ ](\d{2}):(\d{2})(?::(\d{2}))?$/
+    );
+    if (match) {
+      const [, y, m, d, hh, mm, ss] = match;
+      const sec = ss ?? '00';
+
+      // Create a Date object using UTC components to ensure UTC time
+      const utcDate = new Date(Date.UTC(
+        parseInt(y),
+        parseInt(m) - 1, // months 0-indexed
+        parseInt(d),
+        parseInt(hh),
+        parseInt(mm),
+        parseInt(sec)
+      ));
+
+      return utcDate.toISOString();
+    }
+
+    // Fallback: try parsing as date string
+    const parsed = Date.parse(value);
+    if (!isNaN(parsed)) {
+      return new Date(parsed).toISOString();
+    }
+    return value;
+  };
 
   const postCallRecord = async () => {
     let _recordUrl = formData.recordUrl;
-    console.log("crmDetails in postCallRecord:", crmDetails);
-    console.log("crmDetails.id:", crmDetails?.id);
-    console.log("formData.crmId:", formData.crmId);
 
     if (recording) {
-      const fileName = recording.name || 'uploaded.mp3';
-      _recordUrl = `bling-attachment/${formData.clientId}/call-recordings/${fileName}`;
+      _recordUrl = `bling-attachment/${formData.clientId}/call-recordings/${recordingFileName}`;
     }
 
     const clientId = typeof formData.clientId === 'string'
@@ -433,7 +383,6 @@ const EditCallInfo: React.FC = () => {
       : formData.operatorId;
 
     const crmId = crmDetails?.id || formData.crmId;
-    console.log("Final crmId being used:", crmId);
 
     const startTimeIso = toIsoStringIfPossible(formData.startTime);
     const endTimeIso = toIsoStringIfPossible(formData.endTime);
@@ -491,33 +440,6 @@ const EditCallInfo: React.FC = () => {
     setShowApiErrorModal(false);
   };
 
-  useEffect(() => {
-    loadCrmData();
-  }, []);
-
-  useEffect(() => {
-    fetchCrmDetails();
-  }, [fetchCrmDetails]);
-
-  useEffect(() => {
-    if (crmDetails?.id) {
-      setFormData(prev => ({
-        ...prev,
-        crmId: crmDetails.id,
-      }));
-    }
-  }, [crmDetails?.id]);
-
-  useEffect(() => {
-    return () => {
-      if (soundRef.current) {
-        soundRef.current.stop();
-        soundRef.current.release();
-        soundRef.current = null;
-      }
-    };
-  }, []);
-
   const renderCallType = () => {
     const isIncoming = formData.callType === 'incoming_call';
     const isOutgoing =
@@ -553,7 +475,7 @@ const EditCallInfo: React.FC = () => {
   };
 
   const renderRecordingSection = () => {
-    if (hasExistingRecording && initialData.recordUrl) {
+    if (hasExistingRecording && initialData.recordUrl && isReadOnly) {
       return (
         <View>
           <FileRecord
@@ -565,7 +487,6 @@ const EditCallInfo: React.FC = () => {
                 <Icon name="musical-notes" size={24} color={AppColor.primary} />
               )
             }
-            audioUrl={""}
             showDelete={false}
             progress={100}
           />
@@ -577,24 +498,15 @@ const EditCallInfo: React.FC = () => {
               disabled={isPlaying}
             >
               <Text style={styles.audioButtonText}>
-                {isPlaying ? '▶ Playing...' : '▶ Play Recording'}
+                {isPlaying ? 'Playing...' : 'Play Recording'}
               </Text>
             </TouchableOpacity>
-
-            {isPlaying && (
-              <TouchableOpacity
-                onPress={stopPlayback}
-                style={[styles.audioButton, styles.stopButton]}
-              >
-                <Text style={styles.audioButtonText}>⏹ Stop</Text>
-              </TouchableOpacity>
-            )}
           </View>
         </View>
       );
     }
 
-    if (!isRecordingUploaded && !recording) {
+    if (!isRecordingUploaded && !recording && !isReadOnly) {
       return (
         <TouchableOpacity style={styles.uploadButton} onPress={handleUploadPress}>
           <Image
@@ -608,28 +520,60 @@ const EditCallInfo: React.FC = () => {
     }
 
     return (
-      <FileRecord
-        fileName={recording?.name}
-        fileSize={`${Math.round(recording?.size / 1024)} KB`}
-        fileIcon={
-          typeof RecordFileIcon === 'function' ? (
-            <RecordFileIcon width={24} height={24} />
-          ) : (
-            <Icon name="musical-notes" size={24} color={AppColor.primary} />
-          )
-        }
-        deleteIcon={
-          typeof DeleteIcon === 'function' ? (
-            <DeleteIcon width={18} height={18} />
-          ) : (
-            <Icon name="trash-outline" size={18} color={AppColor.error} />
-          )
-        }
-        onDelete={handleDeleteRecording}
-        progress={100}
-      />
+      <>
+        {
+          !isReadOnly ? <FileRecord
+            fileName={recording?.name}
+            fileSize={`${Math.round(recording?.size / 1024)} KB`
+            }
+            fileIcon={
+              typeof RecordFileIcon === 'function' ? (
+                <RecordFileIcon width={24} height={24} />
+              ) : (
+                <Icon name="musical-notes" size={24} color={AppColor.primary} />
+              )
+            }
+            deleteIcon={
+              typeof DeleteIcon === 'function' ? (
+                <DeleteIcon width={18} height={18} />
+              ) : (
+                <Icon name="trash-outline" size={18} color={AppColor.error} />
+              )
+            }
+            onDelete={handleDeleteRecording}
+            progress={100}
+          /> : null
+        }</>
     );
   };
+
+  useEffect(() => {
+    loadCrmData();
+  }, []);
+
+  useEffect(() => {
+    fetchCrmDetails();
+  }, [fetchCrmDetails]);
+
+  useEffect(() => {
+    if (crmDetails?.id) {
+      setFormData(prev => ({
+        ...prev,
+        crmId: crmDetails.id,
+      }));
+    }
+  }, [crmDetails?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (soundRef.current) {
+        soundRef.current.stop();
+        soundRef.current.release();
+        soundRef.current = null;
+      }
+    };
+  }, []);
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -688,6 +632,7 @@ const EditCallInfo: React.FC = () => {
               value={formData.startTime}
               onChangeText={text => setFormData({ ...formData, startTime: text })}
               errorText={errors.startTime}
+              editable={!isReadOnly}
             />
             <AppTextInput
               label="End Time"
@@ -697,29 +642,34 @@ const EditCallInfo: React.FC = () => {
               onChangeText={text => setFormData({ ...formData, endTime: text })}
               containerStyle={{ marginBottom: 19 }}
               errorText={errors.endTime}
+              editable={!isReadOnly}
             />
             <AppTextInput
               label="Notes (optional)"
               value={formData.notes}
               onChangeText={text => setFormData({ ...formData, notes: text })}
               multiline
-              numberOfLines={4}
+              numberOfLines={3}
               style={[styles.input, styles.textArea]}
-              placeholder="Add any additional notes about this call"
+              placeholder={isReadOnly ? "you don't have any notes" : "Add any additional notes about this call"}
+              editable={!isReadOnly}
             />
-
             <View style={styles.uploadSection}>
-              <Text style={styles.formLabel}>Upload recording (optional)</Text>
+              {
+                (!isReadOnly || (isReadOnly && initialData.recordUrl)) && (
+                  <Text style={styles.formLabel}>Upload recording (optional)</Text>
+                )
+              }
               {renderRecordingSection()}
             </View>
           </View>
 
-          <AppButton
+          {!isReadOnly && <AppButton
             label="Save information"
             leftImageSource={require('../../../assets/icons/saveIcon.png')}
             onPress={handleSave}
             width="100%"
-          />
+          />}
 
           {showNoRecordingModal && (
             <AppModalDesign
@@ -985,6 +935,8 @@ const styles = StyleSheet.create({
   modalButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 4,
+    marginHorizontal: -8
   },
 });
 

@@ -36,6 +36,7 @@ interface IInitialState {
   conferenceId: string;
   businessList: any[]; // Initialize as empty array
   currentBusinessId: any; // Track current business
+  countryCode: string; // Track current business
 }
 
 const initialState: IInitialState = {
@@ -65,6 +66,7 @@ const initialState: IInitialState = {
   conferenceId: "",
   businessList: [], // Initialize as empty array
   currentBusinessId: null, // Initialize as null
+  countryCode: "",
 };
 const appUserSlice = createSlice({
   name: sliceName,
@@ -145,17 +147,21 @@ const appUserSlice = createSlice({
     },
     // Modified to handle both userData and originalUserData on login
     setUserData(state, action: PayloadAction<any>) {
+      console.log("1");
       state.userData = action.payload;
     },
 
     // New action to set original user data explicitly
     setProfileUserData(state, action: PayloadAction<any>) {
+      console.log("2");
+
       state.userData = {
         ...state.userData,
         ...action.payload,
       };
     },
     setStoredUserData(state, action: PayloadAction<any>) {
+      console.log("3");
       state.userData = action.payload;
     },
     setOriginalUserData(state, action: PayloadAction<any>) {
@@ -176,10 +182,13 @@ const appUserSlice = createSlice({
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
+      console.log("4");
+      console.log("action.payload", action.payload);
+
       state.userData.client = {
         ...state.userData.client,
         ...action.payload,
-        id: action.payload.clientId,
+        id: state.userData.client.id,
         clientId: action.payload.clientId,
       };
     },
@@ -194,6 +203,7 @@ const appUserSlice = createSlice({
     // New action to reset to original user data
     resetToOriginalUser(state) {
       if (state.originalUserData) {
+        console.log("5");
         state.userData = { ...state.originalUserData };
         state.currentBusinessId = null;
       }
@@ -208,6 +218,9 @@ const appUserSlice = createSlice({
     },
     setConferenceId(state, action: PayloadAction<string>) {
       state.conferenceId = action.payload;
+    },
+    setCountryCode(state, action: PayloadAction<string>) {
+      state.countryCode = action.payload;
     },
   },
 });
@@ -245,6 +258,7 @@ export const {
   clearOriginalUserData,
   setOutgoingNumber,
   setConferenceId,
+  setCountryCode
 } = appUserSlice.actions;
 
 export const appUserSliceName = appUserSlice.name;

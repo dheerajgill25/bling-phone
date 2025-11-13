@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet } from "react-native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
   createDrawerNavigator,
@@ -13,7 +13,8 @@ import ActiveCall from "./ActiveCall";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";
 import SignUp from "./AuthScreen/Signup";
-import CallHistoryScreen from "./CallHistory";
+import CallHistoryScreen from "./CallHistory/index";
+import CallHistoryBling from "./CallHistory/blingHistory";
 import DrawerContent from "./DrawerContent";
 import Chat from "./Chat";
 import CustomerContainer from "./customers/CustomerContainer";
@@ -35,7 +36,7 @@ import AddContact from "./customers/filters/AddContact";
 import SelectColumnsScreen from "./customers/filters/SelectColumnsScreen";
 import VoipIncoming from "./VoipIncoming";
 import { type StackParamList, type DrawerParamList } from "./types";
-import { type State } from "../store/app";
+import { Dispatch, type State } from "../store/app";
 import Dialer from "./Dialer";
 import MatIcon from "react-native-vector-icons/MaterialIcons";
 import IonIcon from "react-native-vector-icons/Ionicons";
@@ -50,12 +51,14 @@ import EditTicket from "./EditTicket/EditTicket";
 import SettingsScreen from "./Settings";
 import EditCallInfo from "./CallHistory/EditCallInfo";
 import AddCallInformation from "./AddCallInformation";
+import { setCountryCode } from "../store/appUser";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
 const DrawerContainer = () => {
-  const [country, setCountry] = useState("PH");
+  const dispatch = useDispatch<Dispatch>();
+  const country = useSelector((state: State) => state.appUser.countryCode);
   const icons = useMemo(
     () => ({
       home: require("../../assets/icons/home.png"),
@@ -66,13 +69,13 @@ const DrawerContainer = () => {
     }),
     []
   );
-  useEffect(() => {
-    const code = RNLocalize.getCountry(); // 'PH' for Philippines, 'IN' for India, etc.
-    setCountry(code);
-    console.log("code", code);
 
-  }, []);
-  const isPhilippines = country === "PH" || "PHL";
+  useEffect(() => {
+    // const code = RNLocalize.getCountry();
+    dispatch(setCountryCode("PH"));
+  }, [dispatch]);
+
+  const isPhilippines = country === "PH" || country === "PHL";
 
   const Header = memo((props: DrawerHeaderProps) => {
     return <AppHeader {...props} />;
@@ -109,7 +112,7 @@ const DrawerContainer = () => {
       {isPhilippines ? <>
         <Drawer.Screen
           name="Call History"
-          component={CallHistoryScreen}
+          component={isPhilippines ? CallHistoryScreen : CallHistoryBling}
           options={
             {
               ...commonScreenOptions,
@@ -241,7 +244,7 @@ const DrawerContainer = () => {
           />
           <Drawer.Screen
             name="Call History"
-            component={CallHistoryScreen}
+            component={isPhilippines ? CallHistoryScreen : CallHistoryBling}
             options={
               {
                 ...commonScreenOptions,
@@ -338,16 +341,19 @@ const DrawerContainer = () => {
 };
 
 const StackNavigator = () => {
-  const [country, setCountry] = useState("PH");
   const user = useSelector((state: State) => state.user);
   const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
-  useEffect(() => {
-    const code = RNLocalize.getCountry(); // 'PH' for Philippines, 'IN' for India, etc.
-    setCountry(code);
-    console.log("code", code);
+  const dispatch = useDispatch<Dispatch>();
+  const country = useSelector((state: State) => state.appUser.countryCode);
 
-  }, []);
-  const isPhilippines = country === "PH" || "PHL";
+  useEffect(() => {
+    // const code = RNLocalize.getCountry();
+    dispatch(setCountryCode("PH"));
+  }, [dispatch]);
+
+  const isPhilippines = country === "PH" || country === "PHL";
+  console.log("isPhilippines", country);
+
   return (
     <NetworkInfo>
       <Stack.Navigator>

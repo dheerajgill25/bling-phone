@@ -29,17 +29,22 @@ class UserRepo {
       if (data && storedProfile) {
         const parsedStoredProfile = JSON.parse(storedProfile);
         const parsedData = JSON.parse(data);
+
         const mergedUserData = {
           ...parsedData,
           ...parsedStoredProfile,
         };
+        console.log("mergedUserData", mergedUserData);
         if (onMissingProfile) onMissingProfile();
+        console.log("f")
         appDispatch(setStoredUserData(mergedUserData));
         auth.getPhone(parsedStoredProfile.client.id);
       }
       if (profileData && data && !storedProfile) {
         const parsedProfileData = JSON.parse(profileData);
         const parsedData = JSON.parse(data);
+
+        console.log("d");
         appDispatch(setUserData(parsedData));
         appDispatch(setProfileUserData(parsedProfileData));
         auth.getPhone(parsedProfileData.client.id);

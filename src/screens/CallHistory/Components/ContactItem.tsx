@@ -18,7 +18,7 @@ import { StackParamList } from '../../types';
 import InfoCircleIcon from '../../../../assets/Svgs/info-circle-svgrepo-com.svg';
 import EditCallIcon from '../../../../assets/Svgs/editCallIcon.svg';
 import CallStatusModal from './CallStatusModal';
-import { format } from 'date-fns';
+import { format, previousDay } from 'date-fns';
 // Use profile hook instead of reading AsyncStorage directly
 import axios from 'axios';
 import { LocalStorage } from '../../../util/LocalStorage';
@@ -33,6 +33,20 @@ import { useCreateCallRecord } from '../hooks/useCreateCallRecord';
 
 type NavigationProp = NativeStackNavigationProp<StackParamList>;
 
+function formatUtcIsoToUtcString(isoString: string): string {
+    if (!isoString) return '';
+    const date = new Date(isoString);
+    if (isNaN(date.getTime())) return isoString;
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const hours = String(date.getUTCHours()).padStart(2, '0');
+    const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}`;
+    // return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
 const ContactItemComponent: React.FC<{
     contact: CallRecordApi;
     onCallRecordCreated?: () => void;
@@ -46,14 +60,9 @@ const ContactItemComponent: React.FC<{
     const [callRecordFilled, setCallRecordFilled] = useState(false);
     const [crmSummaryData, setCrmSummaryData] = useState<any>(null);
     const [crmDetails, setCrmDetails] = useState<any>(null);
-    const createCallRecordAndDial = useCreateCallRecord({
-        contact,
-        userData,
-        crmDetails,
-        crmSummaryData,
-        onCallRecordCreated,
-        onRefreshRequest,
-    });
+    const [isLoadingCrm, setIsLoadingCrm] = useState(false);
+    const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+
     const buildCrmStorageKey = useCallback(
         (phone?: string | number) => {
             const sanitizedPhone = (phone ? String(phone) : '')
@@ -72,62 +81,57 @@ const ContactItemComponent: React.FC<{
                 .then((response) => {
                     if (response) {
                         setCrmSummaryData(response);
-
                     }
                 })
                 .catch((error) => {
-                    console.error('Error fetching CRM summary:', error);
+                    // console.error('Error fetching CRM summary:', error);
                 });
         }
     }, [userData]);
 
-    useEffect(() => {
-        const fetchCrmDetails = async () => {
-            try {
-                const clientId = contact.clientId || userData?.clientId || userData?.client?.id;
-                const phoneNumber =
-                    contact.customerNumber ?? contact.toNumber ?? '';
-                const dataType = '';
-                const name = contact.customerName ?? '';
-                const blingNumber = contact.toNumber || userData?.client?.phoneNumber || '13476869515';
 
-                if (!clientId || !phoneNumber) {
-                    setCrmDetails(null);
-                    return;
-                }
+    const fetchCrmDetails = useCallback(async () => {
+        setIsLoadingCrm(true);
+        try {
+            const clientId = contact.clientId || userData?.clientId || userData?.client?.id;
+            const phoneNumber =
+                contact.customerNumber ?? contact.toNumber ?? '';
+            const dataType = '';
+            const name = contact.customerName ?? '';
+            const blingNumber = SwitchPhoneNumber || contact.toNumber || userData?.client?.phoneNumber;
+            const agentCombineCrm = userData?.agentCombineCrm || false
+            const agentCombineIds = userData?.agentId || clientId
 
-                const response = await auth.getCrmPhoneDetailsProd({
-                    clientId,
-                    phone: phoneNumber,
-                    dataType,
-                    name,
-                    blingNumber,
-                    combineCrm: false,
-                    agentCombineCrm: false,
-                    agentCombineIds: clientId,
-                });
-
-                const crmData =
-                    response?.crm ||
-                    response?.data?.crm ||
-                    response?.data ||
-                    response ||
-                    null;
-                setCrmDetails(crmData);
-
-                const storageKey = buildCrmStorageKey(phoneNumber);
-                if (crmData) {
-                    await LocalStorage.setItem(storageKey, crmData);
-                } else {
-                    await LocalStorage.removeItem(storageKey);
-                }
-            } catch (error) {
-                console.error('Error fetching CRM details:', error);
+            if (!clientId || !phoneNumber) {
                 setCrmDetails(null);
+                setIsLoadingCrm(false);
+                return null;
             }
-        };
 
-        fetchCrmDetails();
+            const response = await auth.getCrmPhoneDetailsProd({
+                clientId,
+                phone: phoneNumber,
+                dataType,
+                name,
+                blingNumber,
+                combineCrm: false,
+                agentCombineCrm: agentCombineCrm,
+                agentCombineIds: agentCombineIds,
+            });
+            const crmData =
+                response?.crm ||
+                response?.data?.crm ||
+                response?.data ||
+                response ||
+                null;
+            setCrmDetails(crmData);
+            setIsLoadingCrm(false);
+            return crmData;
+        } catch (error) {
+            setCrmDetails(null);
+            setIsLoadingCrm(false);
+            return null;
+        }
     }, [
         contact.clientId,
         contact.customerNumber,
@@ -135,8 +139,22 @@ const ContactItemComponent: React.FC<{
         contact.toNumber,
         contact.customerName,
         userData?.clientId,
+        SwitchPhoneNumber,
+        userData?.client?.phoneNumber,
         buildCrmStorageKey,
     ]);
+    const createCallRecordAndDial = useCreateCallRecord({
+        contact,
+        userData,
+        crmSummaryData,
+        onCallRecordCreated,
+        onRefreshRequest,
+    });
+    const handlePress = async () => {
+        const crmData = await fetchCrmDetails(); // fetch latest CRM
+        console.log("crmData", crmData);
+        await createCallRecordAndDial(crmData); // ✅ pass latest CRM data
+    };
 
     const checkCallRecordStatus = useCallback(async () => {
         try {
@@ -144,7 +162,6 @@ const ContactItemComponent: React.FC<{
             const storedRecord = await LocalStorage.getItem(storageKey);
 
             if (storedRecord) {
-                // Check if this was added by clicking (has the addedByClick flag)
                 const isAddedByClick = storedRecord.addedByClick === true;
                 setCallRecordAdded(isAddedByClick);
 
@@ -244,80 +261,14 @@ const ContactItemComponent: React.FC<{
         : 'No Number';
 
     let formattedStart = contact.startTime
-        ? format(new Date(contact.startTime), 'dd MMM yyyy, hh:mm a')
+        ? formatUtcIsoToUtcString(contact.startTime)
         : 'Unknown';
 
     const showInfoCircleIcon = !!contact.endTime;
 
-    // const handlePress = useCallback(async () => {
-    //     const phoneNumber = contact.customerNumber;
-    //     const name = contact.customerName || 'Unknown Name';
-
-    //     try {
-    //         const operatorName = userData?.name || 'Unknown Operator';
-    //         // Generate a unique conferenceId for the new call record
-    //         const newConferenceId = `clicked_${Date.now()}_${Math.random()
-    //             .toString(36)
-    //             .substr(2, 9)}`;
-    //         const startTime = new Date().toISOString();
-
-    //         const callRecordPayload = {
-    //             clientId:
-    //                 (userData?.clientId as unknown as number) || contact.clientId,
-    //             customerNumber: phoneNumber,
-    //             toNumber: contact.toNumber,
-    //             operatorName: operatorName,
-    //             recordUrl: null,
-    //             callType: 'OUTBOUND',
-    //             customerName: name,
-    //             startTime: startTime,
-    //             endTime: '',
-    //             conferenceId: newConferenceId,
-    //             operatorId: contact.operatorId,
-    //             notes: '',
-    //             crmId:
-    //                 crmDetails?.id ??
-    //                 crmSummaryData?.data?.crm?.id,
-    //             addedByClick: true,
-    //         };
-
-    //         const storageKey = `call_record_${newConferenceId}`;
-    //         await LocalStorage.setItem(storageKey, callRecordPayload);
-    //         console.log(callRecordPayload, 'callRecordPayload');
-    //         try {
-    //             await axios.post(
-    //                 `${defaultUrl}/mobile-ph/call-records`,
-    //                 callRecordPayload,
-    //                 {
-    //                     headers: { 'Content-Type': 'application/json' },
-    //                 },
-    //             );
-    //             console.log('Call record created successfully');
-
-    //             if (onRefreshRequest) {
-    //                 onRefreshRequest();
-    //             }
-    //             if (onCallRecordCreated) {
-    //                 // Add a small delay to ensure API has processed the request
-    //                 setTimeout(() => {
-    //                     onCallRecordCreated();
-    //                 }, 500);
-    //             }
-    //         } catch (apiError) {
-    //             console.error('Error creating call record via API:', apiError);
-    //         }
-    //     } catch (error) {
-    //         console.error('Error creating call record:', error);
-    //     }
-    //     const url = `tel:${phoneNumber}`;
-    //     Linking.openURL(url).catch((err: Error) => {
-    //         Alert.alert('Error', 'Unable to open dial pad');
-    //         console.error('Dial pad error:', err);
-    //     });
-    // }, [contact, crmDetails?.id, onCallRecordCreated, onRefreshRequest, userData]);
 
     return (
-        <Pressable onPress={createCallRecordAndDial}>
+        <Pressable onPress={handlePress}>
             <View style={styles.item}>
                 <View style={styles.contactInfoRow}>
                     <View

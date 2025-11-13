@@ -12,6 +12,8 @@ export const useCallHistory = (callType: string = '') => {
     const [error, setError] = useState<null | string>(null);
 
     const userData = useSelector((state: State) => state.appUser.userData);
+    console.log("userData?.client", userData?.client);
+
     const clientId = userData?.client?.id;
 
 

@@ -22,12 +22,12 @@ export const useUploadRecording = (profileData: any) => {
             console.log("Upload started...");
             const clientId = String(profileData.clientId);
             const ext =
-                file.type === "audio/mpeg" || file.name?.endsWith(".mp3")
+                file.type === "audio/amr" || file.name?.endsWith(".mp3")
                     ? "mp3"
                     : "m4a";
             const contentType =
-                file.type || (ext === "mp3" ? "audio/mpeg" : "audio/mp4");
-            const fileName = `recording_${Date.now()}.${ext}`;
+                file.type || (ext === "mp3" ? "audio/amr" : "audio/mp4");
+            const fileName = file.name || `recording_${Date.now()}.${ext}`;
             const keyPath = `${clientId}/call-recordings/${fileName}`;
 
             console.log("clientId:", clientId);

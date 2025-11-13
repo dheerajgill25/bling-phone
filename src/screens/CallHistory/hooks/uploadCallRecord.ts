@@ -25,7 +25,6 @@ const uploadCallRecord = async (payload: UploadCallRecordPayload) => {
             customerNumber: sanitizeNumber(payload.customerNumber),
             toNumber: sanitizeNumber(payload.toNumber),
         };
-        console.log("body", body);
 
         const response = await fetch(`${defaultUrl}/mobile-ph/call-records`, {
             method: "POST",

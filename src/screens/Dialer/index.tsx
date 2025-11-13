@@ -11,7 +11,7 @@ import MakeCallButton from "../../components/Call/MakeCallButton";
 import Dialpad from "../../components/Dialpad";
 import OutgoingRemoteParticipant from "./OutgoingRemoteParticipant";
 import useDialer from "./hooks";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { appDispatch, defaultStore, State } from "../../store/app";
 import { AppColor } from "../../theme/AppColor";
 import Clipboard from "@react-native-clipboard/clipboard";
@@ -21,32 +21,28 @@ import { getLimit } from "../../util/customers";
 import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
 import { auth } from "../../util/auth";
-import { appendDialerDataToUser, setFirstTimeLoad } from "../../store/appUser";
+import { setFirstTimeLoad } from "../../store/appUser";
 import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeModal
 import { showAlert } from "../../components/Alert";
-import VoipPushNotification from "react-native-voip-push-notification";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import SocketService from "../../service/socketService";
-import { AppFontFamily } from "../../theme/AppFontFamily"; 
-import { defaultUrl } from "../../util/fetch";
-import UserRepo from "../../service/UserRepo";
+import { AppFontFamily } from "../../theme/AppFontFamily";
 
 const Dialer: React.FC = () => {
-  const PasteIcon = require("../../../assets/icons/clipboard.png");  
+  const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData) 
+  const userData = useSelector((state: State) => state.appUser.userData)
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
-  const [subscriptionExpired, setSubscriptionExpired] = useState(false); 
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
-  const clientId = userData?.client?.id  
+  const clientId = userData?.client?.id
   // || user?.userId
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
-    
+
   useEffect(() => {
     if (firstTimeLoad) {
       setLoading(true);
@@ -63,14 +59,14 @@ const Dialer: React.FC = () => {
       auth.verifyPlayerId(clientId);
     }
   }, [isFocus, firstTimeLoad]);
- 
+
   useEffect(() => {
-    console.log("user?.userId, clientId, userData?.phoneNumber",user?.userId, clientId, userData?.phoneNumber)
+    console.log("user?.userId, clientId, userData?.phoneNumber", user?.userId, clientId, userData?.phoneNumber)
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
   }, [clientId, user?.userId])
-  
+
   const handleRestartApp = () => {
-     
+
     appDispatch(setFirstTimeLoad(false));
     if (Platform.OS == "ios") {
       auth.saveIosToken();
@@ -131,7 +127,7 @@ const Dialer: React.FC = () => {
       {!loading && (
         <>
           <View style={styles.spacer} />
-          <View style={styles.remoteParticipant}> 
+          <View style={styles.remoteParticipant}>
             <OutgoingRemoteParticipant
               outgoingIdentity={outgoing.client.value?.replace("+1", "")}
               outgoingNumber={outgoing.number.value}
@@ -208,7 +204,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 100,
   },
   pasteText: {
-    color:AppColor.link,
+    color: AppColor.link,
     fontSize: 18,
   },
   loaderContainer: {

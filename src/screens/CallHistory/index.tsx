@@ -38,15 +38,10 @@ const CallHistory: React.FC = () => {
   const [callFilter, setCallFilter] = useState<
     'all' | 'incoming_call' | 'Missed Call'
   >('all');
-  const [listDataOverride, setListDataOverride] = useState<CallLog[] | null>(
-    null,
-  );
   const [phoneLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
-  const clientId = userData?.client?.id;
 
-  // --- Custom search hook values must be declared first so setDropdownVisible is available before use ---
   const {
     searchLoading,
     filteredContacts,
@@ -71,90 +66,18 @@ const CallHistory: React.FC = () => {
     loading: callHistoryLoading,
     refetch: refetchCallHistory,
   } = useCallHistory(getCallTypeApiValue(callFilter));
-  console.log("callData", JSON.stringify(callData));
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     refetchCallHistory?.();
-  //   }, [refetchCallHistory])
-  // );
+  useFocusEffect(
+    useCallback(() => {
+      refetchCallHistory?.();
+    }, [refetchCallHistory])
+  );
   useEffect(() => {
     setSearchQuery('');
     setDropdownVisible(false);
   }, [setDropdownVisible])
-
-  const [mergedData, setMergedData] = useState<CallLog[]>(callData);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  useEffect(() => {
-    // const mergeLocalStorageData = async () => {
-    //   try {
-    //     const allKeys = await LocalStorage.getAllKeys();
-    //     const callRecordKeys = allKeys.filter(key =>
-    //       key.startsWith('call_record_'),
-    //     );
-    //     console.log("callRecordKeys", callRecordKeys);
-
-    //     const localStorageRecords = await LocalStorage.multiGet(callRecordKeys);
-
-    //     const localRecords: CallLog[] = localStorageRecords
-    //       .map(entry => {
-    //         if (!entry || !entry[1]) return null;
-    //         const value = entry[1];
-    //         try {
-    //           const parsed =
-    //             typeof value === 'string' ? JSON.parse(value) : value;
-    //           // Only include records that were added by clicking (addedByClick: true)
-    //           if (parsed.addedByClick === true) {
-    //             return {
-    //               callType: parsed.callType || 'outgoing_call',
-    //               checked: parsed.checked || false,
-    //               clientId: parsed.clientId,
-    //               conferenceId: parsed.conferenceId,
-    //               customerName: parsed.customerName,
-    //               customerNumber: parsed.customerNumber,
-    //               endTime: parsed.endTime || '',
-    //               operatorId: parsed.operatorId,
-    //               recordUrl: parsed.recordUrl || null,
-    //               startTime: parsed.startTime,
-    //               toNumber: parsed.toNumber || parsed.customerNumber,
-    //             } as CallLog;
-    //           }
-    //           return null;
-    //         } catch (e) {
-    //           console.error('Error parsing local storage record:', e);
-    //           return null;
-    //         }
-    //       })
-    //       .filter((record): record is CallLog => record !== null);
-
-    //     const apiConferenceIds = new Set(
-    //       callData.map(item => item.conferenceId),
-    //     );
-    //     const uniqueLocalRecords = localRecords.filter(
-    //       record => !apiConferenceIds.has(record.conferenceId),
-    //     );
-
-    //     const combined = [...callData, ...uniqueLocalRecords].sort((a, b) => {
-    //       const dateA = new Date(a.startTime).getTime();
-    //       const dateB = new Date(b.startTime).getTime();
-    //       return dateB - dateA;
-    //     });
-
-    //     setMergedData(combined);
-    //   } catch (error) {
-    //     console.error('Error merging local storage data:', error);
-    //     setMergedData(callData);
-    //   }
-    // };
-
-    // if (!callHistoryLoading && callData.length >= 0) {
-    //   mergeLocalStorageData();
-    // }
-    if (callData) {
-      setMergedData(callData)
-    }
-  }, [callData, callHistoryLoading, refreshTrigger]);
 
   useFocusEffect(
     useCallback(() => {
@@ -162,7 +85,7 @@ const CallHistory: React.FC = () => {
     }, []),
   );
 
-  const flatListData: CallLog[] = listDataOverride ?? mergedData;
+  const flatListData: CallLog[] = callData;
 
   const navigation = useNavigation<NavigationProp>();
 
@@ -196,7 +119,6 @@ const CallHistory: React.FC = () => {
     )
   ), [callHistoryLoading, phoneLoading, refetchCallHistory]);
 
-  // Fallback component for empty call history
   const renderEmptyComponent = () => {
     if (callHistoryLoading || phoneLoading) {
       return null;
@@ -204,7 +126,7 @@ const CallHistory: React.FC = () => {
     return (
       <View style={{ alignItems: 'center', marginTop: 40 }}>
         <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
-          You don't have any call history.
+          {/* You don't have any call history. */}
         </Text>
       </View>
     );
@@ -221,7 +143,6 @@ const CallHistory: React.FC = () => {
             handleSearch(query);
           }}
           onSelect={contact => {
-            // console.log('Selected contact:', contact);
             setDropdownVisible(false);
             navigationRef.navigate("AddNewContact", {
               req: { isView: true, ...contact },
@@ -279,6 +200,7 @@ const CallHistory: React.FC = () => {
                 setSavedVisible(false);
               }}
               buttonStyle={styles.blueOutline}
+              //@ts-ignore
               style={{ borderColor: AppColor.blueRYB }}
               width="100%"
               leftIconColor={AppColor.blueRYB}

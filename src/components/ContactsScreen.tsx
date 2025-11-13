@@ -59,13 +59,13 @@ const ContactItem = ({ contact, onPress, isDisabled }: ContactItemProps) => {
           >{`${contact?.phoneNumbers[0]?.number}`}</Text>
         </View>
         <View style={styles.icons_wrapper}>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             activeOpacity={0.5}
             onPress={() => onPress(contact)}
             disabled={isDisabled}
           >
             <FontAwesome5 name="edit" size={18} color={AppColor.primary} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           <TouchableOpacity
             activeOpacity={0.5}
             onPress={() => onPress(contact)}
@@ -84,45 +84,21 @@ const ContactsScreen = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredContacts, setFilteredContacts] = useState<any[]>([]);
   const [callHistory, setCallHistory] = useState<CallLog[]>([]);
-  const dispatch = useDispatch<Dispatch>();
-  const [isDisabled, setIsDisabled] = useState(false);
-  const navigation = useNavigation<StackNavigationProp<"App">>();
-  const [crmDetails, setCrmDetails] = useState(null);
-  const userData = useSelector((state: State) => state.appUser.userData);
   // Track dialer usage to infer whether a call was made or canceled quickly
   const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
   const [currentCallId, setCurrentCallId] = useState<string | null>(null);
-  const [phoneNumber, setPhoneNumber] = useState<string>("");
-  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   const [selectedContact, setSelectedContact] = useState<any>(null);
+  const [isDisabled, setIsDisabled] = useState(false);
+  const dispatch = useDispatch<Dispatch>();
+  const navigation = useNavigation<StackNavigationProp<"App">>();
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const country = "PH";
+  // const country = useSelector((state: State) => state.appUser.countryCode);
   const createCallRecordAndDial = useCreateCallRecord({
     contact: selectedContact,
     userData,
-    crmDetails
   });
-  useEffect(() => {
-    const fetchCrmDetails = async () => {
-      try {
-        const response = await auth.getCrmPhoneDetailsProd({
-          clientId: userData?.clientId || userData?.client?.id,
-          phone: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
-          dataType: "",
-          name: userData?.name || userData?.client?.name,
-          blingNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
-          combineCrm: false,
-          agentCombineCrm: false,
-          agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
-        });
-
-        const data = await response?.crm;
-        setCrmDetails(data);
-      } catch (error) {
-        // console.error('Error fetching CRM details:', error);
-      }
-    };
-    fetchCrmDetails();
-  }, [userData]);
-
   useEffect(() => {
     requestReadContactsPermission();
     loadCallHistory();
@@ -250,73 +226,43 @@ const ContactsScreen = () => {
       });
   };
 
-  // New function to open phone dialer
-  const openDialPad = (phoneNumber: string): void => {
-    let url: string = "";
-
-    if (Platform.OS === "android") {
-      url = `tel:${phoneNumber}`;
-    } else {
-      url = `telprompt:${phoneNumber}`;
-    }
-
-    Linking.openURL(url).catch((err: Error) => {
-      Alert.alert("Error", "Unable to open dial pad");
-      console.error(err);
-    });
-  };
-
-  // Modified toggle function to open dialer and add to call history
-  // const toggleSelectContact = async (contact: any) => {
-  //   if (!contact) return;
-  //   const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
-  //   const contactName = `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown";
-
-  //   if (_number && _number.length > 0) {
-  //     // Create new call log entry
-  //     const newCallId = `call-${Date.now()}`;
-  //     const newCall: CallLog = {
-  //       id: newCallId,
-  //       customerNumber: _number,
-  //       customerName: contactName,
-  //       callType: "outgoing_call",
-  //       startTime: new Date().toISOString(),
-  //       callStatus: "pending",
-  //     };
-
-  //     // Add to call history
-  //     const updatedHistory = [newCall, ...callHistory];
-  //     setCallHistory(updatedHistory);
-  //     await saveCallHistory(updatedHistory);
-
-  //     // Start tracking dialer session for this call
-  //     setDialerOpenTime(Date.now());
-  //     setCurrentCallId(newCallId);
-
-  //     // Open phone dialer with the contact number
-  //     openDialPad(_number);
-  //   } else {
-  //     showAlert({ message: "No valid phone number available" });
-  //   }
-  // };
   const toggleSelectContact = async (contact: any) => {
     if (!contact) return;
+    setIsDisabled(true);
 
-    // Build payload like before (if you were modifying keys/names, can do here)
-    const _number = contact?.phoneNumbers[0]?.number?.replace(/\s/g, "");
+    const _number = contact?.phoneNumbers?.[0]?.number?.replace(/\s/g, "");
     const newContact = {
       ...contact,
       customerNumber: _number,
-      customerName: `${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`.trim() || "Unknown",
+      customerName: `${contact?.givenName?.trim() || ""} ${contact?.familyName?.trim() || ""}`.trim() || "Unknown",
       clientId: userData?.clientId || userData?.client?.id,
       toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
       operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
     };
-
     setSelectedContact(newContact);
-    openDialPad(_number);
-    await createCallRecordAndDial();
+
+    // 1. Fetch CRM Data for this contact
+    let crmData = null;
+    try {
+      const response = await auth.getCrmPhoneDetailsProd({
+        clientId: userData?.clientId || userData?.client?.id,
+        phone: _number,
+        dataType: "",
+        name: userData?.name || userData?.client?.name,
+        blingNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+        combineCrm: false,
+        agentCombineCrm: userData?.agentCombineCrm || false,
+        agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
+      });
+      crmData = response?.crm || null;
+    } catch (error) {
+      crmData = null;
+    }
+
+    await createCallRecordAndDial(crmData);
+    setIsDisabled(false);
   };
+
 
   // Keep the original function if you want to provide option to choose
   const handlePress = (item: { to: string; recipientType: RecipientType }) => {
@@ -367,7 +313,7 @@ const ContactsScreen = () => {
         renderItem={({ item }) => (
           <ContactItem
             contact={item}
-            onPress={toggleSelectContact}
+            onPress={country === "PH" || "PHL" ? toggleSelectContact : handlePress}
             isDisabled={isDisabled}
           />
         )}
