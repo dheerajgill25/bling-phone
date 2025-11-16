@@ -449,7 +449,12 @@ const StackNavigator = () => {
             />
             <Stack.Screen
               name="AddNewContact"
-              component={isPhilippines ? AddCallInformation : AddNewContact}
+              component={AddNewContact}
+              options={{ header: (props) => <AppHeader {...props} /> }}
+            />
+            <Stack.Screen
+              name="AddCallInformation"
+              component={AddCallInformation}
               options={{ header: (props) => <AppHeader {...props} /> }}
             />
 

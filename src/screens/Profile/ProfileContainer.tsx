@@ -155,7 +155,6 @@ const ProfileContainer: React.FC = () => {
         businessName: businessName,
       });
       if (response && response.data && response.data.status === "Success") {
-        console.log("b");
         dispatch(setUserData({ userData: null }));
         AsyncStorage.removeItem("profileData");
         setTimeout(() => {
@@ -163,6 +162,7 @@ const ProfileContainer: React.FC = () => {
             {
               text: "Okay",
               onPress: () => {
+                //@ts-ignore
                 dispatch(getProfile());
               },
             },

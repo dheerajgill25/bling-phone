@@ -8,9 +8,13 @@ interface Props {
 
 const ShimmerBlock: React.FC<Props> = ({ style }) => {
   const translateX = useRef(new Animated.Value(-100)).current;
+  const loopRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
-    const loop = Animated.loop(
+    if (loopRef.current) {
+      loopRef.current.stop();
+    }
+    loopRef.current = Animated.loop(
       Animated.sequence([
         Animated.timing(translateX, {
           toValue: 300,
@@ -25,8 +29,13 @@ const ShimmerBlock: React.FC<Props> = ({ style }) => {
         }),
       ]),
     );
-    loop.start();
-    return () => loop.stop();
+    loopRef.current.start();
+
+    return () => {
+      if (loopRef.current) {
+        loopRef.current.stop();
+      }
+    };
   }, [translateX]);
 
   return (

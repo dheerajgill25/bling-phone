@@ -8,6 +8,7 @@ export enum AppFontFamily {
   INTER_THIN = 'Inter-Thin',
   INTER_REGULAR = 'Inter-Regular',
   INTER_MEDIUM = 'Inter-Medium',
+  FIGTREE_MEDIUM = 'Figtree-Medium',
   INTER_SEMI_BOLD = 'Inter-SemiBold',
   INTER_BOLD = 'Inter-Bold',
   INTER_EXTRA_BOLD = 'Inter-ExtraBold',

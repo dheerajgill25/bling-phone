@@ -79,7 +79,6 @@ const SearchFilter = ({
 
   const getUser = async () => {
     const user = await getUserData();
-    console.log("c");
     setUserData(user);
   };
 

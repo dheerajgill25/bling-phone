@@ -29,18 +29,11 @@ export interface CreateCRMContactPayload {
     createdDate?: number | string;
 }
 
-const BASE_URL = `${defaultUrl}/crm/details`;
-
-const createCRMContact = async (payload: CreateCRMContactPayload) => {
-    console.log(payload, "payload")
-
-    const response = await fetch(`${defaultUrl}/crm/details`, {
+const createCRMContact = async (formData: FormData) => {
+    return await fetch(`${defaultUrl}/crm/details`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formData,
     });
-
-    console.log("first", response)
 };
 
 export const useCreateCRMContact = () => {

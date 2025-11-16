@@ -29,12 +29,11 @@ export function useCreateCallRecord({
 
     const createCallRecordAndDial = useCallback(
         async (overrideCrmDetails?: any) => {
-            console.log('third');
 
             const currentCrm = overrideCrmDetails || crmDetails;
 
-            const phoneNumber = contact?.customerNumber;
-            const name = contact?.customerName || 'Unknown Name';
+            const phoneNumber = contact?.customerNumber || contact?.phone || currentCrm?.phone;
+            const name = contact?.customerName || contact?.name || 'Unknown Name';
 
             try {
                 const operatorName = userData?.name || 'Unknown Operator';
@@ -42,7 +41,6 @@ export function useCreateCallRecord({
                     .toString(36)
                     .substr(2, 9)}`;
                 const startTime = new Date().toISOString();
-
                 const callRecordPayload = {
                     clientId:
                         contact?.clientId ||
@@ -62,25 +60,25 @@ export function useCreateCallRecord({
                     conferenceId: newConferenceId,
                     operatorId: contact?.operatorId || userData?.agentId,
                     notes: '',
-                    crmId: currentCrm?.id || crmSummaryData?.data?.crm?.id, // ✅ updated value
+                    crmId: currentCrm?.id || crmSummaryData?.data?.crm?.id,
                     addedByClick: true,
                 };
 
                 const storageKey = `call_record_${newConferenceId}`;
-                await LocalStorage.setItem(storageKey, callRecordPayload);
+                await LocalStorage.setItem(storageKey, { ...callRecordPayload, addedByClick: true });
                 console.log('callRecordPayload', callRecordPayload);
+                setTimeout(() => onCallRecordCreated?.(), 100);
 
-                try {
-                    await axios.post(`${defaultUrl}/mobile-ph/call-records`, callRecordPayload, {
-                        headers: { 'Content-Type': 'application/json' },
-                    });
-                    console.log('Call record created successfully');
+                // try {
+                //     await axios.post(`${defaultUrl}/mobile-ph/call-records`, callRecordPayload, {
+                //         headers: { 'Content-Type': 'application/json' },
+                //     });
+                //     console.log('Call record created successfully');
 
-                    onRefreshRequest?.();
-                    setTimeout(() => onCallRecordCreated?.(), 500);
-                } catch (apiError) {
-                    console.error('Error creating call record via API:', apiError);
-                }
+                //     onRefreshRequest?.();
+                // } catch (apiError) {
+                //     console.error('Error creating call record via API:', apiError);
+                // }
             } catch (error) {
                 console.error('Error creating call record:', error);
             }

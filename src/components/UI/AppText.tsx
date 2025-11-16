@@ -6,16 +6,24 @@ interface AppTextProps extends TextProps {
   children: ReactNode;
   fontSize?: number;
   variant?:
-    | "title"
-    | "menuLabel"
-    | "body"
-    | "caption"
-    | "headerTitle"
-    | "contactName"
-    | "contactDetail";
+  | "title"
+  | "menuLabel"
+  | "body"
+  | "caption"
+  | "headerTitle"
+  | "contactName"
+  | "contactDetail";
   style?: TextStyle | TextStyle[];
   color?: string;
 }
+
+// Helper to get fontSize from styles[variant], fallback to 16
+const getVariantFontSize = (variant?: AppTextProps["variant"]) => {
+  if (variant && styles[variant] && typeof styles[variant].fontSize === "number") {
+    return styles[variant].fontSize;
+  }
+  return 16;
+};
 
 const AppText: React.FC<AppTextProps> = ({
   children,
@@ -25,8 +33,13 @@ const AppText: React.FC<AppTextProps> = ({
   style,
   ...rest
 }) => {
+  let resolvedFontSize = fontSize;
+  if (resolvedFontSize == null) {
+    resolvedFontSize = getVariantFontSize(variant);
+  }
+
   const textStyle: TextStyle = {
-    fontSize: fontSize || 16,
+    fontSize: resolvedFontSize,
   };
 
   return (
@@ -47,6 +60,7 @@ const AppText: React.FC<AppTextProps> = ({
 const styles = StyleSheet.create({
   text: {
     fontFamily: AppFontFamily.INTER_REGULAR,
+    fontSize: 16,
   },
   title: {
     fontSize: 22.2,
@@ -63,8 +77,7 @@ const styles = StyleSheet.create({
   },
   body: {
     fontSize: 17.27,
-    fontFamily: AppFontFamily.INTER_REGULAR,
-    fontWeight: "500",
+    fontFamily: AppFontFamily.INTER_MEDIUM,
     lineHeight: 20.72,
   },
   caption: {
@@ -80,7 +93,7 @@ const styles = StyleSheet.create({
   },
   contactName: {
     fontSize: 18,
-    fontFamily: AppFontFamily.INTER_MEDIUM,
+    fontFamily: AppFontFamily.FIGTREE_MEDIUM,
   },
   contactDetail: {
     fontSize: 14,

@@ -6,7 +6,7 @@ import { AppColor } from "../../../theme/AppColor";
 import { LocalStorage } from "../../../util/LocalStorage";
 
 import FrameCallPhone from "../../../../assets/Svgs/FrameCallPhone.svg"
-import GroupWorning from "../../../../assets/Svgs/GroupWorning.svg"
+import GroupWorningRed from "../../../../assets/Svgs/GroupWorningRed.svg"
 import Take_Rest_Modal_Icn from "../../../../assets/Svgs/take-rest-modal-icn.svg"
 
 
@@ -29,6 +29,7 @@ interface CallStatusModalProps {
   setVisible: (v: boolean) => void;
   callRecordAdded?: boolean;
   callRecordFilled?: boolean;
+  refreshList?: () => void;
 }
 
 const CallStatusModal: React.FC<CallStatusModalProps> = ({
@@ -38,6 +39,8 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
   setVisible,
   callRecordAdded = false,
   callRecordFilled = false,
+  refreshList
+
 }) => {
   const [dangerVisible, setDangerVisible] = useState(false);
   const [deletedVisible, setDeletedVisible] = useState(false);
@@ -48,8 +51,31 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
     setDangerVisible(false);
     setDeletedVisible(false);
     setSavedVisible(false);
+    if (refreshList) refreshList();
   };
+  const handleDeleteCallLog = async () => {
+    try {
+      await LocalStorage.removeItem(`call_record_${contact.conferenceId}`);
+      setDangerVisible(false);
+      setDeletedVisible(true);
+    } catch (e) {
+      // error handling here if needed
+    }
+  };
+  const handleKeepCancelled = async () => {
+    try {
+      const storageKey = `call_record_${contact.conferenceId}`;
+      const storedRecord = await LocalStorage.getItem(storageKey);
+      const updatedRecord = storedRecord
+        ? { ...storedRecord, cancelled: true }
+        : { ...contact, cancelled: true };
+      await LocalStorage.setItem(storageKey, updatedRecord);
 
+      setDangerVisible(false);
+      setSavedVisible(true);
+    } catch (e) {
+    }
+  };
   return (
     <>
       {!dangerVisible && (
@@ -101,7 +127,7 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
       {!deletedVisible && !savedVisible && dangerVisible && (
         <AppModalDesign
           visible={dangerVisible}
-          SvgIcon={GroupWorning}
+          SvgIcon={GroupWorningRed}
           imageHeight={100}
           imageWidth={100}
           title="Delete call logs?"
@@ -116,19 +142,20 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
                 label="Delete"
                 variant="fill"
                 onPress={() => {
-                  setDangerVisible(false);
-                  setDeletedVisible(true);
+                  handleDeleteCallLog();
                 }}
                 width="47%"
+                buttonStyle={{ backgroundColor: AppColor.SunsetOrange }}
                 textStyle={{ color: AppColor.white }}
               />
               <AppButton
                 label="Keep it!"
                 variant="outline"
                 onPress={() => {
-                  setDangerVisible(false);
-                  setSavedVisible(true);
+                  handleKeepCancelled();
                 }}
+                buttonStyle={{ borderColor: AppColor.Charcoal }}
+                textStyle={{ color: AppColor.Charcoal }}
                 width="47%"
               />
             </View>

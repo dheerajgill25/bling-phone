@@ -234,7 +234,7 @@ const ContactsScreen = () => {
     const newContact = {
       ...contact,
       customerNumber: _number,
-      customerName: `${contact?.givenName?.trim() || ""} ${contact?.familyName?.trim() || ""}`.trim() || "Unknown",
+      customerName: `${contact?.givenName?.trim() || ""} ${contact?.familyName?.trim() || ""}`.trim() || contact?.displayName || "Unknown",
       clientId: userData?.clientId || userData?.client?.id,
       toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
       operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
@@ -261,6 +261,8 @@ const ContactsScreen = () => {
 
     await createCallRecordAndDial(crmData);
     setIsDisabled(false);
+    console.log("selectedContact", selectedContact, contact);
+
   };
 
 

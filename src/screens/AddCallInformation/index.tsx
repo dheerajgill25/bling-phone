@@ -51,7 +51,7 @@ const AddCallInformation: React.FC = () => {
   // const [recordUrl, setRecordUrl] = useState<string>('');
   const { mutate: createCRMContact, isPending } = useCreateCRMContact();
   const userData = useSelector((state: State) => state.appUser.userData);
-  const clientId = userData?.clientId || userData?.client?.id || userData?.agentId;
+  const clientId = userData?.client?.id || userData?.clientId || userData?.agentId;
   const rawPhone = contactData.phoneNumber || formData.phoneNumber || '';
   const currentDate = formatDateTime().formatted;
   const phone = rawPhone.startsWith('+') ? rawPhone.slice(1) : rawPhone;
@@ -59,7 +59,6 @@ const AddCallInformation: React.FC = () => {
   const route = useRoute<any>();
   React.useEffect(() => {
     const incoming = route?.params?.req;
-    console.log("incoming", incoming);
 
     if (incoming && (incoming.fullName || incoming.name || incoming.phone || incoming.email)) {
       setContactData({
@@ -121,99 +120,62 @@ const AddCallInformation: React.FC = () => {
       const contactPhone =
         contactData.phoneNumber || formData.phoneNumber || '';
       const contactEmail = contactData.email || formData.email || '';
-      const payload = {
-        clientId: Number(clientId),
-        // typeof clientId === 'string' ? parseInt(clientId, 10) : clientId,
-        name: contactName,
-        phone: contactPhone || undefined,
-        email: contactEmail || undefined,
-        address: '',
-        city: '',
-        state: '',
-        zipcode: '',
-        website: '',
-        linkedin: '',
-        status: 'No Status',
-        notes: formData.notes || '',
-        noteImportant: false,
-        review: '',
-        rating: 0,
-        tag: '',
-        lastSource: 'Manually Added',
-        lastDate: currentDate,
-        combineCrm: userData.combineCrm || false,
-        agentCombineCrm: userData.agentCombineCrm || true,
-        agentCombineIds: clientId,
-        modifiedById: userData.agentId || clientId,
-        modifiedBy: userData.name || 'Bling Manager',
-        createdDate: currentDate,
-      };
-      console.log(payload, 'Payload to be sent');
+
+      const fd = new FormData();
+
+      fd.append("address", "");
+      fd.append("agentCombineCrm", String(userData.agentCombineCrm ?? true));
+      fd.append("agentCombineIds", String(clientId));
+      fd.append("city", "");
+      fd.append("clientId", String(clientId));
+      fd.append("combineCrm", String(userData.combineCrm ?? false));
+      fd.append("createdDate", currentDate);
+      fd.append("email", contactEmail || "");
+      fd.append("lastDate", currentDate);
+      fd.append("lastSource", "Manually Added");
+      fd.append("linkedin", "");
+      fd.append("modifiedBy", userData?.name || "Bling Manager");
+      fd.append("modifiedById", String(userData.agentId || clientId));
+      fd.append("name", contactName);
+      fd.append("noteImportant", "false");
+      fd.append("notes", formData.notes || "");
+      fd.append("phone", contactPhone || "");
+      fd.append("rating", "0");
+      fd.append("review", "");
+      fd.append("state", "");
+      fd.append("status", "No Status");
+      fd.append("tag", "");
+      fd.append("website", "");
+      fd.append("zipcode", "");
 
       const submitForm = () => {
-        createCRMContact(payload, {
+        createCRMContact(fd, {
           onSuccess: () => {
             setFormData({
-              name: '',
-              email: '',
-              phoneNumber: '',
-              duration: '',
-              purpose: '',
-              notes: '',
+              name: "",
+              email: "",
+              phoneNumber: "",
+              duration: "",
+              purpose: "",
+              notes: "",
             });
-            // setContactData({ name: null, email: null, phoneNumber: null });
-          },
-          onError: (error: any) => {
-            console.log('API Error:', error?.response || error);
-            const errorMessage =
-              error?.response?.data?.message ||
-              error?.message ||
-              'Something went wrong! Please try again.';
-            Alert.alert('Error', errorMessage);
           },
         });
       };
-      console.log('Saving form data:', formData);
+
       submitForm();
+
+      if (route.params?.req?.onContactCreated) {
+        route.params.req.onContactCreated(formData);
+      }
+
       navigationRef.goBack();
     } catch (e) {
-      console.log('Error:', e);
-      // Alert.alert('Error', 'Something went wrong. Please try again.');
+      console.log("Error:", e);
     }
   };
 
-  // const handleUploadPress = async () => {
-  //   try {
-  //     const result = await DocumentPicker.pickSingle({
-  //       type: [DocumentPicker.types.audio],
-  //     });
 
-  //     setRecording(result);
-  //     await uploadRecording(result);
-  //   } catch (error) {
-  //     if (!DocumentPicker.isCancel(error)) {
-  //       console.log('Picker Error:', error);
-  //     }
-  //   }
-  // };
-
-  // const handleDeleteRecording = () => {
-  //   setRecording(null);
-  // };
-
-  // const handleDurationChange = (text: string) => {
-  //   setFormData({ ...formData, duration: text });
-  //   if (errors.duration) {
-  //     setErrors({ ...errors, duration: '' });
-  //   }
-  // };
-
-  // const handlePurposeChange = (text: string) => {
-  //   setFormData({ ...formData, purpose: text });
-  //   if (errors.purpose) {
-  //     setErrors({ ...errors, purpose: '' });
-  //   }
-  // };
 
   const renderContactSection = () => {
     if (contactData.name || contactData.phoneNumber) {
@@ -286,19 +248,6 @@ const AddCallInformation: React.FC = () => {
             <AppText variant="body">Call details</AppText>
             {/* <View style={styles.callTypeWrapper}>
               <AppText variant="caption" style={styles.callTypeLabel}>
-                Duration:
-              </AppText>
-              <View style={styles.callTypeValueWrapper}>
-                <Image
-                  source={require('../../../assets/icons/timeIcon.png')}
-                  resizeMode={'stretch'}
-                  style={styles.callTypeIcon}
-                />
-                <AppText style={styles.callTypeValue}>00:00:00</AppText>
-              </View>
-            </View> */}
-            <View style={styles.callTypeWrapper}>
-              <AppText variant="caption" style={styles.callTypeLabel}>
                 Call type:
               </AppText>
               <View style={styles.callTypeValueWrapper}>
@@ -311,7 +260,7 @@ const AddCallInformation: React.FC = () => {
                   Incoming call
                 </AppText>
               </View>
-            </View>
+            </View> */}
           </View>
           <View style={styles.formWrapper}>
             {renderContactSection()}
@@ -333,18 +282,10 @@ const AddCallInformation: React.FC = () => {
               style={[styles.input, styles.textArea]}
               placeholder="Add any additional notes about this call"
             />
-
-            {/* <FileRecord
-                            fileName="Sample record_001.mp3"
-                            fileSize="15 MB"
-                            fileIcon="https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/e3k6135e_expires_30_days.png"
-                            deleteIcon="https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/80nvn2up_expires_30_days.png"
-                            progress={73}
-                        /> */}
           </View>
 
           <AppButton
-            label="Save information"
+            label="Next >>"
             width={'100%'}
             leftImageSource={require('../../../assets/icons/saveIcon.png')}
             onPress={handleSave}
@@ -372,7 +313,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     borderBottomWidth: 0.62,
     borderBottomColor: AppColor.Gainsboro,
-    // boxShadow: '0px 0px 1.23px 0px #00000040',
+    boxShadow: '0px 0px 1.23px 0px #00000040',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     alignItems: 'center',
@@ -389,11 +330,6 @@ const styles = StyleSheet.create({
     gap: 6,
     alignItems: 'center',
   },
-  // headerTitle: {
-  //   color: AppColor.black,
-  //   fontFamily: AppFontFamily.INTER_REGULAR,
-  //   fontSize: 19,
-  // },
   fileIcon: {
     width: 24,
     height: 24,
@@ -411,11 +347,6 @@ const styles = StyleSheet.create({
     gap: 15,
     marginBottom: 10,
   },
-  // sectionTitle: {
-  //   color: AppColor.Charcoal,
-  //   fontFamily: AppFontFamily.INTER_SEMI_BOLD,
-  //   fontSize: 17,
-  // },
   callTypeWrapper: {
     flexDirection: 'row',
     alignItems: 'center',

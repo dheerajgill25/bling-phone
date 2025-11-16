@@ -26,13 +26,14 @@ interface Contact {
 }
 
 interface SearchDropdownProps {
-  data: Contact[];
+  data?: Contact[];
   searchQuery: string;
   onChangeSearch: (text: string) => void;
-  onSelect: (item: Contact) => void;
+  onSelect?: (item: Contact) => void;
   onAddContact?: () => void;
   onDropdownVisibleChange?: (visible: boolean) => void;
   loading?: boolean;
+  visible?: boolean;
   onPress?: () => void;
 }
 
@@ -88,25 +89,23 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
   onSelect,
   onAddContact,
   onDropdownVisibleChange,
+  visible = false,
   loading = false,
   onPress
 }) => {
   const [filteredData, setFilteredData] = useState<Contact[]>([]);
-  const [isDropdownVisible, setDropdownVisible] = useState(false);
 
   useEffect(() => {
-    if (searchQuery.trim().length > 0) {
+    if (searchQuery.trim().length > 0 && data) {
       const filtered = data.filter(item =>
         (item.label || item.name || '')
           .toLowerCase()
           .includes(searchQuery.toLowerCase()),
       );
       setFilteredData(filtered);
-      setDropdownVisible(true);
-      onDropdownVisibleChange?.(true);
+      onDropdownVisibleChange?.(visible);
     } else {
       setFilteredData([]);
-      setDropdownVisible(false);
       onDropdownVisibleChange?.(false);
     }
   }, [searchQuery, data]);
@@ -134,19 +133,15 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
           }}
         //   style={{ paddingVertical: 10 }}
         />
-        <TouchableOpacity
+        {onPress && <TouchableOpacity
           style={styles.iconButton}
           onPress={onPress}
           activeOpacity={0.8}
         >
-          {/* <Image source={require("../../assets/icons/searchBarCallIcon.png")}  /> */}
           <GroupPhone style={styles.iconImage} />
-        </TouchableOpacity>
-        {/* <TouchableOpacity style={styles.iconButton} onPress={onAddContact}>
-          <Icon name="add-circle-outline" size={24} color={AppColor.primary} />
-        </TouchableOpacity> */}
+        </TouchableOpacity>}
       </View>
-      {isDropdownVisible && (
+      {visible && data && (
         <View style={styles.dropdown}>
           {loading ? (
             <View style={styles.shimmerContainer}>
@@ -163,8 +158,9 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
                 <TouchableOpacity
                   style={styles.dropdownItem}
                   onPress={() => {
-                    onSelect(item);
-                    setDropdownVisible(false);
+                    if (onSelect) {
+                      onSelect(item);
+                    }
                     onDropdownVisibleChange?.(false);
                     Keyboard.dismiss();
                   }}

@@ -11,7 +11,7 @@ import {
   AppState,
   Linking,
 } from "react-native";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
@@ -29,12 +29,14 @@ import AppTextInputWithChips from "./AppTextInputWithChips";
 import CallMessageButton from "../CallHistory/Components/CallMessageButton";
 import { RecipientType } from "../../store/voice/call";
 import { getAccessToken } from "../../store/voice/accessToken";
-import { useDispatch } from "react-redux";
-import { Dispatch } from "../../store/app";
+import { useDispatch, useSelector } from "react-redux";
+import { Dispatch, State } from "../../store/app";
 import { makeOutgoingCall as makeOutgoingCallAction } from "../../store/voice/call/outgoingCall";
 import { setMessageModal } from "../../store/appUser";
 import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCreateCallRecord } from "../CallHistory/hooks/useCreateCallRecord";
+import { auth } from "../../util/auth";
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
@@ -49,22 +51,10 @@ const AddNewContact = ({ route }: any) => {
     route?.params?.req?.phone ||
     route?.params?.req?.customerNumber ||
     "";
-
-  const [isDisabled, setIsDisabled] = useState(false);
   const dispatch = useDispatch<Dispatch>();
   const scrollRef = useRef<ScrollView>(null);
-  const [callHistory, setCallHistory] = useState<{
-    id: string;
-    customerNumber: string;
-    customerName: string;
-    callType: string;
-    startTime: string;
-    endTime?: string;
-    duration?: number;
-    callStatus?: "completed" | "no_call_made" | "pending";
-  }[]>([]);
-  const [dialerOpenTime, setDialerOpenTime] = useState<number | null>(null);
-  const [currentCallId, setCurrentCallId] = useState<string | null>(null);
+
+  const [isDisabled, setIsDisabled] = useState(false);
   const [crmDetails, setCrmDetails] = useState<any>({
     firstName: "",
     name: routeDataName || "",
@@ -74,19 +64,23 @@ const AddNewContact = ({ route }: any) => {
     website: "",
     linkedin: "",
     labels: "",
-    address: "", // Merged "street and city"
-    location: "", // Merged "zip, state, and country"
+    address: "",
+    location: "",
     country: "",
     state: "",
     zipcode: "",
     city: "",
   });
-
+  const country = useSelector((state: State) => state.appUser.countryCode);
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   const [errors, setErrors] = useState<any>({
     name: "",
     phone: "",
   });
+  const [selectedContact, setSelectedContact] = useState<any>(null);
   const [crmStatus, setCrmStatus] = useState<any[]>([]);
+  const isPhilippines = country === "PH" || country === "PHL";
   // useLayoutEffect(() => {
   //   navigation.setOptions({
   //     headerShown: true,
@@ -105,61 +99,18 @@ const AddNewContact = ({ route }: any) => {
   //     ),
   //   });
   // }, [navigation]);
-  useEffect(() => {
-    if (isView) getCustomerSummary();
-  }, [isView]);
+
+  const createCallRecordAndDial = useCreateCallRecord({
+    contact: selectedContact,
+    userData,
+  });
   useEffect(() => {
     getCrmStatusforSelect();
   }, []);
-  useEffect(() => {
-    // Load existing call history
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem("callHistory");
-        if (stored) setCallHistory(JSON.parse(stored));
-      } catch (e) {
-        console.error("Error loading call history:", e);
-      }
-    })();
-  }, []);
 
-  const saveCallHistory = async (history: typeof callHistory) => {
-    try {
-      await AsyncStorage.setItem("callHistory", JSON.stringify(history));
-    } catch (e) {
-      console.error("Error saving call history:", e);
-    }
-  };
-
-  // Detect return from dialer and mark status
   useEffect(() => {
-    const sub = AppState.addEventListener("change", async (next) => {
-      if (next === "active" && dialerOpenTime && currentCallId) {
-        const elapsed = Date.now() - dialerOpenTime;
-        if (elapsed < 3000) {
-          const updated = callHistory.map((c) =>
-            c.id === currentCallId ? { ...c, callStatus: "no_call_made" as const } : c
-          );
-          setCallHistory(updated);
-          await saveCallHistory(updated);
-        } else {
-          const endTime = new Date().toISOString();
-          const callStartTime = callHistory.find((c) => c.id === currentCallId)?.startTime;
-          const duration = callStartTime
-            ? Math.floor((new Date(endTime).getTime() - new Date(callStartTime).getTime()) / 1000)
-            : 0;
-          const updated = callHistory.map((c) =>
-            c.id === currentCallId ? { ...c, callStatus: "completed" as const, endTime, duration } : c
-          );
-          setCallHistory(updated);
-          await saveCallHistory(updated);
-        }
-        setDialerOpenTime(null);
-        setCurrentCallId(null);
-      }
-    });
-    return () => sub.remove();
-  }, [dialerOpenTime, currentCallId, callHistory]);
+    if (isView) getCustomerSummary();
+  }, [isView]);
   const getCustomerSummary = () => {
     getCrmDetail(route?.params?.req).then((data) => {
       data.name = data?.fullName || data?.name;
@@ -170,15 +121,17 @@ const AddNewContact = ({ route }: any) => {
           : (typeof data?.label === "string" && data?.label?.trim() !== "null" && data?.label?.trim() !== "")
             ? data.label
             : "";
+
       data.labels = labelsStr ? labelsStr.trim().split(/\s+/) : [];
       setCrmDetails((prev: any) => ({
         ...prev,
         ...data,
-        // Prefer info in CRM detail, fallback to route data
         name: data?.name || prev.name,
         fullName: data?.fullName || data?.name || prev.fullName || prev.name,
         phone: data?.phone || prev.phone,
       }));
+      console.log("crmDetails", crmDetails);
+
     });
   };
 
@@ -212,7 +165,54 @@ const AddNewContact = ({ route }: any) => {
     setErrors(newErrors);
     return isValid;
   };
+  const fetchCrmDetails = useCallback(async () => {
+    try {
+      const clientId = crmDetails?.clientId || userData?.clientId || userData?.client?.id;
+      const phoneNumber =
+        crmDetails.customerNumber || crmDetails.phone || crmDetails.toNumber || '';
+      const dataType = '';
+      const name = crmDetails.customerName || crmDetails.name || '';
+      const blingNumber = SwitchPhoneNumber || crmDetails.toNumber || userData?.client?.phoneNumber;
+      const agentCombineCrm = userData?.agentCombineCrm || false
+      const agentCombineIds = userData?.agentId || clientId
 
+      if (!clientId || !phoneNumber) {
+        setCrmDetails(null);
+        return null;
+      }
+
+      const response = await auth.getCrmPhoneDetailsProd({
+        clientId,
+        phone: phoneNumber,
+        dataType,
+        name,
+        blingNumber,
+        combineCrm: false,
+        agentCombineCrm: agentCombineCrm,
+        agentCombineIds: agentCombineIds,
+      });
+      const crmData =
+        response?.crm ||
+        response?.data?.crm ||
+        response?.data ||
+        response ||
+        null;
+      // setCrmDetails(crmData);
+      return crmData;
+    } catch (error) {
+      setCrmDetails(null);
+      return null;
+    }
+  }, [
+    crmDetails?.clientId,
+    crmDetails?.customerNumber,
+    crmDetails?.callType,
+    crmDetails?.toNumber,
+    crmDetails?.customerName,
+    userData?.clientId,
+    SwitchPhoneNumber,
+    userData?.client?.phoneNumber,
+  ]);
   const handleSave = () => {
     if (validateInputs()) {
       let _details: any = { ...crmDetails };
@@ -235,44 +235,48 @@ const AddNewContact = ({ route }: any) => {
   // Open native dialer and create call log entry
   const handlePress = async ({
     to,
+    recipientType
   }: {
     to: string;
+    recipientType: RecipientType;
   }) => {
     if (isDisabled) return;
     setIsDisabled(true);
+    await initiateCall({ to, recipientType });
+    setIsDisabled(false);
+  };
+  const handleCall = async ({
+    to,
+  }: {
+    to: any;
+  }) => {
+    if (isDisabled) return;
+    setIsDisabled(true);
+
     try {
-      const number = (to || "").replace(/\s/g, "");
+      const number = (to.phone || "").replace(/\s/g, "");
+
       if (!number) {
         Alert.alert("Error", "No valid phone number available");
         return;
       }
-      const newCallId = `call-${Date.now()}`;
-      const newEntry = {
-        id: newCallId,
+      const newContact = {
+        ...to,
         customerNumber: number,
-        customerName: crmDetails?.fullName || crmDetails?.name || "Unknown",
-        callType: "outgoing_call",
-        startTime: new Date().toISOString(),
-        callStatus: "pending" as const,
+        customerName: to?.fullName || to?.name || "Unknown",
+        callType: "OUTBOUND",
+        clientId: userData?.clientId || userData?.client?.id,
+        toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+        operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
       };
-      const updated = [newEntry, ...callHistory];
-      setCallHistory(updated);
-      await saveCallHistory(updated);
-
-      // track dialer session
-      setDialerOpenTime(Date.now());
-      setCurrentCallId(newCallId);
-
-      const url = Platform.OS === "ios" ? `telprompt:${number}` : `tel:${number}`;
-      Linking.openURL(url).catch((err: Error) => {
-        Alert.alert("Error", "Unable to open dial pad");
-        console.error("Dial pad error:", err);
-      });
+      setSelectedContact(newContact);
+      const crmData = await fetchCrmDetails();
+      await createCallRecordAndDial(crmData);
+      // await createCallRecordAndDial(to);
     } finally {
       setIsDisabled(false);
     }
   };
-
   const initiateCall = async ({
     to,
     recipientType,
@@ -301,7 +305,6 @@ const AddNewContact = ({ route }: any) => {
     }, 1000);
   };
 
-  // --- Show Name and Phone from route data if available, else fallback to CRM details; hide if not present ---
   const nameToShow = routeDataName || crmDetails?.firstName || crmDetails?.fullName || crmDetails?.name;
   const phoneToShow = routeDataPhone || crmDetails?.phone;
 
@@ -331,14 +334,16 @@ const AddNewContact = ({ route }: any) => {
 
           {isView && (
             <CallMessageButton
-              onPressCall={() =>
-                handlePress({
-                  to:
-                    crmDetails?.phone ||
-                    route?.params?.req?.phone ||
-                    crmDetails?.customerNumber ||
-                    ""
-                })
+              onPressCall={() => {
+                if (isPhilippines) {
+                  handleCall({ to: crmDetails || crmDetails || "" })
+                } else {
+                  handlePress({
+                    to: crmDetails?.customerNumber || "",
+                    recipientType: "number",
+                  })
+                }
+              }
               }
               onPressMessage={() => {
                 const msgPhone = crmDetails.phone || route?.params?.req?.phone || "";

@@ -10,6 +10,7 @@ export interface CallRecordApi {
     recordUrl: string | null;
     startTime: string;
     toNumber: string;
+    cancelled?: boolean;
 }
 // Contacts model (for dropdown)
 export interface Contact {

@@ -135,7 +135,6 @@ export const logout = createTypedAsyncThunk<
     await AsyncStorage.multiRemove(callRecordKeys);
     await AsyncStorage.clear;
     dispatch(setAppUserToken(undefined));
-    console.log("e");
     dispatch(setUserData(undefined));
     dispatch(resetProfile());
     dispatch(resetCallLogs());

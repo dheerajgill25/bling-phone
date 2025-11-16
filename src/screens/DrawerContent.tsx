@@ -22,7 +22,7 @@ import { AppFontFamily } from "../theme/AppFontFamily";
 import { formatPhoneNumber } from "../util/behavior";
 import { navigationRef } from "../util/navigation";
 import { Icon } from "react-native-paper";
-import { 
+import {
   appendDialerDataToUser,
   setBusinessList,
   setCurrentBusinessId,
@@ -30,7 +30,7 @@ import {
   setUserData,
   setPlanEndDate,
 } from "../store/appUser";
-import { loginAndRegisterSlice } from "../store/loginAndRegister"; 
+import { loginAndRegisterSlice } from "../store/loginAndRegister";
 import { defaultUrl } from "../util/fetch";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getQuery } from "../util/query";
@@ -47,19 +47,19 @@ export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData);  
-  const PhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);  
+  const userData = useSelector((state: State) => state.appUser.userData);
+  const PhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
-  );  
+  );
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
   const dispatch = useDispatch();
-  const [userInitials, setUserInitials] = useState({ first: "", last: "" }); 
+  const [userInitials, setUserInitials] = useState({ first: "", last: "" });
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null);  
-  const [fetchData, setFetchData] = useState(null); 
+  const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null);
+  const [fetchData, setFetchData] = useState(null);
 
   useEffect(() => {
     const fetchLoggedInUser = async () => {
@@ -73,48 +73,48 @@ export default function DrawerContent(
         console.error("❌ Failed to load loggedInUser:", err);
       }
     };
-  
+
     fetchLoggedInUser();
   }, []);
- 
-    const fetchUsersList = async () => {
-      if (!loggedInUserData?.userId) return;
-      try { 
-        const response = await fetch(
-          `${defaultUrl}/platform/user/list/${loggedInUserData?.userId}`
-        ); 
-        const result = await response.json(); 
-        if (result?.data?.business) {
-          dispatch(setBusinessList(result.data.business));
-          setFetchData(result.data.business);
-        }
-      } catch (err) {
-        console.error("❌ Error fetching business list:", err);
-      }
-    };
-     
-    const loadStoredProfile = async () => {
-      if (userData || !loggedInUserData) return;
 
-      try {
-        await settlePromise(auth.verifyPlayerIdLogout())
-        const response = await fetch(
-          `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
-        ); 
-        const result = await response.json();
-        if (result) { 
-          auth.saveDeviceInformation(result?.data?.client?.id)
-          await storeCompleteUserData(result.data);
-          dispatch(setUserData(result.data));  
-          UserRepo.fetchUserData();
-          dispatch(setCurrentBusinessId(loggedInUserData));
-          await callDialerAPI(loggedInUserData.agentId);   
-        }
-      } catch (error) {
-        console.log("❌ Error loading stored profile:", error);
-      }  
-    }; 
-  
+  const fetchUsersList = async () => {
+    if (!loggedInUserData?.userId) return;
+    try {
+      const response = await fetch(
+        `${defaultUrl}/platform/user/list/${loggedInUserData?.userId}`
+      );
+      const result = await response.json();
+      if (result?.data?.business) {
+        dispatch(setBusinessList(result.data.business));
+        setFetchData(result.data.business);
+      }
+    } catch (err) {
+      console.error("❌ Error fetching business list:", err);
+    }
+  };
+
+  const loadStoredProfile = async () => {
+    if (userData || !loggedInUserData) return;
+
+    try {
+      await settlePromise(auth.verifyPlayerIdLogout())
+      const response = await fetch(
+        `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
+      );
+      const result = await response.json();
+      if (result) {
+        auth.saveDeviceInformation(result?.data?.client?.id)
+        await storeCompleteUserData(result.data);
+        dispatch(setUserData(result.data));
+        UserRepo.fetchUserData();
+        dispatch(setCurrentBusinessId(loggedInUserData));
+        await callDialerAPI(loggedInUserData.agentId);
+      }
+    } catch (error) {
+      console.log("❌ Error loading stored profile:", error);
+    }
+  };
+
   useEffect(() => {
     const init = async () => {
       await fetchUsersList();
@@ -122,8 +122,8 @@ export default function DrawerContent(
     init();
   }, [loggedInUserData?.userId]);
 
-  useEffect(() => { 
-      loadStoredProfile(); 
+  useEffect(() => {
+    loadStoredProfile();
   }, [fetchData]);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export default function DrawerContent(
     }
   }, [user, userData?.client]);
 
-  const callDialerAPI = async (clientId: string) => { 
+  const callDialerAPI = async (clientId: string) => {
     try {
       const response = await fetch(
         `${defaultUrl}/platform/extend/client?clientId=${clientId}`
@@ -145,8 +145,8 @@ export default function DrawerContent(
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const dialerData = await response.json(); 
-      dispatch(appendDialerDataToUser(dialerData));   
+      const dialerData = await response.json();
+      dispatch(appendDialerDataToUser(dialerData));
     } catch (err) {
       console.error("❌ Error calling Dialer API:", err);
     }
@@ -168,14 +168,14 @@ export default function DrawerContent(
       await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
       const response = await fetch(
         `${defaultUrl}/client/${selectedUser.subClientId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
-      ); 
+      );
       const result = await response.json();
-      if (result) { 
+      if (result) {
         auth.saveDeviceInformation(result?.data?.client?.id)
-        await storeCompleteUserData(result.data); 
-        UserRepo.fetchUserData(); 
+        await storeCompleteUserData(result.data);
+        UserRepo.fetchUserData();
         dispatch(setCurrentBusinessId(selectedUser));
-        await callDialerAPI(selectedUser.subClientId);  
+        await callDialerAPI(selectedUser.subClientId);
         console.log("✅ Business switched successfully:");
       }
     } catch (err) {
@@ -185,14 +185,14 @@ export default function DrawerContent(
       setModalVisible(false);
     }
   };
-   
-  
+
+
   const combinedUserList = useMemo(() => {
-     const list = [...businessList].sort((a, b) => {
-    const nameA = (a.username || a.fullName || "").toLowerCase();
-    const nameB = (b.username || b.fullName || "").toLowerCase();
-    return nameA.localeCompare(nameB);
-  });
+    const list = [...businessList].sort((a, b) => {
+      const nameA = (a.username || a.fullName || "").toLowerCase();
+      const nameB = (b.username || b.fullName || "").toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
     if (loggedInUserData && businessList.length > 0) {
       list.unshift({
         id: loggedInUserData.userId,
@@ -202,22 +202,22 @@ export default function DrawerContent(
         email: loggedInUserData.email,
         roleType: "Super Admin",
         image: null,
-        isSuperAdmin: true,  
+        isSuperAdmin: true,
       });
     }
     return list;
   }, [businessList, loggedInUserData]);
 
-  const handleUserSelect = async (item: any) => { 
-      await handleBusinessSwitch(item); 
-  };  
- 
+  const handleUserSelect = async (item: any) => {
+    await handleBusinessSwitch(item);
+  };
+
   const renderUserItem = useCallback(
     ({ item, index }: { item: any; index: number }) => {
       const isSelected =
         item?.subClientId?.toString() === userData?.client?.id?.toString() ||
         item?.subClientId?.toString() === userData?.client?.clientId?.toString();
-  
+
       return (
         <Pressable
           onPress={() => handleUserSelect(item)}
@@ -289,18 +289,18 @@ export default function DrawerContent(
             </View>
           )}
           <View style={style.detail}>
-            <AppText style={style.name}> 
+            <AppText style={style.name}>
               {user.status === "fulfilled" && getDisplayName(userData, user)}
             </AppText>
-            <AppText style={style.email}>  
-              { PhoneNumber ? formatPhoneNumber(PhoneNumber) : (
-              <><Icon
-              source="phone" 
-              color={AppColor.white}
-              size={12}
-            /> <AppText style={style.email}> Your Bling Phone Number </AppText></>
-            )}  
-            </AppText> 
+            <AppText style={style.email}>
+              {PhoneNumber ? formatPhoneNumber(PhoneNumber) : (
+                <><Icon
+                  source="phone"
+                  color={AppColor.white}
+                  size={12}
+                /> <AppText style={style.email}> Your Bling Phone Number </AppText></>
+              )}
+            </AppText>
           </View>
           {combinedUserList.length > 1 && (
             <Icon
@@ -313,7 +313,7 @@ export default function DrawerContent(
       </View>
       <DrawerContentScrollView {...props}>
         {combinedUserList.length > 1 && (
-          <View style={style.dropdownWrapper}> 
+          <View style={style.dropdownWrapper}>
             <Modal
               visible={modalVisible}
               transparent={true}

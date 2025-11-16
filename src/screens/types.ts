@@ -35,6 +35,7 @@ export type StackParamList = {
   VoipIncoming: { type?: string; uuid?: string };
   ProfileContainer: undefined;
   AddNewContact: { req?: any };
+  AddCallInformation: { req?: any };
   TransferCallContainer: undefined;
   TicketList: undefined;
   CreateTicket: undefined;
@@ -51,6 +52,7 @@ export type DrawerParamList = {
   ChatDetails: { data: any };
   Contacts: undefined;
   AddNewContact: undefined;
+  AddCallInformation: undefined;
   TicketList: undefined;
 };
 

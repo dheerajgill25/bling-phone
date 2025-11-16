@@ -30,6 +30,7 @@ import { State } from '../../../store/app';
 import { getCrmSummary } from '../../../util/customers';
 import { auth } from '../../../util/auth';
 import { useCreateCallRecord } from '../hooks/useCreateCallRecord';
+import { Tooltip } from 'react-native-paper';
 
 type NavigationProp = NativeStackNavigationProp<StackParamList>;
 
@@ -37,14 +38,12 @@ function formatUtcIsoToUtcString(isoString: string): string {
     if (!isoString) return '';
     const date = new Date(isoString);
     if (isNaN(date.getTime())) return isoString;
-    const year = date.getUTCFullYear();
-    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(date.getUTCDate()).padStart(2, '0');
-    const hours = String(date.getUTCHours()).padStart(2, '0');
-    const minutes = String(date.getUTCMinutes()).padStart(2, '0');
-    const seconds = String(date.getUTCSeconds()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
-    // return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    // Uses 'MMM d, yyyy h:mmaaa', e.g., Nov 10, 2025 4:28PM
+    try {
+        return format(date, 'MMM d, yyyy h:mmaaa').replace('AM', 'AM').replace('PM', 'PM');
+    } catch {
+        return isoString;
+    }
 }
 
 const ContactItemComponent: React.FC<{
@@ -55,25 +54,23 @@ const ContactItemComponent: React.FC<{
     const navigation = useNavigation<NavigationProp>();
     const userData = useSelector((state: State) => state.appUser.userData);
     const [visible, setVisible] = useState(false);
-    const [secvisible, setSecVisible] = useState(false);
     const [callRecordAdded, setCallRecordAdded] = useState(false);
     const [callRecordFilled, setCallRecordFilled] = useState(false);
     const [crmSummaryData, setCrmSummaryData] = useState<any>(null);
     const [crmDetails, setCrmDetails] = useState<any>(null);
-    const [isLoadingCrm, setIsLoadingCrm] = useState(false);
     const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
 
-    const buildCrmStorageKey = useCallback(
-        (phone?: string | number) => {
-            const sanitizedPhone = (phone ? String(phone) : '')
-                .trim()
-                .replace(/\s+/g, '')
-                .replace(/\+/g, '');
-            const id = contact.clientId ?? userData?.clientId ?? 'unknown';
-            return `crm_phone_${sanitizedPhone}_${id}`;
-        },
-        [contact.clientId, userData?.clientId],
-    );
+    // const buildCrmStorageKey = useCallback(
+    //     (phone?: string | number) => {
+    //         const sanitizedPhone = (phone ? String(phone) : '')
+    //             .trim()
+    //             .replace(/\s+/g, '')
+    //             .replace(/\+/g, '');
+    //         const id = contact.clientId ?? userData?.clientId ?? 'unknown';
+    //         return `crm_phone_${sanitizedPhone}_${id}`;
+    //     },
+    //     [contact.clientId, userData?.clientId],
+    // );
 
     useEffect(() => {
         if (userData) {
@@ -91,7 +88,6 @@ const ContactItemComponent: React.FC<{
 
 
     const fetchCrmDetails = useCallback(async () => {
-        setIsLoadingCrm(true);
         try {
             const clientId = contact.clientId || userData?.clientId || userData?.client?.id;
             const phoneNumber =
@@ -104,7 +100,6 @@ const ContactItemComponent: React.FC<{
 
             if (!clientId || !phoneNumber) {
                 setCrmDetails(null);
-                setIsLoadingCrm(false);
                 return null;
             }
 
@@ -125,11 +120,9 @@ const ContactItemComponent: React.FC<{
                 response ||
                 null;
             setCrmDetails(crmData);
-            setIsLoadingCrm(false);
             return crmData;
         } catch (error) {
             setCrmDetails(null);
-            setIsLoadingCrm(false);
             return null;
         }
     }, [
@@ -141,7 +134,6 @@ const ContactItemComponent: React.FC<{
         userData?.clientId,
         SwitchPhoneNumber,
         userData?.client?.phoneNumber,
-        buildCrmStorageKey,
     ]);
     const createCallRecordAndDial = useCreateCallRecord({
         contact,
@@ -151,51 +143,14 @@ const ContactItemComponent: React.FC<{
         onRefreshRequest,
     });
     const handlePress = async () => {
-        const crmData = await fetchCrmDetails(); // fetch latest CRM
-        console.log("crmData", crmData);
-        await createCallRecordAndDial(crmData); // ✅ pass latest CRM data
+        const crmData = await fetchCrmDetails();
+        await createCallRecordAndDial(crmData);
     };
-
-    const checkCallRecordStatus = useCallback(async () => {
-        try {
-            const storageKey = `call_record_${contact.conferenceId}`;
-            const storedRecord = await LocalStorage.getItem(storageKey);
-
-            if (storedRecord) {
-                const isAddedByClick = storedRecord.addedByClick === true;
-                setCallRecordAdded(isAddedByClick);
-
-                const hasNotes = !!(storedRecord.notes && storedRecord.notes.trim());
-                const hasEndTime = !!(
-                    storedRecord.endTime && storedRecord.endTime.trim()
-                );
-                const hasRecordUrl = !!storedRecord.recordUrl;
-                const isFilled = hasNotes || hasEndTime || hasRecordUrl;
-                setCallRecordFilled(isFilled);
-            } else {
-                // No record in storage means it's from API - show InfoCircleIcon (default)
-                setCallRecordAdded(false);
-                setCallRecordFilled(false);
-            }
-        } catch (error) {
-            console.error('Error checking call record status:', error);
-        }
-    }, [contact.conferenceId]);
-
-    useEffect(() => {
-        checkCallRecordStatus();
-    }, [checkCallRecordStatus]);
-
-    useFocusEffect(
-        useCallback(() => {
-            setVisible(false);
-            checkCallRecordStatus();
-        }, [checkCallRecordStatus]),
-    );
 
     const initials = contact.customerName
         ? contact.customerName
             .split(' ')
+            .slice(0, 2)
             .map((n: string) => n.charAt(0))
             .join('')
         : 'UN';
@@ -264,7 +219,11 @@ const ContactItemComponent: React.FC<{
         ? formatUtcIsoToUtcString(contact.startTime)
         : 'Unknown';
 
-    const showInfoCircleIcon = !!contact.endTime;
+    const showInfoCircleIcon =
+        (contact.callType?.toLowerCase() === "missed_call" || contact.callType?.toLowerCase() === "missedcall")
+            ? !!contact.startTime
+            : !!contact.endTime;
+
 
 
     return (
@@ -284,7 +243,14 @@ const ContactItemComponent: React.FC<{
 
                     <View style={styles.center}>
                         <View style={styles.contactInfo}>
-                            <AppText variant="contactName" color={AppColor.Charcoal}>
+                            <AppText
+                                variant="contactName"
+                                fontSize={16}
+                                color={AppColor.Charcoal}
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                                style={{ maxWidth: 240 }}
+                            >
                                 {displayName}
                             </AppText>
                             <AppText
@@ -305,7 +271,18 @@ const ContactItemComponent: React.FC<{
                         </View>
                     </View>
                 </View>
-                {showInfoCircleIcon ? (
+
+                {contact?.cancelled ? (
+                    <View
+                        style={[styles.infoButton, styles.marginLeft6]}>
+                        <Tooltip
+                            title="This is a cancelled call"
+                            theme="dark"
+                        >
+                            <Icon name="close-circle-outline" size={18} color={AppColor.error} />
+                        </Tooltip>
+                    </View>
+                ) : showInfoCircleIcon ? (
                     <Pressable
                         style={styles.infoButton}
                         onPress={e => {
@@ -324,7 +301,7 @@ const ContactItemComponent: React.FC<{
                             setVisible(true);
                         }}
                     >
-                        <EditCallIcon width={20} height={20} />
+                        <EditCallIcon width={18} height={18} />
                     </Pressable>
                 )}
                 <CallStatusModal
@@ -334,9 +311,10 @@ const ContactItemComponent: React.FC<{
                     setVisible={setVisible}
                     callRecordAdded={callRecordAdded}
                     callRecordFilled={callRecordFilled}
+                    refreshList={onRefreshRequest}
                 />
             </View>
-        </Pressable>
+        </Pressable >
     );
 };
 
@@ -382,11 +360,16 @@ const styles = StyleSheet.create({
     infoButton: {
         alignItems: 'center',
         justifyContent: 'center',
+        zIndex: 2,
+        padding: 5,
     },
     infoIcon: {
         width: 20,
         height: 20,
     },
+    marginLeft6: {
+        marginLeft: 6
+    }
 });
 
 // Only re-render when the stable identity or user-visible fields change
