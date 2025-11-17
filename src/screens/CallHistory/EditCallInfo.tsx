@@ -11,6 +11,7 @@ import {
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DocumentPicker from 'react-native-document-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import Sound from 'react-native-sound';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AppText from '../../components/UI/AppText';
@@ -18,16 +19,12 @@ import AppTextInput from '../../components/UI/AppTextInput';
 import AppButton from '../../components/UI/AppButton';
 import AppModalDesign from '../../components/AppModalDesign';
 import FileRecord from '../../components/FileRecord';
-
 import { useUploadCallRecord } from './hooks/uploadCallRecord';
 import { useUploadRecording } from './hooks/useUploadRecording';
-
 import { AppColor } from '../../theme/AppColor';
 import { AppFontFamily } from '../../theme/AppFontFamily';
 import { LocalStorage } from '../../util/LocalStorage';
 import { auth } from '../../util/auth';
-import { defaultUrl } from '../../util/fetch';
-
 import RecordFileIcon from '../../../assets/Svgs/recordingFileIcon.svg';
 import DeleteIcon from '../../../assets/Svgs/deleteRedIcon.svg';
 import { format } from 'date-fns';
@@ -36,6 +33,8 @@ import { State } from '../../store/app';
 import { useSearchContacts } from './hooks/useSearchContacts';
 import { navigationRef } from '../../util/navigation';
 import SearchDropdown from '../../components/SearchBar';
+import RNDateTimePicker from '@react-native-community/datetimepicker';
+import DatePickerComponent from '../../components/UI/DatePickerComponent';
 
 interface CallData {
   id?: string;
@@ -129,7 +128,16 @@ const formatIsoToDisplay = (value: string): string => {
     return value;
   }
 };
-
+const formatToApiISO = (date: Date) => {
+  // Always make it UTC for +0000
+  const yyyy = date.getUTCFullYear();
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(date.getUTCDate()).padStart(2, '0');
+  const HH = String(date.getUTCHours()).padStart(2, '0');
+  const MM = String(date.getUTCMinutes()).padStart(2, '0');
+  const SS = String(date.getUTCSeconds()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}T${HH}:${MM}:${SS}.000+0000`;
+};
 const EditCallInfo: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation();
@@ -145,6 +153,10 @@ const EditCallInfo: React.FC = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showApiErrorModal, setShowApiErrorModal] = useState(false);
   const [recordingFileName, setRecordingFileName] = useState('');
+  const [showStartPicker, setShowStartPicker] = useState(false);
+  const [showEndPicker, setShowEndPicker] = useState(false);
+  const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
+  const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
   const {
     searchLoading,
     filteredContacts,
@@ -393,6 +405,27 @@ const EditCallInfo: React.FC = () => {
     }
     return value;
   };
+  const handleStartTimeChange = (event: any, date?: Date) => {
+    setShowStartPicker(false);
+    if (date) {
+      setSelectedStartDate(date);
+      setFormData(prev => ({
+        ...prev,
+        startTime: formatToApiISO(date),
+      }));
+    }
+  };
+
+  const handleEndTimeChange = (event: any, date?: Date) => {
+    setShowEndPicker(false);
+    if (date) {
+      setSelectedEndDate(date);
+      setFormData(prev => ({
+        ...prev,
+        endTime: formatToApiISO(date),
+      }));
+    }
+  };
 
 
   const postCallRecord = async () => {
@@ -475,7 +508,6 @@ const EditCallInfo: React.FC = () => {
     const isIncoming = formData.callType === 'incoming_call';
     const isOutgoing =
       formData.callType === 'outgoing_call' || formData.callType === 'OUTBOUND';
-    const isMissed = !isIncoming && !isOutgoing;
 
     const iconSource = isIncoming
       ? require('../../../assets/icons/incomingCallIcon.png')
@@ -577,9 +609,11 @@ const EditCallInfo: React.FC = () => {
     );
   };
   const handleSelectContact = (contact: any) => {
+    console.log("contact", contact);
+
     setFormData((prev) => ({
       ...prev,
-      customerName: contact.name ?? '',
+      customerName: contact.label || contact.name || '',
       customerNumber: contact.phone ?? '',
     }));
     setDropdownVisible(false);
@@ -645,7 +679,7 @@ const EditCallInfo: React.FC = () => {
         <AppTextInput
           label="Start Time"
           required
-          placeholder="Enter start time"
+          placeholder="Start time(YYYY-MM-DD HH:mm)"
           value={formData.startTime}
           onChangeText={text => setFormData({ ...formData, startTime: text })}
           editable={isStartTimeReadOnly}
@@ -658,7 +692,7 @@ const EditCallInfo: React.FC = () => {
           <AppTextInput
             label="Start Time"
             required
-            placeholder="Enter start time"
+            placeholder="Start time(YYYY-MM-DD HH:mm)"
             value={formData.startTime}
             onChangeText={text => setFormData({ ...formData, startTime: text })}
             editable={!isReadOnly}
@@ -667,7 +701,7 @@ const EditCallInfo: React.FC = () => {
           <AppTextInput
             label="End Time"
             required
-            placeholder="Enter end time"
+            placeholder="End time(YYYY-MM-DD HH:mm)"
             value={formData.endTime}
             onChangeText={text => setFormData({ ...formData, endTime: text })}
             editable={!isReadOnly}
@@ -682,7 +716,6 @@ const EditCallInfo: React.FC = () => {
             numberOfLines={3}
             style={[styles.input, styles.textArea]}
             placeholder="you don't have any notes"
-
           />
           {hasExistingRecording && <View style={styles.uploadSection}>
             <Text style={styles.formLabel}>Uploaded recording</Text>
@@ -697,7 +730,7 @@ const EditCallInfo: React.FC = () => {
           <AppTextInput
             label="Start Time"
             required
-            placeholder="Enter start time"
+            placeholder="Start time(YYYY-MM-DD HH:mm)"
             value={formData.startTime}
             onChangeText={text => setFormData({ ...formData, startTime: text })}
             editable={!isReadOnly}
@@ -706,19 +739,54 @@ const EditCallInfo: React.FC = () => {
           <AppTextInput
             label="End Time"
             required
-            placeholder="Enter end time"
+            placeholder="End time(YYYY-MM-DD HH:mm)"
             value={formData.endTime}
             onChangeText={text => setFormData({ ...formData, endTime: text })}
             editable={!isReadOnly}
             errorText={errors.endTime}
           />
+          {/* <View>
+            <Text style={styles.formLabel}>Start Time</Text>
+             <TouchableOpacity onPress={() => setShowStartPicker(true)} style={styles.uploadButton}>
+              <Text>
+                {selectedStartDate
+                  ? formatToApiISO(selectedStartDate)
+                  : 'Select Start Time'}
+              </Text>
+            </TouchableOpacity> 
+            {showStartPicker && (
+            <RNDateTimePicker
+              value={selectedStartDate || new Date()}
+              mode="time"
+              display="default"
+              onChange={handleStartTimeChange}
+            />
+            )}
+
+            <Text style={styles.formLabel}>End Time</Text>
+            <TouchableOpacity onPress={() => setShowEndPicker(true)} style={styles.uploadButton}>
+              <Text>
+                {selectedEndDate
+                  ? formatToApiISO(selectedEndDate)
+                  : 'Select End Time'}
+              </Text>
+            </TouchableOpacity>
+            {showEndPicker && (
+              <DateTimePicker
+                value={selectedEndDate || new Date()}
+                mode="datetime"
+                display="default"
+                onChange={handleEndTimeChange}
+              />
+            )}
+          </View> */}
           <AppTextInput
             label="Notes"
             value={formData.notes}
             onChangeText={text => setFormData({ ...formData, notes: text })}
             editable={!isReadOnly}
             multiline
-            placeholder='="Add any additional notes about this call'
+            placeholder="Add any additional notes about this call"
             style={[styles.input, styles.textArea]}
             numberOfLines={3}
           />
@@ -740,8 +808,8 @@ const EditCallInfo: React.FC = () => {
             <AppText variant="caption" color={AppColor.gray500}>
               Fill in the required details below
             </AppText>
-          </View>
-        </View>
+          </View >
+        </View >
         {dropdownVisible && searchBoxLayout && typeof searchBoxLayout === 'object' &&
           //@ts-ignore
           typeof searchBoxLayout.y === 'number' && typeof searchBoxLayout.height === 'number' && (
@@ -788,28 +856,30 @@ const EditCallInfo: React.FC = () => {
             </TouchableOpacity>
           )}
 
-        {initialData.callType !== "OUTBOUND" && !initialData.customerNumber && (
-          <View
-            // @ts-ignore
-            ref={searchBoxRef as any}
-            onLayout={e => setSearchBoxLayout(e.nativeEvent.layout as any)}
-            style={{ marginHorizontal: 15, marginTop: 10, zIndex: 2 }}
-          >
-            <SearchDropdown
-              data={filteredContacts}
-              searchQuery={searchQuery}
-              onChangeSearch={(query: string) => {
-                setSearchQuery(query);
-                handleSearch(query);
-              }}
-              onSelect={handleSelectContact}
-              onAddContact={handleAddContact}
-              onDropdownVisibleChange={setDropdownVisible}
-              loading={searchLoading}
-              visible={dropdownVisible}
-            />
-          </View>
-        )}
+        {
+          initialData.callType !== "OUTBOUND" && !initialData.customerNumber && (
+            <View
+              // @ts-ignore
+              ref={searchBoxRef as any}
+              onLayout={e => setSearchBoxLayout(e.nativeEvent.layout as any)}
+              style={{ marginHorizontal: 15, marginTop: 10, zIndex: 2 }}
+            >
+              <SearchDropdown
+                data={filteredContacts}
+                searchQuery={searchQuery}
+                onChangeSearch={(query: string) => {
+                  setSearchQuery(query);
+                  handleSearch(query);
+                }}
+                onSelect={handleSelectContact}
+                onAddContact={handleAddContact}
+                onDropdownVisibleChange={setDropdownVisible}
+                loading={searchLoading}
+                visible={dropdownVisible}
+              />
+            </View>
+          )
+        }
 
         <View style={styles.callDetailsContainer}>
           <View style={styles.callDetailsWrapper}>
@@ -898,7 +968,7 @@ const EditCallInfo: React.FC = () => {
                     label="Save details"
                     variant="fill"
                     onPress={handleConfirmSave}
-                    width="48%"
+                    width="49%"
                     textStyle={{ color: AppColor.white }}
                   />
                   <AppButton
@@ -955,8 +1025,8 @@ const EditCallInfo: React.FC = () => {
             />
           )}
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </ScrollView >
+    </SafeAreaView >
   );
 };
 

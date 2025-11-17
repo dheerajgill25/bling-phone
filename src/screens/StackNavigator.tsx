@@ -8,7 +8,7 @@ import {
   DrawerHeaderProps,
   DrawerNavigationOptions,
 } from "@react-navigation/drawer";
-import * as RNLocalize from "react-native-localize";
+import { getCountry } from "react-native-localize";
 import ActiveCall from "./ActiveCall";
 import CallInvite from "./CallInvite";
 import SignIn from "./AuthScreen/SignIn";
@@ -71,8 +71,9 @@ const DrawerContainer = () => {
   );
 
   useEffect(() => {
-    // const code = RNLocalize.getCountry();
-    dispatch(setCountryCode("PH"));
+    const code = getCountry();
+
+    dispatch(setCountryCode(code));
   }, [dispatch]);
 
   const isPhilippines = country === "PH" || country === "PHL";
@@ -347,11 +348,11 @@ const StackNavigator = () => {
   const country = useSelector((state: State) => state.appUser.countryCode);
 
   useEffect(() => {
-    // const code = RNLocalize.getCountry();
-    dispatch(setCountryCode("PH"));
+    const code = getCountry();
+    dispatch(setCountryCode(code));
   }, [dispatch]);
 
-  const isPhilippines = country === "PH" || country === "PHL";
+  // const isPhilippines = country === "PH" || country === "PHL";
   console.log("isPhilippines", country);
 
   return (

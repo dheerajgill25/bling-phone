@@ -100,8 +100,9 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
       const filtered = data.filter(item =>
         (item.label || item.name || '')
           .toLowerCase()
-          .includes(searchQuery.toLowerCase()),
+          .includes(searchQuery.toLowerCase())
       );
+
       setFilteredData(filtered);
       onDropdownVisibleChange?.(visible);
     } else {

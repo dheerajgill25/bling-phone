@@ -131,13 +131,17 @@ const CallHistory: React.FC = () => {
     if (callHistoryLoading || phoneLoading) {
       return null;
     }
-    return (
-      <View style={{ alignItems: 'center', marginTop: 40 }}>
-        <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
-          No record matched
-        </Text>
-      </View>
-    );
+    // Only show "No record matched" when searchQuery is not empty
+    if (searchQuery.trim() !== "") {
+      return (
+        <View style={{ alignItems: 'center', marginTop: 40 }}>
+          <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
+            No record matched
+          </Text>
+        </View>
+      );
+    }
+    return null;
   };
 
   return (
