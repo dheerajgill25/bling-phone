@@ -63,7 +63,11 @@ export function useCreateCallRecord({
                     crmId: currentCrm?.id || crmSummaryData?.data?.crm?.id,
                     addedByClick: true,
                 };
-
+                const url = `tel:${phoneNumber}`;
+                Linking.openURL(url).catch((err: Error) => {
+                    Alert.alert('Error', 'Unable to open dial pad');
+                    console.error('Dial pad error:', err);
+                });
                 const storageKey = `call_record_${newConferenceId}`;
                 await LocalStorage.setItem(storageKey, { ...callRecordPayload, addedByClick: true });
                 console.log('callRecordPayload', callRecordPayload);
@@ -83,11 +87,7 @@ export function useCreateCallRecord({
                 console.error('Error creating call record:', error);
             }
 
-            const url = `tel:${phoneNumber}`;
-            Linking.openURL(url).catch((err: Error) => {
-                Alert.alert('Error', 'Unable to open dial pad');
-                console.error('Dial pad error:', err);
-            });
+
         },
         [contact, crmDetails, crmSummaryData, onCallRecordCreated, onRefreshRequest, userData]
     );

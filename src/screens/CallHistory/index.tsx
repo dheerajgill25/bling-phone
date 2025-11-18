@@ -27,6 +27,7 @@ import { State } from '../../store/app';
 import { CallRecordApi } from './types';
 import ContactItem from './Components/ContactItem';
 import { navigationRef } from '../../util/navigation';
+import { useCallDialerAPI } from '../../hooks/useCallDialerAPI';
 
 type CallLog = CallRecordApi;
 
@@ -43,6 +44,8 @@ const CallHistory: React.FC = () => {
   );
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const getCallTypeApiValue = useCallback((filter: string) => {
@@ -63,29 +66,8 @@ const CallHistory: React.FC = () => {
     loading: callHistoryLoading,
     refetch: refetchCallHistory,
   } = useCallHistory(getCallTypeApiValue(callFilter));
-  //@ts-ignore
-  // useEffect(() => {
-  //   if (debounceRef.current) clearTimeout(debounceRef.current);
 
-  //   debounceRef.current = setTimeout(() => {
-  //     if (searchQuery.trim() === "") {
-  //       setFilteredData(callData);
-  //     } else {
-  //       setFilteredData(
-  //         callData.filter(
-  //           item =>
-  //             item.customerName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-  //             item.customerNumber?.includes(searchQuery)
-  //         )
-  //       );
-  //     }
-  //   }, 0);
-
-  //   return () => {
-  //     if (debounceRef.current) clearTimeout(debounceRef.current);
-  //   };
-  // }, [searchQuery, callData]);
-
+  const callDialerAPI = useCallDialerAPI();
   const filteredData = useMemo(() => {
     const base = callData ? [...callData] : [];
     if (searchQuery.trim() === "") return base;
@@ -97,11 +79,23 @@ const CallHistory: React.FC = () => {
     );
   }, [callData, searchQuery]);
 
+  const visibleContacts = useMemo(() => {
+    return filteredData.slice(0, page * pageSize);
+  }, [filteredData, page]);
+
   const onRefresh = async () => {
     setRefreshing(true);
     await refetchCallHistory?.();
     setRefreshing(false);
   };
+  const handleLoadMore = () => {
+    if (visibleContacts.length < filteredData.length) {
+      setPage(prev => prev + 1);
+    }
+  };
+  useEffect(() => {
+    callDialerAPI(userData?.client?.id);
+  }, [userData?.client?.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -162,6 +156,8 @@ const CallHistory: React.FC = () => {
         renderItem={renderItem}
         keyExtractor={(item, index) => index.toString()}
         showsVerticalScrollIndicator={false}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.6}
         contentContainerStyle={[
           styles.contentContainer,
           (!callHistoryLoading && !phoneLoading && (!filteredData || filteredData.length === 0))

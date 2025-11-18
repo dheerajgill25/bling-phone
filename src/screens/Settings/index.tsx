@@ -256,23 +256,23 @@ const SettingsScreen: React.FC = () => {
   };
   const handleAIAssistantChange = async (value: boolean) => {
     const clientId = userData?.client?.id;
-   // 🔒 Check: Plan Availability
-  if (!userData?.client?.accountPlan) {
-    dispatch(showToast({
-      message: "AI Assistant not available without a plan.",
-      visible: true,
-    }));
-    return;
-  }
+    // 🔒 Check: Plan Availability
+    if (!userData?.client?.accountPlan) {
+      dispatch(showToast({
+        message: "AI Assistant not available without a plan.",
+        visible: true,
+      }));
+      return;
+    }
 
-  // 🔒 Check: Onboarding Enabled
-  if (!hasOnboarding) {
-    dispatch(showToast({
-      message: "First, make onboarding available.",
-      visible: true,
-    }));
-    return;
-  }
+    // 🔒 Check: Onboarding Enabled
+    if (!hasOnboarding) {
+      dispatch(showToast({
+        message: "First, make onboarding available.",
+        visible: true,
+      }));
+      return;
+    }
 
     try {
       setAIAssistantEnabled(value);
@@ -280,31 +280,30 @@ const SettingsScreen: React.FC = () => {
       formData.append("clientId", `${clientId}`);
       formData.append("enabled", value ? "true" : "false");
       formData.append("operatorName", userData.agentName || userData.name || "Unknown");
-      formData.append("operatorId", `${userData.agentId}`); 
+      formData.append("operatorId", `${userData.agentId}`);
 
-        const enableRes = await fetch("https://aidev.blingwebsocket.com/ai/support/enable", {
-      method: "POST",
-      body: formData,
-    });
+      const enableRes = await fetch("https://aidev.blingwebsocket.com/ai/support/enable", {
+        method: "POST",
+        body: formData,
+      });
 
-    if (!enableRes.ok) throw new Error("Failed to update AI assistant setting");
+      if (!enableRes.ok) throw new Error("Failed to update AI assistant setting");
 
       try {
-          dispatch(
-        showToast({
-          message: `AI Assistant turned ${value ? "ON" : "OFF"}`,
-          visible: true,
-        })
-      );
-      const refreshRes = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`);
-      if (!refreshRes.ok) throw new Error(`Status: ${refreshRes.status}`);
-
-      const updatedClient = await refreshRes.json();
-      dispatch(appendDialerDataToUser(updatedClient));
-      console.log("✅ Dialer features updated.");
-    } catch (err) {
-      console.error("❌ Error loading dialer features:", err);
-    } 
+        dispatch(
+          showToast({
+            message: `AI Assistant turned ${value ? "ON" : "OFF"}`,
+            visible: true,
+          })
+        );
+        const refreshRes = await fetch(`${defaultUrl}/platform/extend/client?clientId=${clientId}`);
+        if (!refreshRes.ok) throw new Error(`Status: ${refreshRes.status}`);
+        const updatedClient = await refreshRes.json();
+        dispatch(appendDialerDataToUser(updatedClient));
+        console.log("✅ Dialer features updated.");
+      } catch (err) {
+        console.error("❌ Error loading dialer features:", err);
+      }
     } catch (error) {
       console.error("API error:", error);
       setAIAssistantEnabled(!value);
@@ -313,7 +312,7 @@ const SettingsScreen: React.FC = () => {
           message: "Failed to update AI Assistant",
           visible: true,
         })
-      ); 
+      );
     }
   };
   const isAIAssistantDisabled = !hasOnboarding || !userData?.client?.accountPlan || isCheckingOnboarding

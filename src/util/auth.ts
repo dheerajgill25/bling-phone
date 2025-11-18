@@ -741,6 +741,7 @@ export function initializeAuth() {
         getChatDetails(clientId, Caller, socialId, page);
         setTimeout(() => {
           appDispatch(setHeaderData(res));
+          //@ts-ignore
           navigationRef.navigate("ChatDetails");
         }, 500);
       }
@@ -988,18 +989,12 @@ export function initializeAuth() {
     dataType,
     name,
     blingNumber,
-    combineCrm,
-    agentCombineCrm,
-    agentCombineIds,
   }: {
     clientId: string | number;
     phone: string | number;
     dataType?: string;
     name?: string;
     blingNumber?: string;
-    combineCrm?: boolean;
-    agentCombineCrm?: boolean;
-    agentCombineIds?: string | number;
   }) => {
     const params = new URLSearchParams({
       clientId: String(clientId),
@@ -1007,13 +1002,8 @@ export function initializeAuth() {
       dataType: dataType ? String(dataType).trim() : "",
       name: name ? String(name).trim() : "",
       blingNumber: blingNumber || "13476869515",
-      combineCrm: String(combineCrm ?? false),
-      agentCombineCrm: String(agentCombineCrm ?? false),
-      agentCombineIds:
-        agentCombineIds !== undefined
-          ? String(agentCombineIds)
-          : String(clientId),
     }).toString();
+
     console.log("params", params);
 
     const response = await fetch(

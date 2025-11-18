@@ -109,9 +109,6 @@ const ContactItemComponent: React.FC<{
                 dataType,
                 name,
                 blingNumber,
-                combineCrm: false,
-                agentCombineCrm: agentCombineCrm,
-                agentCombineIds: agentCombineIds,
             });
             const crmData =
                 response?.crm ||

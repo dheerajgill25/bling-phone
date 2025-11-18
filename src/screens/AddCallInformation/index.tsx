@@ -128,7 +128,7 @@ const AddCallInformation: React.FC = () => {
       fd.append("agentCombineIds", String(clientId));
       fd.append("city", "");
       fd.append("clientId", String(clientId));
-      fd.append("combineCrm", String(userData.combineCrm ?? false));
+      fd.append("combineCrm", String(userData.client.combineCrm ?? false));
       fd.append("createdDate", currentDate);
       fd.append("email", contactEmail || "");
       fd.append("lastDate", currentDate);

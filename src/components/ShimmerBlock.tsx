@@ -18,7 +18,7 @@ const ShimmerBlock: React.FC<Props> = ({ style }) => {
       Animated.sequence([
         Animated.timing(translateX, {
           toValue: 300,
-          duration: 1200,
+          duration: 600,
           easing: Easing.linear,
           useNativeDriver: true,
         }),

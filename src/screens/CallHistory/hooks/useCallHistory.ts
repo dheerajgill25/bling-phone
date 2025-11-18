@@ -16,10 +16,8 @@ export const useCallHistory = (callType: string = '') => {
 
     const fetchCallHistory = useCallback(async () => {
         if (!clientId) return;
-
         setLoading(true);
         setError(null);
-
         try {
             // Fetch API data
             const res = await fetch(
@@ -39,7 +37,6 @@ export const useCallHistory = (callType: string = '') => {
             );
 
             const localStorageRecords = await LocalStorage.multiGet(callRecordKeys);
-
             const localRecords: CallLog[] = localStorageRecords
                 .map(entry => {
                     if (!entry || !entry[1]) return null;

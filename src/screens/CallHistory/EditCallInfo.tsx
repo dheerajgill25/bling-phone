@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useLayoutEffect } from 'react';
 import {
   View,
   ScrollView,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,8 +34,6 @@ import { State } from '../../store/app';
 import { useSearchContacts } from './hooks/useSearchContacts';
 import { navigationRef } from '../../util/navigation';
 import SearchDropdown from '../../components/SearchBar';
-import RNDateTimePicker from '@react-native-community/datetimepicker';
-import DatePickerComponent from '../../components/UI/DatePickerComponent';
 
 interface CallData {
   id?: string;
@@ -142,28 +141,36 @@ const EditCallInfo: React.FC = () => {
   const route = useRoute<any>();
   const navigation = useNavigation();
   const initialData = route.params?.data || {};
-  const [localCrmData, setLocalCrmData] = useState<any>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isRecordingUploaded, setIsRecordingUploaded] = useState(false);
   const [recording, setRecording] = useState<any>(null);
-  const [crmDetails, setCrmDetails] = useState<any>({});
+  const [crmDetails, setCrmDetails] = useState<any>();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [showNoRecordingModal, setShowNoRecordingModal] = useState(false);
   const [showConfirmSaveModal, setShowConfirmSaveModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showApiErrorModal, setShowApiErrorModal] = useState(false);
   const [recordingFileName, setRecordingFileName] = useState('');
-  const [showStartPicker, setShowStartPicker] = useState(false);
-  const [showEndPicker, setShowEndPicker] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
+  const [selectedStartTime, setSelectedStartTime] = useState<Date | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
+  const [selectedEndTime, setSelectedEndTime] = useState<Date | null>(null);
+  const [startDateDisplay, setStartDateDisplay] = useState('');
+  const [startTimeDisplay, setStartTimeDisplay] = useState('');
+  const [endDateDisplay, setEndDateDisplay] = useState('');
+  const [endTimeDisplay, setEndTimeDisplay] = useState('');
+  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
+  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+  const [pendingValidation, setPendingValidation] = useState(false);
   const {
     searchLoading,
     filteredContacts,
     dropdownVisible,
     setDropdownVisible,
     handleSearch,
-    fetchSearchResults,
   } = useSearchContacts()
   const [formData, setFormData] = useState<FormData>({
     customerName: initialData.customerName || '',
@@ -187,6 +194,7 @@ const EditCallInfo: React.FC = () => {
   const { mutate: uploadCallRecord } = useUploadCallRecord();
   const { uploadRecording } = useUploadRecording(initialData);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
   const isReadOnly = !!initialData?.endTime;
   const isIncoming = formData.callType === 'incoming_call';
   const isMissed = formData.callType === 'Missed_call';
@@ -209,41 +217,28 @@ const EditCallInfo: React.FC = () => {
     }
   };
 
-  const loadCrmData = async () => {
-    try {
-      const key = buildCrmStorageKey(
-        initialData?.customerNumber ?? initialData?.toNumber,
-        initialData?.clientId
-      );
-      if (!key) return;
-      const storedValue = await LocalStorage.getItem(key);
-      if (storedValue) {
-        setLocalCrmData(storedValue);
-        setCrmDetails(storedValue);
-      } else {
-        console.log('No CRM stored data found');
-      }
-    } catch (error) {
-      console.log('Error loading CRM data:', error);
-    }
-  };
+
 
   const fetchCrmDetails = useCallback(async () => {
-    const clientId = formData?.clientId || crmDetails.clienId;
-    const cleanNumber = (val: string) => (val ? val.replace(/[^\d+]/g, '').trim() : '');
-    const phoneNumber = cleanNumber(formData.customerNumber) || cleanNumber(crmDetails.customerNumber);
 
+    const clientId = formData?.clientId || crmDetails?.clienId || userData?.client?.id;
+    const cleanNumber = (val: string) => (val ? val.replace(/[^\d+]/g, '').trim() : '');
+    const phoneNumber = cleanNumber(formData.customerNumber) || cleanNumber(crmDetails?.customerNumber);
+
+    console.log("2");
     if (!clientId || !phoneNumber) return;
+
     try {
+
       const response = await auth.getCrmPhoneDetailsProd({
         clientId,
         phone: phoneNumber,
         dataType: "",
         name: formData.customerName,
-        blingNumber: formData.toNumber || crmDetails.clienId,
-        combineCrm: false,
-        agentCombineCrm: userData.agentCombineCrm,
-        agentCombineIds: userData.agentId,
+        blingNumber: SwitchPhoneNumber || formData.toNumber || userData?.client?.phoneNumber,
+        // combineCrm: true,
+        // agentCombineCrm: userData.agentCombineCrm || false,
+        // agentCombineIds: userData.agentId,
       });
 
       const crmData =
@@ -252,6 +247,7 @@ const EditCallInfo: React.FC = () => {
         response?.data ||
         response ||
         {};
+      console.log("crmData", crmData);
 
       setCrmDetails(crmData);
 
@@ -273,12 +269,13 @@ const EditCallInfo: React.FC = () => {
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
     let isValid = true;
-
     REQUIRED_FIELDS.forEach(field => {
       // Missed_call ke liye endTime skip karo
       if (formData.callType === 'Missed_call' && field === 'endTime') {
         return; // Skip
       }
+      console.log("formData", formData);
+
       if (!formData[field as keyof FormData]) {
         newErrors[field] = 'Required';
         isValid = false;
@@ -291,6 +288,123 @@ const EditCallInfo: React.FC = () => {
 
     setErrors(newErrors);
     return isValid;
+  };
+  const validateDateTime = (): { isValid: boolean; message: string } => {
+
+    if (!selectedStartDate || !selectedStartTime) {
+      return { isValid: false, message: 'Start date and time required' };
+    }
+    if (formData.callType === 'Missed_call') {
+      return { isValid: true, message: '' };
+    }
+    if (!selectedEndDate || !selectedEndTime) {
+      return { isValid: false, message: 'End date and time required' };
+    }
+
+    const startDateTime = new Date(selectedStartDate);
+    startDateTime.setHours(selectedStartTime.getHours());
+    startDateTime.setMinutes(selectedStartTime.getMinutes());
+    startDateTime.setSeconds(0);
+
+    const endDateTime = new Date(selectedEndDate);
+    endDateTime.setHours(selectedEndTime.getHours());
+    endDateTime.setMinutes(selectedEndTime.getMinutes());
+    endDateTime.setSeconds(0);
+
+    console.log("now ", endDateTime);
+    if (endDateTime <= startDateTime) {
+      return {
+        isValid: false,
+        message: 'End time must be after start time',
+      };
+    }
+
+    const now = new Date();
+    console.log("now ", now, endDateTime);
+    if (endDateTime > now) {
+      console.log("now2", now);
+
+      return {
+        isValid: false,
+        message: 'End time must be before current time',
+      };
+    }
+
+    return { isValid: true, message: '' };
+  };
+  const formatDateTimeForDisplay = (date: Date | null): string => {
+    if (!date) return '';
+    return format(date, 'dd MMM yyyy'); // Example: "18 Nov 2025"
+  };
+
+  const formatTimeForDisplay = (date: Date | null): string => {
+    if (!date) return '';
+    return format(date, 'HH:mm'); // Example: "14:30"
+  };
+  const handleStartDateChange = (event: any, selectedDate: any) => {
+    console.log("selectedDate", selectedDate);
+    setShowStartDatePicker(false);
+    if (selectedDate) {
+      setSelectedStartDate(selectedDate);
+      setStartDateDisplay(formatDateTimeForDisplay(selectedDate));
+    }
+  };
+
+  const handleStartTimeChange = (event: any, selectedTime: any) => {
+    console.log("selectedTime", selectedTime);
+
+    setShowStartTimePicker(false);
+    if (selectedTime) {
+      setSelectedStartTime(selectedTime);
+      setStartTimeDisplay(formatTimeForDisplay(selectedTime));
+    }
+  };
+
+  const handleEndDateChange = (event: any, selectedDate: any) => {
+    setShowEndDatePicker(false);
+    if (selectedDate) {
+      setSelectedEndDate(selectedDate);
+      setEndDateDisplay(formatDateTimeForDisplay(selectedDate));
+    }
+  };
+
+  const handleEndTimeChange = (event: any, selectedTime: any) => {
+    setShowEndTimePicker(false);
+    if (selectedTime) {
+      setSelectedEndTime(selectedTime);
+      setEndTimeDisplay(formatTimeForDisplay(selectedTime));
+    }
+  };
+  const convertToUTC = (date: Date, time: Date): string => {
+    // Device timezone se UTC mein convert karna
+    const combined = new Date(date);
+    combined.setHours(time.getHours());
+    combined.setMinutes(time.getMinutes());
+    combined.setSeconds(0);
+
+    // UTC format: "2025-11-18T14:30:00.000+0000"
+    return formatToApiISO(combined);
+  };
+
+  const preparePayloadWithDateTime = () => {
+    const validation = validateDateTime();
+
+    if (!validation.isValid) {
+      Alert.alert('Error', validation.message);
+      return null;
+    }
+
+    const startTimeUTC = convertToUTC(selectedStartDate!, selectedStartTime!);
+    const endTimeUTC =
+      formData.callType === 'Missed_call'
+        ? ''
+        : convertToUTC(selectedEndDate!, selectedEndTime!);
+    console.log("startTimeUTC", startTimeUTC);
+
+    return {
+      startTime: startTimeUTC,
+      endTime: endTimeUTC,
+    };
   };
 
   const playRecording = async () => {
@@ -405,27 +519,6 @@ const EditCallInfo: React.FC = () => {
     }
     return value;
   };
-  const handleStartTimeChange = (event: any, date?: Date) => {
-    setShowStartPicker(false);
-    if (date) {
-      setSelectedStartDate(date);
-      setFormData(prev => ({
-        ...prev,
-        startTime: formatToApiISO(date),
-      }));
-    }
-  };
-
-  const handleEndTimeChange = (event: any, date?: Date) => {
-    setShowEndPicker(false);
-    if (date) {
-      setSelectedEndDate(date);
-      setFormData(prev => ({
-        ...prev,
-        endTime: formatToApiISO(date),
-      }));
-    }
-  };
 
 
   const postCallRecord = async () => {
@@ -457,8 +550,6 @@ const EditCallInfo: React.FC = () => {
       recordUrl: _recordUrl,
     };
 
-    console.log('Final payload:', payload);
-
     uploadCallRecord(payload, {
       onSuccess: async () => {
         if (formData.conferenceId) {
@@ -466,6 +557,7 @@ const EditCallInfo: React.FC = () => {
           await LocalStorage.setItem(storageKey, payload);
         }
         setShowSuccessModal(true);
+        setIsSaving(false);
       },
       onError: () => {
         setShowApiErrorModal(true);
@@ -475,6 +567,18 @@ const EditCallInfo: React.FC = () => {
 
   const handleSave = async () => {
 
+    const dateTimeData = preparePayloadWithDateTime();
+    if (!dateTimeData) return;
+    setFormData((prev) => ({
+      ...prev,
+      startTime: dateTimeData.startTime,
+      endTime: dateTimeData.endTime,
+    }));
+    setPendingValidation(true);
+
+  };
+  useEffect(() => {
+    if (!pendingValidation) return;
     if (!validateForm()) return;
 
     if (formData.callType === 'Missed_call') {
@@ -484,9 +588,8 @@ const EditCallInfo: React.FC = () => {
     } else {
       setShowNoRecordingModal(true);
     }
-
-  };
-
+    setPendingValidation(false);
+  }, [formData, pendingValidation])
   const handleNoRecordingSave = async () => {
     setShowNoRecordingModal(false);
     setShowConfirmSaveModal(true)
@@ -494,9 +597,11 @@ const EditCallInfo: React.FC = () => {
 
   const handleConfirmSave = async () => {
     setShowConfirmSaveModal(false);
+    setIsSaving(true);
     if (recording && !hasExistingRecording) {
       await uploadRecording(recording);
     }
+
     await postCallRecord();
   };
 
@@ -609,7 +714,6 @@ const EditCallInfo: React.FC = () => {
     );
   };
   const handleSelectContact = (contact: any) => {
-    console.log("contact", contact);
 
     setFormData((prev) => ({
       ...prev,
@@ -617,7 +721,19 @@ const EditCallInfo: React.FC = () => {
       customerNumber: contact.phone ?? '',
     }));
     setDropdownVisible(false);
+    setSearchQuery("");
   };
+  function parseDateTimeString(value?: string): { date: Date | null, time: Date | null } {
+    if (!value) return { date: null, time: null };
+    const dt = new Date(value);
+    if (isNaN(dt.getTime())) return { date: null, time: null };
+    // Only for input: split into date and time parts
+    return {
+      date: new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()),
+      time: new Date(2000, 0, 1, dt.getHours(), dt.getMinutes())
+    };
+  }
+
   const handleAddContact = () => {
     ///@ts-ignore
     navigationRef.navigate("AddCallInformation", {
@@ -629,18 +745,29 @@ const EditCallInfo: React.FC = () => {
             customerName: contact.name ?? '',
             customerNumber: contact.phoneNumber ?? ''
           }));
-          console.log("formData", formData);
           setDropdownVisible(false);
-          console.log("formData", dropdownVisible);
         }
       }
     })
   };
   useEffect(() => {
-    loadCrmData();
-  }, []);
+    // Only OUTBOUND or INCOMING calls, StartTime hai, EndTime nahi, aur readonly nahi
+    if (
+      (formData.callType === "OUTBOUND" || formData.callType === "incomingcall") &&
+      !!formData.startTime && !formData.endTime && !isReadOnly
+    ) {
+      const parsed = parseDateTimeString(formData.startTime);
+      if (parsed.date && parsed.time) {
+        setSelectedStartDate(parsed.date);
+        setStartDateDisplay(formatDateTimeForDisplay(parsed.date));
+        setSelectedStartTime(parsed.time);
+        setStartTimeDisplay(formatTimeForDisplay(parsed.time));
+      }
+    }
+    // (Ye effect me dependencies me formData aur isReadOnly rakhna na bhoole)
+  }, [formData.callType, formData.startTime, formData.endTime, isReadOnly]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     fetchCrmDetails();
   }, [fetchCrmDetails]);
 
@@ -674,17 +801,54 @@ const EditCallInfo: React.FC = () => {
     setDropdownVisible(false);
   }, [setDropdownVisible])
   const renderFormFields = () => {
+    console.log("initialData.startTime", initialData.startTime)
     if (isMissed)
       return (
-        <AppTextInput
-          label="Start Time"
-          required
-          placeholder="Start time(YYYY-MM-DD HH:mm)"
-          value={formData.startTime}
-          onChangeText={text => setFormData({ ...formData, startTime: text })}
-          editable={isStartTimeReadOnly}
-          errorText={errors.startTime}
-        />
+        <>
+          {initialData.startTime ? <AppTextInput
+            label="Start Time"
+            required
+            placeholder="Start time YYYY-MM-DD HH:mm"
+            value={formData.startTime}
+            onChangeText={text => setFormData({ ...formData, startTime: text })}
+            editable={isStartTimeReadOnly}
+            errorText={errors.startTime}
+          /> : <View>
+            <TouchableOpacity
+              style={[styles.pickerButton, errors.startTime && { borderColor: 'red' }]}
+              onPress={() => setShowStartDatePicker(true)}
+            >
+              <Text style={styles.pickerButtonText}>
+                {startDateDisplay || 'Select Start Date'}
+              </Text>
+            </TouchableOpacity>
+
+            {showStartDatePicker && (
+              <DateTimePicker
+                value={selectedStartDate || new Date()}
+                mode="date"
+                display="default"
+                onChange={handleStartDateChange}
+                maximumDate={new Date()}
+              />
+            )}
+            <TouchableOpacity
+              style={[styles.pickerButton, errors.startTime && { borderColor: 'red' }]}
+              onPress={() => setShowStartTimePicker(true)}
+            >
+              <Text style={styles.pickerButtonText}>
+                {startTimeDisplay || 'Select Start Time'}
+              </Text>
+            </TouchableOpacity>
+            {showStartTimePicker && (
+              <DateTimePicker
+                value={selectedStartTime || new Date()}
+                mode="time"
+                display="default"
+                onChange={handleStartTimeChange}
+              />
+            )}</View>}
+        </>
       );
     if (isReadOnly) {
       return (
@@ -707,16 +871,52 @@ const EditCallInfo: React.FC = () => {
             editable={!isReadOnly}
             errorText={errors.endTime}
           />
-          <AppTextInput
-            label="Notes"
-            value={formData.notes}
-            onChangeText={text => setFormData({ ...formData, notes: text })}
-            editable={!isReadOnly}
-            multiline
-            numberOfLines={3}
-            style={[styles.input, styles.textArea]}
-            placeholder="you don't have any notes"
-          />
+          {/* {crmDetails?.crmNotes?.length > 0 && crmDetails.crmNotes.some((noteObj: any) => noteObj.note && noteObj.note.trim() !== '') ? (
+            <View style={{ marginVertical: 10, padding: 10, backgroundColor: '#EFEFEF', borderRadius: 8 }}>
+              <Text style={{ color: '#222', fontWeight: 'bold' }}>CRM Notes:</Text>
+              {crmDetails.crmNotes
+                .filter((noteObj: any) => noteObj.note && noteObj.note.trim() !== '')
+                .map((noteObj: any) => (
+                  <View key={noteObj.id} style={{ marginTop: 8, padding: 8, backgroundColor: '#FFF', borderRadius: 6 }}>
+                    <Text style={{ color: '#444', fontWeight: noteObj.starred ? 'bold' : 'normal' }}>
+                      {noteObj.note}
+                    </Text>
+                    <Text style={{ color: '#888', fontSize: 12, marginTop: 2 }}>
+                      {noteObj.operatorName} | {new Date(noteObj.createdDate).toLocaleString()}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          ) : null} */}
+
+          {crmDetails?.crmNotes == null ? (
+            <View style={{ alignItems: "center", marginVertical: 20 }}>
+              <ActivityIndicator size="small" color="#845DF4" />
+              <Text>Loading notes...</Text>
+            </View>
+          ) : crmDetails.crmNotes.length > 0 && crmDetails.crmNotes.some((noteObj: any) => noteObj.note && noteObj.note.trim() !== '') ? (
+            <View style={{ marginVertical: 10, padding: 10, backgroundColor: '#EFEFEF', borderRadius: 8 }}>
+              <Text style={{ color: '#222', fontWeight: 'bold' }}>CRM Notes:</Text>
+              {crmDetails.crmNotes
+                .filter((noteObj: any) => noteObj.note && noteObj.note.trim() !== '')
+                .map((noteObj: any) => (
+                  <View key={noteObj.id} style={{ marginTop: 8, padding: 8, backgroundColor: '#FFF', borderRadius: 6 }}>
+                    <Text style={{ color: '#444', fontWeight: noteObj.starred ? 'bold' : 'normal' }}>
+                      {noteObj.note}
+                    </Text>
+                    <Text style={{ color: '#888', fontSize: 12, marginTop: 2 }}>
+                      {noteObj.operatorName} | {new Date(noteObj.createdDate).toLocaleString()}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          ) : (
+            <View style={{ alignItems: "flex-start", marginVertical: 15, marginHorizontal: 10 }}>
+              <Text>You don't have any Notes.</Text>
+            </View>
+          )}
+
+
           {hasExistingRecording && <View style={styles.uploadSection}>
             <Text style={styles.formLabel}>Uploaded recording</Text>
             {renderRecordingSection()}
@@ -727,7 +927,7 @@ const EditCallInfo: React.FC = () => {
     if (isIncoming || isOutbound) {
       return (
         <>
-          <AppTextInput
+          {/* <AppTextInput
             label="Start Time"
             required
             placeholder="Start time(YYYY-MM-DD HH:mm)"
@@ -744,42 +944,86 @@ const EditCallInfo: React.FC = () => {
             onChangeText={text => setFormData({ ...formData, endTime: text })}
             editable={!isReadOnly}
             errorText={errors.endTime}
-          />
-          {/* <View>
-            <Text style={styles.formLabel}>Start Time</Text>
-             <TouchableOpacity onPress={() => setShowStartPicker(true)} style={styles.uploadButton}>
-              <Text>
-                {selectedStartDate
-                  ? formatToApiISO(selectedStartDate)
-                  : 'Select Start Time'}
-              </Text>
-            </TouchableOpacity> 
-            {showStartPicker && (
-            <RNDateTimePicker
+          /> */}
+          <TouchableOpacity
+            style={[styles.pickerButton, errors.startTime && { borderColor: 'red' }]}
+            onPress={() => setShowStartDatePicker(true)}
+          >
+            <Text style={styles.pickerButtonText}>
+              {startDateDisplay || 'Select Start Date'}
+            </Text>
+          </TouchableOpacity>
+
+          {showStartDatePicker && (
+            <DateTimePicker
               value={selectedStartDate || new Date()}
+              mode="date"
+              display="default"
+              onChange={handleStartDateChange}
+              maximumDate={new Date()}
+            />
+          )}
+
+          <TouchableOpacity
+            style={[styles.pickerButton, errors.startTime && { borderColor: 'red' }]}
+            onPress={() => setShowStartTimePicker(true)}
+          >
+            <Text style={styles.pickerButtonText}>
+              {startTimeDisplay || 'Select Start Time'}
+            </Text>
+          </TouchableOpacity>
+          {showStartTimePicker && (
+            <DateTimePicker
+              value={selectedStartTime || new Date()}
               mode="time"
               display="default"
               onChange={handleStartTimeChange}
             />
-            )}
+          )}
 
-            <Text style={styles.formLabel}>End Time</Text>
-            <TouchableOpacity onPress={() => setShowEndPicker(true)} style={styles.uploadButton}>
-              <Text>
-                {selectedEndDate
-                  ? formatToApiISO(selectedEndDate)
-                  : 'Select End Time'}
-              </Text>
-            </TouchableOpacity>
-            {showEndPicker && (
-              <DateTimePicker
-                value={selectedEndDate || new Date()}
-                mode="datetime"
-                display="default"
-                onChange={handleEndTimeChange}
-              />
-            )}
-          </View> */}
+          {/* End Date */}
+          <TouchableOpacity
+            style={[styles.pickerButton, errors.endTime && { borderColor: 'red' }]}
+            onPress={() => setShowEndDatePicker(true)}
+          >
+            <Text style={styles.pickerButtonText}>
+              {endDateDisplay || 'Select End Date'}
+            </Text>
+          </TouchableOpacity>
+
+          {showEndDatePicker && (
+            <DateTimePicker
+              value={selectedEndDate || new Date()}
+              mode="date"
+              display="default"
+              onChange={handleEndDateChange}
+              maximumDate={new Date()}
+            />
+          )}
+
+          {/* End Time */}
+          <TouchableOpacity
+            style={[styles.pickerButton, errors.endTime && { borderColor: 'red' }]}
+            onPress={() => setShowEndTimePicker(true)}
+          >
+            <Text style={styles.pickerButtonText}>
+              {endTimeDisplay || 'Select End Time'}
+            </Text>
+          </TouchableOpacity>
+
+          {showEndTimePicker && (
+            <DateTimePicker
+              value={selectedEndTime || new Date()}
+              mode="time"
+              display="default"
+              onChange={handleEndTimeChange}
+            />
+          )}
+
+          {errors.endTime && (
+            <Text style={styles.errorText}>{errors.endTime}</Text>
+          )}
+
           <AppTextInput
             label="Notes"
             value={formData.notes}
@@ -913,16 +1157,41 @@ const EditCallInfo: React.FC = () => {
             </View>
           </View>
 
-          <View style={styles.formWrapper}>
-            {renderFormFields()}
-          </View>
+          {(!formData.customerName?.trim() || !formData.customerNumber?.trim()) ? (
+            <AppText style={{ textAlign: 'center', marginVertical: 20 }}>
+              Please select a contact first.
+            </AppText>
+          ) : (
+            <View>
+              {renderFormFields()}
+            </View>
+          )}
 
-          {!isReadOnly && <AppButton
+          {/* {!(initialData.callType === "Missed_call" && !!initialData.startTime) && !isReadOnly && <AppButton
             label="Save information"
             leftImageSource={require('../../../assets/icons/saveIcon.png')}
             onPress={handleSave}
             width="100%"
-          />}
+          />} */}
+          {!(formData.callType === "Missedcall" && !!formData.startTime) && !isReadOnly && (
+            isSaving ? (
+              <AppButton
+                label="Saving..."
+                width="100%"
+                leftImageSource={require("../../../assets/icons/saveIcon.png")}
+                disabled={true}
+                buttonStyle={{ marginTop: 20 }}
+              />
+            ) : (
+              <AppButton
+                label="Save information"
+                leftImageSource={require("../../../assets/icons/saveIcon.png")}
+                onPress={handleSave}
+                buttonStyle={{ marginTop: 20 }}
+                width="100%"
+              />
+            )
+          )}
 
           {showNoRecordingModal && (
             <AppModalDesign
@@ -1192,6 +1461,28 @@ const styles = StyleSheet.create({
     gap: 4,
     marginHorizontal: -8
   },
+  pickerButton: {
+    marginBottom: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#F9FAFB',
+    justifyContent: 'center',
+  },
+  pickerButtonText: {
+    fontSize: 14,
+    color: '#6B7280',
+    fontFamily: AppFontFamily.INTER_REGULAR
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 12,
+    marginTop: -12,
+    marginBottom: 8,
+    fontFamily: AppFontFamily.INTER_REGULAR,
+  }
 });
 
 export default EditCallInfo;

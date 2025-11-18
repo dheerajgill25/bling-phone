@@ -250,9 +250,9 @@ const ContactsScreen = () => {
         dataType: "",
         name: userData?.name || userData?.client?.name,
         blingNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
-        combineCrm: false,
-        agentCombineCrm: userData?.agentCombineCrm || false,
-        agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
+        // combineCrm: true,
+        // agentCombineCrm: userData?.agentCombineCrm || false,
+        // agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
       });
       crmData = response?.crm || null;
     } catch (error) {

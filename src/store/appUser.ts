@@ -179,13 +179,13 @@ const appUserSlice = createSlice({
 
     // New action to append dialer data to userData
     appendDialerDataToUser(state, action: PayloadAction<any>) {
-
       state.userData.client = {
         ...state.userData.client,
         ...action.payload,
         id: state.userData.client.id,
         clientId: action.payload.clientId,
       };
+
     },
     // New action to set business list
     setBusinessList(state, action: PayloadAction<any[]>) {

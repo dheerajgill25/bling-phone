@@ -187,7 +187,7 @@ const AddNewContact = ({ route }: any) => {
         dataType,
         name,
         blingNumber,
-        combineCrm: false,
+        combineCrm: userData.client.combineCrm || false,
         agentCombineCrm: agentCombineCrm,
         agentCombineIds: agentCombineIds,
       });

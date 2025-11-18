@@ -40,6 +40,7 @@ import UserRepo from "../service/UserRepo";
 import { loaderService } from "../service/LoaderService";
 import { AppColor } from "../theme";
 import { getDisplayName, getSplitFullName } from "../util/profile";
+import { useCallDialerAPI } from "../hooks/useCallDialerAPI";
 
 const USER_DATA_KEY = "completeUserData"
 
@@ -60,6 +61,7 @@ export default function DrawerContent(
   const [loading, setLoading] = useState(false);
   const [loggedInUserData, setLoggedInUserData] = useState<any | null>(null);
   const [fetchData, setFetchData] = useState(null);
+  const callDialerAPI = useCallDialerAPI();
 
   useEffect(() => {
     const fetchLoggedInUser = async () => {
@@ -101,6 +103,8 @@ export default function DrawerContent(
       const response = await fetch(
         `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       );
+      console.log("response data", response);
+
       const result = await response.json();
       if (result) {
         auth.saveDeviceInformation(result?.data?.client?.id)
@@ -136,21 +140,21 @@ export default function DrawerContent(
     }
   }, [user, userData?.client]);
 
-  const callDialerAPI = async (clientId: string) => {
-    try {
-      const response = await fetch(
-        `${defaultUrl}/platform/extend/client?clientId=${clientId}`
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+  // const callDialerAPI = async (clientId: string) => {
+  //   try {
+  //     const response = await fetch(
+  //       `${defaultUrl}/platform/extend/client?clientId=${clientId}`
+  //     );
+  //     if (!response.ok) {
+  //       throw new Error(`HTTP error! status: ${response.status}`);
+  //     }
 
-      const dialerData = await response.json();
-      dispatch(appendDialerDataToUser(dialerData));
-    } catch (err) {
-      console.error("❌ Error calling Dialer API:", err);
-    }
-  };
+  //     const dialerData = await response.json();
+  //     dispatch(appendDialerDataToUser(dialerData));
+  //   } catch (err) {
+  //     console.error("❌ Error calling Dialer API:", err);
+  //   }
+  // };
 
   const storeCompleteUserData = async (userData: any) => {
     try {
