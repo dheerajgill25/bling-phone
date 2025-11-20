@@ -15,7 +15,7 @@
     "android:debug": "cd android && ENVFILE=.env ./gradlew clean assembleDebug  && cd ..",
     "bundle": "export ENVFILE=.env.production &&react-native bundle --platform android --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --dev false --reset-cache --assets-dest android/app/src/main/res/",
     "android:build:release": "export ENVFILE=.env.production && cd android && ./gradlew clean assembleRelease && cd ..",
-    "android:build:bundle": "export ENVFILE=.env.production && cd android && ./gradlew clean bundleRelease && cd ..",
+    "android:build:bundle": "cd android && ./gradlew clean bundleRelease && cd ..",
     "detox:test": "detox test",
     "postinstall": "patch-package"
   },
@@ -96,7 +96,7 @@
     "@react-native/babel-preset": "0.75.2",
     "@react-native/eslint-config": "0.75.2",
     "@react-native/metro-config": "0.75.2",
-    "@react-native/typescript-config": "0.75.2",
+    "@react-native/typescript-config": "^0.75.2",
     "@types/lodash": "^4.17.13",
     "@types/papaparse": "^5.3.14",
     "@types/react": "^18.2.6",

@@ -4,58 +4,57 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from 'react';
-import { View, FlatList, RefreshControl, Text } from 'react-native';
-import AppHeader from '../../components/AppHeader';
-import { AppColor } from '../../theme';
-import AppModalDesign from '../../components/AppModalDesign';
-import AppButton from '../../components/UI/AppButton';
-import FrameCallPhone from '../../../assets/Svgs/FrameCallPhone.svg';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StackParamList } from '../types';
-import { defaultUrl } from '../../util/fetch';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LocalStorage } from '../../util/LocalStorage';
-import SearchDropdown from '../../components/SearchBar';
-import SkeletonItem from './Components/SkeletonItem';
-import { useSearchContacts } from './hooks/useSearchContacts';
-import { styles } from './hooks/styles';
-import { useCallHistory } from './hooks/useCallHistory';
-import { useSelector } from 'react-redux';
-import { State } from '../../store/app';
-import { CallRecordApi } from './types';
-import ContactItem from './Components/ContactItem';
-import { navigationRef } from '../../util/navigation';
-import { useCallDialerAPI } from '../../hooks/useCallDialerAPI';
+} from "react";
+import { View, FlatList, RefreshControl, Text } from "react-native";
+import AppHeader from "../../components/AppHeader";
+import { AppColor } from "../../theme";
+import AppModalDesign from "../../components/AppModalDesign";
+import AppButton from "../../components/UI/AppButton";
+import FrameCallPhone from "../../../assets/Svgs/FrameCallPhone.svg";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { StackParamList } from "../types";
+import { defaultUrl } from "../../util/fetch";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { LocalStorage } from "../../util/LocalStorage";
+import SearchDropdown from "../../components/SearchBar";
+import SkeletonItem from "./Components/SkeletonItem";
+import { useSearchContacts } from "./hooks/useSearchContacts";
+import { styles } from "./hooks/styles";
+import { useCallHistory } from "./hooks/useCallHistory";
+import { useSelector } from "react-redux";
+import { State } from "../../store/app";
+import { CallRecordApi } from "./types";
+import ContactItem from "./Components/ContactItem";
+import { navigationRef } from "../../util/navigation";
+import { useCallDialerAPI } from "../../hooks/useCallDialerAPI";
 
 type CallLog = CallRecordApi;
 
 const CallHistory: React.FC = () => {
   const [savedVisible, setSavedVisible] = useState(false);
   const [callFilter, setCallFilter] = useState<
-    'all' | 'incoming_call' | 'Missed Call'
-  >('all');
+    "all" | "incoming_call" | "Missed Call"
+  >("all");
   const [phoneLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const [page, setPage] = useState(1);
   const SwitchPhoneNumber = useSelector(
     (state: State) => state.callHistory.phoneNumber
   );
-  const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [page, setPage] = useState(1);
   const pageSize = 10;
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
   const getCallTypeApiValue = useCallback((filter: string) => {
     switch (filter) {
-      case 'incoming_call':
-        return 'incoming_call';
-      case 'Missed Call':
-        return 'Missed Call';
+      case "incoming_call":
+        return "incoming_call";
+      case "Missed Call":
+        return "Missed Call";
       default:
-        return '';
+        return "";
     }
   }, []);
   const conferenceId = `clicked_${Date.now()}_${Math.random()
@@ -71,11 +70,12 @@ const CallHistory: React.FC = () => {
   const filteredData = useMemo(() => {
     const base = callData ? [...callData] : [];
     if (searchQuery.trim() === "") return base;
-    return base.filter(item =>
-      (item.customerName ?? "")
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase()) ||
-      (item.customerNumber ?? "").includes(searchQuery)
+    return base.filter(
+      (item) =>
+        (item.customerName ?? "")
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (item.customerNumber ?? "").includes(searchQuery)
     );
   }, [callData, searchQuery]);
 
@@ -90,7 +90,7 @@ const CallHistory: React.FC = () => {
   };
   const handleLoadMore = () => {
     if (visibleContacts.length < filteredData.length) {
-      setPage(prev => prev + 1);
+      setPage((prev) => prev + 1);
     }
   };
   useEffect(() => {
@@ -103,39 +103,40 @@ const CallHistory: React.FC = () => {
     }, [refetchCallHistory])
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      setRefreshTrigger(prev => prev + 1);
-    }, []),
+  const renderItem = useCallback(
+    ({ item }: { item: any }) =>
+      callHistoryLoading || phoneLoading ? (
+        <SkeletonItem />
+      ) : (
+        <ContactItem
+          contact={item as CallLog}
+          onCallRecordCreated={refetchCallHistory}
+          onRefreshRequest={refetchCallHistory}
+        />
+      ),
+    [callHistoryLoading, phoneLoading, refetchCallHistory]
   );
-
-  const renderItem = useCallback(({ item }: { item: any }) => (
-    callHistoryLoading || phoneLoading ? (
-      <SkeletonItem />
-    ) : (
-      <ContactItem
-        contact={item as CallLog}
-        onCallRecordCreated={refetchCallHistory}
-        onRefreshRequest={refetchCallHistory}
-      />
-    )
-  ), [callHistoryLoading, phoneLoading, refetchCallHistory]);
 
   const renderEmptyComponent = () => {
     if (callHistoryLoading || phoneLoading) {
-      return null;
+      return (
+        <View style={{ alignItems: "center", width: "100%", gap: 6 }}>
+          {[...Array(7)].map((_, idx) => (
+            <SkeletonItem key={idx} />
+          ))}
+        </View>
+      );
     }
-    // Only show "No record matched" when searchQuery is not empty
     if (searchQuery.trim() !== "") {
       return (
-        <View style={{ alignItems: 'center', marginTop: 40 }}>
+        <View style={{ alignItems: "center", marginTop: 40 }}>
           <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
             No record matched
           </Text>
         </View>
       );
     }
-    return null;
+    return;
   };
 
   return (
@@ -150,35 +151,42 @@ const CallHistory: React.FC = () => {
           onPress={() => setSavedVisible(true)}
         />
       </View>
-      <FlatList
-        data={filteredData}
-        scrollEnabled
-        renderItem={renderItem}
-        keyExtractor={(item, index) => index.toString()}
-        showsVerticalScrollIndicator={false}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.6}
-        contentContainerStyle={[
+      <View
+        style={[
           styles.contentContainer,
-          (!callHistoryLoading && !phoneLoading && (!filteredData || filteredData.length === 0))
-            ? { flex: 1, justifyContent: 'center', alignItems: 'center' }
-            : undefined
+
+          !callHistoryLoading &&
+          !phoneLoading &&
+          (!filteredData || filteredData.length === 0)
+            ? { flex: 1, justifyContent: "center", alignItems: "center" }
+            : undefined,
         ]}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={[AppColor.gray400]}
-            tintColor={AppColor.gray400}
-          />
-        }
-        removeClippedSubviews
-        windowSize={7}
-        initialNumToRender={12}
-        maxToRenderPerBatch={8}
-        updateCellsBatchingPeriod={50}
-        ListEmptyComponent={renderEmptyComponent}
-      />
+      >
+        <FlatList
+          data={filteredData}
+          scrollEnabled
+          renderItem={renderItem}
+          keyExtractor={(item, index) => index.toString()}
+          showsVerticalScrollIndicator={false}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.6}
+          contentContainerStyle={styles.flatListContainer}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[AppColor.gray400]}
+              tintColor={AppColor.gray400}
+            />
+          }
+          removeClippedSubviews
+          windowSize={7}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          updateCellsBatchingPeriod={30}
+          ListEmptyComponent={renderEmptyComponent}
+        />
+      </View>
 
       <AppModalDesign
         visible={savedVisible}
@@ -190,16 +198,17 @@ const CallHistory: React.FC = () => {
         buttons={
           <View style={{ gap: 10 }}>
             {/* Only show filter buttons that are NOT currently applied */}
-            {callFilter !== 'incoming_call' && (
+            {callFilter !== "incoming_call" && (
               <AppButton
                 label="Incoming calls"
                 variant="outline"
                 onPress={() => {
-                  navigationRef.navigate('EditCallInfo', {
+                  navigationRef.navigate("EditCallInfo", {
                     data: {
-                      customerName: '',
-                      customerNumber: '',
-                      toNumber: SwitchPhoneNumber || userData?.client?.phoneNumber,
+                      customerName: "",
+                      customerNumber: "",
+                      toNumber:
+                        SwitchPhoneNumber || userData?.client?.phoneNumber,
                       operatorName: userData?.name,
                       conferenceId,
                       operatorId: userData?.agentId,
@@ -209,9 +218,9 @@ const CallHistory: React.FC = () => {
                       recordUrl: null,
                       notes: "",
                       crmId: undefined,
-                      callType: 'incoming_call',
-                    }
-                  })
+                      callType: "incoming_call",
+                    },
+                  });
                   setSavedVisible(false);
                 }}
                 buttonStyle={styles.blueOutline}
@@ -219,19 +228,20 @@ const CallHistory: React.FC = () => {
                 style={{ borderColor: AppColor.blueRYB }}
                 width="100%"
                 leftIconColor={AppColor.blueRYB}
-                leftImageSource={require('../../../assets/icons/incomingCallIcon2.png')}
+                leftImageSource={require("../../../assets/icons/incomingCallIcon2.png")}
               />
             )}
-            {callFilter !== 'Missed Call' && (
+            {callFilter !== "Missed Call" && (
               <AppButton
                 label="Missed calls"
                 variant="fill"
                 onPress={() => {
-                  navigationRef.navigate('EditCallInfo', {
+                  navigationRef.navigate("EditCallInfo", {
                     data: {
-                      customerName: '',
-                      customerNumber: '',
-                      toNumber: SwitchPhoneNumber || userData?.client?.phoneNumber,
+                      customerName: "",
+                      customerNumber: "",
+                      toNumber:
+                        SwitchPhoneNumber || userData?.client?.phoneNumber,
                       operatorName: userData?.name,
                       conferenceId,
                       operatorId: userData?.agentId,
@@ -241,15 +251,15 @@ const CallHistory: React.FC = () => {
                       recordUrl: null,
                       notes: "",
                       crmId: undefined,
-                      callType: 'Missed_call',
-                    }
-                  })
+                      callType: "Missed_call",
+                    },
+                  });
                   setSavedVisible(false);
                 }}
                 buttonStyle={styles.secondry}
                 width="100%"
                 textStyle={{ color: AppColor.white }}
-                leftImageSource={require('../../../assets/icons/missedCallIcon.png')}
+                leftImageSource={require("../../../assets/icons/missedCallIcon.png")}
                 leftIconColor={AppColor.white}
               />
             )}

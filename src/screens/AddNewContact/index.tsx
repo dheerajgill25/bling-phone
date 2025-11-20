@@ -11,7 +11,13 @@ import {
   AppState,
   Linking,
 } from "react-native";
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { AppColor, AppFontFamily } from "./../../theme";
@@ -48,9 +54,7 @@ const AddNewContact = ({ route }: any) => {
     route?.params?.req?.firstName ||
     "";
   const routeDataPhone =
-    route?.params?.req?.phone ||
-    route?.params?.req?.customerNumber ||
-    "";
+    route?.params?.req?.phone || route?.params?.req?.customerNumber || "";
   const dispatch = useDispatch<Dispatch>();
   const scrollRef = useRef<ScrollView>(null);
 
@@ -73,7 +77,9 @@ const AddNewContact = ({ route }: any) => {
   });
   const country = useSelector((state: State) => state.appUser.countryCode);
   const userData = useSelector((state: State) => state.appUser.userData);
-  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const SwitchPhoneNumber = useSelector(
+    (state: State) => state.callHistory.phoneNumber
+  );
   const [errors, setErrors] = useState<any>({
     name: "",
     phone: "",
@@ -81,24 +87,6 @@ const AddNewContact = ({ route }: any) => {
   const [selectedContact, setSelectedContact] = useState<any>(null);
   const [crmStatus, setCrmStatus] = useState<any[]>([]);
   const isPhilippines = country === "PH" || country === "PHL";
-  // useLayoutEffect(() => {
-  //   navigation.setOptions({
-  //     headerShown: true,
-  //     header: () => (
-  //       <View style={style.row}>
-  //         <TouchableOpacity
-  //           onPress={navigation.goBack}
-  //           style={style.backButton}
-  //         >
-  //           <Icon name="arrow-back" size={24} color={AppColor.textPrimary} />
-  //         </TouchableOpacity>
-  //         <Text style={style.headerTitle}>
-  //           {isView ? "Customer Details" : "New Contact"}
-  //         </Text>
-  //       </View>
-  //     ),
-  //   });
-  // }, [navigation]);
 
   const createCallRecordAndDial = useCreateCallRecord({
     contact: selectedContact,
@@ -116,11 +104,15 @@ const AddNewContact = ({ route }: any) => {
       data.name = data?.fullName || data?.name;
       // labels can also be in data.label if not in data.labels
       const labelsStr =
-        (typeof data?.labels === "string" && data?.labels?.trim() !== "null" && data?.labels?.trim() !== "")
+        typeof data?.labels === "string" &&
+        data?.labels?.trim() !== "null" &&
+        data?.labels?.trim() !== ""
           ? data.labels
-          : (typeof data?.label === "string" && data?.label?.trim() !== "null" && data?.label?.trim() !== "")
-            ? data.label
-            : "";
+          : typeof data?.label === "string" &&
+            data?.label?.trim() !== "null" &&
+            data?.label?.trim() !== ""
+          ? data.label
+          : "";
 
       data.labels = labelsStr ? labelsStr.trim().split(/\s+/) : [];
       setCrmDetails((prev: any) => ({
@@ -131,12 +123,10 @@ const AddNewContact = ({ route }: any) => {
         phone: data?.phone || prev.phone,
       }));
       console.log("crmDetails", crmDetails);
-
     });
   };
 
   const getCrmStatusforSelect = () => {
-
     let request = { ...route?.params?.req };
     if (!request?.phone && crmDetails?.phone) {
       request.phone = crmDetails.phone;
@@ -167,14 +157,21 @@ const AddNewContact = ({ route }: any) => {
   };
   const fetchCrmDetails = useCallback(async () => {
     try {
-      const clientId = crmDetails?.clientId || userData?.clientId || userData?.client?.id;
+      const clientId =
+        crmDetails?.clientId || userData?.clientId || userData?.client?.id;
       const phoneNumber =
-        crmDetails.customerNumber || crmDetails.phone || crmDetails.toNumber || '';
-      const dataType = '';
-      const name = crmDetails.customerName || crmDetails.name || '';
-      const blingNumber = SwitchPhoneNumber || crmDetails.toNumber || userData?.client?.phoneNumber;
-      const agentCombineCrm = userData?.agentCombineCrm || false
-      const agentCombineIds = userData?.agentId || clientId
+        crmDetails.customerNumber ||
+        crmDetails.phone ||
+        crmDetails.toNumber ||
+        "";
+      const dataType = "";
+      const name = crmDetails.customerName || crmDetails.name || "";
+      const blingNumber =
+        SwitchPhoneNumber ||
+        crmDetails.toNumber ||
+        userData?.client?.phoneNumber;
+      const agentCombineCrm = userData?.agentCombineCrm || false;
+      const agentCombineIds = userData?.agentId || clientId;
 
       if (!clientId || !phoneNumber) {
         setCrmDetails(null);
@@ -187,9 +184,9 @@ const AddNewContact = ({ route }: any) => {
         dataType,
         name,
         blingNumber,
-        combineCrm: userData.client.combineCrm || false,
-        agentCombineCrm: agentCombineCrm,
-        agentCombineIds: agentCombineIds,
+        // combineCrm: userData.client.combineCrm || false,
+        // agentCombineCrm: agentCombineCrm,
+        // agentCombineIds: agentCombineIds,
       });
       const crmData =
         response?.crm ||
@@ -224,7 +221,7 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.lastName;
       delete _details?.location;
       _details.labels = _details.labels?.toString();
-      console.log("_details", _details)
+      console.log("_details", _details);
       doAddNewCustomer(_details, () => {
         navigation.navigate("Customers");
       });
@@ -235,7 +232,7 @@ const AddNewContact = ({ route }: any) => {
   // Open native dialer and create call log entry
   const handlePress = async ({
     to,
-    recipientType
+    recipientType,
   }: {
     to: string;
     recipientType: RecipientType;
@@ -245,11 +242,7 @@ const AddNewContact = ({ route }: any) => {
     await initiateCall({ to, recipientType });
     setIsDisabled(false);
   };
-  const handleCall = async ({
-    to,
-  }: {
-    to: any;
-  }) => {
+  const handleCall = async ({ to }: { to: any }) => {
     if (isDisabled) return;
     setIsDisabled(true);
 
@@ -266,12 +259,20 @@ const AddNewContact = ({ route }: any) => {
         customerName: to?.fullName || to?.name || "Unknown",
         callType: "OUTBOUND",
         clientId: userData?.clientId || userData?.client?.id,
-        toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
-        operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
+        toNumber:
+          SwitchPhoneNumber ||
+          userData?.phoneNumber ||
+          userData?.client?.phone ||
+          "",
+        operatorId:
+          userData?.agentId || userData?.clientId || userData?.client?.id,
       };
       setSelectedContact(newContact);
       const crmData = await fetchCrmDetails();
-      await createCallRecordAndDial(crmData);
+      await createCallRecordAndDial({
+        ...crmData,
+        overrideContact: newContact,
+      });
       // await createCallRecordAndDial(to);
     } finally {
       setIsDisabled(false);
@@ -305,7 +306,11 @@ const AddNewContact = ({ route }: any) => {
     }, 1000);
   };
 
-  const nameToShow = routeDataName || crmDetails?.firstName || crmDetails?.fullName || crmDetails?.name;
+  const nameToShow =
+    routeDataName ||
+    crmDetails?.firstName ||
+    crmDetails?.fullName ||
+    crmDetails?.name;
   const phoneToShow = routeDataPhone || crmDetails?.phone;
 
   return (
@@ -322,7 +327,7 @@ const AddNewContact = ({ route }: any) => {
           keyboardShouldPersistTaps="always"
           ref={scrollRef}
         >
-          {(!!nameToShow && !!phoneToShow) ? (
+          {!!nameToShow && !!phoneToShow ? (
             <View style={style.imageContainer}>
               <AppText style={style.textTitle}>{nameToShow}</AppText>
               <AppText style={style.textSubtitle}>
@@ -336,17 +341,17 @@ const AddNewContact = ({ route }: any) => {
             <CallMessageButton
               onPressCall={() => {
                 if (isPhilippines) {
-                  handleCall({ to: crmDetails || crmDetails || "" })
+                  handleCall({ to: crmDetails || crmDetails || "" });
                 } else {
                   handlePress({
                     to: crmDetails?.customerNumber || "",
                     recipientType: "number",
-                  })
+                  });
                 }
-              }
-              }
+              }}
               onPressMessage={() => {
-                const msgPhone = crmDetails.phone || route?.params?.req?.phone || "";
+                const msgPhone =
+                  crmDetails.phone || route?.params?.req?.phone || "";
                 dispatch(
                   setMessageModal({
                     show: true,
@@ -600,7 +605,10 @@ const AddNewContact = ({ route }: any) => {
           </View>
           {isView && (
             <NotesComponent
-              request={{ ...route?.params?.req, phone: route?.params?.req?.phone || crmDetails?.phone }}
+              request={{
+                ...route?.params?.req,
+                phone: route?.params?.req?.phone || crmDetails?.phone,
+              }}
               notes={crmDetails?.crmNotes}
               onRefresh={() => getCustomerSummary()}
               scrollToEnd={scrollToEnd}

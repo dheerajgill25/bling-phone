@@ -51,9 +51,9 @@ const ContactItem = ({ contact, onPress, isDisabled }: ContactItemProps) => {
     contact?.phoneNumbers[0]?.number && (
       <View style={styles.rowContainer}>
         <View style={styles.contactItem}>
-          <Text
-            style={styles.contactName}
-          >{`${contact?.givenName?.trim() || ''} ${contact?.familyName?.trim() || ''}`}</Text>
+          <Text style={styles.contactName}>{`${
+            contact?.givenName?.trim() || ""
+          } ${contact?.familyName?.trim() || ""}`}</Text>
           <Text
             style={styles.contactNumber}
           >{`${contact?.phoneNumbers[0]?.number}`}</Text>
@@ -92,7 +92,9 @@ const ContactsScreen = () => {
   const dispatch = useDispatch<Dispatch>();
   const navigation = useNavigation<StackNavigationProp<"App">>();
   const userData = useSelector((state: State) => state.appUser.userData);
-  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const SwitchPhoneNumber = useSelector(
+    (state: State) => state.callHistory.phoneNumber
+  );
   const country = "PH";
   // const country = useSelector((state: State) => state.appUser.countryCode);
   const createCallRecordAndDial = useCreateCallRecord({
@@ -104,42 +106,49 @@ const ContactsScreen = () => {
     loadCallHistory();
   }, []);
 
-  // useEffect(() => {
-  //   if (selectedContact) {
-  //     createCallRecordAndDial();
-  //   }
-  // }, [selectedContact]);
-
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", async (nextAppState) => {
-      if (nextAppState === "active" && dialerOpenTime && currentCallId) {
-        const timeSpent = Date.now() - dialerOpenTime;
+    const subscription = AppState.addEventListener(
+      "change",
+      async (nextAppState) => {
+        if (nextAppState === "active" && dialerOpenTime && currentCallId) {
+          const timeSpent = Date.now() - dialerOpenTime;
 
-        // Determine status based on how quickly the user returns
-        if (timeSpent < 3000) {
-          const updated = callHistory.map((c) =>
-            c.id === currentCallId ? { ...c, callStatus: "no_call_made" as const } : c
-          );
-          setCallHistory(updated);
-          await saveCallHistory(updated);
-        } else {
-          const endTime = new Date().toISOString();
-          const callStartTime = callHistory.find((c) => c.id === currentCallId)?.startTime;
-          const duration = callStartTime
-            ? Math.floor((new Date(endTime).getTime() - new Date(callStartTime).getTime()) / 1000)
-            : 0;
-          const updated = callHistory.map((c) =>
-            c.id === currentCallId ? { ...c, callStatus: "completed" as const, endTime, duration } : c
-          );
-          setCallHistory(updated);
-          await saveCallHistory(updated);
+          // Determine status based on how quickly the user returns
+          if (timeSpent < 3000) {
+            const updated = callHistory.map((c) =>
+              c.id === currentCallId
+                ? { ...c, callStatus: "no_call_made" as const }
+                : c
+            );
+            setCallHistory(updated);
+            await saveCallHistory(updated);
+          } else {
+            const endTime = new Date().toISOString();
+            const callStartTime = callHistory.find(
+              (c) => c.id === currentCallId
+            )?.startTime;
+            const duration = callStartTime
+              ? Math.floor(
+                  (new Date(endTime).getTime() -
+                    new Date(callStartTime).getTime()) /
+                    1000
+                )
+              : 0;
+            const updated = callHistory.map((c) =>
+              c.id === currentCallId
+                ? { ...c, callStatus: "completed" as const, endTime, duration }
+                : c
+            );
+            setCallHistory(updated);
+            await saveCallHistory(updated);
+          }
+
+          // Reset tracking
+          setDialerOpenTime(null);
+          setCurrentCallId(null);
         }
-
-        // Reset tracking
-        setDialerOpenTime(null);
-        setCurrentCallId(null);
       }
-    });
+    );
 
     return () => {
       subscription.remove();
@@ -234,10 +243,20 @@ const ContactsScreen = () => {
     const newContact = {
       ...contact,
       customerNumber: _number,
-      customerName: `${contact?.givenName?.trim() || ""} ${contact?.familyName?.trim() || ""}`.trim() || contact?.displayName || "Unknown",
+      customerName:
+        `${contact?.givenName?.trim() || ""} ${
+          contact?.familyName?.trim() || ""
+        }`.trim() ||
+        contact?.displayName ||
+        "Unknown",
       clientId: userData?.clientId || userData?.client?.id,
-      toNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
-      operatorId: userData?.agentId || userData?.clientId || userData?.client?.id,
+      toNumber:
+        SwitchPhoneNumber ||
+        userData?.phoneNumber ||
+        userData?.client?.phone ||
+        "",
+      operatorId:
+        userData?.agentId || userData?.clientId || userData?.client?.id,
     };
     setSelectedContact(newContact);
 
@@ -249,7 +268,11 @@ const ContactsScreen = () => {
         phone: _number,
         dataType: "",
         name: userData?.name || userData?.client?.name,
-        blingNumber: SwitchPhoneNumber || userData?.phoneNumber || userData?.client?.phone || "",
+        blingNumber:
+          SwitchPhoneNumber ||
+          userData?.phoneNumber ||
+          userData?.client?.phone ||
+          "",
         // combineCrm: true,
         // agentCombineCrm: userData?.agentCombineCrm || false,
         // agentCombineIds: userData?.agentId || userData?.clientId || userData?.client?.id,
@@ -258,13 +281,9 @@ const ContactsScreen = () => {
     } catch (error) {
       crmData = null;
     }
-
-    await createCallRecordAndDial(crmData);
+    await createCallRecordAndDial({ ...crmData, overrideContact: newContact });
     setIsDisabled(false);
-    console.log("selectedContact", selectedContact, contact);
-
   };
-
 
   // Keep the original function if you want to provide option to choose
   const handlePress = (item: { to: string; recipientType: RecipientType }) => {
@@ -315,7 +334,9 @@ const ContactsScreen = () => {
         renderItem={({ item }) => (
           <ContactItem
             contact={item}
-            onPress={country === "PH" || "PHL" ? toggleSelectContact : handlePress}
+            onPress={
+              country === "PH" || "PHL" ? toggleSelectContact : handlePress
+            }
             isDisabled={isDisabled}
           />
         )}
@@ -352,7 +373,7 @@ const styles = StyleSheet.create({
   contactName: {
     color: AppColor.black,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   contactNumber: {
     color: AppColor.grey,
@@ -375,8 +396,8 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingTop: 50,
   },
   noContactsText: {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from "react";
 import {
   View,
   ScrollView,
@@ -11,7 +11,7 @@ import {
   TextInput,
   Animated,
   Easing,
-} from 'react-native';
+} from "react-native";
 
 interface Contact {
   id: string;
@@ -39,7 +39,7 @@ const ContactDropdown: React.FC<ContactDropdownProps> = ({
   onSelectContact,
   onClose,
   loading = false,
-  query = '',
+  query = "",
   onChangeQuery,
 }) => {
   return (
@@ -63,7 +63,7 @@ const ContactDropdown: React.FC<ContactDropdownProps> = ({
           {/* Close icon at top-right */}
           <TouchableOpacity style={styles.closeIcon} onPress={onClose}>
             {/* You can use an SVG, Icon or image here */}
-            <Text style={{ fontSize: 18, color: '#344054' }}>✕</Text>
+            <Text style={{ fontSize: 18, color: "#344054" }}>✕</Text>
           </TouchableOpacity>
 
           {loading ? (
@@ -86,9 +86,9 @@ const ContactDropdown: React.FC<ContactDropdownProps> = ({
               >
                 <Image
                   source={{
-                    uri: 'https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/ronwam2x_expires_30_days.png',
+                    uri: "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/ronwam2x_expires_30_days.png",
                   }}
-                  resizeMode={'stretch'}
+                  resizeMode={"stretch"}
                   style={styles.addIcon}
                 />
                 <Text style={styles.addContactText}>Add new contact</Text>
@@ -98,7 +98,7 @@ const ContactDropdown: React.FC<ContactDropdownProps> = ({
             <>
               <ScrollView>
                 <View style={styles.contactsListColumn}>
-                  {contacts.map(contact => (
+                  {contacts.map((contact) => (
                     <TouchableOpacity
                       key={contact.id}
                       style={styles.contactRow}
@@ -121,9 +121,9 @@ const ContactDropdown: React.FC<ContactDropdownProps> = ({
               >
                 <Image
                   source={{
-                    uri: 'https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/ronwam2x_expires_30_days.png',
+                    uri: "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/6VYy5QoRdp/ronwam2x_expires_30_days.png",
                   }}
-                  resizeMode={'stretch'}
+                  resizeMode={"stretch"}
                   style={styles.addIcon}
                 />
                 <Text style={styles.addContactText}>Add new contact</Text>
@@ -144,7 +144,7 @@ const ShimmerBlock: React.FC<{ style?: any }> = ({ style }) => {
       Animated.sequence([
         Animated.timing(translateX, {
           toValue: 260,
-          duration: 1100,
+          duration: 600,
           easing: Easing.linear,
           useNativeDriver: true,
         }),
@@ -153,7 +153,7 @@ const ShimmerBlock: React.FC<{ style?: any }> = ({ style }) => {
           duration: 0,
           useNativeDriver: true,
         }),
-      ]),
+      ])
     );
     loop.start();
     return () => loop.stop();
@@ -172,18 +172,18 @@ const ShimmerBlock: React.FC<{ style?: any }> = ({ style }) => {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.10)',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
+    backgroundColor: "rgba(0,0,0,0.10)",
+    justifyContent: "flex-start",
+    alignItems: "flex-start",
   },
   dropdownContainer: {
     minWidth: 230,
     maxWidth: 340,
     marginTop: 112,
     marginLeft: 25,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 12,
-    shadowColor: '#00000040',
+    shadowColor: "#00000040",
     shadowOpacity: 0.3,
     shadowOffset: {
       width: 2,
@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 0,
     height: 340,
-    flexDirection: 'column',
-    position: 'relative',
+    flexDirection: "column",
+    position: "relative",
   },
   searchRow: {
     paddingHorizontal: 12,
@@ -203,19 +203,19 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: "#E5E7EB",
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    color: '#111827',
+    color: "#111827",
   },
   contactsListColumn: {
     marginVertical: 3,
     flex: 1,
   },
   contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 8,
     paddingHorizontal: 14,
     marginBottom: 2,
@@ -225,27 +225,27 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     marginRight: 14,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: "#F5F5F5",
   },
   contactLine: {
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: "#F3F4F6",
     flex: 1,
   },
   contactText: {
-    color: '#344054',
+    color: "#344054",
     fontSize: 16,
   },
   addContactButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#7C54F7',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#7C54F7",
     borderRadius: 5,
     paddingVertical: 13,
     paddingHorizontal: 36,
     marginVertical: 10,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   addIcon: {
     width: 14,
@@ -253,40 +253,40 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   addContactText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   emptyMessageContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   emptyText: {
-    color: '#344054',
+    color: "#344054",
     fontSize: 16,
     marginVertical: 20,
     marginTop: 100,
-    textAlign: 'center',
+    textAlign: "center",
     flex: 1,
   },
   closeIcon: {
-    position: 'absolute',
+    position: "absolute",
     top: 12,
     right: 15,
     zIndex: 10,
   },
   shimmerBase: {
-    backgroundColor: '#E5E7EB',
-    overflow: 'hidden',
-    position: 'relative',
+    backgroundColor: "#E5E7EB",
+    overflow: "hidden",
+    position: "relative",
   },
   shimmerHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     bottom: 0,
     width: 100,
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: "rgba(255,255,255,0.4)",
   },
 });
 

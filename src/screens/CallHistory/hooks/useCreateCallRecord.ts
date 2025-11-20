@@ -28,12 +28,17 @@ export function useCreateCallRecord({
     );
 
     const createCallRecordAndDial = useCallback(
-        async (overrideCrmDetails?: any) => {
+        async ({
+            overrideContact,
+            overrideCrmDetails,
+        }: {
+            overrideContact?: any;
+            overrideCrmDetails?: any;
+        } = {}) => {
 
             const currentCrm = overrideCrmDetails || crmDetails;
-
-            const phoneNumber = contact?.customerNumber || contact?.phone || currentCrm?.phone;
-            const name = contact?.customerName || contact?.name || 'Unknown Name';
+            const phoneNumber = overrideContact?.customerNumber || contact?.customerNumber || contact?.phone || currentCrm?.phone;
+            const name = contact?.customerName || contact?.name || overrideContact?.customerName || currentCrm?.fullName || 'Unknown Name';
 
             try {
                 const operatorName = userData?.name || 'Unknown Operator';

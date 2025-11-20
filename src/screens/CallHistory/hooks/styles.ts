@@ -23,6 +23,10 @@ export const styles = StyleSheet.create({
         borderTopRightRadius: 24.67,
         borderBottomRightRadius: 18.5,
         borderBottomLeftRadius: 18.5,
+        height: "100%"
+    },
+    flatListContainer: {
+        gap: 6,
     },
 
     // Skeleton styles

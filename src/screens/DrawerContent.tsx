@@ -42,14 +42,16 @@ import { AppColor } from "../theme";
 import { getDisplayName, getSplitFullName } from "../util/profile";
 import { useCallDialerAPI } from "../hooks/useCallDialerAPI";
 
-const USER_DATA_KEY = "completeUserData"
+const USER_DATA_KEY = "completeUserData";
 
 export default function DrawerContent(
   props: DrawerContentComponentProps
 ): React.ReactNode {
   const user = useSelector((state: State) => state.user);
   const userData = useSelector((state: State) => state.appUser.userData);
-  const PhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const PhoneNumber = useSelector(
+    (state: State) => state.callHistory.phoneNumber
+  );
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
   );
@@ -99,7 +101,7 @@ export default function DrawerContent(
     if (userData || !loggedInUserData) return;
 
     try {
-      await settlePromise(auth.verifyPlayerIdLogout())
+      await settlePromise(auth.verifyPlayerIdLogout());
       const response = await fetch(
         `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       );
@@ -107,7 +109,7 @@ export default function DrawerContent(
 
       const result = await response.json();
       if (result) {
-        auth.saveDeviceInformation(result?.data?.client?.id)
+        auth.saveDeviceInformation(result?.data?.client?.id);
         await storeCompleteUserData(result.data);
         dispatch(setUserData(result.data));
         UserRepo.fetchUserData();
@@ -169,13 +171,13 @@ export default function DrawerContent(
     if (loading) return;
     setLoading(true);
     try {
-      await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id))
+      await settlePromise(auth.verifyPlayerIdLogout(userData?.client?.id));
       const response = await fetch(
         `${defaultUrl}/client/${selectedUser.subClientId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       );
       const result = await response.json();
       if (result) {
-        auth.saveDeviceInformation(result?.data?.client?.id)
+        auth.saveDeviceInformation(result?.data?.client?.id);
         await storeCompleteUserData(result.data);
         UserRepo.fetchUserData();
         dispatch(setCurrentBusinessId(selectedUser));
@@ -189,7 +191,6 @@ export default function DrawerContent(
       setModalVisible(false);
     }
   };
-
 
   const combinedUserList = useMemo(() => {
     const list = [...businessList].sort((a, b) => {
@@ -220,7 +221,8 @@ export default function DrawerContent(
     ({ item, index }: { item: any; index: number }) => {
       const isSelected =
         item?.subClientId?.toString() === userData?.client?.id?.toString() ||
-        item?.subClientId?.toString() === userData?.client?.clientId?.toString();
+        item?.subClientId?.toString() ===
+          userData?.client?.clientId?.toString();
 
       return (
         <Pressable
@@ -262,7 +264,9 @@ export default function DrawerContent(
                   : item.username || item.fullName || "Unnamed"}
               </Text>
             </View>
-            {isSelected && <Icon source="check-circle" color={AppColor.white} size={20} />}
+            {isSelected && (
+              <Icon source="check-circle" color={AppColor.white} size={20} />
+            )}
           </View>
         </Pressable>
       );
@@ -297,12 +301,16 @@ export default function DrawerContent(
               {user.status === "fulfilled" && getDisplayName(userData, user)}
             </AppText>
             <AppText style={style.email}>
-              {PhoneNumber ? formatPhoneNumber(PhoneNumber) : (
-                <><Icon
-                  source="phone"
-                  color={AppColor.white}
-                  size={12}
-                /> <AppText style={style.email}> Your Bling Phone Number </AppText></>
+              {PhoneNumber ? (
+                formatPhoneNumber(PhoneNumber)
+              ) : (
+                <>
+                  <Icon source="phone" color={AppColor.white} size={12} />{" "}
+                  <AppText style={style.email}>
+                    {" "}
+                    Your Bling Phone Number{" "}
+                  </AppText>
+                </>
               )}
             </AppText>
           </View>
@@ -352,7 +360,7 @@ export default function DrawerContent(
            For best experience, please use Bling on your Desktop or Laptop Chrome
            Browser
          </AppText> */}
-        <AppText style={style.versionText}>Version 1.0.24</AppText>
+        <AppText style={style.versionText}>Version 1.0.25</AppText>
       </View>
     </View>
   );
@@ -526,4 +534,4 @@ function useStyle() {
       }),
     []
   );
-} 
+}
