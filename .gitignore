@@ -77,3 +77,5 @@ package-lock.json
 yarn.lock
 *.yarn
 *.env
+*.log
+index.android.bundle
