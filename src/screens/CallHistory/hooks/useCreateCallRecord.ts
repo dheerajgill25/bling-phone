@@ -47,7 +47,10 @@ export function useCreateCallRecord({
         overrideContact?.customerName ||
         currentCrm?.fullName ||
         "Unknown Name";
-      if (!phoneNumber) return;
+      if (!phoneNumber) {
+        Alert.alert("Warning", "No phone number found. Please try again.");
+        return;
+      }
       try {
         const operatorName = userData?.name || "Unknown Operator";
         const newConferenceId = `clicked_${Date.now()}_${Math.random()

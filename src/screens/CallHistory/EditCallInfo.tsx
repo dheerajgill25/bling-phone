@@ -82,7 +82,7 @@ interface FormErrors {
   [key: string]: string;
 }
 const CALL_TYPES = {
-  OUTBOUND: "OUTBOUND",
+  OUTBOUND: "OUTBOUND" || "outgoing_call",
   MISSED: "Missed_call",
   INCOMING: "incoming_call",
 } as const;
@@ -206,11 +206,12 @@ const EditCallInfo: React.FC = () => {
   );
   const isReadOnly = !!initialData?.endTime;
   const isIncoming = formData.callType === "incoming_call";
-  const isMissed = formData.callType === "Missed_call";
-  const isOutbound = formData.callType === "OUTBOUND";
-  const isMissedCall = initialData?.callType === CALL_TYPES.MISSED;
+  const isMissed =
+    formData.callType === "Missed_call" || formData.callType === "Missed call";
+  const isOutbound =
+    formData.callType === "OUTBOUND" || formData.callType === "outgoing_call";
   const hasPhoneNumber = !!initialData?.customerNumber;
-  const isStartTimeReadOnly = !hasPhoneNumber && isMissedCall;
+  const isStartTimeReadOnly = !hasPhoneNumber && isMissed;
   const searchBoxRef = useRef();
 
   const getFileNameFromUrl = (url: string): string => {
@@ -235,9 +236,7 @@ const EditCallInfo: React.FC = () => {
       cleanNumber(formData.customerNumber) ||
       cleanNumber(crmDetails?.customerNumber);
 
-    console.log("2");
     if (!clientId || !phoneNumber) return;
-
     try {
       const response = await auth.getCrmPhoneDetailsProd({
         clientId,
@@ -287,7 +286,6 @@ const EditCallInfo: React.FC = () => {
       if (formData.callType === "Missed_call" && field === "endTime") {
         return; // Skip
       }
-      console.log("formData", formData);
 
       if (!formData[field as keyof FormData]) {
         newErrors[field] = "Required";
@@ -637,6 +635,7 @@ const EditCallInfo: React.FC = () => {
 
   const handleApiErrorClose = () => {
     setShowApiErrorModal(false);
+    setIsSaving(false);
   };
 
   const renderCallType = () => {
@@ -808,6 +807,7 @@ const EditCallInfo: React.FC = () => {
             customerNumber: contact.phoneNumber ?? "",
           }));
           setDropdownVisible(false);
+          setSearchQuery("");
         },
       },
     });
@@ -934,77 +934,120 @@ const EditCallInfo: React.FC = () => {
     if (isReadOnly) {
       return (
         <>
-          <View style={styles.timeRow}>
-            <Text style={styles.label}>Start Time:</Text>
-            <Text style={styles.value}>
-              {formData.startTime ? formData.startTime : "--"}
-            </Text>
-          </View>
-          <View style={styles.timeRow}>
-            <Text style={styles.label}>End Time:</Text>
-            <Text style={styles.value}>
-              {formData.endTime ? formData.endTime : "--"}
-            </Text>
+          <View style={styles.timeContainer}>
+            <View style={styles.timeCard}>
+              <View style={styles.timeIconWrapper}>
+                <Text style={styles.timeIcon}>🕐</Text>
+              </View>
+              <View style={styles.timeContent}>
+                <Text style={styles.timeLabel}>Start Time</Text>
+                <Text style={styles.timeValue}>
+                  {formData.startTime ? formData.startTime : "--"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.timeDivider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerIcon}>→</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            <View style={styles.timeCard}>
+              <View style={styles.timeIconWrapper}>
+                <Text style={styles.timeIcon}>🕐</Text>
+              </View>
+              <View style={styles.timeContent}>
+                <Text style={styles.timeLabel}>End Time</Text>
+                <Text style={styles.timeValue}>
+                  {formData.endTime ? formData.endTime : "--"}
+                </Text>
+              </View>
+            </View>
           </View>
 
           {crmDetails?.crmNotes == null ? (
-            <View style={{ alignItems: "center", marginVertical: 20 }}>
+            <View style={styles.notesLoadingContainer}>
               <ActivityIndicator size="small" color="#845DF4" />
-              <Text>Loading notes...</Text>
+              <Text style={styles.loadingText}>Loading notes...</Text>
             </View>
           ) : crmDetails.crmNotes.length > 0 &&
             crmDetails.crmNotes.some(
               (noteObj: any) => noteObj.note && noteObj.note.trim() !== ""
             ) ? (
-            <View
-              style={{
-                marginVertical: 10,
-                padding: 10,
-                backgroundColor: "#EFEFEF",
-                borderRadius: 8,
-              }}
-            >
-              <Text style={{ color: "#222", fontWeight: "bold" }}>
-                CRM Notes:
-              </Text>
+            <View style={styles.notesContainer}>
+              <View style={styles.notesHeader}>
+                <Text style={styles.notesHeaderText}>CRM Notes</Text>
+                <View style={styles.notesCountBadge}>
+                  <Text style={styles.notesCountText}>
+                    {
+                      crmDetails.crmNotes.filter(
+                        (noteObj: any) =>
+                          noteObj.note && noteObj.note.trim() !== ""
+                      ).length
+                    }
+                  </Text>
+                </View>
+              </View>
               {crmDetails.crmNotes
                 .filter(
                   (noteObj: any) => noteObj.note && noteObj.note.trim() !== ""
                 )
-                .map((noteObj: any) => (
-                  <View
-                    key={noteObj.id}
-                    style={{
-                      marginTop: 8,
-                      padding: 8,
-                      backgroundColor: "#FFF",
-                      borderRadius: 6,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: "#444",
-                        fontWeight: noteObj.starred ? "bold" : "normal",
-                      }}
+                .map((noteObj: any) => {
+                  const operatorName =
+                    noteObj.operatorName?.trim() || "Unknown";
+                  const avatarLetter =
+                    operatorName.charAt(0).toUpperCase() || "?";
+
+                  return (
+                    <View
+                      key={noteObj.id}
+                      style={[
+                        styles.noteCard,
+                        noteObj.starred && styles.noteCardStarred,
+                      ]}
                     >
-                      {noteObj.note}
-                    </Text>
-                    <Text style={{ color: "#888", fontSize: 12, marginTop: 2 }}>
-                      {noteObj.operatorName} |{" "}
-                      {new Date(noteObj.createdDate).toLocaleString()}
-                    </Text>
-                  </View>
-                ))}
+                      {noteObj.starred && (
+                        <View style={styles.starredBadge}>
+                          <Text style={styles.starredIcon}>⭐</Text>
+                        </View>
+                      )}
+                      <Text style={styles.noteText}>{noteObj.note}</Text>
+                      <View style={styles.noteFooter}>
+                        <View style={styles.noteAuthor}>
+                          <View style={styles.avatarCircle}>
+                            <Text style={styles.avatarText}>
+                              {avatarLetter}
+                            </Text>
+                          </View>
+                          <Text style={styles.operatorName}>
+                            {operatorName}
+                          </Text>
+                        </View>
+                        <Text style={styles.noteDate}>
+                          {new Date(noteObj.createdDate).toLocaleDateString(
+                            "en-US",
+                            {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }
+                          )}
+                        </Text>
+                      </View>
+                    </View>
+                  );
+                })}
             </View>
           ) : (
-            <View
-              style={{
-                alignItems: "flex-start",
-                marginVertical: 15,
-                marginHorizontal: 10,
-              }}
-            >
-              <Text>You don't have any Notes.</Text>
+            <View style={styles.emptyNotesContainer}>
+              <Text style={styles.emptyNotesIcon}>📝</Text>
+              <Text style={styles.emptyNotesText}>No notes available</Text>
+              <Text style={styles.emptyNotesSubtext}>
+                CRM notes will appear here once added
+              </Text>
             </View>
           )}
 
@@ -1266,9 +1309,7 @@ const EditCallInfo: React.FC = () => {
               </AppText>
             </View>
           </View>
-
-          {!formData.customerName?.trim() ||
-          !formData.customerNumber?.trim() ? (
+          {!formData.customerNumber?.trim() ? (
             <AppText style={{ textAlign: "center", marginVertical: 20 }}>
               Please select a contact first.
             </AppText>
@@ -1604,28 +1645,228 @@ const styles = StyleSheet.create({
   pauseButton: {
     backgroundColor: "#FFC43D",
   },
-  timeRow: {
+  timeContainer: {
+    marginBottom: 16,
+  },
+
+  timeCard: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
+    backgroundColor: "#F8F7FF",
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#E8E4FF",
+    marginBottom: 8,
   },
 
-  label: {
+  timeIconWrapper: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#845DF4",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+
+  timeIcon: {
+    fontSize: 20,
+  },
+
+  timeContent: {
+    flex: 1,
+  },
+
+  timeLabel: {
+    fontSize: 12,
     color: "#845DF4",
     fontWeight: "600",
-    fontSize: 15,
-    marginRight: 10,
-    minWidth: 95,
+    marginBottom: 4,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
 
-  value: {
+  timeValue: {
     fontSize: 16,
     color: "#222",
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    backgroundColor: "#F3F3F7",
-    borderRadius: 7,
+    fontWeight: "600",
+  },
+
+  timeDivider: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 4,
+    paddingHorizontal: 14,
+  },
+
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#E0E0E0",
+  },
+
+  dividerIcon: {
+    fontSize: 16,
+    color: "#845DF4",
+    marginHorizontal: 8,
+    fontWeight: "bold",
+    marginBottom: 6,
+  },
+  // Loading state
+  notesLoadingContainer: {
+    alignItems: "center",
+    marginVertical: 20,
+    padding: 20,
+  },
+
+  loadingText: {
+    marginTop: 8,
+    color: "#666",
+    fontSize: 14,
+  },
+
+  // Notes container
+  notesContainer: {
+    marginVertical: 16,
+    marginHorizontal: 10,
+  },
+
+  notesHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+
+  notesHeaderText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#222",
+  },
+
+  notesCountBadge: {
+    backgroundColor: "#845DF4",
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    minWidth: 24,
+    alignItems: "center",
+  },
+
+  notesCountText: {
+    color: "#FFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  // Individual note card
+  noteCard: {
+    backgroundColor: "#FFF",
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#E8E8E8",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+
+  noteCardStarred: {
+    borderColor: "#FFD700",
+    borderWidth: 1.5,
+    backgroundColor: "#FFFEF5",
+  },
+
+  starredBadge: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+  },
+
+  starredIcon: {
+    fontSize: 18,
+  },
+
+  noteText: {
+    fontSize: 15,
+    color: "#333",
+    lineHeight: 22,
+    marginBottom: 12,
+    paddingRight: 30, // Space for starred icon
+  },
+
+  noteFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F0F0F0",
+  },
+
+  noteAuthor: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+
+  avatarCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#845DF4",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 8,
+  },
+
+  avatarText: {
+    color: "#FFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  operatorName: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#444",
+  },
+
+  noteDate: {
+    fontSize: 11,
+    color: "#999",
     fontWeight: "500",
+  },
+
+  // Empty state
+  emptyNotesContainer: {
+    alignItems: "center",
+    marginVertical: 30,
+    paddingHorizontal: 20,
+  },
+
+  emptyNotesIcon: {
+    fontSize: 48,
+    marginBottom: 12,
+    opacity: 0.5,
+  },
+
+  emptyNotesText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#666",
+    marginBottom: 4,
+  },
+
+  emptyNotesSubtext: {
+    fontSize: 13,
+    color: "#999",
+    textAlign: "center",
   },
 });
 

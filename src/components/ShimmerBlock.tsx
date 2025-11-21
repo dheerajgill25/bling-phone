@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View, ViewStyle } from 'react-native';
-import { AppColor } from '../theme';
+import React, { useEffect, useRef } from "react";
+import { Animated, Easing, StyleSheet, View, ViewStyle } from "react-native";
+import { AppColor } from "../theme";
 
 interface Props {
   style?: ViewStyle | ViewStyle[];
@@ -18,7 +18,7 @@ const ShimmerBlock: React.FC<Props> = ({ style }) => {
       Animated.sequence([
         Animated.timing(translateX, {
           toValue: 300,
-          duration: 600,
+          duration: 1100,
           easing: Easing.linear,
           useNativeDriver: true,
         }),
@@ -27,7 +27,7 @@ const ShimmerBlock: React.FC<Props> = ({ style }) => {
           duration: 0,
           useNativeDriver: true,
         }),
-      ]),
+      ])
     );
     loopRef.current.start();
 
@@ -50,16 +50,16 @@ const ShimmerBlock: React.FC<Props> = ({ style }) => {
 const styles = StyleSheet.create({
   shimmerBase: {
     backgroundColor: AppColor.lightSilvertwo,
-    overflow: 'hidden',
-    position: 'relative',
+    overflow: "hidden",
+    position: "relative",
   },
   shimmerHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     bottom: 0,
     width: 120,
-    backgroundColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: "rgba(255,255,255,0.35)",
   },
-})
+});
 
 export default ShimmerBlock;

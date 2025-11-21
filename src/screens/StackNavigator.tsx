@@ -73,7 +73,7 @@ const DrawerContainer = () => {
   useEffect(() => {
     const code = getCountry();
 
-    dispatch(setCountryCode(code));
+    dispatch(setCountryCode("PH"));
   }, [dispatch]);
 
   const isPhilippines = country === "PH" || country === "PHL";
@@ -374,7 +374,7 @@ const StackNavigator = () => {
 
   useEffect(() => {
     const code = getCountry();
-    dispatch(setCountryCode(code));
+    dispatch(setCountryCode("PH"));
   }, [dispatch]);
 
   // const isPhilippines = country === "PH" || country === "PHL";

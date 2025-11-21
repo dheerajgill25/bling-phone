@@ -7,6 +7,9 @@ import { Provider } from "react-redux";
 import { defaultStore } from "./src/store/app";
 import { NavigationContainer } from "@react-navigation/native";
 import { navigationRef } from "./src/util/navigation";
+import crashlytics from '@react-native-firebase/crashlytics';
+crashlytics().setCrashlyticsCollectionEnabled(true);
+
 RNBootSplash.hide({ fade: true });
 LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
 
@@ -43,6 +46,11 @@ const BlingApp = () => {
   useEffect(() => {
     requestUserPermission();
   }, []);
+
+  useEffect(() => {
+    crashlytics().log('App mounted.');
+  }, []);
+
 
   return (
     <NavigationContainer linking={linking} ref={navigationRef}>

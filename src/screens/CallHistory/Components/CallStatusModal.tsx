@@ -5,10 +5,9 @@ import AppButton from "../../../components/UI/AppButton";
 import { AppColor } from "../../../theme/AppColor";
 import { LocalStorage } from "../../../util/LocalStorage";
 
-import FrameCallPhone from "../../../../assets/Svgs/FrameCallPhone.svg"
-import GroupWorningRed from "../../../../assets/Svgs/GroupWorningRed.svg"
-import Take_Rest_Modal_Icn from "../../../../assets/Svgs/take-rest-modal-icn.svg"
-
+import FrameCallPhone from "../../../../assets/Svgs/FrameCallPhone.svg";
+import GroupWorningRed from "../../../../assets/Svgs/GroupWorningRed.svg";
+import Take_Rest_Modal_Icn from "../../../../assets/Svgs/take-rest-modal-icn.svg";
 
 interface CallStatusModalProps {
   contact: {
@@ -39,8 +38,7 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
   setVisible,
   callRecordAdded = false,
   callRecordFilled = false,
-  refreshList
-
+  refreshList,
 }) => {
   const [dangerVisible, setDangerVisible] = useState(false);
   const [deletedVisible, setDeletedVisible] = useState(false);
@@ -73,8 +71,7 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
 
       setDangerVisible(false);
       setSavedVisible(true);
-    } catch (e) {
-    }
+    } catch (e) {}
   };
   return (
     <>
@@ -100,7 +97,9 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
                     const storageKey = `call_record_${contact.conferenceId}`;
                     const storedRecord = await LocalStorage.getItem(storageKey);
                     if (storedRecord) {
-                      navigation.navigate("EditCallInfo", { data: storedRecord });
+                      navigation.navigate("EditCallInfo", {
+                        data: storedRecord,
+                      });
                       return;
                     }
                   }
@@ -136,7 +135,7 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
           onRequestClose={resetAll}
           buttons={
             <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+              style={{ flexDirection: "row", justifyContent: "space-between" }}
             >
               <AppButton
                 label="Delete"

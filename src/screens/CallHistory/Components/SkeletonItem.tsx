@@ -1,7 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
-import { styles } from '../hooks/styles';
-import ShimmerBlock from '../../../components/ShimmerBlock';
+import React from "react";
+import { View } from "react-native";
+import { styles } from "../hooks/styles";
+import ShimmerBlock from "../../../components/ShimmerBlock";
 
 const SkeletonItem: React.FC = () => {
   return (

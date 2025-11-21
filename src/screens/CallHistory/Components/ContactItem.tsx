@@ -1,28 +1,15 @@
 import React, { useCallback, useState, useEffect, memo } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-  Linking,
-  Alert,
-  GestureResponderEvent,
-} from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { View, Pressable, StyleSheet, Image } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import Icon from "react-native-vector-icons/Ionicons";
-import { AppColor, AppFontFamily } from "../../../theme";
+import { AppColor } from "../../../theme";
 import { StackParamList } from "../../types";
 import InfoCircleIcon from "../../../../assets/Svgs/info-circle-svgrepo-com.svg";
 import EditCallIcon from "../../../../assets/Svgs/editCallIcon.svg";
 import CallStatusModal from "./CallStatusModal";
-import { format, previousDay } from "date-fns";
+import { format } from "date-fns";
 // Use profile hook instead of reading AsyncStorage directly
-import axios from "axios";
-import { LocalStorage } from "../../../util/LocalStorage";
-import { defaultUrl } from "../../../util/fetch";
 import { CallRecordApi } from "../types";
 import AppText from "../../../components/UI/AppText";
 import { useSelector } from "react-redux";
