@@ -1,11 +1,13 @@
 import { View, Text, TouchableOpacity } from "react-native";
-import React from "react";
+import React, { useMemo } from "react";
 import CallIcon from "../../../components/Icons/CallIcon";
 import AppText from "../../../components/UI/AppText";
 import MessageIcon from "../../../components/Icons/MessageIcon";
 import { StyleSheet } from "react-native";
 import { AppFontFamily } from "../../../theme/AppFontFamily";
 import { AppColor } from "../../../theme";
+import { useSelector } from "react-redux";
+import { State } from "../../../store/app";
 
 interface CallMessageButtonProps {
   onPressCall?: () => void;
@@ -17,17 +19,22 @@ const CallMessageButton: React.FC<CallMessageButtonProps> = ({
   onPressMessage,
 }) => {
   const style = useStyle();
-
+  const country = useSelector((state: State) => state.appUser.countryCode);
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
   return (
     <View style={style.buttonContainer}>
       <TouchableOpacity style={style.button} onPress={onPressCall}>
         <CallIcon />
         <AppText style={style.btnText}>Call Contact</AppText>
       </TouchableOpacity>
-      <TouchableOpacity style={style.button} onPress={onPressMessage}>
-        <MessageIcon />
-        <AppText style={style.btnText}>Message Contact</AppText>
-      </TouchableOpacity>
+      {!isPhilippines && (
+        <TouchableOpacity style={style.button} onPress={onPressMessage}>
+          <MessageIcon />
+          <AppText style={style.btnText}>Message Contact</AppText>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -52,6 +59,7 @@ function useStyle() {
       flex: 1,
       marginHorizontal: 5,
       gap: 10,
+      justifyContent: "center",
     },
     btnText: {
       fontSize: 12,

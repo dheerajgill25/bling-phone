@@ -294,7 +294,7 @@ const EditCallInfo: React.FC = () => {
     endDateTime.setSeconds(0);
 
     console.log("now ", endDateTime);
-    if (endDateTime < startDateTime) {
+    if (endDateTime <= startDateTime) {
       return {
         isValid: false,
         message: "End time must be after start time",
@@ -652,7 +652,6 @@ const EditCallInfo: React.FC = () => {
     navigationRef.navigate("AddCallInformation", {
       req: {
         onContactCreated: (contact: any) => {
-          console.log("contact", contact);
           setFormData((prev) => ({
             ...prev,
             customerName: contact.name ?? "",
