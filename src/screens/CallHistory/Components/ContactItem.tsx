@@ -18,6 +18,7 @@ import { getCrmSummary } from "../../../util/customers";
 import { auth } from "../../../util/auth";
 import { useCreateCallRecord } from "../hooks/useCreateCallRecord";
 import { Tooltip } from "react-native-paper";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 type NavigationProp = NativeStackNavigationProp<StackParamList>;
 
@@ -146,6 +147,11 @@ const ContactItemComponent: React.FC<{
         return AppColor.greenCall;
       case "OUTBOUND":
         return AppColor.greenCall;
+      case "cancelled_call":
+        return AppColor.gray500;
+      case "Missed_Call":
+      case "Missed call":
+        return AppColor.red;
       default:
         return AppColor.red;
     }
@@ -160,12 +166,6 @@ const ContactItemComponent: React.FC<{
           />
         );
       case "outgoing_call":
-        return (
-          <Image
-            source={require("../../../../assets/icons/outgoingCallIcon.png")}
-            style={styles.dir}
-          />
-        );
       case "OUTBOUND":
         return (
           <Image
@@ -173,13 +173,15 @@ const ContactItemComponent: React.FC<{
             style={styles.dir}
           />
         );
-      case "Missed_Call":
+      case "cancelled_call":
         return (
-          <Image
-            source={require("../../../../assets/icons/missedCallIcon.png")}
-            style={styles.dir}
+          <MaterialIcons
+            name="call-missed-outgoing"
+            size={15}
+            color={AppColor.gray500}
           />
         );
+      case "Missed_Call":
       case "Missed Call":
       default:
         return (
@@ -227,7 +229,7 @@ const ContactItemComponent: React.FC<{
               color={AppColor.Charcoal}
               numberOfLines={1}
               ellipsizeMode="tail"
-              style={{ maxWidth: 240 }}
+              style={{ maxWidth: 210 }}
             >
               {displayName}
             </AppText>

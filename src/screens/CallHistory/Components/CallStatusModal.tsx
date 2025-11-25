@@ -65,13 +65,15 @@ const CallStatusModal: React.FC<CallStatusModalProps> = ({
       const storageKey = `call_record_${contact.conferenceId}`;
       const storedRecord = await LocalStorage.getItem(storageKey);
       const updatedRecord = storedRecord
-        ? { ...storedRecord, cancelled: true }
-        : { ...contact, cancelled: true };
+        ? { ...storedRecord, cancelled: true, callType: "cancelled_call" }
+        : { ...contact, cancelled: true, callType: "cancelled_call" };
       await LocalStorage.setItem(storageKey, updatedRecord);
 
       setDangerVisible(false);
       setSavedVisible(true);
-    } catch (e) {}
+    } catch (e) {
+      console.error("Error saving cancelled call:", e);
+    }
   };
   return (
     <>

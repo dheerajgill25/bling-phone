@@ -22,7 +22,7 @@ import {
 } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import DocumentPicker from "react-native-document-picker";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import DatePicker from "react-native-date-picker";
 import Sound from "react-native-sound";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
@@ -46,23 +46,7 @@ import { navigationRef } from "../../util/navigation";
 import SearchDropdown from "../../components/SearchBar";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import UserIcon from "../../components/Icons/User.icon";
-
-interface CallData {
-  id?: string;
-  customerName?: string;
-  customerNumber?: string;
-  clientId?: string | number;
-  toNumber?: string;
-  callType?: string;
-  operatorName?: string;
-  recordUrl?: string;
-  startTime?: string;
-  endTime?: string;
-  conferenceId?: string;
-  operatorId?: string | number;
-  notes?: string;
-  duration?: number;
-}
+import Player from "../../components/Player";
 
 interface FormData {
   customerName: string;
@@ -78,6 +62,7 @@ interface FormData {
   operatorId: string | number;
   notes: string;
   crmId?: number | string;
+  email?: string;
 }
 
 interface FormErrors {
@@ -100,19 +85,6 @@ const REQUIRED_FIELDS = [
 
 const sanitizePhone = (value?: string | number) =>
   (value ? String(value) : "").trim().replace(/\s+/g, "").replace(/\+/g, "");
-function formatUtcIsoToUtcString(isoString: string): string {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return isoString;
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const hours = String(date.getUTCHours()).padStart(2, "0");
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-  const seconds = String(date.getUTCSeconds()).padStart(2, "0");
-  return `${year}-${month}-${day} ${hours}:${minutes}`;
-  // return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-}
 
 const buildCrmStorageKey = (
   phone?: string | number,
@@ -125,10 +97,10 @@ const buildCrmStorageKey = (
 const formatIsoToDisplay = (value: string): string => {
   if (!value) return value;
   try {
-    const date = new Date(value); // ISO string → Date object (UTC → local)
+    const date = new Date(value);
 
     if (isNaN(date.getTime())) return value;
-    return format(date, "MM/dd/yyyy hh:mm a");
+    return format(date, "MMM dd, yyyy hh:mm a");
   } catch (error) {
     console.log("Error formatting date:", error);
     return value;
@@ -152,8 +124,6 @@ const EditCallInfo: React.FC = () => {
   const [isRecordingUploaded, setIsRecordingUploaded] = useState(false);
   const [recording, setRecording] = useState<any>(null);
   const [crmDetails, setCrmDetails] = useState<any>();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showNoRecordingModal, setShowNoRecordingModal] = useState(false);
   const [showConfirmSaveModal, setShowConfirmSaveModal] = useState(false);
@@ -164,15 +134,15 @@ const EditCallInfo: React.FC = () => {
   const [selectedStartTime, setSelectedStartTime] = useState<Date | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
   const [selectedEndTime, setSelectedEndTime] = useState<Date | null>(null);
-  const [startDateDisplay, setStartDateDisplay] = useState("");
-  const [startTimeDisplay, setStartTimeDisplay] = useState("");
-  const [endDateDisplay, setEndDateDisplay] = useState("");
-  const [endTimeDisplay, setEndTimeDisplay] = useState("");
-  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
-  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
-  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
   const [pendingValidation, setPendingValidation] = useState(false);
+  const [showStartDateTimePicker, setShowStartDateTimePicker] = useState(false);
+  const [showEndDateTimePicker, setShowEndDateTimePicker] = useState(false);
+  const [selectedStartDateTime, setSelectedStartDateTime] =
+    useState<Date | null>(null);
+  const [selectedEndDateTime, setSelectedEndDateTime] = useState<Date | null>(
+    null
+  );
+
   const {
     searchLoading,
     filteredContacts,
@@ -196,6 +166,7 @@ const EditCallInfo: React.FC = () => {
     operatorId: initialData.operatorId || "",
     notes: initialData.notes || "",
     crmId: crmDetails?.id,
+    email: initialData.email || "",
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [searchBoxLayout, setSearchBoxLayout] = useState(null);
@@ -215,8 +186,6 @@ const EditCallInfo: React.FC = () => {
     formData.callType === "OUTBOUND" || formData.callType === "outgoing_call";
   const isCancelled =
     initialData?.cancelled || formData.callType === "cancelled call";
-  const hasPhoneNumber = !!initialData?.customerNumber;
-  const isStartTimeReadOnly = !hasPhoneNumber && isMissed;
   const searchBoxRef = useRef();
 
   const getFileNameFromUrl = (url: string): string => {
@@ -291,13 +260,11 @@ const EditCallInfo: React.FC = () => {
       if (formData.callType === "Missed_call" && field === "endTime") {
         return; // Skip
       }
-
       if (!formData[field as keyof FormData]) {
         newErrors[field] = "Required";
         isValid = false;
       }
     });
-
     if (!isValid) {
       Alert.alert("Error", "Please fill in all required fields.");
     }
@@ -327,7 +294,7 @@ const EditCallInfo: React.FC = () => {
     endDateTime.setSeconds(0);
 
     console.log("now ", endDateTime);
-    if (endDateTime <= startDateTime) {
+    if (endDateTime < startDateTime) {
       return {
         isValid: false,
         message: "End time must be after start time",
@@ -356,39 +323,18 @@ const EditCallInfo: React.FC = () => {
     if (!date) return "";
     return format(date, "HH:mm"); // Example: "14:30"
   };
-  const handleStartDateChange = (event: any, selectedDate: any) => {
-    console.log("selectedDate", selectedDate);
-    setShowStartDatePicker(false);
-    if (selectedDate) {
-      setSelectedStartDate(selectedDate);
-      setStartDateDisplay(formatDateTimeForDisplay(selectedDate));
-    }
+  const handleStartDateTimeChange = (dateTime: Date) => {
+    setShowStartDateTimePicker(false);
+    setSelectedStartDateTime(dateTime);
+    setSelectedStartDate(dateTime);
+    setSelectedStartTime(dateTime);
   };
 
-  const handleStartTimeChange = (event: any, selectedTime: any) => {
-    console.log("selectedTime", selectedTime);
-
-    setShowStartTimePicker(false);
-    if (selectedTime) {
-      setSelectedStartTime(selectedTime);
-      setStartTimeDisplay(formatTimeForDisplay(selectedTime));
-    }
-  };
-
-  const handleEndDateChange = (event: any, selectedDate: any) => {
-    setShowEndDatePicker(false);
-    if (selectedDate) {
-      setSelectedEndDate(selectedDate);
-      setEndDateDisplay(formatDateTimeForDisplay(selectedDate));
-    }
-  };
-
-  const handleEndTimeChange = (event: any, selectedTime: any) => {
-    setShowEndTimePicker(false);
-    if (selectedTime) {
-      setSelectedEndTime(selectedTime);
-      setEndTimeDisplay(formatTimeForDisplay(selectedTime));
-    }
+  const handleEndDateTimeChange = (dateTime: Date) => {
+    setShowEndDateTimePicker(false);
+    setSelectedEndDateTime(dateTime);
+    setSelectedEndDate(dateTime);
+    setSelectedEndTime(dateTime);
   };
   const convertToUTC = (date: Date, time: Date): string => {
     // Device timezone se UTC mein convert karna
@@ -405,7 +351,7 @@ const EditCallInfo: React.FC = () => {
     const validation = validateDateTime();
 
     if (!validation.isValid) {
-      Alert.alert("Error", validation.message);
+      Alert.alert("Alert", validation.message);
       return null;
     }
 
@@ -422,78 +368,6 @@ const EditCallInfo: React.FC = () => {
     };
   };
 
-  const playRecording = async () => {
-    let recordUrl = initialData?.recordUrl || formData.recordUrl;
-    if (soundRef.current && isPaused) {
-      soundRef.current.play(() => {
-        setIsPlaying(false);
-        setIsPaused(false);
-      });
-      setIsPlaying(true);
-      setIsPaused(false);
-      return;
-    }
-
-    if (!recordUrl) {
-      Alert.alert("Error", "No recording URL available");
-      return;
-    }
-
-    try {
-      if (soundRef.current) {
-        soundRef.current.stop();
-        soundRef.current.release();
-        soundRef.current = null;
-        setIsPlaying(false);
-      }
-
-      Sound.setCategory("Playback");
-
-      const sound = new Sound(recordUrl, "", (error) => {
-        if (error) {
-          console.log("Error loading sound:", error, recordUrl);
-          Alert.alert(
-            "Error",
-            "Could not load audio file. Please check your internet connection."
-          );
-          setIsPlaying(false);
-          return;
-        }
-
-        sound.play((success) => {
-          if (success) {
-            console.log("Successfully finished playing");
-          } else {
-            console.log("Playback failed due to audio decoding errors");
-            Alert.alert(
-              "Error",
-              "Playback failed. The audio file may be corrupted."
-            );
-          }
-
-          // Always release the sound and reset state when done
-          sound.release();
-          soundRef.current = null;
-          setIsPlaying(false);
-        });
-
-        // Store the sound reference and update playing state
-        soundRef.current = sound;
-        setIsPlaying(true);
-      });
-    } catch (error: any) {
-      console.log("Error playing audio:", error);
-      // Alert.alert('Error', error?.message || 'Could not play audio file. Please try again.');
-      setIsPlaying(false);
-    }
-  };
-  const pauseRecording = () => {
-    if (soundRef.current && isPlaying) {
-      soundRef.current.pause();
-      setIsPlaying(false);
-      setIsPaused(true);
-    }
-  };
   const handleUploadPress = async () => {
     try {
       const result = await DocumentPicker.pickSingle({
@@ -634,7 +508,7 @@ const EditCallInfo: React.FC = () => {
     if (recording && !hasExistingRecording) {
       await uploadRecording(recording);
     }
-
+    fetchCrmDetails();
     await postCallRecord();
   };
 
@@ -701,48 +575,7 @@ const EditCallInfo: React.FC = () => {
     if (hasExistingRecording && initialData.recordUrl && isReadOnly) {
       return (
         <View>
-          <FileRecord
-            fileName={getFileNameFromUrl(initialData.recordUrl)}
-            fileIcon={
-              typeof RecordFileIcon === "function" ? (
-                <RecordFileIcon width={24} height={24} />
-              ) : (
-                <Icon name="musical-notes" size={24} color={AppColor.primary} />
-              )
-            }
-            showDelete={false}
-            progress={100}
-          />
-
-          <View style={styles.audioControls}>
-            {isPlaying ? (
-              <TouchableOpacity
-                onPress={pauseRecording}
-                style={[styles.audioButton, styles.pauseButton]}
-              >
-                <Icon
-                  name="pause"
-                  size={22}
-                  color="#fff"
-                  style={{ marginRight: 8 }}
-                />
-                <Text style={styles.audioButtonText}>Pause</Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                onPress={playRecording}
-                style={[styles.audioButton, styles.playButton]}
-              >
-                <Icon
-                  name="play"
-                  size={22}
-                  color="#fff"
-                  style={{ marginRight: 8 }}
-                />
-                <Text style={styles.audioButtonText}>Play Recording</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <Player recordingUrl={initialData.recordUrl} />
         </View>
       );
     }
@@ -824,6 +657,7 @@ const EditCallInfo: React.FC = () => {
             ...prev,
             customerName: contact.name ?? "",
             customerNumber: contact.phoneNumber ?? "",
+            // email: contact.email ?? "",
           }));
           setDropdownVisible(false);
           setSearchQuery("");
@@ -843,12 +677,9 @@ const EditCallInfo: React.FC = () => {
       const parsed = parseDateTimeString(formData.startTime);
       if (parsed.date && parsed.time) {
         setSelectedStartDate(parsed.date);
-        setStartDateDisplay(formatDateTimeForDisplay(parsed.date));
         setSelectedStartTime(parsed.time);
-        setStartTimeDisplay(formatTimeForDisplay(parsed.time));
       }
     }
-    // (Ye effect me dependencies me formData aur isReadOnly rakhna na bhoole)
   }, [formData.callType, formData.startTime, formData.endTime, isReadOnly]);
 
   useLayoutEffect(() => {
@@ -866,36 +697,22 @@ const EditCallInfo: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // When this screen comes in focus, do nothing.
-      return () => {
-        if (soundRef.current) {
-          soundRef.current.stop();
-          soundRef.current.release();
-          soundRef.current = null;
-        }
-      };
-    }, [])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
       setDropdownVisible(false);
     }, [setDropdownVisible])
   );
+  console.log("in", initialData);
 
   useEffect(() => {
     setSearchQuery("");
     setDropdownVisible(false);
   }, [setDropdownVisible]);
   const renderFormFields = () => {
-    console.log("initialData.startTime", crmDetails);
     if (isCancelled) {
-      // For cancelled calls, show only StartTime in readonly mode
       return (
         <View style={styles.timeContainer}>
           <View style={styles.timeCard}>
             <View style={styles.timeIconWrapper}>
-              <Text style={styles.timeIcon}>🕐</Text>
+              <Icon name="time-outline" size={24} color="#FFF" />
             </View>
             <View style={styles.timeContent}>
               <Text style={styles.timeLabel}>Start Time</Text>
@@ -911,21 +728,10 @@ const EditCallInfo: React.FC = () => {
       return (
         <>
           {initialData.startTime ? (
-            // <AppTextInput
-            //   label="Start Time"
-            //   required
-            //   placeholder="Start time YYYY-MM-DD HH:mm"
-            //   value={formData.startTime}
-            //   onChangeText={(text) =>
-            //     setFormData({ ...formData, startTime: text })
-            //   }
-            //   editable={isStartTimeReadOnly}
-            //   errorText={errors.startTime}
-            // />
             <View style={styles.timeContainer}>
               <View style={styles.timeCard}>
                 <View style={styles.timeIconWrapper}>
-                  <Text style={styles.timeIcon}>🕐</Text>
+                  <Icon name="time-outline" size={24} color="#FFF" />
                 </View>
                 <View style={styles.timeContent}>
                   <Text style={styles.timeLabel}>Start Time</Text>
@@ -936,54 +742,35 @@ const EditCallInfo: React.FC = () => {
               </View>
             </View>
           ) : (
-            <View>
+            <>
               <TouchableOpacity
                 style={[
                   styles.pickerButton,
                   errors.startTime && { borderColor: "red" },
                 ]}
-                onPress={() => {
-                  setShowStartTimePicker(false);
-                  setShowStartDatePicker(true);
-                }}
+                onPress={() => setShowStartDateTimePicker(true)}
               >
                 <Text style={styles.pickerButtonText}>
-                  {startDateDisplay || "Select Start Date"}
+                  {selectedStartDateTime
+                    ? `${formatDateTimeForDisplay(
+                        selectedStartDateTime
+                      )} ${formatTimeForDisplay(selectedStartDateTime)}`
+                    : "Select Start Date & Time"}
                 </Text>
               </TouchableOpacity>
-
-              {showStartDatePicker && (
-                <DateTimePicker
-                  value={selectedStartDate || new Date()}
-                  mode="date"
-                  display="inline"
-                  onChange={handleStartDateChange}
+              {showStartDateTimePicker && (
+                <DatePicker
+                  modal
+                  open={showStartDateTimePicker}
+                  date={selectedStartDateTime || new Date()}
+                  mode="datetime"
+                  theme="light"
                   maximumDate={new Date()}
+                  onConfirm={handleStartDateTimeChange}
+                  onCancel={() => setShowStartDateTimePicker(false)}
                 />
               )}
-              <TouchableOpacity
-                style={[
-                  styles.pickerButton,
-                  errors.startTime && { borderColor: "red" },
-                ]}
-                onPress={() => {
-                  setShowStartDatePicker(false);
-                  setShowStartTimePicker(true);
-                }}
-              >
-                <Text style={styles.pickerButtonText}>
-                  {startTimeDisplay || "Select Start Time"}
-                </Text>
-              </TouchableOpacity>
-              {showStartTimePicker && (
-                <DateTimePicker
-                  value={selectedStartTime || new Date()}
-                  mode="time"
-                  display="spinner"
-                  onChange={handleStartTimeChange}
-                />
-              )}
-            </View>
+            </>
           )}
         </>
       );
@@ -993,7 +780,7 @@ const EditCallInfo: React.FC = () => {
           <View style={styles.timeContainer}>
             <View style={styles.timeCard}>
               <View style={styles.timeIconWrapper}>
-                <Text style={styles.timeIcon}>🕐</Text>
+                <Icon name="time-outline" size={24} color="#FFF" />
               </View>
               <View style={styles.timeContent}>
                 <Text style={styles.timeLabel}>Start Time</Text>
@@ -1011,7 +798,7 @@ const EditCallInfo: React.FC = () => {
 
             <View style={styles.timeCard}>
               <View style={styles.timeIconWrapper}>
-                <Text style={styles.timeIcon}>🕐</Text>
+                <Icon name="time-outline" size={24} color="#FFF" />
               </View>
               <View style={styles.timeContent}>
                 <Text style={styles.timeLabel}>End Time</Text>
@@ -1022,90 +809,97 @@ const EditCallInfo: React.FC = () => {
             </View>
           </View>
 
-          {crmDetails?.crmNotes == null ? (
-            <View style={styles.notesLoadingContainer}>
-              <ActivityIndicator size="small" color="#845DF4" />
-              <Text style={styles.loadingText}>Loading notes...</Text>
-            </View>
-          ) : crmDetails.crmNotes.length > 0 &&
-            crmDetails.crmNotes.some(
-              (noteObj: any) => noteObj.note && noteObj.note.trim() !== ""
-            ) ? (
-            <View style={styles.notesContainer}>
-              <View style={styles.notesHeader}>
-                <Text style={styles.notesHeaderText}>CRM Notes</Text>
-                <View style={styles.notesCountBadge}>
-                  <Text style={styles.notesCountText}>
-                    {
-                      crmDetails.crmNotes.filter(
-                        (noteObj: any) =>
-                          noteObj.note && noteObj.note.trim() !== ""
-                      ).length
-                    }
-                  </Text>
-                </View>
-              </View>
-              {crmDetails.crmNotes
-                .filter(
-                  (noteObj: any) => noteObj.note && noteObj.note.trim() !== ""
-                )
-                .map((noteObj: any) => {
-                  const operatorName =
-                    noteObj.operatorName?.trim() || "Unknown";
-                  const avatarLetter =
-                    operatorName.charAt(0).toUpperCase() || "?";
-
-                  return (
-                    <View
-                      key={noteObj.id}
-                      style={[
-                        styles.noteCard,
-                        noteObj.starred && styles.noteCardStarred,
-                      ]}
-                    >
-                      {noteObj.starred && (
-                        <View style={styles.starredBadge}>
-                          <Text style={styles.starredIcon}>⭐</Text>
-                        </View>
-                      )}
-                      <Text style={styles.noteText}>{noteObj.note}</Text>
-                      <View style={styles.noteFooter}>
-                        <View style={styles.noteAuthor}>
-                          <View style={styles.avatarCircle}>
-                            <Text style={styles.avatarText}>
-                              {avatarLetter}
-                            </Text>
-                          </View>
-                          <Text style={styles.operatorName}>
-                            {operatorName}
-                          </Text>
-                        </View>
-                        <Text style={styles.noteDate}>
-                          {new Date(noteObj.createdDate).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            }
-                          )}
+          {!isMissed ||
+            (!isCancelled && (
+              <>
+                {crmDetails?.crmNotes == null ? (
+                  <View style={styles.notesLoadingContainer}>
+                    <ActivityIndicator size="small" color="#845DF4" />
+                    <Text style={styles.loadingText}>Loading notes...</Text>
+                  </View>
+                ) : crmDetails.crmNotes.length > 0 &&
+                  crmDetails.crmNotes.some(
+                    (noteObj: any) => noteObj.note && noteObj.note.trim() !== ""
+                  ) ? (
+                  <View style={styles.notesContainer}>
+                    <View style={styles.notesHeader}>
+                      <Text style={styles.notesHeaderText}>CRM Notes</Text>
+                      <View style={styles.notesCountBadge}>
+                        <Text style={styles.notesCountText}>
+                          {
+                            crmDetails.crmNotes.filter(
+                              (noteObj: any) =>
+                                noteObj.note && noteObj.note.trim() !== ""
+                            ).length
+                          }
                         </Text>
                       </View>
                     </View>
-                  );
-                })}
-            </View>
-          ) : (
-            <View style={styles.emptyNotesContainer}>
-              <Text style={styles.emptyNotesIcon}>📝</Text>
-              <Text style={styles.emptyNotesText}>No notes available</Text>
-              <Text style={styles.emptyNotesSubtext}>
-                CRM notes will appear here once added
-              </Text>
-            </View>
-          )}
+                    {crmDetails.crmNotes
+                      .filter(
+                        (noteObj: any) =>
+                          noteObj.note && noteObj.note.trim() !== ""
+                      )
+                      .map((noteObj: any) => {
+                        const operatorName =
+                          noteObj.operatorName?.trim() || "Unknown";
+                        const avatarLetter =
+                          operatorName.charAt(0).toUpperCase() || "?";
+
+                        return (
+                          <View
+                            key={noteObj.id}
+                            style={[
+                              styles.noteCard,
+                              noteObj.starred && styles.noteCardStarred,
+                            ]}
+                          >
+                            {noteObj.starred && (
+                              <View style={styles.starredBadge}>
+                                <Text style={styles.starredIcon}>⭐</Text>
+                              </View>
+                            )}
+                            <Text style={styles.noteText}>{noteObj.note}</Text>
+                            <View style={styles.noteFooter}>
+                              <View style={styles.noteAuthor}>
+                                <View style={styles.avatarCircle}>
+                                  <Text style={styles.avatarText}>
+                                    {avatarLetter}
+                                  </Text>
+                                </View>
+                                <Text style={styles.operatorName}>
+                                  {operatorName}
+                                </Text>
+                              </View>
+                              <Text style={styles.noteDate}>
+                                {new Date(
+                                  noteObj.createdDate
+                                ).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </Text>
+                            </View>
+                          </View>
+                        );
+                      })}
+                  </View>
+                ) : (
+                  <View style={styles.emptyNotesContainer}>
+                    <Text style={styles.emptyNotesIcon}>📝</Text>
+                    <Text style={styles.emptyNotesText}>
+                      No notes available
+                    </Text>
+                    <Text style={styles.emptyNotesSubtext}>
+                      CRM notes will appear here once added
+                    </Text>
+                  </View>
+                )}
+              </>
+            ))}
 
           {hasExistingRecording && (
             <View style={styles.uploadSection}>
@@ -1119,108 +913,62 @@ const EditCallInfo: React.FC = () => {
     if (isIncoming || isOutbound) {
       return (
         <>
-          {/* <AppTextInput
-            label="Start Time"
-            required
-            placeholder="Start time(YYYY-MM-DD HH:mm)"
-            value={formData.startTime}
-            onChangeText={text => setFormData({ ...formData, startTime: text })}
-            editable={!isReadOnly}
-            errorText={errors.startTime}
-          />
-          <AppTextInput
-            label="End Time"
-            required
-            placeholder="End time(YYYY-MM-DD HH:mm)"
-            value={formData.endTime}
-            onChangeText={text => setFormData({ ...formData, endTime: text })}
-            editable={!isReadOnly}
-            errorText={errors.endTime}
-          /> */}
           <TouchableOpacity
             style={[
               styles.pickerButton,
               errors.startTime && { borderColor: "red" },
             ]}
-            onPress={() => setShowStartDatePicker(true)}
+            onPress={() => setShowStartDateTimePicker(true)}
           >
             <Text style={styles.pickerButtonText}>
-              {startDateDisplay || "Select Start Date"}
+              {selectedStartDateTime
+                ? `${formatDateTimeForDisplay(
+                    selectedStartDateTime
+                  )} ${formatTimeForDisplay(selectedStartDateTime)}`
+                : "Select Start Date & Time"}
             </Text>
           </TouchableOpacity>
 
-          {showStartDatePicker && (
-            <DateTimePicker
-              value={selectedStartDate || new Date()}
-              mode="date"
-              display="calendar"
-              onChange={handleStartDateChange}
+          {showStartDateTimePicker && (
+            <DatePicker
+              modal
+              open={showStartDateTimePicker}
+              date={selectedStartDateTime || new Date()}
+              mode="datetime"
+              theme="light"
               maximumDate={new Date()}
+              onConfirm={handleStartDateTimeChange}
+              onCancel={() => setShowStartDateTimePicker(false)}
             />
           )}
 
-          <TouchableOpacity
-            style={[
-              styles.pickerButton,
-              errors.startTime && { borderColor: "red" },
-            ]}
-            onPress={() => setShowStartTimePicker(true)}
-          >
-            <Text style={styles.pickerButtonText}>
-              {startTimeDisplay || "Select Start Time"}
-            </Text>
-          </TouchableOpacity>
-          {showStartTimePicker && (
-            <DateTimePicker
-              value={selectedStartTime || new Date()}
-              mode="time"
-              display="clock"
-              onChange={handleStartTimeChange}
-            />
-          )}
-
-          {/* End Date */}
+          {/* For End DateTime */}
           <TouchableOpacity
             style={[
               styles.pickerButton,
               errors.endTime && { borderColor: "red" },
             ]}
-            onPress={() => setShowEndDatePicker(true)}
+            onPress={() => setShowEndDateTimePicker(true)}
           >
             <Text style={styles.pickerButtonText}>
-              {endDateDisplay || "Select End Date"}
+              {selectedEndDateTime
+                ? `${formatDateTimeForDisplay(
+                    selectedEndDateTime
+                  )} ${formatTimeForDisplay(selectedEndDateTime)}`
+                : "Select End Date & Time"}
             </Text>
           </TouchableOpacity>
 
-          {showEndDatePicker && (
-            <DateTimePicker
-              value={selectedEndDate || new Date()}
-              mode="date"
-              display="calendar"
-              onChange={handleEndDateChange}
+          {showEndDateTimePicker && (
+            <DatePicker
+              modal
+              open={showEndDateTimePicker}
+              date={selectedEndDateTime || new Date()}
+              mode="datetime"
+              theme="light"
               maximumDate={new Date()}
-            />
-          )}
-
-          {/* End Time */}
-          <TouchableOpacity
-            style={[
-              styles.pickerButton,
-              errors.endTime && { borderColor: "red" },
-            ]}
-            onPress={() => setShowEndTimePicker(true)}
-          >
-            <Text style={styles.pickerButtonText}>
-              {endTimeDisplay || "Select End Time"}
-            </Text>
-          </TouchableOpacity>
-
-          {showEndTimePicker && (
-            <DateTimePicker
-              value={selectedEndTime || new Date()}
-              mode="time"
-              display="clock"
-              onChange={handleEndTimeChange}
+              onConfirm={handleEndDateTimeChange}
+              onCancel={() => setShowEndDateTimePicker(false)}
             />
           )}
 
@@ -1380,6 +1128,16 @@ const EditCallInfo: React.FC = () => {
                 {formData.customerNumber || "N/A"}
               </AppText>
             </View>
+            {formData.email && (
+              <View style={styles.detailsRow}>
+                <AppText variant="body" style={styles.detailsLabel}>
+                  Email:
+                </AppText>
+                <AppText variant="caption" style={styles.detailsText}>
+                  {formData.email}
+                </AppText>
+              </View>
+            )}
           </View>
           {!formData.customerNumber?.trim() ? (
             <AppText style={{ textAlign: "center", marginVertical: 20 }}>
@@ -1388,17 +1146,10 @@ const EditCallInfo: React.FC = () => {
           ) : (
             <View>{renderFormFields()}</View>
           )}
-
-          {/* {!(initialData.callType === "Missed_call" && !!initialData.startTime) && !isReadOnly && <AppButton
-            label="Save information"
-            leftImageSource={require('../../../assets/icons/saveIcon.png')}
-            onPress={handleSave}
-            width="100%"
-          />} */}
           {!(
             (formData.callType === "Missed_call" ||
               formData.callType === "Missed call") &&
-            !!formData.startTime
+            !!initialData.startTime
           ) &&
             !isReadOnly &&
             !isCancelled &&
@@ -1557,11 +1308,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 50,
   },
   userAvatar: {
     width: 40,

@@ -1,14 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { AppState, PermissionsAndroid, Platform } from "react-native";
+import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
 import Toaster from "./components/Toaster";
-import Busy from "./components/Busy";
 import { SafeAreaView } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import QueueDialog from "./components/QueueDialog";
 import useVoIP from "./hooks/useVoIP";
-import { defaultStore, State } from "./store/app";
+import { defaultStore } from "./store/app";
 import {
   bootstrapUser,
   bootstrapCalls,
@@ -25,15 +24,18 @@ import { PERMISSIONS, request } from "react-native-permissions";
 import UserRepo from "./service/UserRepo";
 import { AppColor } from "./theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import RNBootSplash from "react-native-bootsplash";
+import { initializeGlobalErrorHandler } from "./util/GlobalErrorHandler";
 
 const deviceAPiLevel = Platform.Version;
 
-// Create a QueryClient instance
 const queryClient = new QueryClient();
 
 const App = () => {
+  initializeGlobalErrorHandler();
   // useVoIP();
   useEffect(() => {
+    RNBootSplash.hide({ fade: true });
     const bootstrap = async () => {
       try {
         await auth.getChannel();

@@ -36,6 +36,8 @@ export const AppColor = {
   slate600: "#6b7280",
   gray50: "#f8fafc",
   gray200: "#e2e8f0",
+  gray300: "#E0E0E0",
+  gray600: "#757575",
   gray700: "#4b5563",
   gray800: "#374151",
   gray400: "#9ca3af",
@@ -106,5 +108,5 @@ export const AppColor = {
   BlueMagenta: "#4e3997",
   BlueCrayola: "#2977F6",
   SunsetOrange: "#FF5555",
-  RDCColor: "rgba(0,0,0,0.5)"
+  RDCColor: "rgba(0,0,0,0.5)",
 };

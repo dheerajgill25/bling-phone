@@ -1,16 +1,15 @@
+import "react-native-gesture-handler";
 import { AppRegistry, LogBox, Platform } from "react-native";
 import App from "./src/App";
 import { name as appName } from "./app.json";
-import "./src/util/voice";
-import RNBootSplash from "react-native-bootsplash";
+import "./src/util/voice"; 
 import { Provider } from "react-redux";
 import { defaultStore } from "./src/store/app";
 import { NavigationContainer } from "@react-navigation/native";
 import { navigationRef } from "./src/util/navigation";
 import crashlytics from '@react-native-firebase/crashlytics';
-crashlytics().setCrashlyticsCollectionEnabled(true);
 
-RNBootSplash.hide({ fade: true });
+crashlytics().setCrashlyticsCollectionEnabled(true); 
 LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
 
 import messaging from "@react-native-firebase/messaging";

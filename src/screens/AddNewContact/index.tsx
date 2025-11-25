@@ -43,6 +43,7 @@ import { navigationRef } from "../../util/navigation";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCreateCallRecord } from "../CallHistory/hooks/useCreateCallRecord";
 import { auth } from "../../util/auth";
+import UserIcon from "../../components/Icons/User.icon";
 
 const AddNewContact = ({ route }: any) => {
   const style = useStyle();
@@ -327,6 +328,24 @@ const AddNewContact = ({ route }: any) => {
           keyboardShouldPersistTaps="always"
           ref={scrollRef}
         >
+          {nameToShow ? (
+            <View style={style.userAvatar}>
+              <AppText variant="contactName" color={AppColor.white}>
+                {nameToShow
+                  .split(" ")
+                  .slice(0, 2)
+                  .map((n: string) => n.charAt(0))
+                  .join("")
+                  .toUpperCase()}
+              </AppText>
+            </View>
+          ) : (
+            <View>
+              <View style={style.imageWrapper}>
+                <UserIcon size={60} />
+              </View>
+            </View>
+          )}
           {!!nameToShow && !!phoneToShow ? (
             <View style={style.imageContainer}>
               <AppText style={style.textTitle}>{nameToShow}</AppText>
@@ -717,6 +736,26 @@ function useStyle() {
     scrollContainer: {
       paddingHorizontal: 15,
     },
+
+    imageWrapper: {
+      width: 70,
+      height: 70,
+      borderRadius: 50,
+      backgroundColor: AppColor.border,
+      alignSelf: "center",
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 10,
+    },
+    userAvatar: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: AppColor.primary,
+      alignItems: "center",
+      alignSelf: "center",
+      justifyContent: "center",
+    },
     errorText: {
       color: AppColor.red,
       marginBottom: 5,
@@ -729,14 +768,6 @@ function useStyle() {
     imageContainer: {
       alignItems: "center",
       marginBottom: 20,
-    },
-    imageWrapper: {
-      width: 100,
-      height: 100,
-      borderRadius: 50,
-      backgroundColor: AppColor.border,
-      justifyContent: "center",
-      alignItems: "center",
     },
     image: {
       width: "100%",
