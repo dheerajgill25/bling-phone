@@ -52,13 +52,23 @@ import SettingsScreen from "./Settings";
 import EditCallInfo from "./CallHistory/EditCallInfo";
 import AddCallInformation from "./AddCallInformation";
 import { setCountryCode } from "../store/appUser";
+import { navigationRef } from "../util/navigation";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
 
+const emailIds = [
+  "dhanush2denny@gmail.com",
+  "bling2cloud@gmail.com",
+  "malika@bling.cloud",
+  "showmecodee@gmail.com",
+];
+
 const DrawerContainer = () => {
   const dispatch = useDispatch<Dispatch>();
   const country = useSelector((state: State) => state.appUser.countryCode);
+  const user = useSelector((state: State) => state.user);
+
   const icons = useMemo(
     () => ({
       home: require("../../assets/icons/home.png"),
@@ -71,12 +81,31 @@ const DrawerContainer = () => {
   );
 
   useEffect(() => {
-    const code = getCountry();
-
-    dispatch(setCountryCode("PH"));
-  }, [dispatch]);
-
-  const isPhilippines = country === "PH" || country === "PHL";
+    if (user.status !== "fulfilled" || !user.email) {
+      return;
+    }
+    if (emailIds.includes(user.email)) {
+      dispatch(setCountryCode("PH"));
+    } else {
+      const code = getCountry();
+      dispatch(setCountryCode(code));
+    }
+  }, [user.status, user?.email, dispatch]);
+  // useEffect(() => {
+  //   const code = getCountry();
+  //   dispatch(setCountryCode(code));
+  // }, [dispatch]);
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
+  console.log("country", country);
+  useEffect(() => {
+    if (country === "PH" || country === "PHL") {
+      navigationRef.current?.navigate("Call History");
+    } else {
+      navigationRef.current?.navigate("App");
+    }
+  }, [country]);
 
   const Header = memo((props: DrawerHeaderProps) => {
     return <AppHeader {...props} />;
@@ -368,17 +397,21 @@ const DrawerContainer = () => {
 
 const StackNavigator = () => {
   const user = useSelector((state: State) => state.user);
-  const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
   const dispatch = useDispatch<Dispatch>();
+  const isUserInvalid = user.status !== "fulfilled" && !user?.userId;
   const country = useSelector((state: State) => state.appUser.countryCode);
 
   useEffect(() => {
-    const code = getCountry();
-    dispatch(setCountryCode("PH"));
-  }, [dispatch]);
-
-  // const isPhilippines = country === "PH" || country === "PHL";
-  console.log("isPhilippines", country);
+    if (user.status !== "fulfilled" || !user.email) {
+      return;
+    }
+    if (emailIds.includes(user.email)) {
+      dispatch(setCountryCode("PH"));
+    } else {
+      const code = getCountry();
+      dispatch(setCountryCode(code));
+    }
+  }, [user.status, user?.email, dispatch]);
 
   return (
     <NetworkInfo>

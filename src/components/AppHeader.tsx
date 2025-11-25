@@ -43,6 +43,7 @@ interface MenuItem {
 
 const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const data = useSelector((state: State) => state.appUser.userData);
+  const country = useSelector((state: State) => state.appUser.countryCode);
   const [isMenuVisible, setMenuVisible] = useState(false);
   const [isVoiceMail, setIsVoiceMail] = useState(true);
   const [isVoiceModal, setIsVoiceModal] = useState(false);
@@ -60,6 +61,11 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
     }),
     []
   );
+
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
+
   const menuItems: MenuItem[] = [
     {
       label: "Profile",
@@ -82,14 +88,18 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
         setMenuVisible(false);
       },
     },
-    {
-      label: "Settings",
-      icon: <Icon size={16} name="settings" color={AppColor.black} />,
-      onPress: () => {
-        navigationRef.navigate("Settings");
-        setMenuVisible(false);
-      },
-    },
+    ...(!isPhilippines
+      ? [
+          {
+            label: "Settings",
+            icon: <Icon size={16} name="settings" color={AppColor.black} />,
+            onPress: () => {
+              navigationRef.navigate("Settings");
+              setMenuVisible(false);
+            },
+          },
+        ]
+      : []),
     {
       label: "Log Out",
       icon: <Image source={icons.logout} style={style.icons} />,
@@ -151,8 +161,8 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
             drawerRoutes.includes(String(navigationRef.getCurrentRoute()?.name))
               ? "menu"
               : props.navigation.canGoBack()
-                ? "arrow-back"
-                : "menu"
+              ? "arrow-back"
+              : "menu"
           }
           color="black"
           size={20}
@@ -168,8 +178,11 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
               if (isVoiceMail) setIsBotModal(true);
             }}
           >
-            <FontAwesome5 name="robot" iconStyle="solid"
-              color={AppColor.link} />
+            <FontAwesome5
+              name="robot"
+              iconStyle="solid"
+              color={AppColor.link}
+            />
           </TouchableOpacity>
         )}
         {/* <TouchableOpacity
@@ -328,7 +341,7 @@ const useStyle = () =>
           fontSize: 12,
           color: AppColor.black,
           fontFamily: AppFontFamily.INTER_REGULAR,
-          textAlign: "center"
+          textAlign: "center",
         },
       }),
     []

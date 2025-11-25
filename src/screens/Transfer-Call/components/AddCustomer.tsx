@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   label: {
     alignSelf: "center",
     marginBottom: 5,
-    color:AppColor.gray666,
+    color: AppColor.gray666,
     fontSize: 14,
   },
   inputRow: {

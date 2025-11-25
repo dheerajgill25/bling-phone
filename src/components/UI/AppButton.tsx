@@ -23,6 +23,7 @@ interface AppButtonProps {
   leftIconColor?: string;
   leftImageSource?: any;
   leftSvg?: any;
+  rightSvg?: any;
   disabled?: boolean;
 }
 
@@ -37,6 +38,7 @@ const AppButton: React.FC<AppButtonProps> = ({
   leftIconColor = AppColor.white,
   leftImageSource,
   leftSvg,
+  rightSvg,
   loading = false,
   disabled = false,
 }) => {
@@ -61,7 +63,11 @@ const AppButton: React.FC<AppButtonProps> = ({
       );
     return null;
   };
+  const RightIconView = () => {
+    if (rightSvg) return <View style={{ marginLeft: 8 }}>{rightSvg}</View>;
 
+    return null;
+  };
   return (
     <TouchableOpacity
       style={[
@@ -91,6 +97,7 @@ const AppButton: React.FC<AppButtonProps> = ({
           >
             {label}
           </AppText>
+          <RightIconView />
         </View>
       )}
     </TouchableOpacity>

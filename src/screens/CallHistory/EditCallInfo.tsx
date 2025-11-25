@@ -44,6 +44,8 @@ import { State } from "../../store/app";
 import { useSearchContacts } from "./hooks/useSearchContacts";
 import { navigationRef } from "../../util/navigation";
 import SearchDropdown from "../../components/SearchBar";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import UserIcon from "../../components/Icons/User.icon";
 
 interface CallData {
   id?: string;
@@ -123,11 +125,10 @@ const buildCrmStorageKey = (
 const formatIsoToDisplay = (value: string): string => {
   if (!value) return value;
   try {
-    const date = new Date(value); // ISO UTC string se Date object
-    if (isNaN(date.getTime())) {
-      return value; // Invalid date ho to input return karo
-    }
-    return format(date, "yyyy-MM-dd HH:mm"); // local timezone me format karo
+    const date = new Date(value); // ISO string → Date object (UTC → local)
+
+    if (isNaN(date.getTime())) return value;
+    return format(date, "MM/dd/yyyy hh:mm a");
   } catch (error) {
     console.log("Error formatting date:", error);
     return value;
@@ -184,7 +185,9 @@ const EditCallInfo: React.FC = () => {
     customerNumber: initialData.customerNumber || "",
     clientId: initialData.clientId || "",
     toNumber: initialData.toNumber || "",
-    callType: initialData.callType || CALL_TYPES.OUTBOUND || "",
+    callType: initialData.cancelled
+      ? "cancelled call"
+      : initialData.callType || CALL_TYPES.OUTBOUND || "",
     operatorName: initialData.operatorName || "",
     recordUrl: initialData.recordUrl || "",
     startTime: formatIsoToDisplay(initialData.startTime || ""),
@@ -210,6 +213,8 @@ const EditCallInfo: React.FC = () => {
     formData.callType === "Missed_call" || formData.callType === "Missed call";
   const isOutbound =
     formData.callType === "OUTBOUND" || formData.callType === "outgoing_call";
+  const isCancelled =
+    initialData?.cancelled || formData.callType === "cancelled call";
   const hasPhoneNumber = !!initialData?.customerNumber;
   const isStartTimeReadOnly = !hasPhoneNumber && isMissed;
   const searchBoxRef = useRef();
@@ -642,7 +647,7 @@ const EditCallInfo: React.FC = () => {
     const isIncoming = formData.callType === "incoming_call";
     const isOutgoing =
       formData.callType === "outgoing_call" || formData.callType === "OUTBOUND";
-
+    const isCancelledCall = formData.callType === "cancelled call";
     const iconSource = isIncoming
       ? require("../../../assets/icons/incomingCallIcon.png")
       : isOutgoing
@@ -653,21 +658,35 @@ const EditCallInfo: React.FC = () => {
       ? "Incoming call"
       : isOutgoing
       ? "Outgoing call"
+      : isCancelledCall
+      ? "Cancelled call"
       : "Missed call";
 
     const callTypeColor = isIncoming
       ? AppColor.blueRYB
       : isOutgoing
       ? AppColor.greenCall
+      : isCancelledCall
+      ? AppColor.gray500
       : AppColor.red;
 
     return (
       <View style={styles.callTypeValueWrapper}>
-        <Image
-          source={iconSource}
-          resizeMode="stretch"
-          style={styles.callTypeIcon}
-        />
+        {isCancelled ? (
+          <MaterialIcons
+            name="call-missed-outgoing"
+            size={14}
+            color={AppColor.gray500}
+            style={styles.callTypeIcon}
+          />
+        ) : (
+          <Image
+            source={iconSource}
+            resizeMode="stretch"
+            style={styles.callTypeIcon}
+          />
+        )}
+
         <AppText
           variant="caption"
           style={[styles.callTypeValue, { color: callTypeColor }]}
@@ -870,21 +889,52 @@ const EditCallInfo: React.FC = () => {
   }, [setDropdownVisible]);
   const renderFormFields = () => {
     console.log("initialData.startTime", crmDetails);
+    if (isCancelled) {
+      // For cancelled calls, show only StartTime in readonly mode
+      return (
+        <View style={styles.timeContainer}>
+          <View style={styles.timeCard}>
+            <View style={styles.timeIconWrapper}>
+              <Text style={styles.timeIcon}>🕐</Text>
+            </View>
+            <View style={styles.timeContent}>
+              <Text style={styles.timeLabel}>Start Time</Text>
+              <Text style={styles.timeValue}>
+                {formData.startTime ? formData.startTime : "--"}
+              </Text>
+            </View>
+          </View>
+        </View>
+      );
+    }
     if (isMissed)
       return (
         <>
           {initialData.startTime ? (
-            <AppTextInput
-              label="Start Time"
-              required
-              placeholder="Start time YYYY-MM-DD HH:mm"
-              value={formData.startTime}
-              onChangeText={(text) =>
-                setFormData({ ...formData, startTime: text })
-              }
-              editable={isStartTimeReadOnly}
-              errorText={errors.startTime}
-            />
+            // <AppTextInput
+            //   label="Start Time"
+            //   required
+            //   placeholder="Start time YYYY-MM-DD HH:mm"
+            //   value={formData.startTime}
+            //   onChangeText={(text) =>
+            //     setFormData({ ...formData, startTime: text })
+            //   }
+            //   editable={isStartTimeReadOnly}
+            //   errorText={errors.startTime}
+            // />
+            <View style={styles.timeContainer}>
+              <View style={styles.timeCard}>
+                <View style={styles.timeIconWrapper}>
+                  <Text style={styles.timeIcon}>🕐</Text>
+                </View>
+                <View style={styles.timeContent}>
+                  <Text style={styles.timeLabel}>Start Time</Text>
+                  <Text style={styles.timeValue}>
+                    {formData.startTime ? formData.startTime : "--"}
+                  </Text>
+                </View>
+              </View>
+            </View>
           ) : (
             <View>
               <TouchableOpacity
@@ -892,7 +942,10 @@ const EditCallInfo: React.FC = () => {
                   styles.pickerButton,
                   errors.startTime && { borderColor: "red" },
                 ]}
-                onPress={() => setShowStartDatePicker(true)}
+                onPress={() => {
+                  setShowStartTimePicker(false);
+                  setShowStartDatePicker(true);
+                }}
               >
                 <Text style={styles.pickerButtonText}>
                   {startDateDisplay || "Select Start Date"}
@@ -903,7 +956,7 @@ const EditCallInfo: React.FC = () => {
                 <DateTimePicker
                   value={selectedStartDate || new Date()}
                   mode="date"
-                  display="calendar"
+                  display="inline"
                   onChange={handleStartDateChange}
                   maximumDate={new Date()}
                 />
@@ -913,7 +966,10 @@ const EditCallInfo: React.FC = () => {
                   styles.pickerButton,
                   errors.startTime && { borderColor: "red" },
                 ]}
-                onPress={() => setShowStartTimePicker(true)}
+                onPress={() => {
+                  setShowStartDatePicker(false);
+                  setShowStartTimePicker(true);
+                }}
               >
                 <Text style={styles.pickerButtonText}>
                   {startTimeDisplay || "Select Start Time"}
@@ -923,7 +979,7 @@ const EditCallInfo: React.FC = () => {
                 <DateTimePicker
                   value={selectedStartTime || new Date()}
                   mode="time"
-                  display="clock"
+                  display="spinner"
                   onChange={handleStartTimeChange}
                 />
               )}
@@ -1199,6 +1255,22 @@ const EditCallInfo: React.FC = () => {
       <ScrollView style={styles.scrollView}>
         <View style={styles.headerContainer}>
           <View style={styles.headerContent}>
+            {formData.customerName ? (
+              <View style={styles.userAvatar}>
+                <AppText variant="contactName" color={AppColor.white}>
+                  {formData.customerName
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((n: string) => n.charAt(0))
+                    .join("")
+                    .toUpperCase()}
+                </AppText>
+              </View>
+            ) : (
+              <View style={styles.imageWrapper}>
+                <UserIcon size={70} />
+              </View>
+            )}
             <AppText variant="headerTitle">Add call information</AppText>
             <AppText variant="caption" color={AppColor.gray500}>
               Fill in the required details below
@@ -1323,8 +1395,13 @@ const EditCallInfo: React.FC = () => {
             onPress={handleSave}
             width="100%"
           />} */}
-          {!(formData.callType === "Missedcall" && !!formData.startTime) &&
+          {!(
+            (formData.callType === "Missed_call" ||
+              formData.callType === "Missed call") &&
+            !!formData.startTime
+          ) &&
             !isReadOnly &&
+            !isCancelled &&
             (isSaving ? (
               <AppButton
                 label="Saving..."
@@ -1472,6 +1549,30 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
+  imageWrapper: {
+    width: 70,
+    height: 70,
+    borderRadius: 50,
+    backgroundColor: AppColor.border,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 50,
+  },
+  userAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: AppColor.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+
   logo: {
     width: 61,
     height: 61,

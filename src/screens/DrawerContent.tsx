@@ -55,6 +55,7 @@ export default function DrawerContent(
   const businessList = useSelector(
     (state: State) => state.appUser.businessList
   );
+  const country = useSelector((state: State) => state.appUser.countryCode);
   const style = useStyle();
   const BlingLogo = require("../../assets/icons/Logowrap.png");
   const dispatch = useDispatch();
@@ -80,7 +81,9 @@ export default function DrawerContent(
 
     fetchLoggedInUser();
   }, []);
-
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
   const fetchUsersList = async () => {
     if (!loggedInUserData?.userId) return;
     try {
@@ -297,19 +300,23 @@ export default function DrawerContent(
             </View>
           )}
           <View style={style.detail}>
-            <AppText style={style.name}>
-              {user.status === "fulfilled" && getDisplayName(userData, user)}
+            <AppText
+              style={[style.name, isPhilippines && style.namePhilippines]}
+            >
+              {user.status === "fulfilled" &&
+                (isPhilippines
+                  ? userData?.client?.fullName || user?.name
+                  : getDisplayName(userData, user))}
             </AppText>
             <AppText style={style.email}>
-              {PhoneNumber ? (
+              {isPhilippines ? (
+                userData?.client?.businessName || "Business Name"
+              ) : PhoneNumber ? (
                 formatPhoneNumber(PhoneNumber)
               ) : (
                 <>
-                  <Icon source="phone" color={AppColor.white} size={12} />{" "}
-                  <AppText style={style.email}>
-                    {" "}
-                    Your Bling Phone Number{" "}
-                  </AppText>
+                  <Icon source="phone" color={AppColor.white} size={12} />
+                  <AppText style={style.email}>Your Bling Phone Number</AppText>
                 </>
               )}
             </AppText>
@@ -360,7 +367,11 @@ export default function DrawerContent(
            For best experience, please use Bling on your Desktop or Laptop Chrome
            Browser
          </AppText> */}
-        <AppText style={style.versionText}>Version 1.0.25</AppText>
+        {isPhilippines ? (
+          <AppText style={style.versionText}>Version 0.0.1</AppText>
+        ) : (
+          <AppText style={style.versionText}>Version 1.0.25</AppText>
+        )}
       </View>
     </View>
   );
@@ -399,6 +410,11 @@ function useStyle() {
           fontSize: 15,
           color: AppColor.white,
           fontFamily: AppFontFamily.INTER_SEMI_BOLD,
+        },
+        namePhilippines: {
+          fontSize: 18,
+          fontFamily: AppFontFamily.INTER_BOLD,
+          textTransform: "capitalize",
         },
         email: {
           color: AppColor.white,

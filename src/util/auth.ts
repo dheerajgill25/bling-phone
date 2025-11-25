@@ -5,7 +5,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { appDispatch, State } from "../store/app";
 import { showToast } from "../store/toast";
 import { OneSignal } from "react-native-onesignal";
-import { setCallHold, setChannel, setPlanEndDate } from "../store/appUser";
+import {
+  setCallHold,
+  setChannel,
+  setCountryCode,
+  setPlanEndDate,
+} from "../store/appUser";
 import { setCallHistory, setPhoneNumber } from "../store/callHistory";
 import SoundRepo from "../repo/SoundRepo";
 import { setConfId } from "../store/voice/call/activeCall";
@@ -168,8 +173,9 @@ export function initializeAuth() {
 
       if (!data || data.status !== "success") {
         await doPostError({
-          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${params.username
-            }`,
+          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${
+            params.username
+          }`,
         });
         throw new Error("Failed to Login");
       }
@@ -461,6 +467,7 @@ export function initializeAuth() {
         if (response.status == 200) {
           await AsyncStorage.removeItem("oneSignalId");
           await AsyncStorage.removeItem("iosBkToken");
+          appDispatch(setCountryCode(""));
         }
       })
       .catch(async (err) => {
@@ -957,7 +964,10 @@ export function initializeAuth() {
     }
   };
   const sanitizePhone = (value: string) =>
-    String(value || "").trim().replace(/\s+/g, "").replace(/\+/g, "");
+    String(value || "")
+      .trim()
+      .replace(/\s+/g, "")
+      .replace(/\+/g, "");
 
   const getCrmPhoneDetails = async (
     clientId: string,
@@ -1006,12 +1016,9 @@ export function initializeAuth() {
 
     console.log("params", params);
 
-    const response = await fetch(
-      `${defaultUrl}/crm/phone?${params}`,
-      {
-        method: "GET",
-      }
-    );
+    const response = await fetch(`${defaultUrl}/crm/phone?${params}`, {
+      method: "GET",
+    });
 
     if (!response.ok) {
       const errorText = await response.text();

@@ -31,14 +31,14 @@ const Dialer: React.FC = () => {
   const PasteIcon = require("../../../assets/icons/clipboard.png");
   const { dialpad, makeCall, outgoing, recipientToggle } = useDialer();
   const user = useSelector((state: State) => state.user);
-  const userData = useSelector((state: State) => state.appUser.userData)
+  const userData = useSelector((state: State) => state.appUser.userData);
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const isFocus = useIsFocused();
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
-  const clientId = userData?.client?.id
+  const clientId = userData?.client?.id;
   // || user?.userId
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
@@ -61,12 +61,10 @@ const Dialer: React.FC = () => {
   }, [isFocus, firstTimeLoad]);
 
   useEffect(() => {
-    console.log("user?.userId, clientId, userData?.phoneNumber", user?.userId, clientId, userData?.phoneNumber)
-    SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "")
-  }, [clientId, user?.userId])
+    SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "");
+  }, [clientId, user?.userId]);
 
   const handleRestartApp = () => {
-
     appDispatch(setFirstTimeLoad(false));
     if (Platform.OS == "ios") {
       auth.saveIosToken();
@@ -162,7 +160,6 @@ const Dialer: React.FC = () => {
       <WelcomeModal visible={showWelcomeModal} hideModal={handleRestartApp} />
     </View>
   );
-
 };
 
 const styles = StyleSheet.create({
@@ -221,14 +218,14 @@ const styles = StyleSheet.create({
     color: AppColor.primary,
   },
   asistentBox: {
-    textAlign: "center"
+    textAlign: "center",
   },
   asistentText: {
     fontSize: 14,
     color: AppColor.gray700,
     lineHeight: 16,
     fontFamily: AppFontFamily.INTER_MEDIUM,
-    textAlign: "center"
+    textAlign: "center",
   },
   restartButton: {
     marginTop: 20,

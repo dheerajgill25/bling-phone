@@ -29,8 +29,12 @@ const TransferTable: React.FC = () => {
     {} as ITransferlist
   );
   const callReceipt = useSelector((state: State) => state.appUser.callReceipt);
-  const outgoingNumber = useSelector((state: State) => state.appUser.outgoingNumber);
-  const conferenceId = useSelector((state: State) => state.appUser.conferenceId);
+  const outgoingNumber = useSelector(
+    (state: State) => state.appUser.outgoingNumber
+  );
+  const conferenceId = useSelector(
+    (state: State) => state.appUser.conferenceId
+  );
   const { doTransferCall } = useTransfer();
   const transferList = useSelector(
     (state: State) => state.transferListSlice.transferList
@@ -64,7 +68,6 @@ const TransferTable: React.FC = () => {
     };
     doTransferCall(request).then((response) => {
       if (response) {
-
         appDispatch(
           setTransferCallInfo({
             response: {
@@ -79,7 +82,7 @@ const TransferTable: React.FC = () => {
         );
         appDispatch(setCallFromTable(false));
         if (!ownNumberPushed) {
-          setTransferCallForMe()
+          setTransferCallForMe();
         }
         navigationRef.current?.goBack();
       }
@@ -101,8 +104,8 @@ const TransferTable: React.FC = () => {
         transferred: true,
       })
     );
-    appDispatch(setOwnNumberPushed(true))
-  }
+    appDispatch(setOwnNumberPushed(true));
+  };
   const handleCall = async (number: string) => {
     if (transferCallInfo && transferCallInfo?.length >= 7) {
       appDispatch(showToast({ visible: true, message: "Call room is full" }));
@@ -137,7 +140,7 @@ const TransferTable: React.FC = () => {
         );
         appDispatch(setCallFromTable(false));
         if (!ownNumberPushed) {
-          setTransferCallForMe()
+          setTransferCallForMe();
         }
         navigationRef.current?.goBack();
       }

@@ -46,7 +46,10 @@ const ProfileContainer: React.FC = () => {
   const profile = useSelector((state: State) => state.profile.data);
   const [loading, setLoading] = useState(false);
   const userData = useSelector((state: State) => state.appUser.userData);
-  const SwitchPhoneNumber = useSelector((state: State) => state.callHistory.phoneNumber);
+  const SwitchPhoneNumber = useSelector(
+    (state: State) => state.callHistory.phoneNumber
+  );
+  const country = useSelector((state: State) => state.appUser.countryCode);
   useLayoutEffect(() => {
     navigation.setOptions({
       header: (
@@ -56,6 +59,9 @@ const ProfileContainer: React.FC = () => {
       headerShown: true,
     });
   }, [navigation]);
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
 
   useEffect(() => {
     if (isFocus) {
@@ -77,7 +83,9 @@ const ProfileContainer: React.FC = () => {
 
         const client = userData?.client;
         setName(client?.fullName || "");
-        setPhoneNumber(formatPhoneNumber(SwitchPhoneNumber || profile?.phone as any) || "");
+        setPhoneNumber(
+          formatPhoneNumber(SwitchPhoneNumber || (profile?.phone as any)) || ""
+        );
         setBusinessName(client?.businessName || "");
         setImage(userData?.image);
       }
@@ -211,21 +219,29 @@ const ProfileContainer: React.FC = () => {
                     </>
                   }
                   <View style={style.iconUpload}>
-                    <Ionicons name="arrow-up-sharp" size={18} color={AppColor.white} />
+                    <Ionicons
+                      name="arrow-up-sharp"
+                      size={18}
+                      color={AppColor.white}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
               <AppText style={style.textTitle}>{name}</AppText>
-              <AppText style={style.textSubtitle}>{phoneNumber}</AppText>
+              {!isPhilippines && (
+                <AppText style={style.textSubtitle}>{phoneNumber}</AppText>
+              )}
             </View>
             <View>
               <AppTextInput label="Name" value={name} onChangeText={setName} />
-              <AppTextInput
-                label="Phone Number"
-                value={String(phoneNumber)}
-                onChangeText={setPhoneNumber}
-                editable={false}
-              />
+              {!isPhilippines && (
+                <AppTextInput
+                  label="Phone Number"
+                  value={String(phoneNumber)}
+                  onChangeText={setPhoneNumber}
+                  editable={false}
+                />
+              )}
               <AppTextInput
                 label="Business Name"
                 value={businessName}

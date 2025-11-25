@@ -32,7 +32,7 @@ const deviceAPiLevel = Platform.Version;
 const queryClient = new QueryClient();
 
 const App = () => {
-  // useVoIP(); 
+  // useVoIP();
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -66,7 +66,9 @@ const App = () => {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: AppColor.white }}>
+      <GestureHandlerRootView
+        style={{ flex: 1, backgroundColor: AppColor.white }}
+      >
         <SafeAreaView style={{ flex: 1 }}>
           <PaperProvider>
             <StackNavigator />

@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useEffect, memo } from "react";
-import { View, Pressable, StyleSheet, Image } from "react-native";
+import { View, Pressable, StyleSheet, Image, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -80,6 +80,7 @@ const ContactItemComponent: React.FC<{
 
       if (!clientId || !phoneNumber) {
         setCrmDetails(null);
+        Alert.alert("Alert", "No phone number found. Please try again.");
         return null;
       }
 
@@ -208,61 +209,67 @@ const ContactItemComponent: React.FC<{
       : !!contact.endTime;
 
   return (
-    <Pressable onPress={handlePress} disabled={isProcessing}>
-      <View style={styles.item}>
-        <View style={styles.contactInfoRow}>
-          <View
-            style={[
-              styles.avatar,
-              { backgroundColor: AppColor.lightSilvertwo },
-            ]}
-          >
-            <AppText variant="contactName" color={AppColor.Charcoal}>
-              {initials}
-            </AppText>
-          </View>
-
-          <View style={styles.center}>
-            <View style={styles.contactInfo}>
-              <AppText
-                variant="contactName"
-                fontSize={16}
-                color={AppColor.Charcoal}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={{ maxWidth: 240 }}
-              >
-                {displayName}
-              </AppText>
-              <AppText
-                variant="contactDetail"
-                style={{ color: AppColor.Charcoal, marginTop: 2 }}
-              >
-                {displayNumber}
-              </AppText>
-            </View>
-            <View style={styles.timeRow}>
-              {directionSymbol(contact.callType)}
-              <AppText
-                variant="contactDetail"
-                color={typeColor(contact.callType)}
-              >
-                {formattedStart}
-              </AppText>
-            </View>
-          </View>
+    <View style={styles.item}>
+      <View style={styles.contactInfoRow}>
+        <View
+          style={[styles.avatar, { backgroundColor: AppColor.lightSilvertwo }]}
+        >
+          <AppText variant="contactName" color={AppColor.Charcoal}>
+            {initials}
+          </AppText>
         </View>
 
-        {contact?.cancelled ? (
-          <View style={[styles.infoButton, styles.marginLeft6]}>
-            <Tooltip title="This is a cancelled call" theme="dark">
-              <Icon
-                name="close-circle-outline"
-                size={18}
-                color={AppColor.error}
-              />
-            </Tooltip>
+        <View style={styles.center}>
+          <View style={styles.contactInfo}>
+            <AppText
+              variant="contactName"
+              fontSize={16}
+              color={AppColor.Charcoal}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{ maxWidth: 240 }}
+            >
+              {displayName}
+            </AppText>
+            <AppText
+              variant="contactDetail"
+              style={{ color: AppColor.Charcoal, marginTop: 2 }}
+            >
+              {displayNumber}
+            </AppText>
           </View>
+          <View style={styles.timeRow}>
+            {directionSymbol(contact.callType)}
+            <AppText
+              variant="contactDetail"
+              color={typeColor(contact.callType)}
+            >
+              {formattedStart}
+            </AppText>
+          </View>
+        </View>
+      </View>
+      <View style={styles.actionButtons}>
+        <Pressable
+          style={styles.iconButton}
+          onPress={(e) => {
+            e.stopPropagation();
+            handlePress();
+          }}
+          disabled={isProcessing}
+        >
+          <Icon name="call" size={20} color={AppColor.primary} />
+        </Pressable>
+        {contact?.cancelled ? (
+          <Pressable
+            style={styles.iconButton}
+            onPress={(e) => {
+              e.stopPropagation();
+              navigation.navigate("EditCallInfo", { data: contact });
+            }}
+          >
+            <InfoCircleIcon width={20} height={20} />
+          </Pressable>
         ) : showInfoCircleIcon ? (
           <Pressable
             style={styles.infoButton}
@@ -285,17 +292,17 @@ const ContactItemComponent: React.FC<{
             <EditCallIcon width={18} height={18} />
           </Pressable>
         )}
-        <CallStatusModal
-          contact={contact}
-          navigation={navigation}
-          visible={visible}
-          setVisible={setVisible}
-          callRecordAdded={callRecordAdded}
-          callRecordFilled={callRecordFilled}
-          refreshList={onRefreshRequest}
-        />
       </View>
-    </Pressable>
+      <CallStatusModal
+        contact={contact}
+        navigation={navigation}
+        visible={visible}
+        setVisible={setVisible}
+        callRecordAdded={callRecordAdded}
+        callRecordFilled={callRecordFilled}
+        refreshList={onRefreshRequest}
+      />
+    </View>
   );
 };
 
@@ -337,6 +344,21 @@ const styles = StyleSheet.create({
   dir: {
     width: 15,
     height: 15,
+  },
+
+  actionButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  iconButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 5,
+  },
+  callIcon: {
+    width: 20,
+    height: 20,
   },
   infoButton: {
     alignItems: "center",
