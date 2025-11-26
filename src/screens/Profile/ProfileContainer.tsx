@@ -79,8 +79,6 @@ const ProfileContainer: React.FC = () => {
   const getProfileData = async () => {
     try {
       if (userData) {
-        console.log("userData", userData);
-
         const client = userData?.client;
         setName(client?.fullName || "");
         setPhoneNumber(

@@ -117,13 +117,11 @@ const useTickets = () => {
 
         const statusToCheck = userData.client?.status || user.status;
         if (statusToCheck !== "fulfilled") return;
-        console.log("data", userData.client);
 
         const queryString = buildQueryString(params);
         const url = `/api/blingTickets/filter?${queryString}&clientIds=${userData.client.id}`;
         const response = await axiosInstance.get(url);
         const data = response.data;
-        console.log("data", data);
         setTotalPages(data?.totalPages - 1);
         setTotalLength(data?.totalElements);
 

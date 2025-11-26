@@ -40,8 +40,7 @@ const useUploadAttachment = () => {
         type,
       };
 
-      formData.append("file", file as any);
-      console.log("formData", formData);
+      formData.append("file", file as any); 
       const response = await fetch(
         `${defaultUrl}/api/blingTicketsAttachments`,
         {
@@ -53,8 +52,7 @@ const useUploadAttachment = () => {
         }
       );
 
-      const responseData = await response.json();
-      console.log("responseData", responseData);
+      const responseData = await response.json(); 
       if (!response.ok) {
         throw new Error(responseData.message || "Upload failed");
       }

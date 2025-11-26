@@ -42,13 +42,6 @@ class SocketService {
     phoneNumber: string
   ): Promise<void> {
     return new Promise((resolve, reject) => {
-      // console.log(
-      //   "this.socket && this.isConnected",
-      //   this.socket,
-      //   this.isConnected
-      // );
-
-      // console.log("about", userId, clientId, phoneNumber);
       if (this.socket && this.isConnected) {
         return resolve();
       }

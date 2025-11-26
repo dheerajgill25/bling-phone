@@ -36,8 +36,7 @@ export const getProfile = createTypedAsyncThunk<
           error: miniSerializeError(new Error("User Not Exist")),
         });
       }
-
-      console.log("userDataId", userData.client.id);
+ 
       const userId = user.userId as string;
       const userDataId = userData.client.id as string;
 

@@ -30,8 +30,7 @@ const useAddComments = () => {
       formdata.append("operatorId", user?.agentId);
       formdata.append("type", "comment");
       formdata.append("ticketId", ticketId);
-      formdata.append("action", comment);
-      console.log("formdata", formdata);
+      formdata.append("action", comment); 
       setLoading(true);
       const response = await fetch(`${defaultUrl}/api/blingTicketsActivity`, {
         method: "POST",

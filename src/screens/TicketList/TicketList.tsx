@@ -7,7 +7,13 @@ import {
   FlatList,
   ActivityIndicator,
 } from "react-native";
-import React, { useState, useEffect, useCallback, useMemo, useLayoutEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useLayoutEffect,
+} from "react";
 import { AppColor, AppFontFamily } from "../../theme";
 import SearchFilter from "./components/SearchFilter";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -53,12 +59,11 @@ const TicketList = () => {
   useFocusEffect(
     React.useCallback(() => {
       fetchBlingTickets(requestPayload);
-    }, [requestPayload,userData.client.id])
+    }, [requestPayload, userData.client.id])
   );
-console.log("userData.client.id",userData.client.id)
   useEffect(() => {
     fetchBlingTickets(requestPayload);
-  }, [requestPayload,userData.client.id]);
+  }, [requestPayload, userData.client.id]);
 
   React.useEffect(() => {
     const unsubscribe = navigation.addListener("blur", () => {
@@ -135,9 +140,10 @@ console.log("userData.client.id",userData.client.id)
   useLayoutEffect(() => {
     navigation.setOptions({
       headerShown: true,
-      header: (props: React.JSX.IntrinsicAttributes & (DrawerHeaderProps | NativeStackHeaderProps)) => (
-        <AppHeader {...props} />
-      ),
+      header: (
+        props: React.JSX.IntrinsicAttributes &
+          (DrawerHeaderProps | NativeStackHeaderProps)
+      ) => <AppHeader {...props} />,
     });
   }, [navigation]);
   if (loading) {

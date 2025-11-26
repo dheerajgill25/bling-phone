@@ -91,7 +91,6 @@ const CallDetails: React.FC = () => {
   }, [data]);
 
   const fetchCrmDetails = useCallback(async () => {
-
     if (data?.clientId && data?.customerNumber && data?.callType) {
       const response = await auth.getCrmPhoneDetails(
         data.clientId,
@@ -154,7 +153,6 @@ const CallDetails: React.FC = () => {
         Papa.parse(text, {
           header: true,
           complete: (results) => {
-            console.log("Parsed CSV Data:", results.data);
             Alert.alert("Success", "CSV file uploaded successfully!");
           },
           error: (error: any) => {
@@ -168,7 +166,6 @@ const CallDetails: React.FC = () => {
       if (DocumentPicker.isCancel(err)) {
         console.log("Canceled from picker");
       } else {
-        console.log("Unknown Error: ", err);
         Alert.alert("Error", "Failed to upload file.");
       }
     }

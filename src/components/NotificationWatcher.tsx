@@ -34,15 +34,13 @@ export async function requestPermissionsAndRegisterToken() {
   }
 
   if (enabled) {
-    const token = await messaging().getToken();
-    console.log("Firebase Token:", token);
+    const token = await messaging().getToken(); 
   }
 }
 
 const notificationHandler = async (
   remoteMessage: FirebaseMessagingTypes.RemoteMessage
-) => {
-  console.log("Received in foreground:", remoteMessage);
+) => { 
   PushNotification.localNotification({
     message: String(remoteMessage.notification?.body),
     title: String(remoteMessage.notification?.title),
@@ -52,8 +50,7 @@ const notificationHandler = async (
 };
 
 export const configureNotificationsInBackgroundHandler = () => {
-  messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-    console.log("Received in background:", remoteMessage);
+  messaging().setBackgroundMessageHandler(async (remoteMessage) => { 
   });
 };
 

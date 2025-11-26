@@ -54,8 +54,7 @@ export const login = createTypedAsyncThunk<
     await AsyncStorage.setItem(
       "user",
       JSON.stringify({ username: params.username, password: params.password })
-    );
-    console.log("login data", params);
+    );  
     await AsyncStorage.setItem(
       "loggedInUser",
       JSON.stringify(loginResult.value)
@@ -122,8 +121,7 @@ export const logout = createTypedAsyncThunk<
     const allKeys = await AsyncStorage.getAllKeys();
     const callRecordKeys = allKeys.filter(key =>
       key.startsWith('call_record_'),
-    );
-    console.log("callRecordKeys", callRecordKeys);
+    ); 
     await settlePromise(auth.verifyPlayerIdLogout());
     await AsyncStorage.removeItem("user");
     await AsyncStorage.removeItem("accessToken");

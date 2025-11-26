@@ -9,7 +9,6 @@ import InfoCircleIcon from "../../../../assets/Svgs/info-circle-svgrepo-com.svg"
 import EditCallIcon from "../../../../assets/Svgs/editCallIcon.svg";
 import CallStatusModal from "./CallStatusModal";
 import { format } from "date-fns";
-// Use profile hook instead of reading AsyncStorage directly
 import { CallRecordApi } from "../types";
 import AppText from "../../../components/UI/AppText";
 import { useSelector } from "react-redux";
@@ -17,7 +16,6 @@ import { State } from "../../../store/app";
 import { getCrmSummary } from "../../../util/customers";
 import { auth } from "../../../util/auth";
 import { useCreateCallRecord } from "../hooks/useCreateCallRecord";
-import { Tooltip } from "react-native-paper";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 type NavigationProp = NativeStackNavigationProp<StackParamList>;
@@ -26,7 +24,6 @@ function formatUtcIsoToUtcString(isoString: string): string {
   if (!isoString) return "";
   const date = new Date(isoString);
   if (isNaN(date.getTime())) return isoString;
-  // Uses 'MMM d, yyyy h:mmaaa', e.g., Nov 10, 2025 4:28PM
   try {
     return format(date, "MMM d, yyyy h:mmaaa")
       .replace("AM", "AM")

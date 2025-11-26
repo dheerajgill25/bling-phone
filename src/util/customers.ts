@@ -140,8 +140,7 @@ export const doAddNewCLink = async (
   formData.append("calendar", link);
 
   const url = new URL(`${defaultUrl}/crm/calendar`);
-  const res = await handleRequest(url, { method: "POST", body: formData });
-  // console.log(res);
+  const res = await handleRequest(url, { method: "POST", body: formData });  
 
   callBack(true);
 };
@@ -206,8 +205,7 @@ export const doAddNewCustomer = async (
       }
     })
     .catch((errror) => {
-      callBack(false);
-      console.log("error", errror);
+      callBack(false); 
     });
 };
 
@@ -228,8 +226,7 @@ export const doAddNotes = async (
   formData.append("operatorId", _userData?.agentId || "");
   formData.append("ownerId", null);
   const url = new URL(`${defaultUrl}/crm/notes`);
-  const res = await handleRequest(url, { method: "POST", body: formData });
-  // console.log(res);
+  const res = await handleRequest(url, { method: "POST", body: formData }); 
 
   callBack(true);
 };
@@ -266,11 +263,9 @@ export const deleteNote = async (
   const formData = new FormData();
   formData.append("crmNoteId", crmId);
   formData.append("clientId", _userData.userId);
-  formData.append("ownerId", null);
-  console.log(formData);
-  const url = new URL(`${defaultUrl}/crm/notes`);
-  const res = await handleRequest(url, { method: "DELETE", body: formData });
-  console.log(res);
+  formData.append("ownerId", null); 
+  const url = new URL(`${defaultUrl}/crm/notes`); 
+  const res = await handleRequest(url, { method: "DELETE", body: formData }); 
 
   callBack(true);
 };

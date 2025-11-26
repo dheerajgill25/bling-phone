@@ -9,8 +9,7 @@ const Busy: React.FC<Props> = ({ delayMs = 3000 }) => {
   const [isLoading, setIsLoading] = useState(loaderService.getLoaderState());
 
   useEffect(() => {
-    const handleLoaderChange = (state: boolean) => {
-      console.log("Loader state changed:", state); // Add logging
+    const handleLoaderChange = (state: boolean) => { 
       setIsLoading(state);
     };
 

@@ -119,8 +119,7 @@ const Attachments = ({ ticketCreated }: { ticketCreated: boolean }) => {
         quality: 0.9,
       });
 
-      if (result.didCancel) {
-        console.log("User cancelled image picker");
+      if (result.didCancel) { 
         return;
       }
       const MAX_SIZE = 2 * 1024 * 1024;

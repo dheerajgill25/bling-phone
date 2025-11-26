@@ -98,7 +98,6 @@ const DrawerContainer = () => {
   const isPhilippines = useMemo(() => {
     return country === "PH" || country === "PHL";
   }, [country]);
-  console.log("country", country);
   useEffect(() => {
     if (country === "PH" || country === "PHL") {
       navigationRef.current?.navigate("Call History");

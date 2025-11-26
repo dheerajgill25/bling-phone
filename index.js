@@ -34,11 +34,9 @@ const BlingApp = () => {
     const enabled =
       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
       authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-    console.log("Authorization enabled status:", enabled);
     if (enabled) {
       const token = await messaging().getToken();
       AsyncStorage.setItem("firebaseToken", token);
-      console.log("Authorization asdadadadada status:", token);
     }
   }
 

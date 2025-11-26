@@ -120,7 +120,6 @@ export function initializeAuth() {
   //     password: encodeURIComponent(params.password),
   //   });
   //   const authData = _paramsToString(_parms);
-  //   console.log("authData", authData);
   //   const res = await fetch(`${defaultUrl}/platform/login?${authData}`, {
   //     method: "POST",
   //   });
@@ -398,7 +397,6 @@ export function initializeAuth() {
       if (setIsLoading) {
         setIsLoading(true);
       }
-      console.log("Request Failed");
     }
   };
   const getChatDetails = async (
@@ -472,7 +470,6 @@ export function initializeAuth() {
       })
       .catch(async (err) => {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-        console.log("Store player Id Error: ", err);
       });
   };
   const saveIosToken = async (userId?: string) => {
@@ -480,7 +477,6 @@ export function initializeAuth() {
     //   VoipPushNotification.registerVoipToken();
     //   const tokenPromise = new Promise<string>((resolve, reject) => {
     //     VoipPushNotification.addEventListener("register", async (token) => {
-    //       console.log("token", token)
     //       if (token) {
     //         const voipToken = await AsyncStorage.getItem("iosToken");
     //         resolve(token || String(voipToken));
@@ -514,7 +510,6 @@ export function initializeAuth() {
     //   urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     //   urlWithParams.searchParams.append("playerId", String(playerId));
     //   urlWithParams.searchParams.append("phoneDevice", Platform.OS);
-    //   console.log("urlWithParams", urlWithParams.toString());
     //   // Send the POST request
     //   const response = await fetch(urlWithParams.toString(), {
     //     method: "POST",
@@ -522,13 +517,11 @@ export function initializeAuth() {
     //       "Content-Type": "application/json",
     //     },
     //   });
-    //   console.log("ressss", response)
     //   if (response.status === 200) {
     //     await Promise.all([
     //       AsyncStorage.setItem("oneSignalId", String(playerId)),
     //       AsyncStorage.setItem("iosBkToken", String(iosBkToken)),
     //     ]);
-    //     console.log("Player ID successfully verified and stored");
     //   } else {
     //     console.error("Failed to verify Player ID: ", response.status);
     //   }
@@ -556,7 +549,6 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("urlWithParams", urlWithParams.searchParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -571,7 +563,6 @@ export function initializeAuth() {
       })
       .catch(async (err) => {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-        console.log("Store player Id Error: ", err);
       });
   };
   const saveDeviceInformation = async (userId?: string) => {
@@ -592,7 +583,6 @@ export function initializeAuth() {
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
     urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
-    console.log("saved urlWithParams", urlWithParams.searchParams);
     fetch(urlWithParams, {
       method: "POST",
       headers: {
@@ -607,7 +597,6 @@ export function initializeAuth() {
       })
       .catch(async (err) => {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-        console.log("Store player Id Error: ", err);
       });
   };
   const verifyPlayerIdLogout = async (userId?: string) => {
@@ -648,7 +637,6 @@ export function initializeAuth() {
       })
       .catch(async (err) => {
         await doPostError({ message: `PLAYER_ID ${JSON.stringify(err)}` });
-        console.log("Store player Id Error: ", err);
       });
   };
 
@@ -726,7 +714,6 @@ export function initializeAuth() {
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
       formdata.append("source", "New Message");
-      console.log("formdata", formdata);
       const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
         method: "POST",
         body: formdata,
@@ -757,12 +744,10 @@ export function initializeAuth() {
         getChatDetails(clientId, Caller, socialId, page);
       }
     } catch (error: any) {
-      console.log("errror", error);
       showAlert({
         message:
           capitalizeWords(error?.response?.message) || "Something went wrong",
       });
-      console.log("error in post error", error);
     }
   };
   const sendFile = async (
@@ -782,7 +767,6 @@ export function initializeAuth() {
       _formdata.append("file", file);
       _formdata.append("clientId", String(clientId));
       _formdata.append("name", "userName");
-      console.log(_formdata);
       const data = await fetch(
         `${defaultUrl}/platform/twilio/send/message/mms`,
         {
@@ -802,8 +786,6 @@ export function initializeAuth() {
       }
     } catch (error: any) {
       callback?.(false);
-      console.log(JSON.stringify(error));
-      console.log("error in post error", error.response);
     }
   };
   const getCallReceipt = async (phoneNumber: string, clientId: string) => {
@@ -826,7 +808,6 @@ export function initializeAuth() {
   };
 
   const doHoldCall = async (req: any) => {
-    console.log(`${defaultUrl}/platform/twilio/holdCall?${req}`);
     const data = await fetch(`${defaultUrl}/platform/twilio/holdCall?${req}`, {
       method: "POST",
       headers: {
@@ -846,7 +827,6 @@ export function initializeAuth() {
   };
 
   const doUnhold = async (req: any) => {
-    console.log("unhold", `${defaultUrl}/platform/twilio/holdCall?${req}`);
     const data = await fetch(
       `${defaultUrl}/platform/twilio/resumeCall?${req}`,
       {
@@ -929,10 +909,6 @@ export function initializeAuth() {
   };
   const getCrmContacts = async (clientId: string, search: string) => {
     const params = _paramsToString({ clientId, search });
-    console.log(
-      " `${defaultUrl}/crm/searchname?${params}`",
-      `${defaultUrl}/crm/searchname?${params}`
-    );
     const data = await fetch(`${defaultUrl}/crm/searchname?${params}`, {
       method: "GET",
     });

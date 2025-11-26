@@ -40,7 +40,6 @@ export const updateUserPassword = async (request: any) => {
   url.searchParams.append("token", userData?.token);
   url.searchParams.append("email", userData?.email);
   url.searchParams.append("password", encodeURIComponent(request?.password));
-  console.log(url);
 
   return await handleRequest(url, {
     method: "POST",

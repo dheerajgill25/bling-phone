@@ -122,8 +122,7 @@ const ChatSupport = ({ route }: any) => {
     }
   }, [personChatList]);
     useEffect(() => {
-    const unsubscribe = navigation.addListener('blur', () => { 
-         console.log("ChatSupport re-focused — headerData cleared.");
+    const unsubscribe = navigation.addListener('blur', () => {  
         appDispatch(setHeaderData(null)); 
     });  
     return unsubscribe; 
@@ -269,8 +268,7 @@ const ChatSupport = ({ route }: any) => {
         },
       }).fetch("GET", url);
       setShowImageModal(false);
-      setSelectImage("");
-      console.log("File downloaded to:", filePath);
+      setSelectImage(""); 
     } catch (error) {
       setImageLoading(true);
       console.error("Error downloading file:", error);

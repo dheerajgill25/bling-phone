@@ -33,11 +33,6 @@ const SelectColumnsScreen = () => {
     { label: "Column 3", value: "column3", iconName: "person" },
   ];
 
-  const handleUpload = () => {
-    console.log("Selected:", selectedValue);
-    // Add your upload logic here
-  };
-
   return (
     <View style={styles.container}>
       <AppText style={styles.mainHeading}>

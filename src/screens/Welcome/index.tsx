@@ -117,7 +117,6 @@ const Welcome = ({ navigation }: welcomeScreenProp): JSX.Element => {
   //   const getUser = async () => {
   //     const user = await AsyncStorage.getItem("user");
   //     if (user) {
-  //       console.log("User Data ------: ", JSON.parse(user));
   //       const loginAction = await dispatch(loginAndRegister(JSON.parse(user)));
   //       if (loginAndRegister.rejected.match(loginAction)) {
   //         console.error(loginAction.payload || loginAction.error);

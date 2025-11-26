@@ -8,9 +8,7 @@ export const useCallDialerAPI = () => {
 
     const callDialerAPI = useCallback(
         async (clientId: string) => {
-            try {
-                console.log("clientId", clientId);
-
+            try {  
                 const response = await fetch(
                     `${defaultUrl}/platform/extend/client?clientId=${clientId}`
                 );

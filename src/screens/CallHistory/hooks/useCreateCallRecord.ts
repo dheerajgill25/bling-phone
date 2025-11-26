@@ -94,7 +94,6 @@ export function useCreateCallRecord({
         //     await axios.post(`${defaultUrl}/mobile-ph/call-records`, callRecordPayload, {
         //         headers: { 'Content-Type': 'application/json' },
         //     });
-        //     console.log('Call record created successfully');
 
         //     onRefreshRequest?.();
         // } catch (apiError) {

@@ -148,7 +148,6 @@ const useVoIP = () => {
 
   const userData = useSelector((state: State) => state.appUser.userData);
   const handleTextMessage = (meta: any, foreground: boolean) => {
-    // console.log(meta);
     // const chat = meta;
     // const userId =
     //   user && user.status == "fulfilled" ? (user?.userId as string) : null;
@@ -237,7 +236,6 @@ const useVoIP = () => {
       clearTimeout(timeout);
     }
     if (Platform.OS === "android") {
-      console.log(callUUID, "callUUID");
       RNCallKeep.setCurrentCallActive(callUUID);
       RNCallKeep.answerIncomingCall(callUUID);
       // RNCallKeep.endCall(callUUID);
@@ -267,7 +265,6 @@ const useVoIP = () => {
   ) => {
     const data = remoteMessage?.data;
     const _user = await AsyncStorage.getItem("loggedInUser");
-    console.log("notification", headerData);
     // const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
     const currentRouteName = navigationRef.current?.getCurrentRoute();
@@ -339,7 +336,6 @@ const useVoIP = () => {
       setAppState(nextAppState);
       if (nextAppState == "background") {
       }
-      console.log("App State Changed to:", nextAppState); // Log for debugging
     };
     const appState = AppState.addEventListener("change", handleAppStateChange);
 
@@ -374,9 +370,7 @@ const useVoIP = () => {
     };
     setupRnCallKeep();
     RNCallKeep.addEventListener("answerCall", handleAnswerCall);
-    RNCallKeep.addEventListener("onHasActiveCall", (args) => {
-      console.log("args", args);
-    });
+    RNCallKeep.addEventListener("onHasActiveCall", (args) => {});
     unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
       handleNotification(remoteMessage, true);
     });

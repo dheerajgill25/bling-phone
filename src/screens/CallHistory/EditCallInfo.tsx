@@ -232,7 +232,6 @@ const EditCallInfo: React.FC = () => {
         response?.data ||
         response ||
         {};
-      console.log("crmData", crmData);
 
       setCrmDetails(crmData);
 
@@ -242,7 +241,6 @@ const EditCallInfo: React.FC = () => {
       }
     } catch (error) {
       setCrmDetails({});
-      console.log("error", error);
     }
   }, [
     formData.clientId,
@@ -293,7 +291,6 @@ const EditCallInfo: React.FC = () => {
     endDateTime.setMinutes(selectedEndTime.getMinutes());
     endDateTime.setSeconds(0);
 
-    console.log("now ", endDateTime);
     if (endDateTime <= startDateTime) {
       return {
         isValid: false,
@@ -302,10 +299,7 @@ const EditCallInfo: React.FC = () => {
     }
 
     const now = new Date();
-    console.log("now ", now, endDateTime);
     if (endDateTime > now) {
-      console.log("now2", now);
-
       return {
         isValid: false,
         message: "End time must be before current time",
@@ -360,7 +354,6 @@ const EditCallInfo: React.FC = () => {
       formData.callType === "Missed_call"
         ? ""
         : convertToUTC(selectedEndDate!, selectedEndTime!);
-    console.log("startTimeUTC", startTimeUTC);
 
     return {
       startTime: startTimeUTC,
@@ -699,7 +692,6 @@ const EditCallInfo: React.FC = () => {
       setDropdownVisible(false);
     }, [setDropdownVisible])
   );
-  console.log("in", initialData);
 
   useEffect(() => {
     setSearchQuery("");

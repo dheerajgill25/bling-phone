@@ -325,64 +325,6 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
     }
   };
 
-  const skipForward = async () => {
-    try {
-      const newPosition = Math.min(position + 10, duration);
-
-      await TrackPlayer.seekTo(newPosition);
-    } catch (error) {
-      console.error("Skip forward error:", error);
-    }
-  };
-
-  const skipBackward = async () => {
-    try {
-      const newPosition = Math.max(position - 10, 0);
-
-      await TrackPlayer.seekTo(newPosition);
-    } catch (error) {
-      console.error("Skip backward error:", error);
-    }
-  };
-
-  const changePlaybackSpeed = async () => {
-    const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
-
-    const currentIndex = speeds.indexOf(playbackSpeed);
-
-    const nextSpeed = speeds[(currentIndex + 1) % speeds.length];
-
-    try {
-      await TrackPlayer.setRate(nextSpeed);
-
-      setPlaybackSpeed(nextSpeed);
-    } catch (error) {
-      console.error("Speed change error:", error);
-    }
-  };
-
-  const toggleRepeat = async () => {
-    try {
-      const newRepeatMode = isRepeatEnabled ? RepeatMode.Off : RepeatMode.Track;
-
-      await TrackPlayer.setRepeatMode(newRepeatMode);
-
-      setIsRepeatEnabled(!isRepeatEnabled);
-    } catch (error) {
-      console.error("Repeat toggle error:", error);
-    }
-  };
-
-  const handleVolumeChange = async (value: number) => {
-    try {
-      await TrackPlayer.setVolume(value);
-
-      setVolume(value);
-    } catch (error) {
-      console.error("Volume change error:", error);
-    }
-  };
-
   const handleSliderStart = async () => {
     if (playbackState.state === State.Playing) {
       wasPlayingBeforeSeek.current = true;
@@ -398,20 +340,6 @@ const Player: React.FC<PlayerProps> = ({ recordingUrl }) => {
 
     if (wasPlayingBeforeSeek.current) {
       await TrackPlayer.play();
-    }
-  };
-
-  const restart = async () => {
-    try {
-      await TrackPlayer.seekTo(0);
-
-      if (!isPlaying) {
-        await TrackPlayer.play();
-
-        setIsPlaying(true);
-      }
-    } catch (error) {
-      console.error("Restart error:", error);
     }
   };
 

@@ -70,7 +70,6 @@ const useAllAssignees = () => {
       fetchAllAssignees({ clientId: userData.userId });
     }
   }, []);
-  // console.log(DataView,"kakan")
   return { ticketsAssignees, loading, error };
 };
 

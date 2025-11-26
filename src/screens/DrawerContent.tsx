@@ -108,7 +108,6 @@ export default function DrawerContent(
       const response = await fetch(
         `${defaultUrl}/client/${loggedInUserData.userId}?session=${loggedInUserData?.token}&id=${loggedInUserData?.agentId}`
       );
-      console.log("response data", response);
 
       const result = await response.json();
       if (result) {
@@ -164,7 +163,6 @@ export default function DrawerContent(
   const storeCompleteUserData = async (userData: any) => {
     try {
       await AsyncStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
-      console.log("💾 Complete userData stored in AsyncStorage");
     } catch (error) {
       console.error("❌ Error storing complete userData:", error);
     }
@@ -185,7 +183,6 @@ export default function DrawerContent(
         UserRepo.fetchUserData();
         dispatch(setCurrentBusinessId(selectedUser));
         await callDialerAPI(selectedUser.subClientId);
-        console.log("✅ Business switched successfully:");
       }
     } catch (err) {
       console.error("❌ Error switching Business profile:", err);

@@ -223,7 +223,6 @@ const ContactsScreen = () => {
   const fetchContacts = () => {
     Contacts.getAllWithoutPhotos()
       .then((_contacts) => {
-        console.log("Total Contacts Fetched: ", _contacts.length);
         const sortedContacts = _contacts.sort((a, b) =>
           (a?.givenName || "").localeCompare(b?.givenName || "")
         );

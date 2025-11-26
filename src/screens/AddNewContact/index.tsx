@@ -123,7 +123,6 @@ const AddNewContact = ({ route }: any) => {
         fullName: data?.fullName || data?.name || prev.fullName || prev.name,
         phone: data?.phone || prev.phone,
       }));
-      console.log("crmDetails", crmDetails);
     });
   };
 
@@ -222,7 +221,6 @@ const AddNewContact = ({ route }: any) => {
       delete _details?.lastName;
       delete _details?.location;
       _details.labels = _details.labels?.toString();
-      console.log("_details", _details);
       doAddNewCustomer(_details, () => {
         navigation.navigate("Customers");
       });
