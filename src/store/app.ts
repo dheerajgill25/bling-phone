@@ -8,6 +8,7 @@ import { loaderSlice, loaderSliceName } from "./loader";
 import { appUserSlice, appUserSliceName } from "./appUser";
 import { callHistorySlice, callHistorySliceName } from "./callHistory";
 import { chatListSlice, chatListSliceName } from "./ChatList";
+import { viberListSlice, viberListSliceName } from "./ViberList";
 import { transferListSlice, transferListSliceName } from "./transfer";
 import { ticketSlice, sliceName } from "./ticket";
 
@@ -27,6 +28,7 @@ export const createStore = (...middlewares: Middleware[]) =>
       [appUserSliceName]: appUserSlice.reducer,
       [callHistorySliceName]: callHistorySlice.reducer,
       [chatListSliceName]: chatListSlice.reducer,
+      [viberListSliceName]: viberListSlice.reducer,
       [transferListSliceName]: transferListSlice.reducer,
       [sliceName]: ticketSlice.reducer,
     },

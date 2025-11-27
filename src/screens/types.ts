@@ -25,6 +25,8 @@ export type StackParamList = {
   Filters: undefined;
   ChatSupport: { data: any };
   CallDetails: { data: any };
+  ViberSupport: { data: any };
+  ViberDetails: { data: any };
   EditCallInfo: { data: any };
   Settings: undefined;
   Calendly: { req?: any };
@@ -50,6 +52,8 @@ export type DrawerParamList = {
   Customers: undefined;
   ChatSupport: { data: any };
   ChatDetails: { data: any };
+  ViberSupport: { data: any };
+  ViberDetails: { data: any };
   Contacts: undefined;
   AddNewContact: undefined;
   AddCallInformation: undefined;

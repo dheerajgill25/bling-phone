@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import ChatCompoment from "./ChatCompomentList";
 import {
@@ -12,7 +11,11 @@ import {
 import { useSelector } from "react-redux";
 import { auth } from "../../util/auth";
 import { appDispatch, State } from "../../store/app";
-import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -46,7 +49,7 @@ const Chat = () => {
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
 
   const navigation = useNavigation();
-  const clientId = userData?.client?.id
+  const clientId = userData?.client?.id;
   const currentRoute = useRoute();
 
   useEffect(() => {
@@ -55,11 +58,11 @@ const Chat = () => {
     }
   }, [isFocus, currentRoute]);
 
-
-
   useEffect(() => {
     if (
-      (userData?.client?.status ? userData?.client.status === "fulfilled" : user.status === "fulfilled") &&
+      (userData?.client?.status
+        ? userData?.client.status === "fulfilled"
+        : user.status === "fulfilled") &&
       isFocus &&
       previousRoute !== "ChatDetails"
     ) {
@@ -68,7 +71,6 @@ const Chat = () => {
       setSearchQuery("");
     }
   }, [isFocus, userData?.client?.id]);
-
 
   useEffect(() => {
     if (messageModal?.show) {
@@ -182,7 +184,7 @@ const Chat = () => {
               isAlready={isAlready}
               selected={selectedNumber}
             />
-          )
+          );
         }}
         keyExtractor={(item, i) => `${i}-${item.id?.toString()}-chat`}
         refreshControl={

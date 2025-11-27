@@ -6,20 +6,24 @@ interface AppTextProps extends TextProps {
   children: ReactNode;
   fontSize?: number;
   variant?:
-  | "title"
-  | "menuLabel"
-  | "body"
-  | "caption"
-  | "headerTitle"
-  | "contactName"
-  | "contactDetail";
+    | "title"
+    | "menuLabel"
+    | "body"
+    | "caption"
+    | "headerTitle"
+    | "contactName"
+    | "contactDetail";
   style?: TextStyle | TextStyle[];
   color?: string;
 }
 
 // Helper to get fontSize from styles[variant], fallback to 16
 const getVariantFontSize = (variant?: AppTextProps["variant"]) => {
-  if (variant && styles[variant] && typeof styles[variant].fontSize === "number") {
+  if (
+    variant &&
+    styles[variant] &&
+    typeof styles[variant].fontSize === "number"
+  ) {
     return styles[variant].fontSize;
   }
   return 16;

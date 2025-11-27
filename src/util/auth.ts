@@ -30,6 +30,11 @@ import { loaderService } from "../service/LoaderService";
 import { getQuery } from "./query";
 import VoipPushNotification from "react-native-voip-push-notification";
 import { useSelector } from "react-redux";
+import {
+  setPersonViberList,
+  setViberList,
+  viberloader,
+} from "../store/ViberList";
 
 export type loginParam = {
   username: string;
@@ -436,10 +441,160 @@ export function initializeAuth() {
       }
     } catch (e) {
       appDispatch(chatloader(false));
-      await doPostError({ message: `CHAT_LOGS ${JSON.stringify(e)}` });
+      await doPostError({ message: `VIBER_LOGS ${JSON.stringify(e)}` });
       throw new Error("Request Failed");
     }
   };
+  const getViberChat = async (
+    clientId: string,
+    setIsLoading?: (value: boolean) => void
+  ) => {
+    loaderService.showLoader();
+    if (setIsLoading) setIsLoading(true);
+
+    try {
+      const res = await fetch(
+        `${defaultUrl}/social/fb/list/chats?chatType=VIBER&clientId=${clientId}`
+      );
+
+      const data: any = await res.json();
+      loaderService.hideLoader();
+
+      if (!data) throw new Error("Request Failed");
+
+      const keys = Object.keys(data?.data);
+
+      const viberList = data?.data?.[keys[0]]?.chats ?? [];
+
+      appDispatch(setViberList(viberList));
+
+      if (setIsLoading) setIsLoading(false);
+    } catch (e) {
+      await doPostError({
+        message: `VIBER_CHAT_LIST_ERROR ${JSON.stringify(e)}`,
+      });
+
+      loaderService.hideLoader();
+      if (setIsLoading) setIsLoading(false);
+    }
+  };
+  const getViberChatDetails = async (
+    clientId: string,
+    phoneNumber: string,
+    socialId: string,
+    page: number
+  ) => {
+    try {
+      appDispatch(viberloader(true));
+
+      const res = await fetch(
+        `${defaultUrl}/social/fb/list/chatDetails?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
+      );
+
+      const data: any = await res.json();
+
+      if (!data) throw new Error("Request Failed");
+
+      const content = data?.data?.data?.content ?? [];
+
+      if (content.length > 0) {
+        appDispatch(
+          setPersonViberList({
+            personViberList: content,
+            totalRows: data?.data?.data?.totalPages,
+            currentPage: data?.data?.data?.number,
+          })
+        );
+      } else {
+        appDispatch(
+          setPersonViberList({
+            personViberList: [],
+            totalRows: 0,
+            currentPage: 0,
+          })
+        );
+      }
+
+      appDispatch(viberloader(false));
+    } catch (e) {
+      appDispatch(viberloader(false));
+      await doPostError({
+        message: `VIBER_CHAT_DETAILS_ERROR ${JSON.stringify(e)}`,
+      });
+      throw new Error("Request Failed");
+    }
+  };
+  const sendViberMessage = async (
+    sender: string,
+    receiver: string,
+    message: string,
+    clientId: string,
+    socialId: string,
+    page: number,
+    initialPage?: boolean,
+    callback?: (success: boolean) => void
+  ) => {
+    try {
+      const payload = {
+        clientId: Number(clientId),
+        recipientNumber: receiver,
+        message: message,
+      };
+
+      const response = await fetch(`${defaultUrl}/api/viber/sendMessage/v2`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const res = await response.json();
+
+      if (response.status === 400) {
+        if (callback) callback(false);
+        showAlert({
+          message: capitalizeWords(res?.messageId) || "Something went wrong",
+        });
+        return;
+      }
+
+      /// **************
+      /// SUCCESS
+      /// **************
+
+      if (callback) callback(true);
+
+      // Load updated chat messages
+      await getViberChatDetails(clientId, receiver, socialId, page);
+
+      if (initialPage) {
+        setTimeout(() => {
+          appDispatch(setHeaderData(res));
+          // @ts-ignore
+          navigationRef.navigate("ViberDetails");
+        }, 300);
+      }
+    } catch (error: any) {
+      if (callback) callback(false);
+      showAlert({
+        message:
+          capitalizeWords(error?.response?.message) || "Something went wrong",
+      });
+    }
+  };
+  const getViberAccount = async (clientId: string) => {
+    try {
+      const res = await fetch(
+        `${defaultUrl}/api/v1/viber-credentials?clientId=${clientId}`
+      );
+      return await res.json();
+    } catch (e) {
+      await doPostError({
+        message: `VIBER_ACCOUNT_ERROR ${JSON.stringify(e)}`,
+      });
+      return null;
+    }
+  };
+
   const logout = async (userId?: string) => {
     const _user = await AsyncStorage.getItem("loggedInUser");
     const _userData = JSON.parse(String(_user));
@@ -1043,6 +1198,10 @@ export function initializeAuth() {
     getChat,
     getChatDetails,
     sendMessage,
+    getViberChat,
+    getViberChatDetails,
+    sendViberMessage,
+    getViberAccount,
     sendFile,
     doSeenMessage,
     getCrmContacts,

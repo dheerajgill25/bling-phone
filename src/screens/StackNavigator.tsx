@@ -16,13 +16,13 @@ import SignUp from "./AuthScreen/Signup";
 import CallHistoryScreen from "./CallHistory/index";
 import CallHistoryBling from "./CallHistory/blingHistory";
 import DrawerContent from "./DrawerContent";
-import Chat from "./Chat";
+import Chat from "./Viber";
 import CustomerContainer from "./customers/CustomerContainer";
 import NetworkInfo from "../components/NetInfo";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
-import ChatSupport from "./Chat/ChatSupport";
+import ChatSupport from "./Viber/ViberSupport";
 import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
@@ -53,6 +53,8 @@ import EditCallInfo from "./CallHistory/EditCallInfo";
 import AddCallInformation from "./AddCallInformation";
 import { setCountryCode } from "../store/appUser";
 import { navigationRef } from "../util/navigation";
+import Viber from "./Viber";
+import ViberSupport from "./Viber/ViberSupport";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -85,7 +87,7 @@ const DrawerContainer = () => {
       return;
     }
     if (emailIds.includes(user.email)) {
-      dispatch(setCountryCode("PH"));
+      dispatch(setCountryCode("GB"));
     } else {
       const code = getCountry();
       dispatch(setCountryCode(code));
@@ -345,6 +347,33 @@ const DrawerContainer = () => {
             }
           />
           <Drawer.Screen
+            name="ViberSupport"
+            component={Viber}
+            options={{
+              ...commonScreenOptions,
+              header: (props: DrawerHeaderProps) => <Header {...props} />,
+              drawerLabel: () =>
+                (
+                  <AppText style={style.logoutText}>Viber Messages</AppText>
+                ) as React.ReactNode,
+              drawerIcon: () =>
+                (
+                  <Image source={icons.messages} style={styles.icon} />
+                ) as React.ReactNode,
+              headerTitle: "Viber Messages",
+            }}
+          />
+
+          <Drawer.Screen
+            name="ViberDetails"
+            component={ViberSupport}
+            options={{
+              header: (props) => <Header {...props} />,
+              title: undefined,
+              drawerItemStyle: { display: "none" },
+            }}
+          />
+          <Drawer.Screen
             name="Customers"
             component={CustomerContainer}
             options={
@@ -396,7 +425,7 @@ const StackNavigator = () => {
       return;
     }
     if (emailIds.includes(user.email)) {
-      dispatch(setCountryCode("PH"));
+      dispatch(setCountryCode("GB"));
     } else {
       const code = getCountry();
       dispatch(setCountryCode(code));
