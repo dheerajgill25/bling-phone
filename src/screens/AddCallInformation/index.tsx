@@ -108,7 +108,7 @@ const AddCallInformation: React.FC = () => {
     }
 
     if (!userData || !clientId) {
-      Alert.alert("Error", "Unable to get client data. Please try again.");
+      Alert.alert("Alert", "Unable to get client data. Please try again.");
       return;
     }
 
@@ -122,7 +122,7 @@ const AddCallInformation: React.FC = () => {
 
       fd.append("address", "");
       fd.append("agentCombineCrm", String(userData.agentCombineCrm ?? true));
-      fd.append("agentCombineIds", String(clientId));
+      fd.append("agentCombineIds", String(userData.agentId ?? clientId));
       fd.append("city", "");
       fd.append("clientId", String(clientId));
       fd.append("combineCrm", String(userData.client.combineCrm ?? false));
@@ -233,7 +233,7 @@ const AddCallInformation: React.FC = () => {
             style={styles.logo}
           />
           <View style={styles.headerContent}>
-            <AppText variant={"headerTitle"}>Add call information</AppText>
+            <AppText variant={"headerTitle"}>Add New Contact</AppText>
             <AppText variant="caption" color={AppColor.gray888F9A}>
               Fill in the required details below
             </AppText>

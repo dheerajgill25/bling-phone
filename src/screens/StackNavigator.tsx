@@ -159,14 +159,14 @@ const DrawerContainer = () => {
               } as DrawerNavigationOptions
             }
           />
-          <Drawer.Screen
+          {/* <Drawer.Screen
             name="App"
             component={Dialer}
             options={{
               headerShown: false,
               drawerItemStyle: { display: "none" },
             }}
-          />
+          /> */}
           <Drawer.Screen
             name="Call"
             component={ActiveCall}
@@ -181,15 +181,6 @@ const DrawerContainer = () => {
             component={CallInvite}
             options={{
               headerShown: false,
-              drawerItemStyle: { display: "none" },
-            }}
-          />
-          <Drawer.Screen
-            name="ChatDetails"
-            component={ChatSupport}
-            options={{
-              header: (props) => <Header {...props} />,
-              title: undefined,
               drawerItemStyle: { display: "none" },
             }}
           />

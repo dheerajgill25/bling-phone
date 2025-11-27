@@ -4,4 +4,4 @@ export const fetch = globalThis.fetch;
 // export const defaultUrl = "https://dashback.bling-test.xyz"; // dev
 
 export const defaultUrl =
-    getEnvVariable("DEFAULT_URL") || "https://www.bling-center.com"; //prod
+  getEnvVariable("DEFAULT_URL") || "https://www.bling-center.com"; //prod

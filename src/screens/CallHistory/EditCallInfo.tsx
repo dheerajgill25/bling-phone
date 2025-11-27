@@ -1,10 +1,14 @@
+//hooks
+
 import React, {
   useEffect,
   useState,
   useRef,
   useCallback,
   useLayoutEffect,
+  useMemo,
 } from "react";
+
 import {
   View,
   ScrollView,
@@ -14,6 +18,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
 import {
   useRoute,
@@ -23,7 +28,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import DocumentPicker from "react-native-document-picker";
 import DatePicker from "react-native-date-picker";
-import Sound from "react-native-sound";
 import Icon from "react-native-vector-icons/Ionicons";
 import AppText from "../../components/UI/AppText";
 import AppTextInput from "../../components/UI/AppTextInput";
@@ -47,6 +51,7 @@ import SearchDropdown from "../../components/SearchBar";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import UserIcon from "../../components/Icons/User.icon";
 import Player from "../../components/Player";
+import { debounce } from "lodash";
 
 interface FormData {
   customerName: string;
@@ -68,6 +73,18 @@ interface FormData {
 interface FormErrors {
   [key: string]: string;
 }
+
+interface DateTimeState {
+  selectedStartDate: Date | null;
+  selectedStartTime: Date | null;
+  selectedEndDate: Date | null;
+  selectedEndTime: Date | null;
+  selectedStartDateTime: Date | null;
+  selectedEndDateTime: Date | null;
+  showStartPicker: boolean;
+  showEndPicker: boolean;
+}
+
 const CALL_TYPES = {
   OUTBOUND: "OUTBOUND" || "outgoing_call",
   MISSED: "Missed_call",
@@ -82,6 +99,12 @@ const REQUIRED_FIELDS = [
   "endTime",
   "conferenceId",
 ] as const;
+
+const CONSTANTS = {
+  CACHE_DURATION: 5 * 60 * 1000, // 5 minutes
+  DEBOUNCE_DELAY: 300,
+  MAX_NOTES_LENGTH: 1000,
+} as const;
 
 const sanitizePhone = (value?: string | number) =>
   (value ? String(value) : "").trim().replace(/\s+/g, "").replace(/\+/g, "");
@@ -130,18 +153,19 @@ const EditCallInfo: React.FC = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showApiErrorModal, setShowApiErrorModal] = useState(false);
   const [recordingFileName, setRecordingFileName] = useState("");
-  const [selectedStartDate, setSelectedStartDate] = useState<Date | null>(null);
-  const [selectedStartTime, setSelectedStartTime] = useState<Date | null>(null);
-  const [selectedEndDate, setSelectedEndDate] = useState<Date | null>(null);
-  const [selectedEndTime, setSelectedEndTime] = useState<Date | null>(null);
   const [pendingValidation, setPendingValidation] = useState(false);
-  const [showStartDateTimePicker, setShowStartDateTimePicker] = useState(false);
-  const [showEndDateTimePicker, setShowEndDateTimePicker] = useState(false);
-  const [selectedStartDateTime, setSelectedStartDateTime] =
-    useState<Date | null>(null);
-  const [selectedEndDateTime, setSelectedEndDateTime] = useState<Date | null>(
-    null
-  );
+
+  // Consolidated state management
+  const [dateTimeState, setDateTimeState] = useState<DateTimeState>({
+    selectedStartDate: null,
+    selectedStartTime: null,
+    selectedEndDate: null,
+    selectedEndTime: null,
+    selectedStartDateTime: null,
+    selectedEndDateTime: null,
+    showStartPicker: false,
+    showEndPicker: false,
+  });
 
   const {
     searchLoading,
@@ -150,6 +174,7 @@ const EditCallInfo: React.FC = () => {
     setDropdownVisible,
     handleSearch,
   } = useSearchContacts();
+
   const [formData, setFormData] = useState<FormData>({
     customerName: initialData.customerName || "",
     customerNumber: initialData.customerNumber || "",
@@ -168,10 +193,17 @@ const EditCallInfo: React.FC = () => {
     crmId: crmDetails?.id,
     email: initialData.email || "",
   });
+
+  console.log("initialData", initialData);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery =
+    useMemo<any>(
+      () => debounce((query: string) => query, CONSTANTS.DEBOUNCE_DELAY),
+      []
+    )[searchQuery] || searchQuery;
   const [searchBoxLayout, setSearchBoxLayout] = useState(null);
+
   const hasExistingRecording = !!initialData?.recordUrl;
-  const soundRef = useRef<Sound | null>(null);
   const { mutate: uploadCallRecord } = useUploadCallRecord();
   const { uploadRecording } = useUploadRecording(initialData);
   const userData = useSelector((state: State) => state.appUser.userData);
@@ -188,29 +220,25 @@ const EditCallInfo: React.FC = () => {
     initialData?.cancelled || formData.callType === "cancelled call";
   const searchBoxRef = useRef();
 
-  const getFileNameFromUrl = (url: string): string => {
-    try {
-      const urlWithoutQuery = url.split("?")[0];
-      const fileName = urlWithoutQuery.split("/").pop() || "recording";
-      if (fileName.startsWith("call_")) {
-        return `Call Recording - ${fileName.replace("call_", "")}`;
-      }
-      return fileName;
-    } catch {
-      return "Call Recording";
-    }
-  };
+  // CRM Cache implementation
+  const crmCache = useRef(new Map<string, { data: any; timestamp: number }>());
 
   const fetchCrmDetails = useCallback(async () => {
     const clientId =
       formData?.clientId || crmDetails?.clienId || userData?.client?.id;
-    const cleanNumber = (val: string) =>
-      val ? val.replace(/[^\d+]/g, "").trim() : "";
     const phoneNumber =
-      cleanNumber(formData.customerNumber) ||
-      cleanNumber(crmDetails?.customerNumber);
+      sanitizePhone(formData.customerNumber) ||
+      sanitizePhone(crmDetails?.customerNumber);
 
     if (!clientId || !phoneNumber) return;
+
+    const cacheKey = `${clientId}-${phoneNumber}`;
+    const cached = crmCache.current.get(cacheKey);
+
+    if (cached && Date.now() - cached.timestamp < CONSTANTS.CACHE_DURATION) {
+      setCrmDetails(cached.data);
+      return;
+    }
     try {
       const response = await auth.getCrmPhoneDetailsProd({
         clientId,
@@ -221,9 +249,6 @@ const EditCallInfo: React.FC = () => {
           SwitchPhoneNumber ||
           formData.toNumber ||
           userData?.client?.phoneNumber,
-        // combineCrm: true,
-        // agentCombineCrm: userData.agentCombineCrm || false,
-        // agentCombineIds: userData.agentId,
       });
 
       const crmData =
@@ -233,6 +258,7 @@ const EditCallInfo: React.FC = () => {
         response ||
         {};
 
+      crmCache.current.set(cacheKey, { data: crmData, timestamp: Date.now() });
       setCrmDetails(crmData);
 
       if (crmData && Object.keys(crmData).length > 0) {
@@ -242,19 +268,13 @@ const EditCallInfo: React.FC = () => {
     } catch (error) {
       setCrmDetails({});
     }
-  }, [
-    formData.clientId,
-    formData.customerNumber,
-    formData.callType,
-    formData.toNumber,
-    formData.customerName,
-  ]);
+  }, [formData.clientId, formData.customerNumber, userData?.client?.id]);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
     let isValid = true;
     REQUIRED_FIELDS.forEach((field) => {
-      // Missed_call ke liye endTime skip karo
+      // skip endTime for Missed_call
       if (formData.callType === "Missed_call" && field === "endTime") {
         return; // Skip
       }
@@ -271,6 +291,12 @@ const EditCallInfo: React.FC = () => {
     return isValid;
   };
   const validateDateTime = (): { isValid: boolean; message: string } => {
+    const {
+      selectedStartDate,
+      selectedStartTime,
+      selectedEndDate,
+      selectedEndTime,
+    } = dateTimeState;
     if (!selectedStartDate || !selectedStartTime) {
       return { isValid: false, message: "Start date and time required" };
     }
@@ -291,7 +317,7 @@ const EditCallInfo: React.FC = () => {
     endDateTime.setMinutes(selectedEndTime.getMinutes());
     endDateTime.setSeconds(0);
 
-    if (endDateTime <= startDateTime) {
+    if (endDateTime < startDateTime) {
       return {
         isValid: false,
         message: "End time must be after start time",
@@ -310,28 +336,33 @@ const EditCallInfo: React.FC = () => {
   };
   const formatDateTimeForDisplay = (date: Date | null): string => {
     if (!date) return "";
-    return format(date, "dd MMM yyyy"); // Example: "18 Nov 2025"
+    return format(date, "dd MMM yyyy");
   };
 
   const formatTimeForDisplay = (date: Date | null): string => {
     if (!date) return "";
-    return format(date, "HH:mm"); // Example: "14:30"
+    return format(date, "HH:mm");
   };
   const handleStartDateTimeChange = (dateTime: Date) => {
-    setShowStartDateTimePicker(false);
-    setSelectedStartDateTime(dateTime);
-    setSelectedStartDate(dateTime);
-    setSelectedStartTime(dateTime);
+    setDateTimeState((prev) => ({
+      ...prev,
+      showStartPicker: false,
+      selectedStartDateTime: dateTime,
+      selectedStartDate: dateTime,
+      selectedStartTime: dateTime,
+    }));
   };
 
   const handleEndDateTimeChange = (dateTime: Date) => {
-    setShowEndDateTimePicker(false);
-    setSelectedEndDateTime(dateTime);
-    setSelectedEndDate(dateTime);
-    setSelectedEndTime(dateTime);
+    setDateTimeState((prev) => ({
+      ...prev,
+      showEndPicker: false,
+      selectedEndDateTime: dateTime,
+      selectedEndDate: dateTime,
+      selectedEndTime: dateTime,
+    }));
   };
   const convertToUTC = (date: Date, time: Date): string => {
-    // Device timezone se UTC mein convert karna
     const combined = new Date(date);
     combined.setHours(time.getHours());
     combined.setMinutes(time.getMinutes());
@@ -349,6 +380,12 @@ const EditCallInfo: React.FC = () => {
       return null;
     }
 
+    const {
+      selectedStartDate,
+      selectedStartTime,
+      selectedEndDate,
+      selectedEndTime,
+    } = dateTimeState;
     const startTimeUTC = convertToUTC(selectedStartDate!, selectedStartTime!);
     const endTimeUTC =
       formData.callType === "Missed_call"
@@ -413,7 +450,6 @@ const EditCallInfo: React.FC = () => {
       return date.toISOString(); // Converts local time to UTC ISO string
     }
 
-    // fallback
     const parsed = Date.parse(value);
     if (!isNaN(parsed)) {
       return new Date(parsed).toISOString();
@@ -468,14 +504,19 @@ const EditCallInfo: React.FC = () => {
   };
 
   const handleSave = async () => {
-    const dateTimeData = preparePayloadWithDateTime();
-    if (!dateTimeData) return;
-    setFormData((prev) => ({
-      ...prev,
-      startTime: dateTimeData.startTime,
-      endTime: dateTimeData.endTime,
-    }));
-    setPendingValidation(true);
+    try {
+      const dateTimeData = preparePayloadWithDateTime();
+      if (!dateTimeData) return;
+
+      setFormData((prev) => ({
+        ...prev,
+        startTime: dateTimeData.startTime,
+        endTime: dateTimeData.endTime,
+      }));
+      setPendingValidation(true);
+    } catch (error) {
+      Alert.alert("Error", "Failed to save. Please try again.");
+    }
   };
   useEffect(() => {
     if (!pendingValidation) return;
@@ -490,6 +531,7 @@ const EditCallInfo: React.FC = () => {
     }
     setPendingValidation(false);
   }, [formData, pendingValidation]);
+
   const handleNoRecordingSave = async () => {
     setShowNoRecordingModal(false);
     setShowConfirmSaveModal(true);
@@ -582,6 +624,8 @@ const EditCallInfo: React.FC = () => {
           <Image
             style={styles.uploadIcon}
             source={require("../../../assets/icons/uploadFileIcon.png")}
+            fadeDuration={0}
+            resizeMode="contain"
           />
           <Text style={styles.uploadTitle}>Upload File</Text>
           <Text style={styles.uploadSubtitle}>
@@ -658,7 +702,6 @@ const EditCallInfo: React.FC = () => {
     });
   };
   useEffect(() => {
-    // Only OUTBOUND or INCOMING calls, StartTime hai, EndTime nahi, aur readonly nahi
     if (
       (formData.callType === "OUTBOUND" ||
         formData.callType === "incomingcall") &&
@@ -668,8 +711,11 @@ const EditCallInfo: React.FC = () => {
     ) {
       const parsed = parseDateTimeString(formData.startTime);
       if (parsed.date && parsed.time) {
-        setSelectedStartDate(parsed.date);
-        setSelectedStartTime(parsed.time);
+        setDateTimeState((prev) => ({
+          ...prev,
+          selectedStartDate: parsed.date,
+          selectedStartTime: parsed.time,
+        }));
       }
     }
   }, [formData.callType, formData.startTime, formData.endTime, isReadOnly]);
@@ -697,6 +743,7 @@ const EditCallInfo: React.FC = () => {
     setSearchQuery("");
     setDropdownVisible(false);
   }, [setDropdownVisible]);
+
   const renderFormFields = () => {
     if (isCancelled) {
       return (
@@ -739,26 +786,38 @@ const EditCallInfo: React.FC = () => {
                   styles.pickerButton,
                   errors.startTime && { borderColor: "red" },
                 ]}
-                onPress={() => setShowStartDateTimePicker(true)}
+                onPress={() =>
+                  setDateTimeState((prev) => ({
+                    ...prev,
+                    showStartPicker: true,
+                  }))
+                }
               >
                 <Text style={styles.pickerButtonText}>
-                  {selectedStartDateTime
+                  {dateTimeState.selectedStartDateTime
                     ? `${formatDateTimeForDisplay(
-                        selectedStartDateTime
-                      )} ${formatTimeForDisplay(selectedStartDateTime)}`
+                        dateTimeState.selectedStartDateTime
+                      )} ${formatTimeForDisplay(
+                        dateTimeState.selectedStartDateTime
+                      )}`
                     : "Select Start Date & Time"}
                 </Text>
               </TouchableOpacity>
-              {showStartDateTimePicker && (
+              {dateTimeState.showStartPicker && (
                 <DatePicker
                   modal
-                  open={showStartDateTimePicker}
-                  date={selectedStartDateTime || new Date()}
+                  open={dateTimeState.showStartPicker}
+                  date={dateTimeState.selectedStartDateTime || new Date()}
                   mode="datetime"
                   theme="light"
                   maximumDate={new Date()}
                   onConfirm={handleStartDateTimeChange}
-                  onCancel={() => setShowStartDateTimePicker(false)}
+                  onCancel={() =>
+                    setDateTimeState((prev) => ({
+                      ...prev,
+                      showStartPicker: false,
+                    }))
+                  }
                 />
               )}
             </>
@@ -909,27 +968,36 @@ const EditCallInfo: React.FC = () => {
               styles.pickerButton,
               errors.startTime && { borderColor: "red" },
             ]}
-            onPress={() => setShowStartDateTimePicker(true)}
+            onPress={() =>
+              setDateTimeState((prev) => ({ ...prev, showStartPicker: true }))
+            }
           >
             <Text style={styles.pickerButtonText}>
-              {selectedStartDateTime
+              {dateTimeState.selectedStartDateTime
                 ? `${formatDateTimeForDisplay(
-                    selectedStartDateTime
-                  )} ${formatTimeForDisplay(selectedStartDateTime)}`
+                    dateTimeState.selectedStartDateTime
+                  )} ${formatTimeForDisplay(
+                    dateTimeState.selectedStartDateTime
+                  )}`
                 : "Select Start Date & Time"}
             </Text>
           </TouchableOpacity>
 
-          {showStartDateTimePicker && (
+          {dateTimeState.showStartPicker && (
             <DatePicker
               modal
-              open={showStartDateTimePicker}
-              date={selectedStartDateTime || new Date()}
+              open={dateTimeState.showStartPicker}
+              date={dateTimeState.selectedStartDateTime || new Date()}
               mode="datetime"
               theme="light"
               maximumDate={new Date()}
               onConfirm={handleStartDateTimeChange}
-              onCancel={() => setShowStartDateTimePicker(false)}
+              onCancel={() =>
+                setDateTimeState((prev) => ({
+                  ...prev,
+                  showStartPicker: false,
+                }))
+              }
             />
           )}
 
@@ -939,27 +1007,31 @@ const EditCallInfo: React.FC = () => {
               styles.pickerButton,
               errors.endTime && { borderColor: "red" },
             ]}
-            onPress={() => setShowEndDateTimePicker(true)}
+            onPress={() =>
+              setDateTimeState((prev) => ({ ...prev, showEndPicker: true }))
+            }
           >
             <Text style={styles.pickerButtonText}>
-              {selectedEndDateTime
+              {dateTimeState.selectedEndDateTime
                 ? `${formatDateTimeForDisplay(
-                    selectedEndDateTime
-                  )} ${formatTimeForDisplay(selectedEndDateTime)}`
+                    dateTimeState.selectedEndDateTime
+                  )} ${formatTimeForDisplay(dateTimeState.selectedEndDateTime)}`
                 : "Select End Date & Time"}
             </Text>
           </TouchableOpacity>
 
-          {showEndDateTimePicker && (
+          {dateTimeState.showEndPicker && (
             <DatePicker
               modal
-              open={showEndDateTimePicker}
-              date={selectedEndDateTime || new Date()}
+              open={dateTimeState.showEndPicker}
+              date={dateTimeState.selectedEndDateTime || new Date()}
               mode="datetime"
               theme="light"
               maximumDate={new Date()}
               onConfirm={handleEndDateTimeChange}
-              onCancel={() => setShowEndDateTimePicker(false)}
+              onCancel={() =>
+                setDateTimeState((prev) => ({ ...prev, showEndPicker: false }))
+              }
             />
           )}
 
@@ -1021,6 +1093,7 @@ const EditCallInfo: React.FC = () => {
           typeof searchBoxLayout === "object" &&
           //@ts-ignore
           typeof searchBoxLayout.y === "number" &&
+          //@ts-ignore
           typeof searchBoxLayout.height === "number" && (
             <TouchableOpacity
               style={{
@@ -1075,7 +1148,7 @@ const EditCallInfo: React.FC = () => {
           >
             <SearchDropdown
               data={filteredContacts}
-              searchQuery={searchQuery}
+              searchQuery={debouncedSearchQuery}
               onChangeSearch={(query: string) => {
                 setSearchQuery(query);
                 handleSearch(query);

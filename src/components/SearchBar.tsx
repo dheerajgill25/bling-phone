@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from "react";
 import {
   View,
   Text,
@@ -9,15 +9,15 @@ import {
   StyleSheet,
   Animated,
   Easing,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { AppColor } from '../theme';
-import AppTextInput from './UI/AppTextInput';
-import SearchIcon from '../../assets/Svgs/Icon.svg';
-import GroupPhone from '../../assets/Svgs/GroupPhone.svg';
-import AppButton from './UI/AppButton';
-import ContactIcon from '../../assets/Svgs/Vector (1).svg';
-import AppText from './UI/AppText';
+} from "react-native";
+import Icon from "react-native-vector-icons/Ionicons";
+import { AppColor } from "../theme";
+import AppTextInput from "./UI/AppTextInput";
+import SearchIcon from "../../assets/Svgs/Icon.svg";
+import GroupPhone from "../../assets/Svgs/GroupPhone.svg";
+import AppButton from "./UI/AppButton";
+import ContactIcon from "../../assets/Svgs/Vector (1).svg";
+import AppText from "./UI/AppText";
 interface Contact {
   id: string | number;
   name?: string;
@@ -54,7 +54,7 @@ const ShimmerBlock: React.FC<{ style?: any }> = ({ style }) => {
           duration: 0,
           useNativeDriver: true,
         }),
-      ]),
+      ])
     );
     loop.start();
     return () => loop.stop();
@@ -91,14 +91,14 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
   onDropdownVisibleChange,
   visible = false,
   loading = false,
-  onPress
+  onPress,
 }) => {
   const [filteredData, setFilteredData] = useState<Contact[]>([]);
 
   useEffect(() => {
     if (searchQuery.trim().length > 0 && data) {
-      const filtered = data.filter(item =>
-        (item.label || item.name || '')
+      const filtered = data.filter((item) =>
+        (item.label || item.name || "")
           .toLowerCase()
           .includes(searchQuery.toLowerCase())
       );
@@ -119,10 +119,10 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
           placeholder="Search contacts..."
           value={searchQuery}
           onChangeText={onChangeSearch}
-          label={''}
+          label={""}
           leftIcon={
             <SearchIcon
-              onPress={e => {
+              onPress={(e) => {
                 e.stopPropagation;
               }}
             />
@@ -132,28 +132,30 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
             flex: 1,
             backgroundColor: AppColor.white,
           }}
-        //   style={{ paddingVertical: 10 }}
+          //   style={{ paddingVertical: 10 }}
         />
-        {onPress && <TouchableOpacity
-          style={styles.iconButton}
-          onPress={onPress}
-          activeOpacity={0.8}
-        >
-          <GroupPhone style={styles.iconImage} />
-        </TouchableOpacity>}
+        {onPress && (
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={onPress}
+            activeOpacity={0.8}
+          >
+            <GroupPhone style={styles.iconImage} />
+          </TouchableOpacity>
+        )}
       </View>
       {visible && data && (
         <View style={styles.dropdown}>
           {loading ? (
             <View style={styles.shimmerContainer}>
-              {[1, 2, 3].map(index => (
+              {[1, 2, 3].map((index) => (
                 <ShimmerSkeletonItem key={index} />
               ))}
             </View>
           ) : filteredData.length > 0 ? (
             <FlatList
               data={filteredData}
-              keyExtractor={item => String(item.id)}
+              keyExtractor={(item) => String(item.id)}
               keyboardShouldPersistTaps="handled"
               renderItem={({ item }) => (
                 <TouchableOpacity
@@ -166,7 +168,7 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
                     Keyboard.dismiss();
                   }}
                 >
-                  <AppText variant={'menuLabel'} color={AppColor.black}>
+                  <AppText variant={"menuLabel"} color={AppColor.black}>
                     {item.label || item.name}
                   </AppText>
                   {item.phone && (
@@ -182,14 +184,14 @@ const SearchDropdown: React.FC<SearchDropdownProps> = ({
           )}
           <View
             style={{
-              justifyContent: 'center',
-              alignItems: 'center',
+              justifyContent: "center",
+              alignItems: "center",
             }}
           >
             <AppButton
               leftSvg={<ContactIcon width={17} height={20} />}
-              label={'Add new contact'}
-              width={'100%'}
+              label={"Add new contact"}
+              width={"100%"}
               height={45}
               onPress={onAddContact}
             />
@@ -204,17 +206,17 @@ export default SearchDropdown;
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: 8,
-    maxHeight: '100%',
+    maxHeight: "100%",
   },
   iconImage: {
-    width: '100%',
-    objectFit: 'contain',
-    height: '100%',
+    width: "100%",
+    objectFit: "contain",
+    height: "100%",
   },
   //   inputContainer: {
   //     flexDirection: 'row',
@@ -229,14 +231,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 42,
     fontSize: 16,
-    color: '#000',
+    color: "#000",
     paddingVertical: 10,
   },
   iconButton: {
     width: 30,
   },
   dropdown: {
-    position: 'absolute',
+    position: "absolute",
     top: 45,
     left: 30,
     right: 0,
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: AppColor.border,
     maxHeight: 350,
-    height: 'auto',
+    height: "auto",
     paddingHorizontal: 15,
     paddingBottom: 10,
     shadowColor: AppColor.black,
@@ -259,7 +261,7 @@ const styles = StyleSheet.create({
     elevation: 10,
     backgroundColor: AppColor.white,
     zIndex: 1000,
-    width: '85%',
+    width: "85%",
   },
   dropdownItem: {
     paddingVertical: 10,
@@ -269,7 +271,7 @@ const styles = StyleSheet.create({
   },
 
   noResultBox: {
-    alignItems: 'center',
+    alignItems: "center",
     padding: 12,
   },
 
@@ -288,25 +290,25 @@ const styles = StyleSheet.create({
   shimmerLabel: {
     height: 16,
     borderRadius: 4,
-    backgroundColor: '#E5E7EB',
-    width: '70%',
+    backgroundColor: "#E5E7EB",
+    width: "70%",
   },
   shimmerSub: {
     height: 12,
     borderRadius: 4,
-    backgroundColor: '#E5E7EB',
-    width: '50%',
+    backgroundColor: "#E5E7EB",
+    width: "50%",
   },
   shimmerBase: {
-    backgroundColor: '#E5E7EB',
-    overflow: 'hidden',
-    position: 'relative',
+    backgroundColor: "#E5E7EB",
+    overflow: "hidden",
+    position: "relative",
   },
   shimmerHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     bottom: 0,
     width: 100,
-    backgroundColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: "rgba(255,255,255,0.4)",
   },
 });
