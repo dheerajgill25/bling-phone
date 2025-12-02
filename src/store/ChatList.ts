@@ -68,8 +68,7 @@ const chatListSlice = createSlice({
       } else {
         state.chatListSlice.push(action.payload);
       }
-
-      // Optional: re-sort if needed
+ 
       state.chatListSlice.sort(
         (a, b) => getLatestTimestamp(b) - getLatestTimestamp(a)
       );

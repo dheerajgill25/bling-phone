@@ -16,13 +16,13 @@ import SignUp from "./AuthScreen/Signup";
 import CallHistoryScreen from "./CallHistory/index";
 import CallHistoryBling from "./CallHistory/blingHistory";
 import DrawerContent from "./DrawerContent";
-import Chat from "./Viber";
+import Chat from "./Chat";
 import CustomerContainer from "./customers/CustomerContainer";
 import NetworkInfo from "../components/NetInfo";
 import { AppFontFamily } from "../theme/AppFontFamily";
 import AppText from "../components/UI/AppText";
 import { AppColor } from "../theme/AppColor";
-import ChatSupport from "./Viber/ViberSupport";
+import ChatSupport from "./Chat/ChatSupport";
 import CallDetails from "./CallHistory/CallDetails";
 import CallDetailHeader from "../components/CallDetailHeader";
 import Forgot from "./AuthScreen/Forgot";
@@ -87,7 +87,7 @@ const DrawerContainer = () => {
       return;
     }
     if (emailIds.includes(user.email)) {
-      dispatch(setCountryCode("GB"));
+      dispatch(setCountryCode("PH"));
     } else {
       const code = getCountry();
       dispatch(setCountryCode(code));
@@ -161,14 +161,14 @@ const DrawerContainer = () => {
               } as DrawerNavigationOptions
             }
           />
-          {/* <Drawer.Screen
+          <Drawer.Screen
             name="App"
             component={Dialer}
             options={{
               headerShown: false,
               drawerItemStyle: { display: "none" },
             }}
-          /> */}
+          />
           <Drawer.Screen
             name="Call"
             component={ActiveCall}
@@ -204,6 +204,36 @@ const DrawerContainer = () => {
                 headerTitle: "Contacts",
               } as DrawerNavigationOptions
             }
+          />
+
+          <Drawer.Screen
+            name="ViberSupport"
+            component={Viber}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Messages</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <Image source={icons.messages} style={styles.icon} />
+                  ) as React.ReactNode,
+                headerTitle: "Viber",
+              } as DrawerNavigationOptions
+            }
+          />
+
+          <Drawer.Screen
+            name="ViberDetails"
+            component={ViberSupport}
+            options={{
+              header: (props) => <Header {...props} />,
+              title: undefined,
+              drawerItemStyle: { display: "none" },
+            }}
           />
           <Drawer.Screen
             name="Customers"
@@ -349,19 +379,21 @@ const DrawerContainer = () => {
           <Drawer.Screen
             name="ViberSupport"
             component={Viber}
-            options={{
-              ...commonScreenOptions,
-              header: (props: DrawerHeaderProps) => <Header {...props} />,
-              drawerLabel: () =>
-                (
-                  <AppText style={style.logoutText}>Viber Messages</AppText>
-                ) as React.ReactNode,
-              drawerIcon: () =>
-                (
-                  <Image source={icons.messages} style={styles.icon} />
-                ) as React.ReactNode,
-              headerTitle: "Viber Messages",
-            }}
+            options={
+              {
+                ...commonScreenOptions,
+                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                drawerLabel: () =>
+                  (
+                    <AppText style={style.logoutText}>Viber</AppText>
+                  ) as React.ReactNode,
+                drawerIcon: () =>
+                  (
+                    <Image source={icons.messages} style={styles.icon} />
+                  ) as React.ReactNode,
+                headerTitle: "Viber",
+              } as DrawerNavigationOptions
+            }
           />
 
           <Drawer.Screen
@@ -425,7 +457,7 @@ const StackNavigator = () => {
       return;
     }
     if (emailIds.includes(user.email)) {
-      dispatch(setCountryCode("GB"));
+      dispatch(setCountryCode("PH"));
     } else {
       const code = getCountry();
       dispatch(setCountryCode(code));

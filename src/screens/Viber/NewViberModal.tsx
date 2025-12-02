@@ -94,6 +94,7 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
       if (matchedProfile) {
         const profileId = matchedProfile.profileIds;
         onClose(profileId);
+        console.log("profileId", profileId);
         navigationRef.navigate("ViberSupport", { data: { profileId } });
         return;
       }
@@ -138,15 +139,13 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
     );
   }, [handlePress]);
   const handleSend = () => {
-    let _phone = `+${phoneNumber}`;
-    if (_phone && _phone.length >= 10 && message) {
-      auth.sendMessage(
-        _phone,
+    if (phoneNumber && phoneNumber.length >= 10 && message) {
+      auth.sendViberMessage(
         phoneBling,
+        phoneNumber,
         message,
         //@ts-ignore
         userData?.client?.id,
-        "",
         "",
         1,
         true,

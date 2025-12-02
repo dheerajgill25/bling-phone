@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import messaging, {
   FirebaseMessagingTypes,
 } from "@react-native-firebase/messaging";
-import inAppMessaging from "@react-native-firebase/in-app-messaging";
+import inAppMessaging from "@react-native-firebase/messaging";
 import { requestNotifications } from "react-native-permissions";
 import PushNotification from "react-native-push-notification";
 import { Platform } from "react-native";
@@ -34,13 +34,13 @@ export async function requestPermissionsAndRegisterToken() {
   }
 
   if (enabled) {
-    const token = await messaging().getToken(); 
+    const token = await messaging().getToken();
   }
 }
 
 const notificationHandler = async (
   remoteMessage: FirebaseMessagingTypes.RemoteMessage
-) => { 
+) => {
   PushNotification.localNotification({
     message: String(remoteMessage.notification?.body),
     title: String(remoteMessage.notification?.title),
@@ -50,8 +50,7 @@ const notificationHandler = async (
 };
 
 export const configureNotificationsInBackgroundHandler = () => {
-  messaging().setBackgroundMessageHandler(async (remoteMessage) => { 
-  });
+  messaging().setBackgroundMessageHandler(async (remoteMessage) => {});
 };
 
 const NotificationWatcher = (_props: NotificationWatcherProps) => {
@@ -74,7 +73,7 @@ const NotificationWatcher = (_props: NotificationWatcherProps) => {
         }
       });
 
-    inAppMessaging().setMessagesDisplaySuppressed(false);
+    // inAppMessaging().setMessagesDisplaySuppressed(false);
 
     return () => {
       unsubscribe();

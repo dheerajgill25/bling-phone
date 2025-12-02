@@ -22,9 +22,11 @@ export const AppColor = {
   blueTextLink: "#845DF4",
   black: "#000",
   Gainsboro: "#DEDEDE",
+  Magnolia: "#F6F4FF",
   // Newly Added Colors
   greenCall: "#00B65B",
   lightGrey: "#EAECF0",
+  cadetGrey: "#98A2B3",
   lightGray333: "#D3D3D3",
   grey333: "#333333",
   greyBorder: "#AEB3BB3D",
@@ -92,13 +94,13 @@ export const AppColor = {
   FlashWhite: "#f0f0f0",
   BrilliantAzure: "#2E90FA",
   gray888F9A: "#888F9A",
-
+  Independence:"#4A5966",
   // Translucent variants
   purpleTranslucent: "#7C54F71A",
   errorTranslucent: "#B423181A",
   successTranslucent: "#81C7711A",
   warningTranslucent: "#F790091A",
-
+  mediumPurple:"#9179EE",
   neutralGray: "#A1A1A1",
   orangeWarning: "#F79009",
   dangerDark: "#C14242",

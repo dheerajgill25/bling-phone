@@ -68,8 +68,7 @@ const viberListSlice = createSlice({
       } else {
         state.viberListSlice.push(action.payload);
       }
-
-      // Optional: re-sort if needed
+ 
       state.viberListSlice.sort(
         (a, b) => getLatestTimestamp(b) - getLatestTimestamp(a)
       );

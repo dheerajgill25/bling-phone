@@ -26,6 +26,7 @@ import { AppColor } from "./theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RNBootSplash from "react-native-bootsplash";
 import { initializeGlobalErrorHandler } from "./util/GlobalErrorHandler";
+import NotificationWatcher from "./components/NotificationWatcher";
 
 const deviceAPiLevel = Platform.Version;
 
@@ -75,6 +76,7 @@ const App = () => {
           <PaperProvider>
             <StackNavigator />
             <Toaster />
+            <NotificationWatcher />
             {/* <Busy /> */}
             <QueueDialog />
           </PaperProvider>

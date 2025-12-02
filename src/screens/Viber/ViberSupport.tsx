@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   View,
-  StyleSheet,
   TextInput,
   Image,
   SafeAreaView,
@@ -11,267 +10,104 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Linking,
   TouchableWithoutFeedback,
   Keyboard,
-  BackHandler,
+  Linking,
 } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
-import { auth } from "../../util/auth";
-import { useSelector } from "react-redux";
-import { State, appDispatch } from "../../store/app";
-import DocumentPicker from "react-native-document-picker";
 import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
+import EvilIcons from "react-native-vector-icons/EvilIcons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import * as ImagePicker from "react-native-image-picker";
-import RNFetchBlob from "rn-fetch-blob";
-import ChatHeader from "../../components/Header";
-import { showToast } from "../../store/toast";
-import { navigationRef } from "../../util/navigation";
-import { setPersonViberList, setViberHeaderData } from "../../store/ViberList";
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+import ViberChatHeader from "../../components/ViberChatHeader";
+import { useViberSupport } from "./hook/useViberSupport";
+import { styles } from "./hook/ViberSupport.styles";
+import AppButton from "../../components/UI/AppButton";
 
 const ViberSupport = ({ route }: any) => {
-  let { personViberList, totalRows } = useSelector(
-    (state: State) => state?.viberListSlice?.personViberData
-  );
-  console.log("personViberList", personViberList[0]);
+  const [showSecureModal, setShowSecureModal] = useState(false);
+  const {
+    personViberList,
+    isViberLoader,
+    viberHeaderData,
+    showEmojiPicker,
+    showImageModal,
+    showFileModal,
+    selectedImage,
+    chooseType,
+    file,
+    imageLoading,
+    loading,
+    text,
+    inputHeight,
+    flatListRef,
+    onEndReachedCalledDuringMomentum,
+    getFileType,
+    getMmsUrl,
+    shouldShowDateSeparator,
+    formatDateSeparator,
+    formatMessageTime,
+    pickDocument,
+    pickImage,
+    sendFile,
+    onEndReachedHandler,
+    handleMMSFile,
+    downloadFile,
+    handleEmojiToggle,
+    handleSendMessage,
+    handleImageModalClose,
+    setShowEmojiPicker,
+    setShowImageModal,
+    setShowFileModal,
+    setSelectImage,
+    setChooseType,
+    setText,
+    setInputHeight,
+    setImageLoading,
+  } = useViberSupport(route);
 
-  const isViberLoader = useSelector(
-    (state: State) => state?.viberListSlice?.isViberLoader
-  );
-  const phoneNumber = useSelector(
-    (state: State) => state.callHistory?.phoneNumber
-  );
-  const userData = useSelector((state: State) => state.appUser.userData);
-  const viberHeaderData = useSelector(
-    (state: State) => state.viberListSlice.viberHeaderData
-  );
-  let data = viberHeaderData;
-  const flatListRef = useRef<FlatList>(null);
-  const [currentPage, setCurrentPage] = useState(0);
-  const onEndReachedCalledDuringMomentum = useRef(true);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showImageModal, setShowImageModal] = useState(false);
-  const [showFileModal, setShowFileModal] = useState(false);
-  const [selectedImage, setSelectImage] = useState("");
-  const [chooseType, setChooseType] = useState(false);
-  const [file, setFile] = useState<any>(null);
-  const [imageLoading, setImageLoading] = useState(true);
-  const isFocus = useIsFocused();
-  const [loading, setLoading] = useState(false);
-  const [text, setText] = useState<any>("");
-  const [inputHeight, setInputHeight] = useState(40);
+  const renderMessageWithLinks = (message: string) => {
+    const urlPattern = /(https?:\/\/[^\s]+)/g;
+    const parts = message.split(urlPattern);
 
-  const navigation = useNavigation();
-
-  const getViberChats = () => {
-    if (data?.clientId && data.profileIds && data.id) {
-      auth.getViberChatDetails(data?.clientId, data?.profileIds, data?.id, 0);
-      setCurrentPage(0);
-    }
-  };
-
-  useEffect(() => {
-    getViberChats();
-    setShowImageModal(false);
-    setSelectImage("");
-    return () => {
-      appDispatch(
-        setPersonViberList({
-          personViberList: [],
-          totalRows: 0,
-          currentPage: 0,
-        })
+    return parts.map((part, index) => {
+      if (part.match(urlPattern)) {
+        return (
+          <AppText
+            key={index}
+            style={[styles.chatText, styles.linkText]}
+            onPress={() => Linking.openURL(part)}
+          >
+            {part}
+          </AppText>
+        );
+      }
+      return (
+        <AppText key={index} style={styles.chatText}>
+          {part}
+        </AppText>
       );
-      setShowImageModal(false);
-      setText("");
-      setSelectImage("");
-      Keyboard.dismiss();
-    };
-  }, [isFocus, data]);
-
-  useEffect(() => {
-    const backAction = () => {
-      const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
-
-      if (currentRoute === "ViberDetails") {
-        //@ts-ignore
-        navigation.navigate("ViberSupport");
-        return true;
-      }
-      return false;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      backAction
-    );
-
-    return () => backHandler.remove();
-  }, [navigation]);
-
-  useEffect(() => {
-    if (
-      personViberList &&
-      personViberList?.some((element) => element?.newMessage)
-    ) {
-      auth.doSeenMessage(data?.id);
-    }
-  }, [personViberList]);
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("blur", () => {
-      appDispatch(setViberHeaderData(null));
     });
-    return unsubscribe;
-  }, []);
-
-  const userName = data?.userId;
-  const pickDocument = async () => {
-    try {
-      setChooseType(false);
-      const result = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
-      });
-      let document: any = {
-        uri: result[0].uri,
-        type: result[0].type,
-        name: result[0].name,
-        size: result[0].size,
-      };
-
-      if (document?.size > MAX_FILE_SIZE) {
-        appDispatch(
-          showToast({
-            message:
-              "File size exceeds the 5 MB limit. Please choose a smaller file.",
-            visible: true,
-          })
-        );
-
-        return;
-      }
-
-      if (document) {
-        setFile(document);
-        setShowFileModal(true);
-      }
-    } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        // User cancelled the document picker
-      } else {
-        throw err;
-      }
-    }
   };
-  const pickImage = async () => {
-    setChooseType(false);
-    const result = await ImagePicker.launchImageLibrary({
-      mediaType: "photo",
-      includeBase64: false,
-    });
-    if (result && result.assets && result.assets.length > 0) {
-      let document: any = {
-        uri: result.assets[0].uri,
-        type: result.assets[0].type,
-        name: result.assets[0].fileName,
-        size: result.assets[0].fileSize,
-      };
-
-      if (document?.size > MAX_FILE_SIZE) {
-        appDispatch(
-          showToast({
-            message:
-              "File size exceeds the 5 MB limit. Please choose a smaller file.",
-            visible: true,
-          })
-        );
-        return;
-      }
-
-      if (document) {
-        setFile(document);
-        setShowFileModal(true);
-      }
-    }
-  };
-  const sendFile = () => {
-    setLoading(true);
-    auth.sendFile(
-      data?.profileIds,
-      userData?.phoneNumber,
-      file,
-      data?.clientId,
-      userName,
-      data?.id,
-      currentPage,
-      (success) => {
-        if (success) {
-          setTimeout(() => {
-            setLoading(false);
-          }, 1500);
-        } else {
-          setLoading(false);
-        }
-      }
-    );
-    setFile(null);
-    setShowFileModal(false);
-  };
-  const onEndReachedHandler = ({}) => {
-    if (!onEndReachedCalledDuringMomentum.current) {
-      //@ts-ignore
-      if (currentPage < totalRows) {
-        let cPage = currentPage + 1;
-        setCurrentPage((prev) => prev + 1);
-        auth.getChatDetails(data?.clientId, data?.profileIds, data?.id, cPage);
-        onEndReachedCalledDuringMomentum.current = true;
-      }
-    }
-  };
-
-  function getFileExtension(filename: string): string | null {
-    const lastDotIndex = filename.lastIndexOf(".");
-    if (lastDotIndex === -1) {
-      return null; // No extension found
-    }
-
-    const extension = filename.slice(lastDotIndex + 1);
-    return extension.toLowerCase();
-  }
-  function isPDF(filename: string): boolean {
-    const extension = getFileExtension(filename);
-    return extension === "pdf";
-  }
-
-  const downloadFile = async (url: string, fileName: string) => {
-    try {
-      setImageLoading(true);
-      const dirs = RNFetchBlob.fs.dirs;
-      const path = Platform.OS === "ios" ? dirs.DocumentDir : dirs.DownloadDir;
-      const filePath = `${path}/${fileName}`;
-
-      const response = await RNFetchBlob.config({
-        fileCache: true,
-        addAndroidDownloads: {
-          useDownloadManager: true,
-          notification: true,
-          path: filePath,
-          description: "Downloading file",
-        },
-      }).fetch("GET", url);
-      setShowImageModal(false);
-      setSelectImage("");
-    } catch (error) {
-      setImageLoading(true);
-      console.error("Error downloading file:", error);
-    }
-  };
-
+  const renderSecureBanner = () => (
+    <TouchableOpacity
+      onPress={() => setShowSecureModal(true)}
+      style={styles.secureBanner}
+    >
+      <EvilIcons
+        name="lock"
+        size={20}
+        color="#65676B"
+        style={styles.lockIcon}
+      />
+      <AppText style={styles.secureBannerText}>
+        This business uses a secure service from Meta to manage this chat. Tap
+        to learn more.
+      </AppText>
+    </TouchableOpacity>
+  );
   const renderFooter = () => {
     if (!isViberLoader) return null;
     return (
@@ -279,6 +115,11 @@ const ViberSupport = ({ route }: any) => {
         <ActivityIndicator size={"small"} />
       </View>
     );
+  };
+
+  const isPDF = (filename: string): boolean => {
+    const extension = filename.split(".").pop()?.toLowerCase();
+    return extension === "pdf";
   };
   return (
     <>
@@ -288,9 +129,21 @@ const ViberSupport = ({ route }: any) => {
         style={{ flex: 1 }}
       >
         <SafeAreaView style={[styles.container]}>
-          <ChatHeader />
+          <ViberChatHeader />
+          {/* <View style={styles.secureBanner}>
+            <EvilIcons
+              name="lock"
+              size={20}
+              color="#65676B"
+              style={styles.lockIcon}
+            />
+            <AppText style={styles.secureBannerText}>
+              This business uses a secure service from Meta to manage this chat.
+              Tap to learn more.
+            </AppText>
+          </View> */}
           <FlatList
-            inverted={true}
+            // inverted={true}
             bounces={false}
             scrollEventThrottle={16}
             onEndReachedThreshold={0.2}
@@ -305,142 +158,88 @@ const ViberSupport = ({ route }: any) => {
               setChooseType(false);
             }}
             renderItem={({ item, index }) => {
+              const previousItem = personViberList[index - 1];
+              const showDateSeparator = shouldShowDateSeparator(
+                item,
+                previousItem
+              );
+              const mmsUrl = getMmsUrl(item?.message);
+              const fileType = getFileType(mmsUrl);
+
               return (
                 <>
-                  {data && data?.username == "WEB CHAT" && index < 1 && (
-                    <AppText style={styles.text}>
-                      New web chat request to know more about the company
-                    </AppText>
+                  {showDateSeparator && (
+                    <View style={styles.dateSeparator}>
+                      <AppText style={styles.dateSeparatorText}>
+                        {formatDateSeparator(item.createdDate)}
+                      </AppText>
+                    </View>
                   )}
-                  {item?.status === "incoming" ? (
+                  {item?.status === "incoming_MMS" ? (
                     <View style={styles.chatLeftWrap}>
                       <View
-                        style={[
-                          styles.chatTextLeftWrap,
-                          data && data?.username == "WEB CHAT" && styles.blueBg,
-                        ]}
+                        style={[styles.chatTextLeftWrap, styles.mmsContainer]}
                       >
-                        {item?.textType === "SMS" && (
-                          <React.Fragment>
-                            {data?.username == "WEB CHAT" ? (
-                              <AppText style={styles.whiteColor}>
-                                {item?.message}
-                              </AppText>
-                            ) : (
-                              <AppText style={styles.chatText}>
-                                {item?.message}
-                              </AppText>
-                            )}
-                          </React.Fragment>
-                        )}
-                        {item?.textType === "MMS" && (
-                          <React.Fragment>
-                            <TouchableOpacity
-                              onPress={() => {
-                                setImageLoading(true);
-                                setSelectImage(
-                                  item?.message?.split("|")[1]?.trim()
-                                );
-                                setShowImageModal(true);
-                              }}
-                            >
-                              {!isPDF(item?.message?.split("|")[1]?.trim()) ? (
-                                <Image
-                                  source={{
-                                    uri: item?.message?.split("|")[1]?.trim(),
-                                  }}
-                                  style={{ height: 100, width: 100 }}
-                                />
-                              ) : (
-                                <AppText style={styles.view}>
-                                  View{" "}
-                                  {!isPDF(item?.message?.split("|")[1]?.trim())
-                                    ? "Image"
-                                    : "Document"}
-                                </AppText>
-                              )}
-                            </TouchableOpacity>
-                          </React.Fragment>
-                        )}
-                      </View>
+                        <TouchableOpacity
+                          onPress={() => handleMMSFile(mmsUrl)}
+                          style={styles.mmsFileButton}
+                        >
+                          <View style={styles.mmsFileIconContainer}>
+                            <Icon
+                              name="document-attach"
+                              size={24}
+                              color={AppColor.primary}
+                            />
+                          </View>
+                          <AppText style={styles.mmsFileButtonText}>
+                            MMS File
+                          </AppText>
+                          <Icon
+                            name="download-outline"
+                            size={18}
+                            color={AppColor.Independence}
+                            style={styles.downloadIcon}
+                          />
+                        </TouchableOpacity>
 
-                      <AppText style={styles.timeText}>
-                        {`${new Date(item?.createdDate).toLocaleString(
-                          "en-US",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            hour: "numeric",
-                            minute: "numeric",
-                            hour12: true,
-                          }
-                        )}`}
-                      </AppText>
+                        <AppText style={styles.timeText}>
+                          {formatMessageTime(item?.createdDate)}
+                        </AppText>
+                      </View>
+                    </View>
+                  ) : item?.status === "incoming" ? (
+                    <View style={styles.chatLeftWrap}>
+                      <View style={[styles.chatTextLeftWrap]}>
+                        <AppText style={styles.chatText}>
+                          {renderMessageWithLinks(item?.message)}
+                        </AppText>
+
+                        <AppText style={styles.timeText}>
+                          {formatMessageTime(item?.createdDate)}
+                        </AppText>
+                      </View>
                     </View>
                   ) : (
                     <>
                       <View style={styles.chatRightWrap}>
                         <View style={[styles.chatTextWrap]}>
-                          {item?.textType === "SMS" && (
-                            <AppText style={styles.chatRightText}>
-                              {item?.message}
+                          <AppText style={styles.chatRightText}>
+                            {renderMessageWithLinks(item?.message)}
+                          </AppText>
+
+                          <View style={styles.timeContainer}>
+                            {/* <View style={styles.checkMarks}>
+                              <Icon
+                                name="checkmark-done"
+                                size={12}
+                                color={AppColor.primary}
+                              />
+                            </View> */}
+                            <AppText style={styles.timeText}>
+                              {formatMessageTime(item?.createdDate)}
                             </AppText>
-                          )}
-                          {item?.textType === "MMS" && (
-                            <>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  if (
-                                    isPDF(item?.message?.split("|")[1]?.trim())
-                                  )
-                                    Linking.openURL(
-                                      item?.message?.split("|")[1]?.trim()
-                                    );
-                                  setImageLoading(true);
-                                  setSelectImage(
-                                    item?.message?.split("|")[1]?.trim()
-                                  );
-                                  setShowImageModal(true);
-
-                                  // setShowImageModal(true);
-                                }}
-                              >
-                                {!isPDF(
-                                  item?.message?.split("|")[1]?.trim()
-                                ) ? (
-                                  <Image
-                                    source={{
-                                      uri: item?.message?.split("|")[1]?.trim(),
-                                    }}
-                                    style={{ height: 100, width: 100 }}
-                                  />
-                                ) : (
-                                  <AppText style={styles.view}>
-                                    View{" "}
-                                    {!isPDF(
-                                      item?.message?.split("|")[1]?.trim()
-                                    )
-                                      ? "Image"
-                                      : "Document"}
-                                  </AppText>
-                                )}
-                              </TouchableOpacity>
-                            </>
-                          )}
+                          </View>
                         </View>
-
-                        <AppText style={styles.timeText}>
-                          {`${new Date(item?.createdDate).toLocaleString(
-                            "en-US",
-                            {
-                              day: "numeric",
-                              month: "short",
-                              hour: "numeric",
-                              minute: "numeric",
-                              hour12: true,
-                            }
-                          )}`}
-                        </AppText>
                       </View>
                     </>
                   )}
@@ -453,6 +252,7 @@ const ViberSupport = ({ route }: any) => {
             onEndReached={onEndReachedHandler}
             ListFooterComponent={renderFooter}
             ListFooterComponentStyle={{ marginTop: 20 }}
+            ListHeaderComponent={renderSecureBanner}
           />
           {loading && <ActivityIndicator size={20} color={AppColor.primary} />}
         </SafeAreaView>
@@ -468,8 +268,8 @@ const ViberSupport = ({ route }: any) => {
         )}
         <TouchableWithoutFeedback onPress={() => setChooseType(false)}>
           <View style={styles.inputContainer}>
-            <View style={styles.leftWrap}>
-              <TouchableOpacity
+            <View style={styles.textInput}>
+              {/* <TouchableOpacity
                 style={{ position: "relative" }}
                 onPress={() => {
                   setShowEmojiPicker(false);
@@ -478,25 +278,16 @@ const ViberSupport = ({ route }: any) => {
                 }}
               >
                 <Icon name="attach-sharp" size={26} color={"gray"} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  setShowEmojiPicker(!showEmojiPicker);
-                  setChooseType(false);
-                  Keyboard.dismiss();
-                }}
-              >
+              </TouchableOpacity> */}
+              <TouchableOpacity onPress={handleEmojiToggle}>
                 <MaterialIcons
                   name="insert-emoticon"
-                  size={26}
+                  size={18}
                   color={"gray"}
                 />
               </TouchableOpacity>
-            </View>
-
-            <View style={styles.textInput}>
               <TextInput
-                placeholder="Type a message"
+                placeholder="Write A Message..."
                 style={[
                   styles.textInputinner,
                   {
@@ -507,9 +298,7 @@ const ViberSupport = ({ route }: any) => {
                   },
                 ]}
                 placeholderTextColor={AppColor.textSecondary}
-                onChangeText={(text: any) => {
-                  setText(text);
-                }}
+                onChangeText={setText}
                 value={text}
                 multiline={true}
                 onFocus={() => {
@@ -517,35 +306,14 @@ const ViberSupport = ({ route }: any) => {
                   setChooseType(false);
                 }}
                 onContentSizeChange={(e) => {
-                  const {
-                    nativeEvent: {
-                      contentSize: { height },
-                    },
-                  } = e;
+                  const { height } = e.nativeEvent.contentSize;
                   setInputHeight(height);
                 }}
               />
             </View>
             <TouchableOpacity
               style={styles.sendBtn}
-              onPress={() => {
-                if (text) {
-                  auth.sendMessage(
-                    data?.profileIds,
-                    phoneNumber,
-                    text,
-                    data?.clientId,
-                    userName,
-                    data?.id,
-                    currentPage,
-                    false,
-                    () => {
-                      getViberChats();
-                    }
-                  );
-                  setText("");
-                }
-              }}
+              onPress={handleSendMessage}
             >
               <Icon
                 name="send-outline"
@@ -565,13 +333,62 @@ const ViberSupport = ({ route }: any) => {
             shouldInclude={(e) => true}
           />
         )}
+        <Modal
+          visible={showSecureModal}
+          onDismiss={() => setShowSecureModal(false)}
+          style={styles.bottomModal}
+        >
+          <View style={styles.modalOverlay}>
+            <TouchableOpacity
+              style={styles.modalBackdrop}
+              onPress={() => setShowSecureModal(false)}
+              activeOpacity={1}
+            />
+            <View style={styles.secureModalContent}>
+              <View style={styles.modalHandle} />
+              <View style={styles.modalHeader}>
+                <AppText style={styles.modalTitle}>Secure Messaging</AppText>
+                <TouchableOpacity onPress={() => setShowSecureModal(false)}>
+                  <Icon name="close" size={24} color={AppColor.Charcoal} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.modalBody}>
+                <EvilIcons
+                  name="lock"
+                  size={48}
+                  color={AppColor.primary}
+                  style={styles.modalIcon}
+                />
+                <AppText style={styles.modalSubtitle}>
+                  End-to-end encrypted
+                </AppText>
+                <AppText style={styles.modalDescription}>
+                  Your messages are secured with end-to-end encryption. This
+                  means your messages are private and can only be read by you
+                  and the recipient.
+                </AppText>
+                <AppText style={styles.modalDescription}>
+                  Meta provides the secure messaging service for this business
+                  chat.
+                </AppText>
+
+                <AppButton
+                  label="Learn More"
+                  variant="fill"
+                  onPress={() =>
+                    Linking.openURL(
+                      "https://www.facebook.com/help/1066703040467708"
+                    )
+                  }
+                />
+              </View>
+            </View>
+          </View>
+        </Modal>
       </KeyboardAvoidingView>
       <Modal
         visible={showImageModal}
-        onDismiss={() => {
-          setShowImageModal(false);
-          setImageLoading(true);
-        }}
+        onDismiss={handleImageModalClose}
         contentContainerStyle={{
           backgroundColor: AppColor.white,
           padding: 20,
@@ -588,10 +405,7 @@ const ViberSupport = ({ route }: any) => {
             top: 0,
             paddingVertical: 10,
           }}
-          onPress={() => {
-            setShowImageModal(false);
-            setImageLoading(true);
-          }}
+          onPress={handleImageModalClose}
         >
           <Icon
             name="close-circle-outline"
@@ -609,9 +423,7 @@ const ViberSupport = ({ route }: any) => {
             resizeMode: "cover",
             position: "relative",
           }}
-          onLoadEnd={() => {
-            setImageLoading(false);
-          }}
+          onLoadEnd={() => setImageLoading(false)}
         />
         {imageLoading && (
           <View style={styles.imageLoading}>
@@ -686,231 +498,3 @@ const ViberSupport = ({ route }: any) => {
 };
 
 export default ViberSupport;
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 15,
-    backgroundColor: AppColor.white,
-  },
-  column: {
-    flex: 1,
-    paddingVertical: 10,
-  },
-  dateWrap: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: 14,
-  },
-  chatLeftWrap: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    marginTop: 20,
-    marginHorizontal: 10,
-  },
-  timeText: {
-    color: AppColor.gray500,
-    fontSize: 12,
-    marginTop: 3,
-  },
-  chatRightWrap: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    marginTop: 20,
-    marginHorizontal: 10,
-  },
-
-  image: {
-    width: 26,
-    height: 27,
-    marginRight: 10,
-  },
-  gallery: {
-    width: 20,
-    height: 25,
-    marginRight: 10,
-  },
-  chatTextLeftWrap: {
-    backgroundColor: AppColor.gray100,
-    borderTopLeftRadius: 33.11,
-    borderTopRightRadius: 33.11,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 33.11,
-    maxWidth: 300,
-    padding: 17,
-  },
-  chatTextWrap: {
-    backgroundColor: AppColor.primary,
-    borderTopLeftRadius: 33.11,
-    borderTopRightRadius: 33.11,
-    borderBottomLeftRadius: 33.11,
-    borderBottomRightRadius: 0,
-    maxWidth: 300,
-    padding: 17,
-  },
-
-  chatText: {
-    color: AppColor.black,
-    fontSize: 15,
-    fontWeight: "400",
-    lineHeight: 26,
-  },
-  chatRightText: {
-    color: AppColor.white,
-    fontSize: 15,
-    fontWeight: "400",
-    lineHeight: 26,
-  },
-  dateText: {
-    color: AppColor.gray500,
-    fontSize: 14,
-    fontWeight: "400",
-  },
-  mainContent: {},
-  inputContainer: {
-    backgroundColor: AppColor.white,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(223, 223, 223, 0.87)",
-    paddingRight: 24,
-    paddingVertical: 20,
-  },
-  textInput: {
-    backgroundColor: "transparent",
-    color: AppColor.grayExtraLight,
-    borderWidth: 3,
-    borderColor: AppColor.grayExtraLight,
-    paddingHorizontal: 16,
-    paddingVertical: Platform.OS == "ios" ? 8 : 0,
-    borderRadius: 8,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flex: 1,
-    position: "relative",
-    overflow: "hidden",
-    zIndex: 99999,
-  },
-  sendBtn: {
-    backgroundColor: AppColor.primary,
-    padding: 10,
-    borderRadius: 8,
-    marginLeft: 5,
-  },
-  textInputinner: {
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    borderColor: "transparent",
-    color: "black",
-    paddingVertical: 0,
-    flex: 1,
-  },
-  sendImage: {
-    height: 24,
-    width: 24,
-    resizeMode: "cover",
-  },
-  leftWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 15,
-  },
-  absoluteBox: {
-    position: "absolute",
-    bottom: 60,
-    left: 20,
-    backgroundColor: AppColor.darkPurple,
-    zIndex: 999999,
-    elevation: 11,
-    padding: 10,
-    width: 240,
-    shadowColor: AppColor.black,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },
-  button: {
-    padding: 10,
-    marginHorizontal: 5,
-  },
-  buttonText: {
-    color: AppColor.white,
-  },
-  sendButton: {
-    marginTop: 20,
-    alignSelf: "center",
-    backgroundColor: AppColor.purple30,
-    padding: 10,
-    elevation: 5,
-    borderRadius: 50,
-  },
-  downloadWrap: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  downloadButton: {
-    backgroundColor: AppColor.white,
-    height: 60,
-    width: 60,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 10,
-  },
-  view: {
-    color: AppColor.white,
-    textDecorationLine: "underline",
-  },
-  imageView: {
-    color: AppColor.black,
-    textDecorationLine: "underline",
-  },
-  imageLoading: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    opacity: 0.7,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  blueBg: {
-    backgroundColor: AppColor.darkIndigo,
-  },
-  whiteColor: {
-    fontSize: 15,
-    fontWeight: "400",
-    lineHeight: 26,
-    color: AppColor.white,
-  },
-  text: {
-    color: "black",
-    borderWidth: 1,
-    borderColor: AppColor.lightBorder,
-    borderRadius: 8,
-    textAlign: "center",
-    fontSize: 14,
-    marginBottom: 8,
-    textAlignVertical: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-});

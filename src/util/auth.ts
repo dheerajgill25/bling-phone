@@ -415,6 +415,8 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
+      console.log("res chat",res);
+      
       const data: any = await res.json();
       if (!data) {
         throw new Error("Request Failed");
@@ -491,6 +493,7 @@ export function initializeAuth() {
         `${defaultUrl}/social/fb/list/chatDetails?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
       );
 
+      console.log("res viber",res);
       const data: any = await res.json();
 
       if (!data) throw new Error("Request Failed");
@@ -537,15 +540,17 @@ export function initializeAuth() {
     try {
       const payload = {
         clientId: Number(clientId),
-        recipientNumber: receiver,
+        recipientNumber: receiver,  
         message: message,
       };
+    console.log("payload",payload);
 
       const response = await fetch(`${defaultUrl}/api/viber/sendMessage/v2`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+        console.log("send viber",response);
 
       const res = await response.json();
 
@@ -581,6 +586,7 @@ export function initializeAuth() {
       });
     }
   };
+
   const getViberAccount = async (clientId: string) => {
     try {
       const res = await fetch(
@@ -728,7 +734,8 @@ export function initializeAuth() {
     if (!userId) {
       userId = _userData?.userId;
     }
-    const _playerId = await AsyncStorage.getItem("firebaseToken");
+    const _playerId = await AsyncStorage.getItem("firebaseToken"); 
+    
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player/v2`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
@@ -737,7 +744,8 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("agentId", _userData?.agentId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`); 
+    
     fetch(urlWithParams, {
       method: "POST",
       headers: {

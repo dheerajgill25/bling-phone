@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -10,20 +10,39 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { setViberHeaderData } from "../../store/ViberList";
 
 const ViberCompoment = ({ data, isAlready, selected }: any) => {
+  const [isPressed, setIsPressed] = useState(false);
   const getInitials = (name: string) => {
     const nameParts = name.split(" ");
     const firstNameInitial = nameParts[0]?.[0] || "";
     const lastNameInitial = nameParts[1]?.[0] || "";
     return `${firstNameInitial}${lastNameInitial}`.toUpperCase();
   };
+  const formatMessageTime = (dateString: string) => {
+    const messageDate = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
 
-  const messageTime = new Date(data?.messageTime).toLocaleString("en-US", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "numeric",
-    hour12: true,
-  });
+    // If today - show only time
+    if (messageDate.toDateString() === today.toDateString()) {
+      return messageDate.toLocaleString("en-US", {
+        hour: "numeric",
+        minute: "numeric",
+        hour12: true,
+      });
+    }
+    // If yesterday - show "Yesterday"
+    else if (messageDate.toDateString() === yesterday.toDateString()) {
+      return `Yesterday`;
+    }
+    // If before yesterday - show date
+    else {
+      const month = String(messageDate.getMonth() + 1).padStart(2, "0");
+      const day = String(messageDate.getDate()).padStart(2, "0");
+      const year = messageDate.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+  };
 
   // Animated value for border
   const borderColor = useRef(new Animated.Value(0)).current;
@@ -57,9 +76,21 @@ const ViberCompoment = ({ data, isAlready, selected }: any) => {
     //@ts-ignore
     navigationRef.current?.navigate("ViberDetails");
   };
+  const handlePressIn = () => {
+    setIsPressed(true);
+  };
+
+  const handlePressOut = () => {
+    setIsPressed(false);
+  };
   return (
-    <TouchableOpacity onPress={handleViberPress}>
-      <View style={styles.row}>
+    <TouchableOpacity
+      onPress={handleViberPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      activeOpacity={0.7}
+    >
+      <View style={[styles.row, isPressed && styles.pressedRow]}>
         <Animated.View
           style={[
             styles.userThumbnail,
@@ -99,7 +130,9 @@ const ViberCompoment = ({ data, isAlready, selected }: any) => {
           </AppText>
         </View>
         <View style={styles.message_details}>
-          <AppText style={styles.time}>{messageTime}</AppText>
+          <AppText style={styles.time}>
+            {formatMessageTime(data?.messageTime)}
+          </AppText>
           {data?.newMsgCount > 0 && data?.seen === false && (
             <AppText style={styles.round}>{data?.newMsgCount}</AppText>
           )}
@@ -116,11 +149,15 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: 15,
+    paddingTop: 13,
+    paddingBottom: 12,
+    paddingHorizontal: 10,
     backgroundColor: AppColor.white,
-    borderTopWidth: 1,
-    borderTopColor: AppColor.lightGrayBorder,
-    alignItems: "flex-start",
+    borderRadius: 10,
+    alignItems: "center",
+  },
+  pressedRow: {
+    backgroundColor: AppColor.Magnolia,
   },
   userThumbnail: {
     backgroundColor: AppColor.lightSilver,
@@ -144,38 +181,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   numberText: {
-    color: AppColor.darkJungleGreen,
-    fontSize: 18,
-    fontFamily: AppFontFamily.INTER_SEMI_BOLD,
+    color: AppColor.Charcoal,
+    fontSize: 14,
+    fontFamily: AppFontFamily.INTER_REGULAR,
+    lineHeight: 17,
     marginBottom: 5,
   },
   message_details: {
     flexDirection: "column",
     alignItems: "flex-end",
     maxWidth: 130,
+    height: "100%",
   },
   messageText: {
-    fontSize: 14,
+    fontSize: 12,
     overflow: "hidden",
-    color: AppColor.slate700,
+    fontFamily: AppFontFamily.INTER_REGULAR,
+    color: AppColor.Charcoal,
   },
   time: {
     fontSize: 12,
     marginBottom: 2,
-    color: AppColor.slate700,
+    color: AppColor.cadetGrey,
+    lineHeight: 14,
+    fontFamily: AppFontFamily.INTER_MEDIUM,
   },
   round: {
     backgroundColor: AppColor.primary,
     borderRadius: 26 / 2,
     color: AppColor.white,
-    paddingHorizontal: 5,
-    paddingVertical: 5,
-    width: 26,
-    height: 26,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+    width: 20,
+    height: 20,
     textAlign: "center",
-    fontSize: 10,
+    fontSize: 8,
     overflow: "hidden",
-    marginTop: 5,
+    marginTop: 3,
   },
   bubbleIcon: {
     position: "absolute",

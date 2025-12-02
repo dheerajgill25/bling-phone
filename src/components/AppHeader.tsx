@@ -125,9 +125,11 @@ const AppHeader = (props: DrawerHeaderProps | NativeStackHeaderProps) => {
   const drawerRoutes = useMemo(
     () => [
       "ChatDetails",
+      "ViberDetails",
       "Call History",
       "Contacts",
       "ChatSupport",
+      "ViberSupport",
       "Customers",
       "App",
       "TicketList",

@@ -181,7 +181,7 @@ const EditCallInfo: React.FC = () => {
     clientId: initialData.clientId || "",
     toNumber: initialData.toNumber || "",
     callType: initialData.cancelled
-      ? "cancelled call"
+      ? "cancelled_call"
       : initialData.callType || CALL_TYPES.OUTBOUND || "",
     operatorName: initialData.operatorName || "",
     recordUrl: initialData.recordUrl || "",
@@ -217,7 +217,7 @@ const EditCallInfo: React.FC = () => {
   const isOutbound =
     formData.callType === "OUTBOUND" || formData.callType === "outgoing_call";
   const isCancelled =
-    initialData?.cancelled || formData.callType === "cancelled call";
+    initialData?.cancelled || formData.callType === "cancelled_call";
   const searchBoxRef = useRef();
 
   // CRM Cache implementation
@@ -556,7 +556,7 @@ const EditCallInfo: React.FC = () => {
     const isIncoming = formData.callType === "incoming_call";
     const isOutgoing =
       formData.callType === "outgoing_call" || formData.callType === "OUTBOUND";
-    const isCancelledCall = formData.callType === "cancelled call";
+    const isCancelledCall = formData.callType === "cancelled_call";
     const iconSource = isIncoming
       ? require("../../../assets/icons/incomingCallIcon.png")
       : isOutgoing
@@ -859,8 +859,7 @@ const EditCallInfo: React.FC = () => {
             </View>
           </View>
 
-          {!isMissed ||
-            (!isCancelled && (
+          {!isMissed && !isCancelled && (
               <>
                 {crmDetails?.crmNotes == null ? (
                   <View style={styles.notesLoadingContainer}>
@@ -949,7 +948,7 @@ const EditCallInfo: React.FC = () => {
                   </View>
                 )}
               </>
-            ))}
+            )}
 
           {hasExistingRecording && (
             <View style={styles.uploadSection}>
@@ -1640,7 +1639,7 @@ const styles = StyleSheet.create({
   // Notes container
   notesContainer: {
     marginVertical: 16,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
   },
 
   notesHeader: {

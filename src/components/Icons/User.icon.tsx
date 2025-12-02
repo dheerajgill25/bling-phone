@@ -2,7 +2,7 @@ import React from "react";
 import Svg, { Path } from "react-native-svg";
 import { AppColor } from "../../theme/AppColor";
 
-const UserIcon = ({size}:{size:number}) => {
+const UserIcon = ({ size }: { size: number }) => {
   return (
     <Svg width={size || 70} height={size || 70} viewBox="0 0 18 18">
       <Path

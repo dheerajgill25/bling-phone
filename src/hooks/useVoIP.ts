@@ -264,6 +264,7 @@ const useVoIP = () => {
     foreground: boolean
   ) => {
     const data = remoteMessage?.data;
+
     const _user = await AsyncStorage.getItem("loggedInUser");
     // const userData = _user ? JSON.parse(_user) : null;
     const _uuid = generateUUID();
@@ -324,6 +325,25 @@ const useVoIP = () => {
         RNCallKeep.endAllCalls();
       } else if (data && data?.name === "TEXT_MESSAGE") {
         handleTextMessage(data, foreground);
+      } else if (data && data?.name === "VIBER_MESSAGE") {
+        // Refresh Viber chat list when Viber notification received
+        if (userData?.client?.id && foreground) {
+          auth.getViberChat(String(userData.client.id));
+        }
+        // Show toast for Viber message
+        appDispatch(
+          showToast({
+            visible: currentRouteName?.name !== "ViberSupport",
+            message:
+              data.message ||
+              remoteMessage?.notification.body ||
+              "New Viber Message",
+            avatar: "",
+            senderName: data.userId || data.customerNumber || "Viber",
+            unreadCount: parseInt(data.newMsgCount || "1"),
+            data,
+          })
+        );
       } else if (data?.type === "pullback") {
         handlePullback(data);
       } else if (callType?.includes("person")) {

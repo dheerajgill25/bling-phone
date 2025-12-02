@@ -63,6 +63,7 @@ class SocketService {
         this.subscribeToChats(clientId);
         resolve();
       });
+// console.log("this.socket",JSON.stringify(this));
 
       this.socket.on("connect_error", (err: any) => {
         // console.error("❌ Connection error", err);
