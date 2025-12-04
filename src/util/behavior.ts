@@ -15,9 +15,9 @@ function capitalize(str: string): string {
 }
 export function capitalizeWords(str: string): string {
   return str
-    .split(" ")
+    ?.split(" ")
     .map((word) => capitalize(word))
-    .join(" ");
+    ?.join(" ");
 }
 
 export function generateUUID(): string {

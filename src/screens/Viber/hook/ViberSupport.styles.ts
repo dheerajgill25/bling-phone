@@ -295,12 +295,12 @@ export const styles = StyleSheet.create({
   mmsFileButton: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 12,
+    // padding: 12,
     backgroundColor: AppColor.white,
     borderRadius: 8,
     marginBottom: 8,
-    borderWidth: 1,
-    borderColor: AppColor.inputBorder,
+    // borderWidth: 1,
+    // borderColor: AppColor.inputBorder,
   },
   mmsFileIconContainer: {
     width: 40,

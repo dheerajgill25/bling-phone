@@ -48,7 +48,7 @@ export const loginAndRegister = createTypedAsyncThunk<
   loginAndRegisterActionTypes.prefix,
   async (params, { dispatch, rejectWithValue }) => {
     dispatch(clearOriginalUserData());
-    const loginActionResult = await dispatch(login(params)); 
+    const loginActionResult = await dispatch(login(params));
     if (login.rejected.match(loginActionResult)) {
       await dispatch(logout());
       return rejectWithValue({ reason: "LOGIN_REJECTED" });
@@ -70,7 +70,7 @@ export const loginAndRegister = createTypedAsyncThunk<
 
     if (login.fulfilled.match(loginActionResult)) {
       const userData = loginActionResult.payload;
-      if (userData) { 
+      if (userData) {
         try {
           await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
           UserRepo.fetchUserData();
@@ -130,7 +130,7 @@ export const signupAndRegister = createTypedAsyncThunk<
     }
     if (signup.fulfilled.match(signupActionResult)) {
       const userData = signupActionResult.payload;
-      if (userData) { 
+      if (userData) {
         await AsyncStorage.setItem("loggedInUser", JSON.stringify(userData));
       }
     }

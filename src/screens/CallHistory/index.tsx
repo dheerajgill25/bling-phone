@@ -130,7 +130,16 @@ const CallHistory: React.FC = () => {
         </View>
       );
     }
-    return;
+    // if (filteredData.length === 0 && searchQuery.trim() === "") {
+    return (
+      <View style={{ alignItems: "center", marginTop: 40 }}>
+        <Text style={{ color: AppColor.gray400, fontSize: 16 }}>
+          No records found.
+        </Text>
+      </View>
+    );
+    // }
+    // return;
   };
 
   return (

@@ -24,6 +24,7 @@ import AppTextInput from "../../components/UI/AppTextInput";
 import FeatherIcon from "react-native-vector-icons/Feather";
 import { setViberHeaderData } from "../../store/ViberList";
 import { navigationRef } from "../../util/navigation";
+import AppButton from "../../components/UI/AppButton";
 
 const Viber = () => {
   const user = useSelector((state: State) => state.user);
@@ -69,7 +70,9 @@ const Viber = () => {
           console.log("isConnected", isConnected);
           setIsViberConnected(isConnected);
 
-          if (!isConnected) {
+          if (isConnected) {
+            setShowViberModal(false);
+          } else {
             setShowViberModal(true);
           }
         } catch (error) {
@@ -108,7 +111,7 @@ const Viber = () => {
   }, [messageModal]);
 
   const filteredViberList = useMemo(() => {
-    if (searchQuery.length > 2) {
+    if (searchQuery.length > 0) {
       return viberList?.filter(
         (viber: any) =>
           viber?.profileIds
@@ -171,8 +174,16 @@ const Viber = () => {
     }
   };
   const handleModalClose = () => {
-    setShowModal(false);
-    navigationRef.goBack();
+    setShowViberModal(false);
+    if (navigationRef.canGoBack()) {
+      navigationRef.goBack();
+    } else {
+      // @ts-ignore
+      navigationRef.current?.navigate("Call History");
+    }
+  };
+  const handleNewPress = () => {
+    setShowModal(true);
   };
   if (isLoading && !refreshing) {
     return (
@@ -212,18 +223,13 @@ const Viber = () => {
               </AppText>
             </View>
             <View style={styles.modalFooter}>
-              <TouchableOpacity
-                style={styles.modalButton}
-                onPress={handleModalClose}
-              >
-                <AppText style={styles.modalButtonText}>OK</AppText>
-              </TouchableOpacity>
+              <AppButton label="OK" onPress={handleModalClose} variant="fill" />
             </View>
           </View>
         </View>
       </Modal>
       <View style={styles.buttonHeadingBox}>
-        <View style={styles.headingWrapper}>
+        {/* <View style={styles.headingWrapper}>
           <AppText style={styles.heading}>Viber</AppText>
           <TouchableOpacity
             onPress={() => setShowModal(true)}
@@ -232,7 +238,7 @@ const Viber = () => {
             <FeatherIcon name="edit" size={11} color="white" />
             <AppText style={styles.buttonText}>New</AppText>
           </TouchableOpacity>
-        </View>
+        </View> */}
         <AppTextInput
           placeholder={"Search"}
           onChangeText={onChangeSearch}
@@ -402,6 +408,7 @@ const styles = StyleSheet.create({
   },
   modalBody: {
     padding: 20,
+    paddingBottom: 0,
   },
   modalMessage: {
     fontSize: 16,
@@ -411,8 +418,8 @@ const styles = StyleSheet.create({
   },
   modalFooter: {
     padding: 20,
-    borderTopWidth: 1,
-    borderTopColor: AppColor.lightBorder,
+    // borderTopWidth: 1,
+    // borderTopColor: AppColor.lightBorder,
   },
   modalButton: {
     backgroundColor: AppColor.primary,

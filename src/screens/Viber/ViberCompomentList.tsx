@@ -8,6 +8,7 @@ import UserIcon from "../../components/Icons/User.icon";
 import { appDispatch } from "../../store/app";
 import Icon from "react-native-vector-icons/Ionicons";
 import { setViberHeaderData } from "../../store/ViberList";
+import ViberIcon from "../../components/Icons/ViberIcon";
 
 const ViberCompoment = ({ data, isAlready, selected }: any) => {
   const [isPressed, setIsPressed] = useState(false);
@@ -91,7 +92,7 @@ const ViberCompoment = ({ data, isAlready, selected }: any) => {
       activeOpacity={0.7}
     >
       <View style={[styles.row, isPressed && styles.pressedRow]}>
-        <Animated.View
+        {/* <Animated.View
           style={[
             styles.userThumbnail,
             {
@@ -115,7 +116,9 @@ const ViberCompoment = ({ data, isAlready, selected }: any) => {
               size={20}
             />
           )}
-        </Animated.View>
+        </Animated.View> */}
+
+        <ViberIcon />
         <View style={styles.messageBox}>
           {data?.userId?.trim() ? (
             <AppText style={styles.numberText}>{data?.userId}</AppText>
@@ -179,6 +182,7 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     flex: 1,
     paddingHorizontal: 10,
+    marginLeft: -5,
   },
   numberText: {
     color: AppColor.Charcoal,

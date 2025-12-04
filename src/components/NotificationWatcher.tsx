@@ -56,6 +56,8 @@ export const configureNotificationsInBackgroundHandler = () => {
 const NotificationWatcher = (_props: NotificationWatcherProps) => {
   useEffect(() => {
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
+      console.log("remotre", remoteMessage);
+
       notificationHandler(remoteMessage);
     });
 

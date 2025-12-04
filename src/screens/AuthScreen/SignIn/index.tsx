@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Keyboard,
+  ActivityIndicator,
 } from "react-native";
 import { useDispatch } from "react-redux";
 import { loginAndRegister } from "../../../store/loginAndRegister";
@@ -29,24 +30,33 @@ const BlingLogo = require("../../../../assets/icons/logo.png");
 type singInProp = NativeStackScreenProps<StackParamList, "SignIn">;
 const SignIn = ({ navigation }: singInProp): JSX.Element => {
   const dispatch = useDispatch<Dispatch>();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSecureEntry, setIsSecureEntry] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const height = useHeaderHeight();
 
   const handleSignIn = async () => {
     if (username && password) {
-      const params = {
-        username: username,
-        password: password,
-      };
-      dispatch(loginAndRegister(params));
+      setSigningIn(true);
+      try {
+        const params = {
+          username: username,
+          password: password,
+        };
+        await Promise.resolve(dispatch(loginAndRegister(params)));
+      } catch (e) {
+        console.error("error while signing in", e);
+      } finally {
+        setSigningIn(false);
+      }
     } else {
       dispatch(
         showToast({ visible: true, message: "Email and password required" })
       );
     }
   };
-  const [username, setUsername] = React.useState("");
-  const [password, setPassword] = React.useState("");
-  const [isSecureEntry, setIsSecureEntry] = useState(false);
-  const height = useHeaderHeight();
+
   return (
     <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
       <View style={styles.container}>
@@ -108,7 +118,11 @@ const SignIn = ({ navigation }: singInProp): JSX.Element => {
             >
               <AppText style={styles.forgetText}>Forgot Password</AppText>
             </TouchableOpacity>
-            <AppButton label="Sign In" onPress={handleSignIn} />
+            <AppButton
+              label={signingIn ? "Signing in..." : "Sign In"}
+              onPress={handleSignIn}
+              disabled={signingIn}
+            />
           </KeyboardAvoidingView>
         </ScrollView>
       </View>

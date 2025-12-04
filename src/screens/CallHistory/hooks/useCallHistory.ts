@@ -9,7 +9,7 @@ type CallLog = CallRecordApi;
 
 export const useCallHistory = (callType: string = "") => {
   const [data, setData] = useState<CallLog[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const userData = useSelector((state: State) => state.appUser.userData);
   const clientId = userData?.client?.id;

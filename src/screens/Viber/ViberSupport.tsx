@@ -67,7 +67,11 @@ const ViberSupport = ({ route }: any) => {
     setInputHeight,
     setImageLoading,
   } = useViberSupport(route);
-
+  const canDisplayAsImage = (url: string): boolean => {
+    if (!url) return false;
+    const fileType = getFileType(url);
+    return fileType === "image";
+  };
   const renderMessageWithLinks = (message: string) => {
     const urlPattern = /(https?:\/\/[^\s]+)/g;
     const parts = message.split(urlPattern);
@@ -130,18 +134,6 @@ const ViberSupport = ({ route }: any) => {
       >
         <SafeAreaView style={[styles.container]}>
           <ViberChatHeader />
-          {/* <View style={styles.secureBanner}>
-            <EvilIcons
-              name="lock"
-              size={20}
-              color="#65676B"
-              style={styles.lockIcon}
-            />
-            <AppText style={styles.secureBannerText}>
-              This business uses a secure service from Meta to manage this chat.
-              Tap to learn more.
-            </AppText>
-          </View> */}
           <FlatList
             // inverted={true}
             bounces={false}
@@ -181,27 +173,99 @@ const ViberSupport = ({ route }: any) => {
                         style={[styles.chatTextLeftWrap, styles.mmsContainer]}
                       >
                         <TouchableOpacity
-                          onPress={() => handleMMSFile(mmsUrl)}
+                          onPress={() => {
+                            setImageLoading(true);
+                            setSelectImage(mmsUrl);
+                            setShowImageModal(true);
+                          }}
                           style={styles.mmsFileButton}
                         >
-                          <View style={styles.mmsFileIconContainer}>
-                            <Icon
-                              name="document-attach"
-                              size={24}
-                              color={AppColor.primary}
+                          {!isPDF(mmsUrl) ? (
+                            <Image
+                              source={{
+                                uri: mmsUrl,
+                              }}
+                              style={{
+                                height: 100,
+                                width: 100,
+                                borderRadius: 8,
+                              }}
                             />
-                          </View>
-                          <AppText style={styles.mmsFileButtonText}>
-                            MMS File
-                          </AppText>
-                          <Icon
-                            name="download-outline"
-                            size={18}
-                            color={AppColor.Independence}
-                            style={styles.downloadIcon}
-                          />
+                          ) : (
+                            <View style={styles.mmsFileIconContainer}>
+                              <Icon
+                                name="document-attach"
+                                size={24}
+                                color={AppColor.primary}
+                              />
+                              <AppText style={styles.mmsFileButtonText}>
+                                MMS File
+                              </AppText>
+                            </View>
+                          )}
                         </TouchableOpacity>
-
+                        {/* {mmsUrl && canDisplayAsImage(mmsUrl) ? (
+                          // Show image preview for actual images
+                          <TouchableOpacity
+                            onPress={() => {
+                              setImageLoading(true);
+                              setSelectImage(mmsUrl);
+                              setShowImageModal(true);
+                            }}
+                            style={styles.mmsFileButton}
+                          >
+                            <Image
+                              source={{
+                                uri: mmsUrl,
+                              }}
+                              style={{
+                                height: 100,
+                                width: 100,
+                                borderRadius: 8,
+                              }}
+                              onError={() => {
+                                // If image fails to load, fall back to download button
+                                console.log(
+                                  "Image failed to load, showing download option"
+                                );
+                              }}
+                            />
+                          </TouchableOpacity>
+                        ) : (
+                          // Show download button for non-displayable files or invalid URLs
+                          <TouchableOpacity
+                            onPress={() => {
+                              if (mmsUrl) {
+                                downloadFile(
+                                  mmsUrl,
+                                  `${new Date().getTime()}.${
+                                    fileType === "pdf" ? "pdf" : "file"
+                                  }`
+                                );
+                              }
+                            }}
+                            style={styles.mmsFileButton}
+                          >
+                            <View style={styles.mmsFileIconContainer}>
+                              <Icon
+                                name="download-outline"
+                                size={24}
+                                color={AppColor.primary}
+                              />
+                              <AppText style={styles.mmsFileButtonText}>
+                                {fileType === "pdf"
+                                  ? "PDF Document"
+                                  : fileType === "video"
+                                  ? "Video File"
+                                  : fileType === "audio"
+                                  ? "Audio File"
+                                  : fileType === "document"
+                                  ? "Document"
+                                  : "Download File"}
+                              </AppText>
+                            </View>
+                          </TouchableOpacity>
+                        )} */}
                         <AppText style={styles.timeText}>
                           {formatMessageTime(item?.createdDate)}
                         </AppText>
@@ -413,18 +477,20 @@ const ViberSupport = ({ route }: any) => {
             color={AppColor.primary}
           />
         </TouchableOpacity>
-        <Image
-          source={{
-            uri: selectedImage,
-          }}
-          style={{
-            width: "100%",
-            height: Dimensions.get("screen").height * 0.76,
-            resizeMode: "cover",
-            position: "relative",
-          }}
-          onLoadEnd={() => setImageLoading(false)}
-        />
+        {selectedImage ? (
+          <Image
+            source={{
+              uri: selectedImage,
+            }}
+            style={{
+              width: "100%",
+              height: Dimensions.get("screen").height * 0.76,
+              resizeMode: "cover",
+              position: "relative",
+            }}
+            onLoadEnd={() => setImageLoading(false)}
+          />
+        ) : null}
         {imageLoading && (
           <View style={styles.imageLoading}>
             <ActivityIndicator
@@ -434,13 +500,13 @@ const ViberSupport = ({ route }: any) => {
           </View>
         )}
 
-        {!imageLoading && (
+        {!imageLoading && selectedImage && (
           <View style={styles.downloadWrap}>
             <TouchableOpacity
               onPress={() =>
                 downloadFile(
                   selectedImage,
-                  `${new Date().getMilliseconds()}.${
+                  `${new Date().getTime()}.${
                     isPDF(selectedImage) ? "pdf" : "png"
                   }`
                 )

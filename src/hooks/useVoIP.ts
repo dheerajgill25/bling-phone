@@ -383,14 +383,14 @@ const useVoIP = () => {
         await RNCallKeep.registerPhoneAccount(callKeepOptions as any);
         await RNCallKeep.registerAndroidEvents();
 
-        RNCallKeep.setup(callKeepOptions as any).then((v) => {});
+        RNCallKeep.setup(callKeepOptions as any).then((v) => { });
       } catch (error) {
         console.log("erorr", error);
       }
     };
     setupRnCallKeep();
     RNCallKeep.addEventListener("answerCall", handleAnswerCall);
-    RNCallKeep.addEventListener("onHasActiveCall", (args) => {});
+    RNCallKeep.addEventListener("onHasActiveCall", (args) => { });
     unsubscribeForeground = messaging().onMessage(async (remoteMessage) => {
       handleNotification(remoteMessage, true);
     });

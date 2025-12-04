@@ -165,6 +165,7 @@ export function initializeAuth() {
         },
         body: formData.toString(),
       });
+      console.log("res login", res, formData);
 
       if (res.status === 502) {
         await doPostError({
@@ -177,9 +178,8 @@ export function initializeAuth() {
 
       if (!data || data.status !== "success") {
         await doPostError({
-          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${
-            params.username
-          }`,
+          message: `SIGN_IN ERROR ${data?.status || "UNKNOWN"} / ${params.username
+            }`,
         });
         throw new Error("Failed to Login");
       }
@@ -415,8 +415,8 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
-      console.log("res chat",res);
-      
+      console.log("res chat", res);
+
       const data: any = await res.json();
       if (!data) {
         throw new Error("Request Failed");
@@ -455,6 +455,9 @@ export function initializeAuth() {
     if (setIsLoading) setIsLoading(true);
 
     try {
+      // const res = await fetch(
+      //   `https://f0d5eb73d328.ngrok-free.app/social/fb/list/chats/v2?chatType=VIBER&clientId=602&size=10&page=2`
+      // );
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats?chatType=VIBER&clientId=${clientId}`
       );
@@ -489,11 +492,14 @@ export function initializeAuth() {
     try {
       appDispatch(viberloader(true));
 
+      // const res = await fetch(
+      //   `https://f0d5eb73d328.ngrok-free.app/social/fb/list/chatDetails/v2?type=viber&phonenumber=639685920908&clientId=602&socialId=78203`
+      // );
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
       );
 
-      console.log("res viber",res);
+      console.log("res viber", res);
       const data: any = await res.json();
 
       if (!data) throw new Error("Request Failed");
@@ -540,17 +546,17 @@ export function initializeAuth() {
     try {
       const payload = {
         clientId: Number(clientId),
-        recipientNumber: receiver,  
+        recipientNumber: receiver,
         message: message,
       };
-    console.log("payload",payload);
+      console.log("payload", payload);
 
       const response = await fetch(`${defaultUrl}/api/viber/sendMessage/v2`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-        console.log("send viber",response);
+      console.log("send viber", response);
 
       const res = await response.json();
 
@@ -592,6 +598,8 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/api/v1/viber-credentials?clientId=${clientId}`
       );
+      console.log("res", res);
+
       return await res.json();
     } catch (e) {
       await doPostError({
@@ -734,8 +742,8 @@ export function initializeAuth() {
     if (!userId) {
       userId = _userData?.userId;
     }
-    const _playerId = await AsyncStorage.getItem("firebaseToken"); 
-    
+    const _playerId = await AsyncStorage.getItem("firebaseToken");
+
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player/v2`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
@@ -744,8 +752,8 @@ export function initializeAuth() {
     urlWithParams.searchParams.append("agentId", _userData?.agentId);
     // urlWithParams.searchParams.append("iosBkToken", String(iosBkToken));
     urlWithParams.searchParams.append("playerId", String(_playerId));
-    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`); 
-    
+    urlWithParams.searchParams.append("phoneDevice", `${Platform.OS} v-1.0.24`);
+
     fetch(urlWithParams, {
       method: "POST",
       headers: {

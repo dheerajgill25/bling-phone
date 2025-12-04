@@ -141,14 +141,14 @@ const ViberChatHeader = () => {
                 },
               ]}
             >
-              {viberHeaderData?.userId?.trim() &&
-              !/\d/.test(viberHeaderData.userId) ? (
-                <AppText style={styles.initialsText}>
-                  {getInitials(viberHeaderData.userId)}
-                </AppText>
-              ) : (
-                <UserIcon size={30} />
-              )}
+              <AppText style={styles.initialsText}>
+                {getInitials(
+                  viberHeaderData?.userId?.trim() &&
+                    !/\d/.test(viberHeaderData.userId)
+                    ? viberHeaderData.userId
+                    : viberHeaderData.profileIds || "~"
+                )}
+              </AppText>
             </Animated.View>
 
             <View style={styles.userDetails}>
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   initialsText: {
-    fontSize: 12,
+    fontSize: 20,
     color: AppColor.primary,
     fontFamily: AppFontFamily.INTER_MEDIUM,
   },

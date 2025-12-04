@@ -55,6 +55,8 @@ import { setCountryCode } from "../store/appUser";
 import { navigationRef } from "../util/navigation";
 import Viber from "./Viber";
 import ViberSupport from "./Viber/ViberSupport";
+import CallHistory from "./CallHistory/index";
+import ViberHeader from "../components/ViberHeader";
 
 const Stack = createNativeStackNavigator<StackParamList>();
 const Drawer = createDrawerNavigator<DrawerParamList>();
@@ -212,7 +214,9 @@ const DrawerContainer = () => {
             options={
               {
                 ...commonScreenOptions,
-                header: (props: DrawerHeaderProps) => <Header {...props} />,
+                header: (props: DrawerHeaderProps) => (
+                  <ViberHeader {...props} onNewPress={() => {}} />
+                ),
                 drawerLabel: () =>
                   (
                     <AppText style={style.logoutText}>Messages</AppText>
@@ -230,8 +234,7 @@ const DrawerContainer = () => {
             name="ViberDetails"
             component={ViberSupport}
             options={{
-              header: (props) => <Header {...props} />,
-              title: undefined,
+              headerShown: false,
               drawerItemStyle: { display: "none" },
             }}
           />

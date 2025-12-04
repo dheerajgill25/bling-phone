@@ -1,15 +1,10 @@
-import React from 'react'
-import Svg, { Path } from 'react-native-svg';
-import { AppColor } from '../../theme/AppColor';
+import React from "react";
+import Svg, { Path } from "react-native-svg";
+import { AppColor } from "../../theme/AppColor";
 
 const CallIcon = () => {
   return (
-    <Svg
-      width="15"
-      height="15"
-      viewBox="0 0 15 15"
-      fill="none"
-    >
+    <Svg width="15" height="15" viewBox="0 0 15 15" fill="none">
       <Path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -18,6 +13,6 @@ const CallIcon = () => {
       />
     </Svg>
   );
-}
+};
 
-export default CallIcon
+export default CallIcon;
