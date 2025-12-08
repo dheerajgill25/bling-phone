@@ -4,13 +4,13 @@ import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { BackHandler, Keyboard, Linking, Platform } from "react-native";
 import DocumentPicker from "react-native-document-picker";
 import * as ImagePicker from "react-native-image-picker";
-import RNFetchBlob from "rn-fetch-blob"; 
+import RNFetchBlob from "rn-fetch-blob";
 import { auth } from "../../../util/auth";
 import { State, appDispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
 import { setPersonViberList, setViberHeaderData } from "../../../store/ViberList";
 import { navigationRef } from "../../../util/navigation";
- 
+
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -34,7 +34,9 @@ export const useViberSupport = (route: any) => {
   );
 
   // State
+
   const [currentPage, setCurrentPage] = useState(0);
+  const [hasReachedEnd, setHasReachedEnd] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
   const [showFileModal, setShowFileModal] = useState(false);
@@ -94,14 +96,27 @@ export const useViberSupport = (route: any) => {
     return message.trim();
   };
 
-  const shouldShowDateSeparator = (currentItem: any, previousItem: any) => {
-    if (!previousItem) return true;
-    const currentDate = new Date(currentItem.createdDate);
-    const previousDate = new Date(previousItem.createdDate);
+  const shouldShowDateSeparator = (currentItem: any, previousItem: any, nextItem: any, isLastItem: any) => {
+    // Last item ke liye alag logic
+
+    if (isLastItem) {
+      return true;
+    }
+
+
+    // First item (no previous) ke liye
+    if (!previousItem && new Date(currentItem?.createdDate).toDateString() !== new Date(nextItem?.createdDate).toDateString()) {
+      return true;
+    }
+
+    const currentDate = new Date(currentItem?.createdDate);
+    const previousDate = new Date(previousItem?.createdDate);
     return currentDate.toDateString() !== previousDate.toDateString();
   };
 
   const formatDateSeparator = (dateString: string) => {
+    console.log("dateString", dateString);
+
     const messageDate = new Date(dateString);
     const today = new Date();
     const yesterday = new Date(today);
@@ -225,17 +240,22 @@ export const useViberSupport = (route: any) => {
     setShowFileModal(false);
   };
 
-  const onEndReachedHandler = ({}) => {
+  const onEndReachedHandler = ({ }) => {
     if (!onEndReachedCalledDuringMomentum.current) {
-      // Ensure totalRows is defined and a number
+      if (currentPage === totalRows) {
+        console.log("currentPage === totalRows", currentPage, totalRows);
+        setHasReachedEnd(true);
+      } else {
+        setHasReachedEnd(false);
+      }
       if (typeof totalRows === "number" && currentPage < totalRows) {
         const nextPage = currentPage + 1;
         setCurrentPage((prev) => prev + 1);
-        auth.getChatDetails(data?.clientId, data?.profileIds, data?.id, nextPage);
+        auth.getViberChatDetails(data?.clientId, data?.profileIds, data?.id, nextPage);
         onEndReachedCalledDuringMomentum.current = true;
       }
     }
-  }; 
+  };
 
   const handleMMSFile = async (url: string) => {
     try {
@@ -299,19 +319,26 @@ export const useViberSupport = (route: any) => {
       Keyboard.dismiss();
     };
   }, [isFocus, data]);
-
+  useEffect(() => {
+    if (currentPage === totalRows) {
+      console.log("currentPage === totalRows", currentPage, totalRows);
+      setHasReachedEnd(true);
+    } else {
+      setHasReachedEnd(false);
+    }
+  })
   useEffect(() => {
     const backAction = () => {
       const currentRoute = navigationRef.current?.getCurrentRoute()?.name;
-      if (currentRoute === "ViberDetails") { 
-        navigationRef.navigate("ViberSupport",{});
+      if (currentRoute === "ViberDetails") {
+        navigationRef.navigate("ViberSupport", {});
         return true;
       }
       return false;
     };
 
     const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",  
+      "hardwareBackPress",
       backAction
     );
     return () => backHandler.remove();
@@ -334,21 +361,21 @@ export const useViberSupport = (route: any) => {
     setCurrentPage(0);
   }, []);
 
-  useEffect(() => {
-    if (personViberList && personViberList.length > 0) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: false });
-      }, 100);
-    }
-  }, [personViberList]);
+  // useEffect(() => {
+  //   if (personViberList && personViberList.length > 0) {
+  //     setTimeout(() => {
+  //       flatListRef.current?.scrollToEnd({ animated: false });
+  //     }, 100);
+  //   }
+  // }, [personViberList]);
 
-  useEffect(() => {
-    if (personViberList && personViberList.length > 0) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
-    }
-  }, [personViberList.length]);
+  // useEffect(() => {
+  //   if (personViberList && personViberList.length > 0) {
+  //     setTimeout(() => {
+  //       flatListRef.current?.scrollToEnd({ animated: true });
+  //     }, 100);
+  //   }
+  // }, [personViberList.length]);
 
   // Handlers
   const handleEmojiToggle = () => {
@@ -387,7 +414,7 @@ export const useViberSupport = (route: any) => {
     isViberLoader,
     phoneNumber,
     userData,
-    viberHeaderData, 
+    viberHeaderData,
     currentPage,
     showEmojiPicker,
     showImageModal,
@@ -400,11 +427,12 @@ export const useViberSupport = (route: any) => {
     text,
     inputHeight,
     loadingImages,
-    
+    hasReachedEnd,
+
     // Refs
     flatListRef,
     onEndReachedCalledDuringMomentum,
-    
+
     // Functions
     getFileType,
     getMmsUrl,

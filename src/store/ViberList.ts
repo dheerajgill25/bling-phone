@@ -11,6 +11,13 @@ interface IInitialState {
   personViberData: PersonViberData;
   isViberLoader: boolean;
   viberHeaderData: any;
+  viberPagination: {
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    pageSize: number;
+    hasNextPage: boolean;
+  };
 }
 interface ViberMessage {
   id: number;
@@ -33,6 +40,13 @@ const initialState: IInitialState = {
   },
   isViberLoader: false,
   viberHeaderData: null,
+  viberPagination: {
+    currentPage: 0,
+    totalPages: 0,
+    totalItems: 0,
+    pageSize: 20,
+    hasNextPage: true,
+  },
 };
 const viberListSlice = createSlice({
   name: sliceName,
@@ -59,6 +73,67 @@ const viberListSlice = createSlice({
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
       );
     },
+    setViberListPaginated(state, action: PayloadAction<{
+      data: any[];
+      pagination: {
+        currentPage: number;
+        totalPages: number;
+        totalItems: number;
+        pageSize: number;
+        hasNextPage: boolean;
+      };
+      append?: boolean;
+    }>) {
+      const { data, pagination, append = false } = action.payload;
+
+      if (append) {
+        // Append new data to existing list
+        const updatedMap = new Map<string, any>();
+
+        // Add existing items
+        state.viberListSlice.forEach((existing) => {
+          if (existing?.profileIds) {
+            updatedMap.set(existing.profileIds, existing);
+          }
+        });
+
+        // Add new items
+        data.forEach((incoming) => {
+          if (incoming?.profileIds) {
+            updatedMap.set(incoming.profileIds, incoming);
+          }
+        });
+
+        state.viberListSlice = Array.from(updatedMap.values()).sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+      } else {
+        // Replace data (first page)
+        const updatedMap = new Map<string, any>();
+
+        data.forEach((incoming) => {
+          if (incoming?.profileIds) {
+            updatedMap.set(incoming.profileIds, incoming);
+          }
+        });
+
+        state.viberListSlice = Array.from(updatedMap.values()).sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+      }
+
+      // Update pagination state
+      state.viberPagination = pagination;
+    },
+    resetViberPagination(state) {
+      state.viberPagination = {
+        currentPage: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageSize: 20,
+        hasNextPage: true,
+      };
+    },
     upDateViberList(state, action: PayloadAction<any>) {
       const idx = state.viberListSlice.findIndex(
         (viber) => viber?.profileIds === action?.payload?.profileIds
@@ -68,7 +143,7 @@ const viberListSlice = createSlice({
       } else {
         state.viberListSlice.push(action.payload);
       }
- 
+
       state.viberListSlice.sort(
         (a, b) => getLatestTimestamp(b) - getLatestTimestamp(a)
       );
@@ -121,6 +196,8 @@ function getLatestTimestamp(viber: any): number {
 }
 export const {
   setViberList,
+  setViberListPaginated,
+  resetViberPagination,
   setPersonViberList,
   viberloader,
   setViberHeaderData,

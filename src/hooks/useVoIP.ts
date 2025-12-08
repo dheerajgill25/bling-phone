@@ -328,7 +328,7 @@ const useVoIP = () => {
       } else if (data && data?.name === "VIBER_MESSAGE") {
         // Refresh Viber chat list when Viber notification received
         if (userData?.client?.id && foreground) {
-          auth.getViberChat(String(userData.client.id));
+          auth.getViberChatDetails(userData?.client?.id, data?.profileIds, data?.id, 0);
         }
         // Show toast for Viber message
         appDispatch(

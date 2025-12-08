@@ -22,7 +22,10 @@ import { showToast } from "../../store/toast";
 import { setMessageModal } from "../../store/appUser";
 import AppTextInput from "../../components/UI/AppTextInput";
 import FeatherIcon from "react-native-vector-icons/Feather";
-import { setViberHeaderData } from "../../store/ViberList";
+import {
+  setViberHeaderData,
+  resetViberPagination,
+} from "../../store/ViberList";
 import { navigationRef } from "../../util/navigation";
 import AppButton from "../../components/UI/AppButton";
 
@@ -31,6 +34,9 @@ const Viber = () => {
   const userData = useSelector((state: State) => state.appUser.userData);
   const viberList = useSelector(
     (state: State) => state?.viberListSlice?.viberListSlice
+  );
+  const viberPagination = useSelector(
+    (state: State) => state?.viberListSlice?.viberPagination
   );
   const messageModal = useSelector(
     (state: State) => state?.appUser.messageModal
@@ -44,6 +50,7 @@ const Viber = () => {
   const [selectedNumber, setSelectedNumber] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [previousRoute, setPreviousRoute] = useState<string | null>(null);
   const [isViberConnected, setIsViberConnected] = useState<boolean | null>(
     null
@@ -96,7 +103,13 @@ const Viber = () => {
       isViberConnected
     ) {
       setIsLoading(true);
-      auth.getViberChat(String(userData?.client?.id), setIsLoading);
+      auth.getViberChat(
+        String(userData?.client?.id),
+        setIsLoading,
+        0,
+        20,
+        false
+      );
       setSelectedNumber("");
       setSearchQuery("");
     }
@@ -167,12 +180,38 @@ const Viber = () => {
   const onRefresh = () => {
     if (user?.status === "fulfilled") {
       setRefreshing(true);
-      auth.getViberChat(String(userData?.client?.id), setIsLoading);
+      appDispatch(resetViberPagination());
+      auth.getViberChat(
+        String(userData?.client?.id),
+        () => setRefreshing(false),
+        0,
+        20,
+        false
+      );
       setTimeout(() => {
         setRefreshing(false);
       }, 2000);
     }
   };
+  const loadMoreViberChats = () => {
+    if (
+      viberPagination?.hasNextPage &&
+      !isLoadingMore &&
+      !isLoading &&
+      !refreshing
+    ) {
+      setIsLoadingMore(true);
+      const nextPage = (viberPagination?.currentPage || 0) + 1;
+      auth.getViberChat(
+        String(userData?.client?.id),
+        () => setIsLoadingMore(false),
+        nextPage,
+        20,
+        true
+      );
+    }
+  };
+
   const handleModalClose = () => {
     setShowViberModal(false);
     if (navigationRef.canGoBack()) {
@@ -275,6 +314,18 @@ const Viber = () => {
           keyExtractor={(item, i) => `${i}-${item.id?.toString()}-viber`}
           refreshControl={
             <RefreshControl onRefresh={onRefresh} refreshing={refreshing} />
+          }
+          onEndReached={loadMoreViberChats}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isLoadingMore ? (
+              <View style={styles.loadingMoreContainer}>
+                <ActivityIndicator size="small" color={AppColor.primary} />
+                <AppText style={styles.loadingMoreText}>
+                  Loading more...
+                </AppText>
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             <View style={styles.noResult}>
@@ -380,7 +431,16 @@ const styles = StyleSheet.create({
   },
   noResultText: { fontSize: 16, color: AppColor.Charcoal },
   noResultTextDescription: { fontSize: 13, color: AppColor.Charcoal },
-
+  loadingMoreContainer: {
+    paddingVertical: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingMoreText: {
+    fontSize: 14,
+    color: AppColor.cadetGrey,
+    marginTop: 8,
+  },
   // Modal styles
   modalOverlay: {
     flex: 1,

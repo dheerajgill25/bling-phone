@@ -94,11 +94,15 @@ import Icon from "react-native-vector-icons/Ionicons";
 import FeatherIcon from "react-native-vector-icons/Feather";
 import { DrawerActions } from "@react-navigation/native";
 import { DrawerHeaderProps } from "@react-navigation/drawer";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setMessageModal } from "../store/appUser";
 import AppText from "./UI/AppText";
 import { AppFontFamily, AppColor } from "../theme";
 import ViberNewModal from "../screens/Viber/NewViberModal";
+import { State, appDispatch } from "../store/app";
+import { showToast } from "../store/toast";
+import { setViberHeaderData } from "../store/ViberList";
+import { auth } from "../util/auth";
 
 interface ViberHeaderProps extends DrawerHeaderProps {
   onNewPress: () => void;
@@ -108,6 +112,13 @@ const ViberHeader = ({ navigation, onNewPress }: ViberHeaderProps) => {
   const dispatch = useDispatch();
   const [showNewModal, setShowNewModal] = useState(false);
 
+  const messageModal = useSelector(
+    (state: State) => state?.appUser.messageModal
+  );
+  const viberList = useSelector(
+    (state: State) => state?.viberListSlice?.viberListSlice
+  );
+  const userData = useSelector((state: State) => state.appUser.userData);
   const handleMenuPress = () => {
     dispatch(
       setMessageModal({
@@ -122,10 +133,65 @@ const ViberHeader = ({ navigation, onNewPress }: ViberHeaderProps) => {
     setShowNewModal(true);
   };
 
-  const handleModalClose = () => {
+  const handleModalClose = (number?: string) => {
     setShowNewModal(false);
-  };
+    if (number) {
+      const existingConversation = viberList?.find(
+        (item: any) => item?.profileIds === number
+      );
+      console.log("existingConversation", existingConversation);
 
+      if (existingConversation) {
+        // Show toast for existing conversation
+        appDispatch(
+          showToast({
+            message: "You have already ongoing conversations",
+            visible: true,
+          })
+        );
+        if (userData?.clientId || userData?.client?.id) {
+          auth.getViberChat(
+            String(userData?.clientId || userData?.client?.id),
+            () => {}
+          );
+        }
+        // Set the header data and navigate to the existing conversation
+        appDispatch(
+          setViberHeaderData({
+            profileIds: number,
+            userId: existingConversation.userId,
+            clientId: existingConversation.clientId,
+            id: existingConversation.id,
+          })
+        );
+
+        // Navigate to ViberDetails screen
+        navigation.navigate("ViberDetails" as never);
+
+        // Hide toast after 3 seconds
+        setTimeout(() => {
+          appDispatch(
+            showToast({
+              message: "",
+              visible: false,
+            })
+          );
+        }, 3000);
+      } else {
+        // No existing conversation, create new one
+        appDispatch(
+          setViberHeaderData({
+            profileIds: number,
+            userId: number,
+            clientId: userData?.clientId || userData?.client?.id,
+            id: null,
+          })
+        );
+        // Navigate to ViberDetails screen
+        navigation.navigate("ViberDetails" as never);
+      }
+    }
+  };
   return (
     <>
       <View style={styles.headerContainer}>
@@ -143,7 +209,11 @@ const ViberHeader = ({ navigation, onNewPress }: ViberHeaderProps) => {
       </View>
 
       {/* New Modal */}
-      <ViberNewModal visible={showNewModal} onClose={handleModalClose} />
+      <ViberNewModal
+        visible={showNewModal}
+        onClose={handleModalClose}
+        cQuery={messageModal?.customerNo}
+      />
     </>
   );
 };

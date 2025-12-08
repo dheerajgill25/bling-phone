@@ -86,6 +86,7 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
 
   const handleSelectSuggestion = (item: any) => {
     const extractedNumbers = extractNumbers(item);
+    console.log("item", extractedNumbers);
     for (const number of extractedNumbers) {
       const matchedProfile = viberList?.find(
         (element: any) => element?.profileIds === number
@@ -147,11 +148,16 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
         //@ts-ignore
         userData?.client?.id,
         "",
-        1,
+        0,
         true,
         (success) => {
           if (success) {
-            onClose();
+            setQuery("");
+            setPhoneNumber("");
+            setMessage("");
+            setIsSelected(false);
+            setSuggestions([]);
+            onClose(phoneNumber); // Pass the phone number back to parent
           }
         }
       );

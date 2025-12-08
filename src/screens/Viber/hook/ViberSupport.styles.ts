@@ -312,7 +312,6 @@ export const styles = StyleSheet.create({
     marginRight: 12,
   },
   mmsFileButtonText: {
-    flex: 1,
     fontSize: 14,
     fontFamily: AppFontFamily.FIGTREE_MEDIUM,
     color: AppColor.Charcoal,

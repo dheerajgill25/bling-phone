@@ -33,6 +33,7 @@ import { useSelector } from "react-redux";
 import {
   setPersonViberList,
   setViberList,
+  setViberListPaginated,
   viberloader,
 } from "../store/ViberList";
 
@@ -449,18 +450,19 @@ export function initializeAuth() {
   };
   const getViberChat = async (
     clientId: string,
-    setIsLoading?: (value: boolean) => void
+    setIsLoading?: (value: boolean) => void,
+    page: number = 0,
+    size: number = 20,
+    append: boolean = false
   ) => {
     loaderService.showLoader();
     if (setIsLoading) setIsLoading(true);
 
     try {
-      // const res = await fetch(
-      //   `https://f0d5eb73d328.ngrok-free.app/social/fb/list/chats/v2?chatType=VIBER&clientId=602&size=10&page=2`
-      // );
       const res = await fetch(
-        `${defaultUrl}/social/fb/list/chats?chatType=VIBER&clientId=${clientId}`
+        `${defaultUrl}/social/fb/list/chats/v2?chatType=VIBER&clientId=${clientId}&page=${page}&size=${size}`
       );
+      console.log("viber res", res);
 
       const data: any = await res.json();
       loaderService.hideLoader();
@@ -470,8 +472,18 @@ export function initializeAuth() {
       const keys = Object.keys(data?.data);
 
       const viberList = data?.data?.[keys[0]]?.chats ?? [];
-
-      appDispatch(setViberList(viberList));
+      const pagination = data?.data?.[keys[0]]?.pagination || {
+        currentPage: page,
+        totalPages: 1,
+        totalItems: viberList.length,
+        pageSize: size,
+        hasNextPage: viberList.length === size
+      };
+      appDispatch(setViberListPaginated({
+        data: viberList,
+        pagination,
+        append
+      }));
 
       if (setIsLoading) setIsLoading(false);
     } catch (e) {
@@ -492,11 +504,8 @@ export function initializeAuth() {
     try {
       appDispatch(viberloader(true));
 
-      // const res = await fetch(
-      //   `https://f0d5eb73d328.ngrok-free.app/social/fb/list/chatDetails/v2?type=viber&phonenumber=639685920908&clientId=602&socialId=78203`
-      // );
       const res = await fetch(
-        `${defaultUrl}/social/fb/list/chatDetails?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
+        `${defaultUrl}/social/fb/list/chatDetails/v2?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
       );
 
       console.log("res viber", res);
@@ -549,16 +558,17 @@ export function initializeAuth() {
         recipientNumber: receiver,
         message: message,
       };
-      console.log("payload", payload);
+      // console.log("payload", payload);
 
       const response = await fetch(`${defaultUrl}/api/viber/sendMessage/v2`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      console.log("send viber", response);
+      // console.log("send viber", response);
 
       const res = await response.json();
+      console.log("send res", res);
 
       if (response.status === 400) {
         if (callback) callback(false);
@@ -569,14 +579,14 @@ export function initializeAuth() {
       }
 
       /// **************
-      /// SUCCESS
+      ///    SUCCESS
       /// **************
 
       if (callback) callback(true);
 
       // Load updated chat messages
-      await getViberChatDetails(clientId, receiver, socialId, page);
-
+      // console.log("loading start", "clientId", clientId, "receiver", receiver, "socialId", socialId, "page", page);
+      await getViberChatDetails(clientId, receiver, res?.data?.id, page);
       if (initialPage) {
         setTimeout(() => {
           appDispatch(setHeaderData(res));
@@ -584,11 +594,15 @@ export function initializeAuth() {
           navigationRef.navigate("ViberDetails");
         }, 300);
       }
+      // console.log("end");
+
     } catch (error: any) {
+      console.log("erroree", error);
+
       if (callback) callback(false);
       showAlert({
         message:
-          capitalizeWords(error?.response?.message) || "Something went wrong",
+          capitalizeWords(error?.response?.message) || "Something went wronggg",
       });
     }
   };
@@ -710,6 +724,8 @@ export function initializeAuth() {
       userId = _userData?.userId;
     }
     const _playerId = await AsyncStorage.getItem("firebaseToken");
+    console.log("_playerId", _playerId);
+
     const urlWithParams: any = new URL(`${defaultUrl}/phone/player`);
     if (Platform.OS == "ios") {
       urlWithParams.searchParams.append("iosToken", voipToken);
@@ -885,6 +901,8 @@ export function initializeAuth() {
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
       formdata.append("source", "New Message");
+      console.log("send payload", formdata);
+
       const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
         method: "POST",
         body: formdata,
@@ -892,7 +910,9 @@ export function initializeAuth() {
           "Content-Type": "multipart/form-data",
         },
       });
+
       const res = await data.json();
+      console.log("send res", data);
 
       if (data && data.status == 400 && res && res.messageId) {
         if (callback) callback(false);
@@ -903,7 +923,9 @@ export function initializeAuth() {
       }
       if (initialPage && res) {
         if (callback) callback(true);
-        getChatDetails(clientId, Caller, socialId, page);
+
+        console.log("loading start", "clientId", clientId, "Caller", Caller, "socialId", socialId, "page", page);
+        getChatDetails(clientId, Caller, socialId, 1);
         setTimeout(() => {
           appDispatch(setHeaderData(res));
           //@ts-ignore

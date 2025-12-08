@@ -98,7 +98,7 @@ const DrawerContainer = () => {
   // useEffect(() => {
   //   const code = getCountry();
   //   dispatch(setCountryCode(code));
-  // }, [dispatch]);
+  // }, [dispatch]);  
   const isPhilippines = useMemo(() => {
     return country === "PH" || country === "PHL";
   }, [country]);
