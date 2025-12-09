@@ -11,7 +11,7 @@ import {
   Image,
 } from "react-native";
 import { useSelector } from "react-redux";
-import { State } from "../../store/app";
+import { State, appDispatch } from "../../store/app";
 import { auth } from "../../util/auth";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigationRef } from "../../util/navigation";
@@ -21,6 +21,7 @@ import { AppColor } from "../../theme/AppColor";
 import { showAlert } from "../../components/Alert";
 import { AppFontFamily } from "../../theme/AppFontFamily";
 import UserIcon from "../../components/Icons/User.icon";
+import { setViberHeaderData } from "../../store/ViberList";
 
 interface NewViberModalProps {
   visible: boolean;
@@ -86,7 +87,6 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
 
   const handleSelectSuggestion = (item: any) => {
     const extractedNumbers = extractNumbers(item);
-    console.log("item", extractedNumbers);
     for (const number of extractedNumbers) {
       const matchedProfile = viberList?.find(
         (element: any) => element?.profileIds === number
@@ -94,9 +94,23 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
 
       if (matchedProfile) {
         const profileId = matchedProfile.profileIds;
-        onClose(profileId);
+
+        appDispatch(
+          setViberHeaderData({
+            profileIds: profileId,
+            userId: matchedProfile.userId,
+            clientId: matchedProfile.clientId,
+            id: matchedProfile.id,
+          })
+        );
+        setQuery("");
+        setPhoneNumber("");
+        setMessage("");
+        setIsSelected(false);
+        setSuggestions([]);
+        handleModalClose(profileId);
         console.log("profileId", profileId);
-        navigationRef.navigate("ViberSupport", { data: { profileId } });
+        navigationRef.navigate("ViberDetails", { data: { profileId } });
         return;
       }
     }
@@ -122,7 +136,44 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
     onClose();
     navigationRef.current?.dispatch(DrawerActions.openDrawer());
   }, [onClose]);
+  const handleModalClose = (number?: string) => {
+    // Clear the state when modal closes
+    setQuery("");
+    setPhoneNumber("");
+    setMessage("");
+    setIsSelected(false);
+    setSuggestions([]);
 
+    if (number) {
+      const existingConversation = viberList?.find(
+        (item: any) => item?.profileIds === number
+      );
+
+      if (existingConversation) {
+        appDispatch(
+          setViberHeaderData({
+            profileIds: number,
+            userId: existingConversation.userId,
+            clientId: existingConversation.clientId,
+            id: existingConversation.id,
+          })
+        );
+
+        navigationRef.navigate("ViberDetails", { data: { number } });
+      } else {
+        appDispatch(
+          setViberHeaderData({
+            profileIds: number,
+            userId: number,
+            clientId: userData?.clientId || userData?.client?.id,
+            id: null,
+          })
+        );
+        navigationRef.navigate("ViberDetails", { data: { number } });
+      }
+    }
+    onClose(number);
+  };
   const Header = useMemo(() => {
     return (
       <View style={styles.row}>
@@ -157,7 +208,7 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
             setMessage("");
             setIsSelected(false);
             setSuggestions([]);
-            onClose(phoneNumber); // Pass the phone number back to parent
+            handleModalClose(phoneNumber);
           }
         }
       );
@@ -170,13 +221,13 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
       animationType="slide"
       transparent={false}
       visible={visible}
-      onRequestClose={() => onClose()}
+      onRequestClose={() => handleModalClose()}
     >
       <SafeAreaView>
         {Header}
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>New Message</Text>
-          <TouchableOpacity onPress={() => onClose()}>
+          <TouchableOpacity onPress={() => handleModalClose()}>
             <Text style={styles.cancelButton}>Cancel</Text>
           </TouchableOpacity>
         </View>

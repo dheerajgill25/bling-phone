@@ -96,26 +96,28 @@ export const useViberSupport = (route: any) => {
     return message.trim();
   };
 
-  const shouldShowDateSeparator = (currentItem: any, previousItem: any, nextItem: any, isLastItem: any) => {
-    // Last item ke liye alag logic
-
+  const shouldShowDateSeparator = (
+    currentItem: any,
+    previousItem: any,
+    nextItem: any,
+    isLastItem: boolean
+  ) => {
     if (isLastItem) {
       return true;
     }
+    // If there's a next item (message above current one)
+    if (nextItem) {
+      const currentDate = new Date(currentItem?.createdDate);
+      const nextDate = new Date(nextItem?.createdDate);
 
-
-    // First item (no previous) ke liye
-    if (!previousItem && new Date(currentItem?.createdDate).toDateString() !== new Date(nextItem?.createdDate).toDateString()) {
-      return true;
+      // Show separator if the date is different from the message above
+      return currentDate.toDateString() !== nextDate.toDateString();
     }
 
-    const currentDate = new Date(currentItem?.createdDate);
-    const previousDate = new Date(previousItem?.createdDate);
-    return currentDate.toDateString() !== previousDate.toDateString();
+    // If no next item but not last item (edge case - shouldn't happen normally)
+    return true;
   };
-
   const formatDateSeparator = (dateString: string) => {
-    console.log("dateString", dateString);
 
     const messageDate = new Date(dateString);
     const today = new Date();
@@ -135,6 +137,8 @@ export const useViberSupport = (route: any) => {
       return `${day}/${month}/${year}`;
     }
   };
+
+
   const formatMessageTime = (dateString: string): string => {
     const date = new Date(dateString);
     const month = date.toLocaleString("en-US", { month: "short" });
@@ -243,7 +247,6 @@ export const useViberSupport = (route: any) => {
   const onEndReachedHandler = ({ }) => {
     if (!onEndReachedCalledDuringMomentum.current) {
       if (currentPage === totalRows) {
-        console.log("currentPage === totalRows", currentPage, totalRows);
         setHasReachedEnd(true);
       } else {
         setHasReachedEnd(false);
@@ -345,7 +348,7 @@ export const useViberSupport = (route: any) => {
   }, [navigation]);
 
   useEffect(() => {
-    if (personViberList && personViberList?.some((element) => element?.newMessage)) {
+    if (personViberList) {
       auth.doSeenMessage(data?.id);
     }
   }, [personViberList]);

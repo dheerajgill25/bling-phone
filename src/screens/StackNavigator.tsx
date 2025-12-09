@@ -95,10 +95,11 @@ const DrawerContainer = () => {
       dispatch(setCountryCode(code));
     }
   }, [user.status, user?.email, dispatch]);
+
   // useEffect(() => {
   //   const code = getCountry();
   //   dispatch(setCountryCode(code));
-  // }, [dispatch]);  
+  // }, [dispatch]);
   const isPhilippines = useMemo(() => {
     return country === "PH" || country === "PHL";
   }, [country]);
@@ -379,7 +380,7 @@ const DrawerContainer = () => {
               } as DrawerNavigationOptions
             }
           />
-          <Drawer.Screen
+          {/* <Drawer.Screen
             name="ViberSupport"
             component={Viber}
             options={
@@ -407,7 +408,7 @@ const DrawerContainer = () => {
               title: undefined,
               drawerItemStyle: { display: "none" },
             }}
-          />
+          /> */}
           <Drawer.Screen
             name="Customers"
             component={CustomerContainer}

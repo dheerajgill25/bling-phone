@@ -200,19 +200,17 @@ const ViberSupport = ({ route }: any) => {
               setChooseType(false);
             }}
             renderItem={({ item, index }) => {
-              const previousItem = personViberList[index - 1];
-              const nextItem = personViberList[index + 1];
-              const isLastItem =
-                totalRows === currentPage
-                  ? index === personViberList.length - 1
-                  : false;
-              const isOne = personViberList.length === 1;
+              const previousItem = personViberList[index - 1]; // Newer message (below)
+              const nextItem = personViberList[index + 1]; // Older message (above)
+              const isLastItem = index === personViberList.length - 1;
+
               const showDateSeparator = shouldShowDateSeparator(
                 item,
                 previousItem,
                 nextItem,
                 isLastItem
               );
+
               const mmsUrl = getMmsUrl(item?.message);
               const fileType = getFileType(mmsUrl);
               const messageContent = (
@@ -353,36 +351,16 @@ const ViberSupport = ({ route }: any) => {
                   )}
                 </>
               );
-              console.log(
-                "isLastItem",
-                isLastItem,
-                isLastItem ? item : previousItem ? previousItem : item
-              );
 
               return (
                 <>
-                  {isLastItem || !previousItem ? (
-                    <>
-                      {messageContent}
-                      {/* {showDateSeparator && (
-                        <View style={styles.dateSeparator}>
-                          <AppText style={styles.dateSeparatorText}>
-                            {formatDateSeparator(item.createdDate)}
-                          </AppText>
-                        </View>
-                      )} */}
-                    </>
-                  ) : (
-                    <>
-                      {/* {showDateSeparator && (
-                        <View style={styles.dateSeparator}>
-                          <AppText style={styles.dateSeparatorText}>
-                            {formatDateSeparator(previousItem.createdDate)}
-                          </AppText>
-                        </View>
-                      )} */}
-                      {messageContent}
-                    </>
+                  {messageContent}
+                  {showDateSeparator && (
+                    <View style={styles.dateSeparator}>
+                      <AppText style={styles.dateSeparatorText}>
+                        {formatDateSeparator(item.createdDate)}
+                      </AppText>
+                    </View>
                   )}
                 </>
               );
@@ -391,11 +369,8 @@ const ViberSupport = ({ route }: any) => {
             showsVerticalScrollIndicator={false}
             removeClippedSubviews
             onEndReached={onEndReachedHandler}
-            // ListFooterComponent={renderFooter}
-            // ListFooterComponent={hasReachedEnd ? renderSecureBanner : null}
             ListHeaderComponent={renderFooter}
             ListHeaderComponentStyle={{ marginTop: 10 }}
-            // ListFooterComponentStyle={{ flex: 1 }}
           />
           {loading && <ActivityIndicator size={20} color={AppColor.primary} />}
         </SafeAreaView>
@@ -519,9 +494,7 @@ const ViberSupport = ({ route }: any) => {
                   label="Learn More"
                   variant="fill"
                   onPress={() =>
-                    Linking.openURL(
-                      "https://www.facebook.com/help/1066703040467708"
-                    )
+                    openFileInBrowser("https://www.viber.com/en/security/")
                   }
                 />
               </View>

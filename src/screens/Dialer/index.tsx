@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   StyleSheet,
   TouchableOpacity,
@@ -38,17 +38,27 @@ const Dialer: React.FC = () => {
   const firstTimeLoad = useSelector(
     (state: State) => state.appUser.firstTimeLoad
   );
+  const country = useSelector((state: State) => state.appUser.countryCode);
   const clientId = userData?.client?.id;
   // || user?.userId
   const [loading, setLoading] = useState(false);
-  const [showWelcomeModal, setShowWelcomeModal] = useState(false); // Manage modal visibility
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+
+  const isPhilippines = useMemo(() => {
+    return country === "PH" || country === "PHL";
+  }, [country]);
 
   useEffect(() => {
     if (firstTimeLoad) {
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        setShowWelcomeModal(true);
+        if (isPhilippines) {
+          console.log("isPhilippines", isPhilippines);
+          setShowWelcomeModal(false);
+        } else {
+          setShowWelcomeModal(true);
+        }
       }, 2000);
     }
     getLimit().then((res) => setSubscriptionExpired(res?.subscription_expired));
@@ -58,7 +68,7 @@ const Dialer: React.FC = () => {
     } else {
       auth.verifyPlayerId(clientId);
     }
-  }, [isFocus, firstTimeLoad]);
+  }, [isFocus, firstTimeLoad, isPhilippines]);
 
   useEffect(() => {
     SocketService.connect(user?.userId, clientId, userData?.phoneNumber || "");

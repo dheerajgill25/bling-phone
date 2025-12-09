@@ -103,6 +103,7 @@ import { State, appDispatch } from "../store/app";
 import { showToast } from "../store/toast";
 import { setViberHeaderData } from "../store/ViberList";
 import { auth } from "../util/auth";
+import { navigationRef } from "../util/navigation";
 
 interface ViberHeaderProps extends DrawerHeaderProps {
   onNewPress: () => void;
@@ -135,62 +136,6 @@ const ViberHeader = ({ navigation, onNewPress }: ViberHeaderProps) => {
 
   const handleModalClose = (number?: string) => {
     setShowNewModal(false);
-    if (number) {
-      const existingConversation = viberList?.find(
-        (item: any) => item?.profileIds === number
-      );
-      console.log("existingConversation", existingConversation);
-
-      if (existingConversation) {
-        // Show toast for existing conversation
-        appDispatch(
-          showToast({
-            message: "You have already ongoing conversations",
-            visible: true,
-          })
-        );
-        if (userData?.clientId || userData?.client?.id) {
-          auth.getViberChat(
-            String(userData?.clientId || userData?.client?.id),
-            () => {}
-          );
-        }
-        // Set the header data and navigate to the existing conversation
-        appDispatch(
-          setViberHeaderData({
-            profileIds: number,
-            userId: existingConversation.userId,
-            clientId: existingConversation.clientId,
-            id: existingConversation.id,
-          })
-        );
-
-        // Navigate to ViberDetails screen
-        navigation.navigate("ViberDetails" as never);
-
-        // Hide toast after 3 seconds
-        setTimeout(() => {
-          appDispatch(
-            showToast({
-              message: "",
-              visible: false,
-            })
-          );
-        }, 3000);
-      } else {
-        // No existing conversation, create new one
-        appDispatch(
-          setViberHeaderData({
-            profileIds: number,
-            userId: number,
-            clientId: userData?.clientId || userData?.client?.id,
-            id: null,
-          })
-        );
-        // Navigate to ViberDetails screen
-        navigation.navigate("ViberDetails" as never);
-      }
-    }
   };
   return (
     <>
