@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppState, PermissionsAndroid, Platform } from "react-native";
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
@@ -32,7 +32,7 @@ const deviceAPiLevel = Platform.Version;
 const queryClient = new QueryClient();
 
 const App = () => {
-  // useVoIP(); 
+  // useVoIP();
   useEffect(() => {
     const bootstrap = async () => {
       try {
@@ -66,7 +66,9 @@ const App = () => {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView style={{ flex: 1, backgroundColor: AppColor.white }}>
+      <GestureHandlerRootView
+        style={{ flex: 1, backgroundColor: AppColor.white }}
+      >
         <SafeAreaView style={{ flex: 1 }}>
           <PaperProvider>
             <StackNavigator />

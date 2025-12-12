@@ -5,7 +5,6 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
-import com.facebook.soloader.SoLoader
 import com.twiliovoicereactnative.VoiceApplicationProxy
 
 class MainApplication : Application(), ReactApplication {
@@ -21,11 +20,10 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
-        SoLoader.init(this, false)
-        voiceApplicationProxy.onCreate()
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
             load()
         }
+        voiceApplicationProxy.onCreate() 
     }
 
     override fun onTerminate() {
