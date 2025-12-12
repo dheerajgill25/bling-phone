@@ -115,7 +115,7 @@ const CallHistory: React.FC = () => {
     if (callHistoryLoading || phoneLoading) {
       return (
         <View style={{ alignItems: "center", width: "100%", gap: 6 }}>
-          {[...Array(7)].map((_, idx) => (
+          {[...Array(9)].map((_, idx) => (
             <SkeletonItem key={idx} />
           ))}
         </View>

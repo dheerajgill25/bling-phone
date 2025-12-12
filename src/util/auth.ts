@@ -416,7 +416,6 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chatDetails/text?phonenumber=${phoneNumber}&clientId=${userId}&page=${page}`
       );
-      console.log("res chat", res);
 
       const data: any = await res.json();
       if (!data) {
@@ -462,7 +461,6 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/social/fb/list/chats/v2?chatType=VIBER&clientId=${clientId}&page=${page}&size=${size}`
       );
-      console.log("viber res", res);
 
       const data: any = await res.json();
       loaderService.hideLoader();
@@ -508,7 +506,6 @@ export function initializeAuth() {
         `${defaultUrl}/social/fb/list/chatDetails/v2?type=viber&phonenumber=${phoneNumber}&clientId=${clientId}&socialId=${socialId}&page=${page}`
       );
 
-      console.log("res viber", res);
       const data: any = await res.json();
 
       if (!data) throw new Error("Request Failed");
@@ -558,17 +555,14 @@ export function initializeAuth() {
         recipientNumber: receiver,
         message: message,
       };
-      // console.log("payload", payload);
 
       const response = await fetch(`${defaultUrl}/api/viber/sendMessage/v2`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      // console.log("send viber", response);
 
       const res = await response.json();
-      console.log("send res", res);
 
       if (response.status === 400) {
         if (callback) callback(false);
@@ -584,8 +578,7 @@ export function initializeAuth() {
 
       if (callback) callback(true);
 
-      // Load updated chat messages
-      // console.log("loading start", "clientId", clientId, "receiver", receiver, "socialId", socialId, "page", page);
+      // Load updated chat messages 
       await getViberChatDetails(clientId, receiver, res?.data?.id, page);
       if (initialPage) {
         setTimeout(() => {
@@ -594,10 +587,8 @@ export function initializeAuth() {
           navigationRef.navigate("ViberDetails");
         }, 300);
       }
-      // console.log("end");
 
     } catch (error: any) {
-      console.log("erroree", error);
 
       if (callback) callback(false);
       showAlert({
@@ -612,7 +603,6 @@ export function initializeAuth() {
       const res = await fetch(
         `${defaultUrl}/api/v1/viber-credentials?clientId=${clientId}`
       );
-      console.log("res", res);
 
       return await res.json();
     } catch (e) {
@@ -901,7 +891,6 @@ export function initializeAuth() {
       formdata.append("clientId", String(clientId));
       formdata.append("name", userName);
       formdata.append("source", "New Message");
-      console.log("send payload", formdata);
 
       const data = await fetch(`${defaultUrl}/platform/twilio/send/message`, {
         method: "POST",
@@ -912,7 +901,6 @@ export function initializeAuth() {
       });
 
       const res = await data.json();
-      console.log("send res", data);
 
       if (data && data.status == 400 && res && res.messageId) {
         if (callback) callback(false);
@@ -924,7 +912,6 @@ export function initializeAuth() {
       if (initialPage && res) {
         if (callback) callback(true);
 
-        console.log("loading start", "clientId", clientId, "Caller", Caller, "socialId", socialId, "page", page);
         getChatDetails(clientId, Caller, socialId, 1);
         setTimeout(() => {
           appDispatch(setHeaderData(res));
@@ -1182,8 +1169,6 @@ export function initializeAuth() {
       name: name ? String(name).trim() : "",
       blingNumber: blingNumber || "13476869515",
     }).toString();
-
-    console.log("params", params);
 
     const response = await fetch(`${defaultUrl}/crm/phone?${params}`, {
       method: "GET",

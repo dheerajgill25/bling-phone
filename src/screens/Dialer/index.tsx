@@ -22,7 +22,7 @@ import { getProfile } from "../../store/profile";
 import { useIsFocused } from "@react-navigation/native";
 import { auth } from "../../util/auth";
 import { setFirstTimeLoad } from "../../store/appUser";
-import WelcomeModal from "../../components/WelcomeModal"; // Import the WelcomeModal
+import WelcomeModal from "../../components/WelcomeModal";
 import { showAlert } from "../../components/Alert";
 import SocketService from "../../service/socketService";
 import { AppFontFamily } from "../../theme/AppFontFamily";
@@ -44,9 +44,7 @@ const Dialer: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
-  const isPhilippines = useMemo(() => {
-    return country === "PH" || country === "PHL";
-  }, [country]);
+  const isPhilippines = country === "PH" || country === "PHL";
 
   useEffect(() => {
     if (firstTimeLoad) {

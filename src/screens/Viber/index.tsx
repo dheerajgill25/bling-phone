@@ -74,7 +74,6 @@ const Viber = () => {
           const isConnected =
             viberAccount.content.length > 0 &&
             !!viberAccount.content[0].viberNumber;
-          console.log("isConnected", isConnected);
           setIsViberConnected(isConnected);
 
           if (isConnected) {

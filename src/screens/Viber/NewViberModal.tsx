@@ -109,7 +109,6 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
         setIsSelected(false);
         setSuggestions([]);
         handleModalClose(profileId);
-        console.log("profileId", profileId);
         navigationRef.navigate("ViberDetails", { data: { profileId } });
         return;
       }

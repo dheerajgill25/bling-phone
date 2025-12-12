@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+// Imports.
+import React, { useState, useEffect } from "react";
 import {
   View,
   TextInput,
@@ -11,36 +12,45 @@ import {
   Platform,
   ActivityIndicator,
   TouchableWithoutFeedback,
-  Keyboard,
   Linking,
 } from "react-native";
-import { AppColor } from "../../theme/AppColor";
-import AppText from "../../components/UI/AppText";
-import EmojiSelector from "react-native-emoji-selector";
 import { Modal } from "react-native-paper";
 import Icon from "react-native-vector-icons/Ionicons";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import EmojiSelector from "react-native-emoji-selector";
 import ViberChatHeader from "../../components/ViberChatHeader";
 import { useViberSupport } from "./hook/useViberSupport";
 import { styles } from "./hook/ViberSupport.styles";
+import AppText from "../../components/UI/AppText";
 import AppButton from "../../components/UI/AppButton";
 import InAppBrowser from "react-native-inappbrowser-reborn";
+import { AppColor } from "../../theme/AppColor";
+import Video from "react-native-video";
+import RNFetchBlob from "rn-fetch-blob";
 
 const ViberSupport = ({ route }: any) => {
   const [showSecureModal, setShowSecureModal] = useState(false);
+
+  const [mmsFileTypes, setMmsFileTypes] = useState<{ [key: string]: string }>(
+    {}
+  );
+  const [loadingFileTypes, setLoadingFileTypes] = useState<{
+    [key: string]: boolean;
+  }>({});
+
+  const [showMediaModal, setShowMediaModal] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState("");
+  const [selectedMediaType, setSelectedMediaType] = useState<
+    "image" | "video" | null
+  >(null);
+
   const {
     personViberList,
     isViberLoader,
-    viberHeaderData,
-    totalRows,
-    currentPage,
     showEmojiPicker,
-    showImageModal,
     showFileModal,
-    selectedImage,
     chooseType,
-    hasReachedEnd,
     file,
     imageLoading,
     loading,
@@ -57,25 +67,43 @@ const ViberSupport = ({ route }: any) => {
     pickImage,
     sendFile,
     onEndReachedHandler,
-    handleMMSFile,
     downloadFile,
     handleEmojiToggle,
     handleSendMessage,
-    handleImageModalClose,
     setShowEmojiPicker,
-    setShowImageModal,
     setShowFileModal,
-    setSelectImage,
     setChooseType,
     setText,
     setInputHeight,
     setImageLoading,
   } = useViberSupport(route);
 
-  const canPreviewFile = (fileType: string): boolean => {
-    // Currently only images can be previewed in the app
-    return fileType === "image";
-  };
+  useEffect(() => {
+    const detectFileTypes = async () => {
+      const mmsMessages = personViberList.filter(
+        (item) => item?.status === "incoming_MMS"
+      );
+
+      for (const item of mmsMessages) {
+        const mmsUrl = getMmsUrl(item.message);
+        if (mmsUrl && !mmsFileTypes[mmsUrl] && !loadingFileTypes[mmsUrl]) {
+          setLoadingFileTypes((prev) => ({ ...prev, [mmsUrl]: true }));
+          try {
+            const detectedType = await getFileType(mmsUrl);
+            setMmsFileTypes((prev) => ({ ...prev, [mmsUrl]: detectedType }));
+          } catch (error) {
+            setMmsFileTypes((prev) => ({ ...prev, [mmsUrl]: "unknown" }));
+          } finally {
+            setLoadingFileTypes((prev) => ({ ...prev, [mmsUrl]: false }));
+          }
+        }
+      }
+    };
+
+    if (personViberList.length > 0) {
+      detectFileTypes();
+    }
+  }, [personViberList]);
 
   const openFileInBrowser = async (url: string) => {
     try {
@@ -100,8 +128,6 @@ const ViberSupport = ({ route }: any) => {
           enableUrlBarHiding: true,
           enableDefaultShare: true,
           forceCloseOnRedirection: false,
-          // Specify full animation resource identifier(package:anim/name)
-          // or only resource name(in case of animation bundled with app).
           animations: {
             startEnter: "slide_in_right",
             startExit: "slide_out_left",
@@ -115,7 +141,6 @@ const ViberSupport = ({ route }: any) => {
       }
     } catch (error) {
       console.error("Error opening file in browser:", error);
-      // Fallback to download
       downloadFile(url, `${new Date().getTime()}.pdf`);
     }
   };
@@ -169,9 +194,119 @@ const ViberSupport = ({ route }: any) => {
     );
   };
 
-  const isPDF = (filename: string): boolean => {
-    const extension = filename.split(".").pop()?.toLowerCase();
-    return extension === "pdf";
+  const renderMMSContent = (fileType: string, url: string) => {
+    switch (fileType) {
+      case "image":
+        return (
+          <Image
+            source={{ uri: url }}
+            style={{
+              height: 100,
+              width: 150,
+              borderRadius: 8,
+            }}
+            resizeMode="cover"
+          />
+        );
+
+      case "video":
+        return (
+          <View style={styles.videoContainer}>
+            <Video
+              source={{ uri: url }}
+              style={styles.videoThumbnail}
+              paused={true}
+              resizeMode="cover"
+            />
+            <View style={styles.playIconContainer}>
+              <Icon name="play-circle" size={24} color="white" />
+            </View>
+          </View>
+        );
+
+      case "pdf":
+        return (
+          <View style={styles.mmsFileButton}>
+            <View style={styles.mmsFileIconContainer}>
+              <Icon name="document-attach" size={24} color={AppColor.primary} />
+            </View>
+            <AppText style={styles.mmsFileButtonText}>MMS File</AppText>
+            <Icon
+              name="download-outline"
+              size={18}
+              color={AppColor.Independence}
+              style={styles.downloadIcon}
+            />
+          </View>
+        );
+
+      case "document":
+        return (
+          <View style={styles.mmsFileButton}>
+            <View style={styles.mmsFileIconContainer}>
+              <Icon name="document-attach" size={24} color={AppColor.primary} />
+            </View>
+            <AppText style={styles.mmsFileButtonText}>MMS File</AppText>
+            <Icon
+              name="download-outline"
+              size={18}
+              color={AppColor.Independence}
+              style={styles.downloadIcon}
+            />
+          </View>
+        );
+
+      default:
+        return (
+          <View style={styles.mmsFileButton}>
+            <View style={styles.mmsFileIconContainer}>
+              <Icon name="document-attach" size={24} color={AppColor.primary} />
+            </View>
+            <AppText style={styles.mmsFileButtonText}>MMS File</AppText>
+            <Icon
+              name="download-outline"
+              size={18}
+              color={AppColor.Independence}
+              style={styles.downloadIcon}
+            />
+          </View>
+        );
+    }
+  };
+
+  const handleMMSClick = async (url: string, fileType: string) => {
+    try {
+      switch (fileType) {
+        case "image":
+          setImageLoading(true);
+          setSelectedMedia(url);
+          setSelectedMediaType("image");
+          setShowMediaModal(true);
+          break;
+
+        case "video":
+          setSelectedMedia(url);
+          setSelectedMediaType("video");
+          setShowMediaModal(true);
+          break;
+
+        default:
+          // For documents and unknown types, open in browser
+          await openFileInBrowser(url);
+          break;
+      }
+    } catch (error) {
+      console.error("Error handling MMS click:", error);
+      downloadFile(url, `MMS_${new Date().getTime()}`);
+    }
+  };
+
+  // Update handleImageModalClose to handleMediaModalClose
+  const handleMediaModalClose = () => {
+    setShowMediaModal(false);
+    setImageLoading(true);
+    setSelectedMedia("");
+    setSelectedMediaType(null);
   };
 
   return (
@@ -200,8 +335,8 @@ const ViberSupport = ({ route }: any) => {
               setChooseType(false);
             }}
             renderItem={({ item, index }) => {
-              const previousItem = personViberList[index - 1]; // Newer message (below)
-              const nextItem = personViberList[index + 1]; // Older message (above)
+              const previousItem = personViberList[index - 1];
+              const nextItem = personViberList[index + 1];
               const isLastItem = index === personViberList.length - 1;
 
               const showDateSeparator = shouldShowDateSeparator(
@@ -212,102 +347,47 @@ const ViberSupport = ({ route }: any) => {
               );
 
               const mmsUrl = getMmsUrl(item?.message);
-              const fileType = getFileType(mmsUrl);
+              const fileType = mmsFileTypes[mmsUrl] || "unknown";
+              const isLoadingFileType = loadingFileTypes[mmsUrl] || false;
+
+              // Show loading indicator while detecting file type
+              if (isLoadingFileType) {
+                return (
+                  <View style={styles.chatLeftWrap}>
+                    <View
+                      style={[styles.chatTextLeftWrap, styles.mmsContainer]}
+                    >
+                      <View style={styles.mmsFileIconContainer}>
+                        <ActivityIndicator
+                          size="small"
+                          color={AppColor.primary}
+                        />
+                        <AppText style={styles.mmsFileButtonText}>
+                          Loading...
+                        </AppText>
+                      </View>
+                      <AppText style={styles.timeText}>
+                        {formatMessageTime(item?.createdDate)}
+                      </AppText>
+                    </View>
+                  </View>
+                );
+              }
+
+              // Use fileType in your rendering logic
               const messageContent = (
                 <>
                   {item?.status === "incoming_MMS" ? (
-                    // <View style={styles.chatLeftWrap}>
-                    //   <View
-                    //     style={[styles.chatTextLeftWrap, styles.mmsContainer]}
-                    //   >
-                    //     <TouchableOpacity
-                    //       onPress={() => {
-                    //         setImageLoading(true);
-                    //         setSelectImage(mmsUrl);
-                    //         setShowImageModal(true);
-                    //       }}
-                    //       style={styles.mmsFileButton}
-                    //     >
-                    //       {!isPDF(mmsUrl) ? (
-                    //         <Image
-                    //           source={{
-                    //             uri: mmsUrl,
-                    //           }}
-                    //           style={{
-                    //             height: 100,
-                    //             width: 100,
-                    //             borderRadius: 8,
-                    //           }}
-                    //         />
-                    //       ) : (
-                    //         <View style={styles.mmsFileIconContainer}>
-                    //           <Icon
-                    //             name="document-attach"
-                    //             size={24}
-                    //             color={AppColor.primary}
-                    //           />
-                    //           <AppText style={styles.mmsFileButtonText}>
-                    //             MMS File
-                    //           </AppText>
-                    //         </View>
-                    //       )}
-                    //     </TouchableOpacity>
-                    //     <AppText style={styles.timeText}>
-                    //       {formatMessageTime(item?.createdDate)}
-                    //     </AppText>
-                    //   </View>
-                    // </View>
                     <View style={styles.chatLeftWrap}>
                       <View
                         style={[styles.chatTextLeftWrap, styles.mmsContainer]}
                       >
                         <TouchableOpacity
-                          onPress={() => {
-                            if (canPreviewFile(fileType)) {
-                              // Show preview for images
-                              setImageLoading(true);
-                              setSelectImage(mmsUrl);
-                              setShowImageModal(true);
-                            } else {
-                              // Open non-previewable files in browser
-                              openFileInBrowser(mmsUrl);
-                            }
-                          }}
+                          onPress={() => handleMMSClick(mmsUrl, fileType)}
                           style={styles.mmsFileButton}
                         >
-                          {canPreviewFile(fileType) ? (
-                            <Image
-                              source={{
-                                uri: mmsUrl,
-                              }}
-                              style={{
-                                height: 100,
-                                width: 100,
-                                borderRadius: 8,
-                              }}
-                            />
-                          ) : (
-                            <View style={styles.mmsFileButton}>
-                              <View style={styles.mmsFileIconContainer}>
-                                <Icon
-                                  name="document-attach"
-                                  size={24}
-                                  color={AppColor.primary}
-                                />
-                              </View>
-                              <AppText style={styles.mmsFileButtonText}>
-                                MMS File
-                              </AppText>
-                              <Icon
-                                name="download-outline"
-                                size={18}
-                                color={AppColor.Independence}
-                                style={styles.downloadIcon}
-                              />
-                            </View>
-                          )}
+                          {renderMMSContent(fileType, mmsUrl)}
                         </TouchableOpacity>
-
                         <AppText style={styles.timeText}>
                           {formatMessageTime(item?.createdDate)}
                         </AppText>
@@ -334,13 +414,6 @@ const ViberSupport = ({ route }: any) => {
                           </AppText>
 
                           <View style={styles.timeContainer}>
-                            {/* <View style={styles.checkMarks}>
-                                          <Icon
-                                            name="checkmark-done"
-                                            size={12}
-                                            color={AppColor.primary}
-                                          />
-                                        </View> */}
                             <AppText style={styles.timeText}>
                               {formatMessageTime(item?.createdDate)}
                             </AppText>
@@ -387,16 +460,6 @@ const ViberSupport = ({ route }: any) => {
         <TouchableWithoutFeedback onPress={() => setChooseType(false)}>
           <View style={styles.inputContainer}>
             <View style={styles.textInput}>
-              {/* <TouchableOpacity
-                style={{ position: "relative" }}
-                onPress={() => {
-                  setShowEmojiPicker(false);
-                  setChooseType(!chooseType);
-                  Keyboard.dismiss();
-                }}
-              >
-                <Icon name="attach-sharp" size={26} color={"gray"} />
-              </TouchableOpacity> */}
               <TouchableOpacity onPress={handleEmojiToggle}>
                 <MaterialIcons
                   name="insert-emoticon"
@@ -503,8 +566,8 @@ const ViberSupport = ({ route }: any) => {
         </Modal>
       </KeyboardAvoidingView>
       <Modal
-        visible={showImageModal}
-        onDismiss={handleImageModalClose}
+        visible={showMediaModal}
+        onDismiss={handleMediaModalClose}
         contentContainerStyle={{
           backgroundColor: AppColor.white,
           padding: 20,
@@ -521,7 +584,7 @@ const ViberSupport = ({ route }: any) => {
             top: 0,
             paddingVertical: 10,
           }}
-          onPress={handleImageModalClose}
+          onPress={handleMediaModalClose}
         >
           <Icon
             name="close-circle-outline"
@@ -529,11 +592,10 @@ const ViberSupport = ({ route }: any) => {
             color={AppColor.primary}
           />
         </TouchableOpacity>
-        {selectedImage ? (
+
+        {selectedMedia && selectedMediaType === "image" && (
           <Image
-            source={{
-              uri: selectedImage,
-            }}
+            source={{ uri: selectedMedia }}
             style={{
               width: "100%",
               height: Dimensions.get("screen").height * 0.76,
@@ -542,8 +604,35 @@ const ViberSupport = ({ route }: any) => {
             }}
             onLoadEnd={() => setImageLoading(false)}
           />
-        ) : null}
-        {imageLoading && (
+        )}
+
+        {selectedMedia && selectedMediaType === "video" && (
+          <View style={{ position: "relative" }}>
+            <Video
+              source={{ uri: selectedMedia }}
+              style={{
+                width: "100%",
+                height: Dimensions.get("screen").height * 0.76,
+                position: "relative",
+              }}
+              controls={true}
+              resizeMode="contain"
+            />
+            {/* Download icon in the middle */}
+            {/* <View style={styles.videoDownloadOverlay}>
+              <TouchableOpacity
+                onPress={() =>
+                  downloadFile(selectedMedia, `${new Date().getTime()}.mp4`)
+                }
+                style={styles.downloadButton}
+              >
+                <Icon name="download" size={35} color={AppColor.white} />
+              </TouchableOpacity>
+            </View> */}
+          </View>
+        )}
+
+        {imageLoading && selectedMediaType === "image" && (
           <View style={styles.imageLoading}>
             <ActivityIndicator
               animating={imageLoading}
@@ -552,16 +641,11 @@ const ViberSupport = ({ route }: any) => {
           </View>
         )}
 
-        {!imageLoading && selectedImage && (
+        {!imageLoading && selectedMedia && selectedMediaType === "image" && (
           <View style={styles.downloadWrap}>
             <TouchableOpacity
               onPress={() =>
-                downloadFile(
-                  selectedImage,
-                  `${new Date().getTime()}.${
-                    isPDF(selectedImage) ? "pdf" : "png"
-                  }`
-                )
+                downloadFile(selectedMedia, `${new Date().getTime()}.jpg`)
               }
               style={styles.downloadButton}
             >

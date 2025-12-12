@@ -387,4 +387,41 @@ export const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 16,
   },
+  videoContainer: {
+    width: 150,
+    height: 100,
+    borderRadius: 8,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  videoThumbnail: {
+    width: '100%',
+    height: '100%',
+  },
+  playIconContainer: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -12 }, { translateY: -12 }],
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 20,
+    padding: 4,
+  },
+  audioContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
+  },
+  videoDownloadOverlay: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: [{ translateX: -17.5 }, { translateY: -17.5 }],
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    borderRadius: 25,
+    padding: 8,
+  },
+  audioPlayButton: {
+
+  }
 });

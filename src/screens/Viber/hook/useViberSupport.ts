@@ -69,24 +69,71 @@ export const useViberSupport = (route: any) => {
     return filename.slice(lastDotIndex + 1).toLowerCase();
   };
 
-  const getFileType = (
-    url: string
-  ): "image" | "video" | "audio" | "pdf" | "document" | "unknown" => {
-    if (!url) return "unknown";
-    const extension = getFileExtension(url);
-    const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
-    const videoExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"];
-    const audioExtensions = ["mp3", "wav", "ogg", "aac", "m4a", "flac"];
-    const documentExtensions = [
-      "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"
-    ];
+  const detectFileTypeFromUrl = async (url: string): Promise<"image" | "video" | "audio" | "pdf" | "document" | "unknown"> => {
+    try {
+      //@ts-ignore
+      const response = await RNFetchBlob.config({ trusty: true }).fetch('HEAD', url);
+      const contentType = response.respInfo.headers['content-type'] || response.respInfo.headers['Content-Type'];
+      const contentDisposition = response.respInfo.headers['content-disposition'] || response.respInfo.headers['Content-Disposition'];
 
-    if (extension === "pdf") return "pdf";
-    if (imageExtensions.includes(extension || "")) return "image";
-    if (videoExtensions.includes(extension || "")) return "video";
-    if (audioExtensions.includes(extension || "")) return "audio";
-    if (documentExtensions.includes(extension || "")) return "document";
-    return "unknown";
+      if (contentType) {
+        if (contentType.includes('image/')) return 'image';
+        if (contentType.includes('video/')) return 'video';
+        if (contentType.includes('application/octet-stream')) return 'pdf';
+      }
+
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          let filename = filenameMatch[1].replace(/['"]/g, '');
+          const extension = getFileExtension(filename);
+          if (extension) {
+            const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
+            const videoExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"];
+            const documentExtensions = [
+              "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"
+            ];
+
+            if (extension === "pdf") return "pdf";
+            if (imageExtensions.includes(extension)) return "image";
+            if (videoExtensions.includes(extension)) return "video";
+            if (documentExtensions.includes(extension)) return "document";
+          }
+        }
+      }
+
+
+      return 'unknown';
+    } catch (error) {
+      console.error('Error detecting file type:', error);
+      return getFileType(url);
+    }
+  };
+
+  const getFileType = async (
+    url: string
+  ): Promise<"image" | "video" | "audio" | "pdf" | "document" | "unknown"> => {
+    if (!url) return "unknown";
+
+    // First try extension-based detection from URL
+    const extension = getFileExtension(url);
+    if (extension) {
+      const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
+      const videoExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"];
+      const audioExtensions = ["mp3", "wav", "ogg", "aac", "m4a", "flac"];
+      const documentExtensions = [
+        "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "pdf"
+      ];
+
+      if (extension === "pdf") return "pdf";
+      if (imageExtensions.includes(extension)) return "image";
+      if (videoExtensions.includes(extension)) return "video";
+      if (audioExtensions.includes(extension)) return "audio";
+      if (documentExtensions.includes(extension)) return "document";
+    }
+
+    // If no extension in URL, use HTTP HEAD request to detect from headers
+    return await detectFileTypeFromUrl(url);
   };
 
   const getMmsUrl = (message: string) => {
@@ -295,15 +342,16 @@ export const useViberSupport = (route: any) => {
           description: "Downloading file",
         },
       }).fetch("GET", url);
+
+      setImageLoading(false);
       setShowImageModal(false);
       setSelectImage("");
     } catch (error) {
-      setImageLoading(true);
+      setImageLoading(false);
       console.error("Error downloading file:", error);
     }
   };
 
-  // Effects
   useEffect(() => {
     getViberChats();
     setShowImageModal(false);
@@ -324,7 +372,6 @@ export const useViberSupport = (route: any) => {
   }, [isFocus, data]);
   useEffect(() => {
     if (currentPage === totalRows) {
-      console.log("currentPage === totalRows", currentPage, totalRows);
       setHasReachedEnd(true);
     } else {
       setHasReachedEnd(false);
@@ -363,22 +410,6 @@ export const useViberSupport = (route: any) => {
   useEffect(() => {
     setCurrentPage(0);
   }, []);
-
-  // useEffect(() => {
-  //   if (personViberList && personViberList.length > 0) {
-  //     setTimeout(() => {
-  //       flatListRef.current?.scrollToEnd({ animated: false });
-  //     }, 100);
-  //   }
-  // }, [personViberList]);
-
-  // useEffect(() => {
-  //   if (personViberList && personViberList.length > 0) {
-  //     setTimeout(() => {
-  //       flatListRef.current?.scrollToEnd({ animated: true });
-  //     }, 100);
-  //   }
-  // }, [personViberList.length]);
 
   // Handlers
   const handleEmojiToggle = () => {
