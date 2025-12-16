@@ -1,13 +1,20 @@
-import React, { useEffect } from "react";
-import { Platform } from "react-native";
+import { useEffect, useState } from "react";
+import { AppState, PermissionsAndroid, Platform } from "react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { OneSignal } from "react-native-onesignal";
+import { PERMISSIONS, request } from "react-native-permissions";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import RNBootSplash from "react-native-bootsplash";
+// components
 import StackNavigator from "./screens/StackNavigator";
 import { PaperProvider } from "react-native-paper";
 import Toaster from "./components/Toaster";
-import { SafeAreaView } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Busy from "./components/Busy";
+
 import QueueDialog from "./components/QueueDialog";
 import useVoIP from "./hooks/useVoIP";
-import { defaultStore } from "./store/app";
+import { defaultStore, State } from "./store/app";
 import {
   bootstrapUser,
   bootstrapCalls,
@@ -15,21 +22,22 @@ import {
   bootstrapNavigation,
   bootstrapOneSignal,
 } from "./store/bootstrap";
-import { getProfile } from "./store/profile";
-import { auth } from "./util/auth";
 import { loaderService } from "./service/LoaderService";
 import TrackPlayerService from "./service/TrackPlayerService";
-import { OneSignal } from "react-native-onesignal";
-import { PERMISSIONS, request } from "react-native-permissions";
 import UserRepo from "./service/UserRepo";
+
+// helpers
+import { getProfile } from "./store/profile";
 import { AppColor } from "./theme";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import RNBootSplash from "react-native-bootsplash";
+import { auth } from "./util/auth";
+
 import { initializeGlobalErrorHandler } from "./util/GlobalErrorHandler";
 import NotificationWatcher from "./components/NotificationWatcher";
+import inAppMessaging from "@react-native-firebase/in-app-messaging";
 
 const deviceAPiLevel = Platform.Version;
 
+// Create a QueryClient instance
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -38,6 +46,7 @@ const App = () => {
   useEffect(() => {
     RNBootSplash.hide({ fade: true });
     const bootstrap = async () => {
+      await inAppMessaging().setMessagesDisplaySuppressed(true);
       try {
         await auth.getChannel();
         await defaultStore.dispatch(bootstrapUser());
@@ -68,21 +77,23 @@ const App = () => {
     };
   }, []);
   return (
-    <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView
-        style={{ flex: 1, backgroundColor: AppColor.white }}
-      >
-        <SafeAreaView style={{ flex: 1 }}>
-          <PaperProvider>
-            <StackNavigator />
-            <Toaster />
-            <NotificationWatcher />
-            {/* <Busy /> */}
-            <QueueDialog />
-          </PaperProvider>
-        </SafeAreaView>
-      </GestureHandlerRootView>
-    </QueryClientProvider>
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <GestureHandlerRootView
+          style={{ flex: 1, backgroundColor: AppColor.white }}
+        >
+          <SafeAreaView style={{ flex: 1 }}>
+            <PaperProvider>
+              <StackNavigator />
+              <Toaster />
+              <NotificationWatcher />
+              {/* <Busy /> */}
+              <QueueDialog />
+            </PaperProvider>
+          </SafeAreaView>
+        </GestureHandlerRootView>
+      </QueryClientProvider>
+    </SafeAreaProvider>
   );
 };
 

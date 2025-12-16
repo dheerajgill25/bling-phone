@@ -27,7 +27,6 @@ import AppButton from "../../components/UI/AppButton";
 import InAppBrowser from "react-native-inappbrowser-reborn";
 import { AppColor } from "../../theme/AppColor";
 import Video from "react-native-video";
-import RNFetchBlob from "rn-fetch-blob";
 
 const ViberSupport = ({ route }: any) => {
   const [showSecureModal, setShowSecureModal] = useState(false);
@@ -79,6 +78,10 @@ const ViberSupport = ({ route }: any) => {
   } = useViberSupport(route);
 
   useEffect(() => {
+    if (!personViberList.length) {
+      return;
+    }
+
     const detectFileTypes = async () => {
       const mmsMessages = personViberList.filter(
         (item) => item?.status === "incoming_MMS"
@@ -100,10 +103,8 @@ const ViberSupport = ({ route }: any) => {
       }
     };
 
-    if (personViberList.length > 0) {
-      detectFileTypes();
-    }
-  }, [personViberList]);
+    detectFileTypes();
+  }, [personViberList.length]);
 
   const openFileInBrowser = async (url: string) => {
     try {
@@ -362,9 +363,6 @@ const ViberSupport = ({ route }: any) => {
                           size="small"
                           color={AppColor.primary}
                         />
-                        <AppText style={styles.mmsFileButtonText}>
-                          Loading...
-                        </AppText>
                       </View>
                       <AppText style={styles.timeText}>
                         {formatMessageTime(item?.createdDate)}

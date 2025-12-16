@@ -8,9 +8,11 @@ import RNFetchBlob from "rn-fetch-blob";
 import { auth } from "../../../util/auth";
 import { State, appDispatch } from "../../../store/app";
 import { showToast } from "../../../store/toast";
-import { setPersonViberList, setViberHeaderData } from "../../../store/ViberList";
+import {
+  setPersonViberList,
+  setViberHeaderData,
+} from "../../../store/ViberList";
 import { navigationRef } from "../../../util/navigation";
-
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -69,29 +71,62 @@ export const useViberSupport = (route: any) => {
     return filename.slice(lastDotIndex + 1).toLowerCase();
   };
 
-  const detectFileTypeFromUrl = async (url: string): Promise<"image" | "video" | "audio" | "pdf" | "document" | "unknown"> => {
+  const detectFileTypeFromUrl = async (
+    url: string
+  ): Promise<"image" | "video" | "audio" | "pdf" | "document" | "unknown"> => {
     try {
-      //@ts-ignore
-      const response = await RNFetchBlob.config({ trusty: true }).fetch('HEAD', url);
-      const contentType = response.respInfo.headers['content-type'] || response.respInfo.headers['Content-Type'];
-      const contentDisposition = response.respInfo.headers['content-disposition'] || response.respInfo.headers['Content-Disposition'];
+      //@ts-ignore - method type is loosely defined in rn-fetch-blob typings
+      const response = await RNFetchBlob.config({ trusty: true }).fetch(
+        "HEAD" as any,
+        url
+      );
+      const contentType =
+        response.respInfo.headers["content-type"] ||
+        response.respInfo.headers["Content-Type"];
+      const contentDisposition =
+        response.respInfo.headers["content-disposition"] ||
+        response.respInfo.headers["Content-Disposition"];
 
       if (contentType) {
-        if (contentType.includes('image/')) return 'image';
-        if (contentType.includes('video/')) return 'video';
-        if (contentType.includes('application/octet-stream')) return 'pdf';
+        if (contentType.includes("image/")) return "image";
+        if (contentType.includes("video/")) return "video";
+        if (contentType.includes("application/octet-stream")) return "pdf";
       }
 
       if (contentDisposition) {
-        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        const filenameMatch = contentDisposition.match(
+          /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/
+        );
         if (filenameMatch && filenameMatch[1]) {
-          let filename = filenameMatch[1].replace(/['"]/g, '');
+          let filename = filenameMatch[1].replace(/['"]/g, "");
           const extension = getFileExtension(filename);
           if (extension) {
-            const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
-            const videoExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"];
+            const imageExtensions = [
+              "jpg",
+              "jpeg",
+              "png",
+              "gif",
+              "bmp",
+              "webp",
+              "svg",
+            ];
+            const videoExtensions = [
+              "mp4",
+              "avi",
+              "mov",
+              "wmv",
+              "flv",
+              "webm",
+              "mkv",
+            ];
             const documentExtensions = [
-              "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"
+              "doc",
+              "docx",
+              "xls",
+              "xlsx",
+              "ppt",
+              "pptx",
+              "txt",
             ];
 
             if (extension === "pdf") return "pdf";
@@ -102,11 +137,12 @@ export const useViberSupport = (route: any) => {
         }
       }
 
-
-      return 'unknown';
+      return "unknown";
     } catch (error) {
-      console.error('Error detecting file type:', error);
-      return getFileType(url);
+      console.error("Error detecting file type:", error);
+      // Fall back to a safe default instead of recursing back into getFileType,
+      // otherwise we can end up in an infinite loop when the HEAD request fails.
+      return "unknown";
     }
   };
 
@@ -118,11 +154,34 @@ export const useViberSupport = (route: any) => {
     // First try extension-based detection from URL
     const extension = getFileExtension(url);
     if (extension) {
-      const imageExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
-      const videoExtensions = ["mp4", "avi", "mov", "wmv", "flv", "webm", "mkv"];
+      const imageExtensions = [
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "bmp",
+        "webp",
+        "svg",
+      ];
+      const videoExtensions = [
+        "mp4",
+        "avi",
+        "mov",
+        "wmv",
+        "flv",
+        "webm",
+        "mkv",
+      ];
       const audioExtensions = ["mp3", "wav", "ogg", "aac", "m4a", "flac"];
       const documentExtensions = [
-        "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "pdf"
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "ppt",
+        "pptx",
+        "txt",
+        "pdf",
       ];
 
       if (extension === "pdf") return "pdf";
@@ -165,7 +224,6 @@ export const useViberSupport = (route: any) => {
     return true;
   };
   const formatDateSeparator = (dateString: string) => {
-
     const messageDate = new Date(dateString);
     const today = new Date();
     const yesterday = new Date(today);
@@ -174,7 +232,8 @@ export const useViberSupport = (route: any) => {
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
     if (messageDate.toDateString() === today.toDateString()) return "Today";
-    else if (messageDate.toDateString() === yesterday.toDateString()) return "Yesterday";
+    else if (messageDate.toDateString() === yesterday.toDateString())
+      return "Yesterday";
     else if (diffDays < 7 && diffDays > 0) {
       return messageDate.toLocaleString("en-US", { weekday: "long" });
     } else {
@@ -184,7 +243,6 @@ export const useViberSupport = (route: any) => {
       return `${day}/${month}/${year}`;
     }
   };
-
 
   const formatMessageTime = (dateString: string): string => {
     const date = new Date(dateString);
@@ -222,7 +280,8 @@ export const useViberSupport = (route: any) => {
       if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
-            message: "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            message:
+              "File size exceeds the 5 MB limit. Please choose a smaller file.",
             visible: true,
           })
         );
@@ -255,7 +314,8 @@ export const useViberSupport = (route: any) => {
       if (document?.size > MAX_FILE_SIZE) {
         appDispatch(
           showToast({
-            message: "File size exceeds the 5 MB limit. Please choose a smaller file.",
+            message:
+              "File size exceeds the 5 MB limit. Please choose a smaller file.",
             visible: true,
           })
         );
@@ -291,7 +351,7 @@ export const useViberSupport = (route: any) => {
     setShowFileModal(false);
   };
 
-  const onEndReachedHandler = ({ }) => {
+  const onEndReachedHandler = ({}) => {
     if (!onEndReachedCalledDuringMomentum.current) {
       if (currentPage === totalRows) {
         setHasReachedEnd(true);
@@ -301,7 +361,12 @@ export const useViberSupport = (route: any) => {
       if (typeof totalRows === "number" && currentPage < totalRows) {
         const nextPage = currentPage + 1;
         setCurrentPage((prev) => prev + 1);
-        auth.getViberChatDetails(data?.clientId, data?.profileIds, data?.id, nextPage);
+        auth.getViberChatDetails(
+          data?.clientId,
+          data?.profileIds,
+          data?.id,
+          nextPage
+        );
         onEndReachedCalledDuringMomentum.current = true;
       }
     }
@@ -371,12 +436,12 @@ export const useViberSupport = (route: any) => {
     };
   }, [isFocus, data]);
   useEffect(() => {
-    if (currentPage === totalRows) {
-      setHasReachedEnd(true);
-    } else {
+    if (typeof totalRows !== "number") {
       setHasReachedEnd(false);
+      return;
     }
-  })
+    setHasReachedEnd(currentPage === totalRows);
+  }, [currentPage, totalRows]);
   useEffect(() => {
     const backAction = () => {
       const currentRoute = navigationRef.current?.getCurrentRoute()?.name;

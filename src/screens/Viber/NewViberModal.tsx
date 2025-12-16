@@ -1,4 +1,10 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Modal,
   View,
@@ -47,38 +53,68 @@ const NewViberModal: React.FC<NewViberModalProps> = ({
   const phoneBling = useSelector(
     (state: State) => state.callHistory.phoneNumber
   );
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     if (cQuery) {
       handleInputChange(cQuery);
     }
+    // Clear any pending debounce timer when modal unmounts
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
+    if (!visible) {
+      return;
+    }
     //@ts-ignore
     auth.getViberChat(userData?.client?.id);
-  }, [visible]);
-  const handleInputChange = (text: string) => {
-    let timeout: any = 0;
-    timeout = setTimeout(async () => {
-      //@ts-ignore
-      const filteredData = await auth.getCrmContacts(
-        userData?.client?.id,
-        text
-      );
-      const resultArray = Object.keys(filteredData).map((element) => {
-        return element.trim() != ""
-          ? `${element}(${filteredData[element]})`
-          : filteredData[element];
-      });
-      if (resultArray?.length > 0) {
-        const _suggestion = resultArray.join(",").split(",");
-        setSuggestions(_suggestion);
-      } else {
-        setSuggestions(text.length > 0 ? [text] : []);
+  }, [visible, userData?.client?.id]);
+
+  const handleInputChange = useCallback(
+    (text: string) => {
+      setQuery(text);
+      setPhoneNumber(text);
+
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
       }
-    }, 1000);
-    setQuery(text);
-    setPhoneNumber(text);
-  };
+
+      if (!text.trim()) {
+        setSuggestions([]);
+        return;
+      }
+
+      searchTimeoutRef.current = setTimeout(async () => {
+        try {
+          //@ts-ignore
+          const filteredData = await auth.getCrmContacts(
+            userData?.client?.id,
+            text
+          );
+          const resultArray = Object.keys(filteredData).map((element) => {
+            return element.trim() !== ""
+              ? `${element}(${filteredData[element]})`
+              : filteredData[element];
+          });
+
+          if (resultArray?.length > 0) {
+            const _suggestion = resultArray.join(",").split(",");
+            setSuggestions(_suggestion);
+          } else {
+            setSuggestions([text]);
+          }
+        } catch (e) {
+          setSuggestions([text]);
+        }
+      }, 400);
+    },
+    [userData?.client?.id]
+  );
 
   const extractNumbers = (input: string): string[] => {
     const matches = input?.match(/\d+/g);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { View, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { AppColor } from "../../theme/AppColor";
 import AppText from "../../components/UI/AppText";
@@ -145,7 +145,7 @@ const ViberCompoment = ({ data, isAlready, selected }: any) => {
   );
 };
 
-export default ViberCompoment;
+export default memo(ViberCompoment);
 
 const styles = StyleSheet.create({
   row: {

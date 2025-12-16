@@ -15,6 +15,7 @@ import { auth } from "../util/auth";
 import { login, UserStoreData } from "./user";
 import { useSelector } from "react-redux";
 import { State } from "./app";
+import inAppMessaging from '@react-native-firebase/in-app-messaging';
 
 // Type Definitions
 export type BootstrapUserRejectValue =
@@ -52,7 +53,8 @@ export const bootstrapUser = createTypedAsyncThunk<
           password: "",
         })
       );
-
+      // Allow user to receive messages now setup is complete
+      await inAppMessaging().setMessagesDisplaySuppressed(false);
       // if (_user.userId) {
       //   const getAccessTokenResult = await dispatch(getAccessToken());
       //   if (getAccessToken.rejected.match(getAccessTokenResult)) {

@@ -64,32 +64,40 @@ const Viber = () => {
     }
   }, [isFocus, currentRoute]);
   useEffect(() => {
-    const checkViberConnection = async () => {
-      if (userData?.client?.id) {
-        try {
-          const viberAccount = await auth.getViberAccount(
-            String(userData?.client?.id)
-          );
-          console.log("viberAccount", viberAccount);
-          const isConnected =
-            viberAccount.content.length > 0 &&
-            !!viberAccount.content[0].viberNumber;
-          setIsViberConnected(isConnected);
+    let isMounted = true;
 
-          if (isConnected) {
-            setShowViberModal(false);
-          } else {
-            setShowViberModal(true);
-          }
-        } catch (error) {
-          console.error("Error checking Viber connection:", error);
-          setIsViberConnected(false);
-          setShowViberModal(true);
+    const checkViberConnection = async () => {
+      if (!userData?.client?.id) {
+        return;
+      }
+      try {
+        const viberAccount = await auth.getViberAccount(
+          String(userData.client.id)
+        );
+        if (!isMounted) {
+          return;
         }
+        const isConnected =
+          viberAccount.content.length > 0 &&
+          !!viberAccount.content[0].viberNumber;
+        setIsViberConnected(isConnected);
+
+        setShowViberModal(!isConnected);
+      } catch (error) {
+        if (!isMounted) {
+          return;
+        }
+        console.error("Error checking Viber connection:", error);
+        setIsViberConnected(false);
+        setShowViberModal(true);
       }
     };
 
     checkViberConnection();
+
+    return () => {
+      isMounted = false;
+    };
   }, [userData?.client?.id]);
 
   useEffect(() => {
@@ -123,17 +131,22 @@ const Viber = () => {
   }, [messageModal]);
 
   const filteredViberList = useMemo(() => {
-    if (searchQuery.length > 0) {
-      return viberList?.filter(
-        (viber: any) =>
-          viber?.profileIds
-            ?.toLowerCase()
-            ?.includes(searchQuery.toLowerCase()) ||
-          viber?.messageId?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          viber?.userId?.toLowerCase()?.includes(searchQuery.toLowerCase())
-      );
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
+      return viberList;
     }
-    return viberList;
+
+    return viberList?.filter((viber: any) => {
+      const profileIds = viber?.profileIds?.toLowerCase?.() ?? "";
+      const messageId = viber?.messageId?.toLowerCase?.() ?? "";
+      const userId = viber?.userId?.toLowerCase?.() ?? "";
+
+      return (
+        profileIds.includes(query) ||
+        messageId.includes(query) ||
+        userId.includes(query)
+      );
+    });
   }, [searchQuery, viberList]);
 
   useEffect(() => {
@@ -167,7 +180,7 @@ const Viber = () => {
   }, [selectedNumber]);
 
   const scrollToViberChat = (index: number) => {
-    if (flatListRef.current && index) {
+    if (flatListRef.current && typeof index === "number" && index >= 0) {
       flatListRef.current.scrollToIndex({ index, animated: true });
     }
   };
@@ -177,38 +190,39 @@ const Viber = () => {
   };
 
   const onRefresh = () => {
-    if (user?.status === "fulfilled") {
-      setRefreshing(true);
-      appDispatch(resetViberPagination());
-      auth.getViberChat(
-        String(userData?.client?.id),
-        () => setRefreshing(false),
-        0,
-        20,
-        false
-      );
-      setTimeout(() => {
-        setRefreshing(false);
-      }, 2000);
+    if (user?.status !== "fulfilled") {
+      return;
     }
+    setRefreshing(true);
+    appDispatch(resetViberPagination());
+    auth.getViberChat(
+      String(userData?.client?.id),
+      () => setRefreshing(false),
+      0,
+      20,
+      false
+    );
   };
+
   const loadMoreViberChats = () => {
     if (
-      viberPagination?.hasNextPage &&
-      !isLoadingMore &&
-      !isLoading &&
-      !refreshing
+      !viberPagination?.hasNextPage ||
+      isLoadingMore ||
+      isLoading ||
+      refreshing
     ) {
-      setIsLoadingMore(true);
-      const nextPage = (viberPagination?.currentPage || 0) + 1;
-      auth.getViberChat(
-        String(userData?.client?.id),
-        () => setIsLoadingMore(false),
-        nextPage,
-        20,
-        true
-      );
+      return;
     }
+
+    setIsLoadingMore(true);
+    const nextPage = (viberPagination?.currentPage || 0) + 1;
+    auth.getViberChat(
+      String(userData?.client?.id),
+      () => setIsLoadingMore(false),
+      nextPage,
+      20,
+      true
+    );
   };
 
   const handleModalClose = () => {
@@ -220,6 +234,7 @@ const Viber = () => {
       navigationRef.current?.navigate("Call History");
     }
   };
+
   const handleNewPress = () => {
     setShowModal(true);
   };

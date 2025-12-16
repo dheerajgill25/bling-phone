@@ -8,14 +8,18 @@ import { defaultStore } from "./src/store/app";
 import { NavigationContainer } from "@react-navigation/native";
 import { navigationRef } from "./src/util/navigation";
 import crashlytics from '@react-native-firebase/crashlytics';
-
-crashlytics().setCrashlyticsCollectionEnabled(true); 
-LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
-
-import messaging from "@react-native-firebase/messaging";
+import {firebase} from '@react-native-firebase/analytics'; 
+import messaging from "@react-native-firebase/messaging"; 
+import inAppMessaging from "@react-native-firebase/in-app-messaging";
 import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { configureNotificationsWithCallKeep } from "./src/hooks/useVoIP";
+
+crashlytics().setCrashlyticsCollectionEnabled(true); 
+// await firebase.analytics().setAnalyticsCollectionEnabled(true);
+inAppMessaging().setMessagesDisplaySuppressed(true);
+LogBox.ignoreLogs([`Error: No such "callInvite" object exists`]);
+
 configureNotificationsWithCallKeep();
 const linking = {
   prefixes: ["talent://"],
